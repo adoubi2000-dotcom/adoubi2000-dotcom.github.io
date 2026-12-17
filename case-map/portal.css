@@ -1,0 +1,124 @@
+#view-home .hero-center:has(>#home-search-slot){max-width:860px}
+#view-home #home-search-slot{width:100%;max-width:860px;height:74px;margin-top:24px;--primary-action-size:50px}
+#view-home #home-search-slot .dock-search-wrap{height:100%;padding:0 10px 0 24px;gap:14px;border-radius:38px}
+#view-home #home-search-slot :is(.dock-go-btn,.dock-clear-btn){width:var(--primary-action-size);height:var(--primary-action-size);flex:0 0 var(--primary-action-size);border-radius:50%}
+#view-home #home-search-slot .dock-clear-btn{border:10px solid transparent;background-clip:padding-box;font-size:12px}
+#view-home #home-search-slot .dock-search-input{min-height:44px;font-size:19px}
+#view-home #home-search-slot .dock-go-btn svg,#view-home #home-search-slot .dock-search-wrap>svg{width:22px;height:22px}
+#view-home .portal-feature{isolation:isolate;background:radial-gradient(ellipse at 88% 15%,#fff 0,transparent 55%),linear-gradient(125deg,#faffff,#e3f0ff 65%,#c6e0ff);box-shadow:inset 0 0 0 1px #86baf84d,0 6px 22px #2342680c;display:flex;align-items:stretch;min-height:290px;container-type:inline-size}
+#view-home .portal-feature [hidden]{display:none!important}
+#atlas-cover{position:relative;flex:1;overflow:hidden;text-align:left;display:flex;align-items:center;isolation:isolate}
+#atlas-cover canvas{position:absolute;height:auto;width:61%;right:-4%;top:50%;transform:translateY(-47%);cursor:grab;touch-action:pan-y;z-index:1}
+#atlas-cover canvas:active{cursor:grabbing}
+#atlas-cover .atlas-copy{padding-left:5%;z-index:2;pointer-events:none;position:relative;display:grid;justify-items:start;gap:14px}
+#atlas-cover .atlas-copy button{pointer-events:auto}
+.atlas-eyebrow{font:650 11px/1.3 system-ui;color:#2062d0;letter-spacing:2px}
+#atlas-cover .atlas-title{color:#0a2143;font-size:clamp(24px,4.8cqw,36px);line-height:1.18;font-weight:700;letter-spacing:-.04em;margin:0}
+.atlas-meta{font-size:14px;color:#445c79;display:flex;gap:10px;align-items:center}
+.atlas-meta b{font-size:16px;color:#183961;font-weight:650}
+.atlas-meta span+span{padding-left:10px;border-left:1px solid #a7bbd4}
+#atlas-cover .atlas-launch,#atlas-directory{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;height:40px;font-size:14px;border-radius:12px;background:#0066ff;color:#fff;box-shadow:0 5px 13px #0066ff28;font-weight:600;white-space:nowrap;cursor:pointer}
+#atlas-cover .atlas-launch{margin-top:10px;border-radius:24px}
+#atlas-directory{height:36px;padding:0 14px;font-size:13px;border-radius:22px}
+#atlas-cover .atlas-launch:hover,#atlas-directory:hover{background:#0052cf}
+#atlas-cover .atlas-pin{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;border:1px solid #fff;background:#fffffff2;color:#113566;box-shadow:0 3px 14px #224d9f30;border-radius:18px;white-space:nowrap;padding:6px 10px;font-size:12px;font-weight:600;transition:background .16s}
+#atlas-cover .atlas-pin:before{content:"";width:7px;height:7px;background:#086aff;box-shadow:0 0 0 3px #007aff1c;border-radius:50%}
+#atlas-cover .atlas-pin:hover{color:#0066ff;background:white;outline:1px solid #93c2ff}
+#atlas-cover .atlas-topic,#atlas-back{position:absolute;z-index:4;left:5%;bottom:15px;font-size:12px;color:#456281;font-weight:550;padding:5px 0}
+#atlas-back{left:auto;right:16px;color:white;background:#0b1d36ba;border-radius:20px;padding:8px 14px}
+#atlas-modal{position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#eef5ff;color:#193251;overflow:hidden}
+#atlas-modal[open]{display:flex;flex-direction:column}
+#atlas-modal header{position:static;display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:46px;height:46px;background:#fff;border-bottom:1px solid #dce6f6}
+#atlas-modal button,#atlas-modal a{cursor:pointer;border-radius:18px;padding:7px 12px;font-size:13px;font-weight:600;color:#065ddd;background:#eef5ff}
+#atlas-modal iframe{width:100%;height:auto;border:none;flex:1;min-height:0;display:block}
+body:has(#atlas-modal[open]){overflow:hidden}
+@media(max-width:650px){
+ #view-home #home-search-slot{height:60px;margin-top:18px;--primary-action-size:44px}
+ #view-home #home-search-slot .dock-search-wrap{padding:0 7px 0 16px;gap:8px}
+ #view-home #home-search-slot .dock-search-input{font-size:clamp(16px,4.36vw,17px)}
+ #view-home .portal-feature{min-height:230px}
+ #atlas-directory{font-size:12px;padding:0 10px;height:33px;gap:5px}
+ .page-title-cluster:has(#atlas-directory){flex-wrap:wrap;gap:8px}
+}
+@container(max-width:520px){
+ #atlas-cover canvas{width:72%;right:-17%}
+ #atlas-cover .atlas-copy{gap:10px}
+ #atlas-cover .atlas-title{font-size:22px}
+ .atlas-eyebrow{font-size:9px;letter-spacing:1.4px}
+ #atlas-cover .atlas-meta{gap:4px;font-size:11px;flex-wrap:wrap;max-width:150px}
+ #atlas-cover .atlas-meta b{font-size:12px}
+ #atlas-cover .atlas-meta span+span{padding-left:5px}
+ #atlas-cover .atlas-launch{font-size:12px;height:36px;margin-top:4px;padding:0 12px}
+ #atlas-cover .atlas-pin{font-size:10px;padding:4px 6px}
+ #atlas-cover .atlas-topic{bottom:8px}
+}
+
+/* Deliberate natural-size square globe: neither edge can crop inside the cover. */
+#atlas-cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:14px;padding:20px 22px;box-sizing:border-box}
+#atlas-cover canvas{position:static;grid-area:1/2;justify-self:center;display:block;width:min(100%,352px);height:auto;aspect-ratio:1;transform:none}
+#atlas-cover .atlas-copy{grid-area:1/1;align-self:center;min-width:0;padding:0}
+#atlas-cover .atlas-meta{display:none}
+#atlas-cover .atlas-topic{position:static;grid-area:2/1;justify-self:start;align-self:start;left:auto;bottom:auto}
+#atlas-cover .atlas-pin{width:32px;height:32px;justify-content:center;padding:0;border:0;background:transparent;box-shadow:none;font-size:0}
+#atlas-cover .atlas-pin:before{display:none}
+#atlas-cover .atlas-pin:hover,#atlas-cover .atlas-pin:focus-visible{outline:2px solid #0066ff;outline-offset:-4px;background:#fff2}
+@container(max-width:520px){
+ #atlas-cover{grid-template-columns:minmax(0,1fr);padding:18px;gap:10px}
+ #atlas-cover .atlas-copy{grid-area:1/1}
+ #atlas-cover canvas{grid-area:2/1;width:min(100%,272px)}
+ #atlas-cover .atlas-topic{grid-area:3/1}
+}
+
+/* Only the homepage globe card, not the topic carousel or expanded map. */
+#view-home .portal-feature:has(>#atlas-cover:not([hidden])){height:280px;min-height:0}
+#atlas-cover:not([hidden]){grid-template:1fr auto/minmax(0,.9fr) minmax(0,1.1fr);gap:0 12px;padding:14px 18px}
+#atlas-cover canvas{grid-area:1/2/3/3;width:min(100%,252px)}
+#atlas-cover .atlas-topic{min-height:32px}
+#atlas-cover .atlas-pin{width:23px;height:23px}
+#atlas-cover .atlas-pin:focus-visible{z-index:6}
+#atlas-cover .atlas-pin:is(:hover,[data-peek]){z-index:6}
+#atlas-cover .atlas-pin span{position:absolute;left:var(--label-x,11px);top:var(--label-y,-10px);display:block;color:#123967;background:#fbfdfff5;border:1px solid #d7e9ff;border-radius:7px;padding:2px 5px;line-height:15px;font-size:11px;font-weight:650;white-space:nowrap;pointer-events:none;visibility:hidden;box-shadow:0 1px 5px #24497825}
+#atlas-cover .atlas-pin:is([data-label],:hover,:focus-visible,[data-peek]) span{visibility:visible}
+#atlas-cover .atlas-pin:is(:hover,:focus-visible,[data-peek]) span{color:#0055bb;border-color:#90b9fa}
+@media(min-width:721px){
+ #view-home .focus-grid:has(#atlas-cover:not([hidden])) .portal-news{min-height:0}
+#view-home .focus-grid:has(#atlas-cover:not([hidden])) #news-items{min-height:0;flex:1}
+}
+@media(max-width:720px){
+ #view-home .portal-feature:has(>#atlas-cover:not([hidden])){height:246px}
+ #atlas-cover:not([hidden]){padding:12px;gap:0 6px}
+}
+@container(max-width:350px){
+ #atlas-cover .atlas-title{font-size:20px}
+}
+
+/* Homepage overview: map and company are peers; the updates list scrolls within its own height. */
+#view-home .focus-grid:has(>#home-company){grid-template-columns:minmax(0,1.42fr) minmax(0,1fr) minmax(0,1.04fr);gap:14px}
+#view-home .focus-grid:has(>#home-company)>.portal-feature{height:190px;min-height:0}
+#view-home .focus-grid:has(>#home-company)>.portal-news{height:190px;min-height:0;box-sizing:border-box;padding:13px 15px 10px}
+#view-home .focus-grid:has(>#home-company) .portal-news header{margin-bottom:4px}
+#view-home .focus-grid:has(>#home-company) #news-items{min-height:0;flex:1;overflow:auto}
+#view-home .focus-grid:has(>#home-company) #news-items button{min-height:33px}
+#view-home .focus-grid:has(>#home-company) #atlas-cover:not([hidden]){height:100%;grid-template-rows:minmax(0,1fr) 32px;padding:12px 14px;gap:0 8px}
+#view-home .focus-grid:has(>#home-company) #atlas-cover canvas{width:min(100%,154px);align-self:center}
+#view-home .focus-grid:has(>#home-company) #atlas-cover .atlas-copy{gap:7px}
+#view-home .focus-grid:has(>#home-company) #atlas-cover .atlas-title{font-size:clamp(18px,4.7cqw,25px)}
+#view-home .focus-grid:has(>#home-company) #atlas-cover .atlas-launch{margin-top:3px;height:36px;font-size:13px;padding-inline:12px}
+#view-home .focus-grid:has(>#home-company) #topic-open{min-height:0}
+#home-company{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;box-sizing:border-box;padding:14px 18px;border-radius:21px;text-decoration:none;color:#0a2143;background:radial-gradient(ellipse at 94% 8%,#fff 0,transparent 62%),linear-gradient(143deg,#f5faff,#dfedff);box-shadow:inset 0 0 0 1px #86baf84d,0 6px 22px #2342680c}
+#home-company{cursor:pointer;text-align:left}
+#home-company #home-company-intent{font-size:12px;font-weight:650;color:#0057d1}
+#home-company:hover #home-company-intent{text-decoration:underline}
+#home-company:focus-visible{outline:2px solid #0066ff;outline-offset:-4px}
+#home-company img{width:78px;height:26px;object-fit:contain;object-position:left}
+#home-company-title{font-size:clamp(20px,2vw,27px);font-weight:700;line-height:1.2}
+#home-company .home-company-copy{font-size:13px;font-weight:550;color:#3c587c}
+@media(max-width:960px){
+ #view-home .focus-grid:has(>#home-company){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+ #view-home .focus-grid:has(>#home-company)>.portal-news{grid-column:1/-1}
+}
+@media(max-width:720px){
+ #view-home .focus-grid:has(>#home-company){grid-template-columns:minmax(0,1fr);gap:12px}
+ #view-home .focus-grid:has(>#home-company)>.portal-feature{height:188px}
+ #home-company{min-height:126px;border-radius:16px}
+}

@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+  const entry=new URL('public-home.html',location.href);
+  entry.search=location.search;
+  entry.searchParams.set('view','product');
+
+  const requested=entry.searchParams.get('id');
+  if(['lx','mxa','cx'].includes(requested)) entry.searchParams.set('product',requested);
+  if(!requested||entry.searchParams.has('product')) location.replace(entry.href);
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOTO 资料检索中心｜产品方案详情页演示</title>
+  <style>
+    /* =========================================================
+       1. 顶部原型预览控制栏（独立位于视口容器之外）
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #EEF1F6;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #111827;
+      color: #F9FAFB;
+      padding: 9px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #1F2937;
+      font-size: 12px;
+    }
+
+    .proto-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .proto-title {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    .proto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(0, 102, 255, 0.22);
+      border: 1px solid rgba(147, 197, 253, 0.32);
+      color: #BFDBFE;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .proto-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #60A5FA;
+    }
+
+    .proto-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: #1F2937;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+    }
+
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 7px 0 6px;
+      user-select: none;
+    }
+
+    .proto-btn {
+      border: none;
+      background: transparent;
+      color: #D1D5DB;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active { background: #0066FF; color: #FFFFFF; }
+    .proto-btn:focus-visible { outline: 2px solid #60A5FA; outline-offset: 1px; }
+
+    .proto-stage {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 48px);
+    }
+
+    /* 视口模拟容器：启用 CSS Container Queries */
+    .viewport-frame {
+      container-type: inline-size;
+      container-name: aoto-vp;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 84px);
+      background: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.12);
+      overflow-x: clip;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.22s ease, max-width 0.22s ease, border-radius 0.22s ease;
+    }
+
+    .viewport-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 6px auto;
+      min-height: 780px;
+      border-radius: 28px;
+      border: 8px solid #1F2937;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+    }
+
+    /* =========================================================
+       2. AOTO 门户设计系统变量（白底 / 浅灰交替，钴蓝仅主操作）
+       ========================================================= */
+    .aoto-app {
+      --bg-white: #FFFFFF;
+      --bg-subtle: #F7F8FA;
+      --bg-hover: #F3F4F6;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --text-1: #111827;
+      --text-2: #4B5563;
+      --text-3: #6B7280;
+      --blue: #0066FF;
+      --blue-hover: #0052CC;
+      --blue-soft: #EEF5FF;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --shadow-rest: 0 1px 3px rgba(17, 24, 39, 0.04);
+      --shadow-hover: 0 8px 20px -4px rgba(17, 24, 39, 0.08), 0 2px 6px -2px rgba(17, 24, 39, 0.04);
+
+      color: var(--text-1);
+      background: var(--bg-white);
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      flex: 1;
+    }
+
+    .aoto-app *, .aoto-app *::before, .aoto-app *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    .aoto-app button, .aoto-app input {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .aoto-app button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .aoto-app :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .is-hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =========================================================
+       3. 64px 毛玻璃吸顶顶栏（无左侧栏）
+       ========================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-1);
+      padding: 4px 2px;
+      border-radius: var(--radius-md);
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+    }
+
+    .brand-sep {
+      width: 1px;
+      height: 15px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       4. 通用容器、按钮与标签
+       ========================================================= */
+    .band {
+      width: 100%;
+      padding: 28px 28px;
+    }
+    .band-white { background: var(--bg-white); }
+    .band-subtle {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--text-1);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: #9CA3AF;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .tag-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: #D6E4FF;
+    }
+
+    /* =========================================================
+       5. 视图 1：虚构产品方案列表 (#view-list)
+       ========================================================= */
+    .list-head-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .page-h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .result-count {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .search-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 560px;
+    }
+
+    .search-field {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-ico {
+      position: absolute;
+      left: 13px;
+      color: #9CA3AF;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 36px 0 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-white);
+      color: var(--text-1);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-3);
+      font-size: 12px;
+    }
+    .search-clear:hover { background: var(--bg-hover); color: var(--text-1); }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-1);
+    }
+    .filter-pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* 产品列表卡片网格 */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 0;
+      text-align: left;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-rest);
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.15s ease;
+    }
+    .product-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .product-card.is-focus-restored {
+      border-color: var(--blue) !important;
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.22), var(--shadow-hover) !important;
+    }
+
+    .product-cover {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .product-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .product-top-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .product-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-1);
+      line-height: 1.35;
+    }
+
+    .product-summary {
+      font-size: 13px;
+      color: var(--text-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .product-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .product-link-hint {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       6. 视图 2：产品方案详情页 (#view-detail)
+       ========================================================= */
+    .detail-subbar {
+      position: sticky;
+      top: 64px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 28px;
+    }
+
+    .detail-subbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      margin-left: -10px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .back-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+
+    .anchor-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .anchor-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .anchor-pill:hover {
+      border-color: #BFDBFE;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Section 1: 图文概览 */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .detail-h1 {
+      margin: 10px 0 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .detail-lead {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+
+    .param-chips {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .overview-cta {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 产品图画廊 */
+    .gallery-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gallery-main {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .gallery-badge {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.62);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .gallery-overlay-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .overlay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.72);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background 0.15s ease;
+    }
+    .overlay-btn:hover { background: rgba(17, 24, 39, 0.9); }
+
+    .thumbs-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .thumb-btn {
+      padding: 6px 8px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .thumb-btn:hover { border-color: var(--border-strong); color: var(--text-1); }
+    .thumb-btn.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .gallery-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gallery-expand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      margin-left: -8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .gallery-expand-btn:hover {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .gallery-expanded-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .expanded-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-white);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .expanded-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .expanded-foot {
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .icon-dl-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-3);
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .icon-dl-btn:hover {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    /* Section 2: 方案资料 */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sec-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .count-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .material-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-rest);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .material-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .material-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: var(--blue-soft);
+      border: 1px solid #D6E4FF;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .material-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .material-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .material-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Section 3: 关联案例（仅 cases.length > 0 时渲染） */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .case-card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 0;
+      text-align: left;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-rest);
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.15s ease;
+    }
+    .case-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .case-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .case-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .case-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+
+    .case-desc {
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    /* =========================================================
+       7. 弹窗（大图 Lightbox / 文档预览 / 案例详情）与 Toast
+       ========================================================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-2);
+    }
+    .modal-close:hover { background: var(--bg-hover); color: var(--text-1); }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #111827;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       8. 手机 390px 容器查询（严格单列、零横向溢出）
+       ========================================================= */
+    @container aoto-vp (max-width: 640px) {
+      .top-nav { height: 54px; padding: 0 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .nav-pill { display: none; }
+
+      .band { padding: 18px 14px; }
+      .page-h1 { font-size: 20px; }
+
+      .search-row { max-width: 100%; }
+      .search-input { height: 40px; font-size: 13px; }
+
+      /* 产品列表：390px 单列左图右文紧凑横卡 */
+      .product-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .product-card {
+        flex-direction: row;
+        align-items: center;
+        padding: 10px;
+        gap: 12px;
+      }
+
+      .product-cover {
+        width: 108px;
+        height: 78px;
+        aspect-ratio: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      .product-body {
+        padding: 0;
+        gap: 5px;
+      }
+
+      .product-title { font-size: 14px; }
+      .product-summary { font-size: 12px; }
+      .product-foot {
+        padding-top: 4px;
+        border-top: none;
+      }
+      .product-link-hint { display: none; }
+
+      /* 详情页顶部返回条与锚点 */
+      .detail-subbar { top: 54px; padding: 8px 14px; }
+      .detail-subbar-inner { gap: 8px; }
+      .anchor-pill { padding: 4px 9px; font-size: 11px; }
+
+      /* 详情首屏：图上文下单列 */
+      .overview-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .gallery-wrap { order: -1; }
+      .detail-h1 { font-size: 21px; margin-top: 8px; }
+      .detail-lead { font-size: 13px; }
+      .overview-cta .btn { width: 100%; }
+
+      .thumbs-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .thumb-btn { height: 36px; font-size: 11px; }
+      .gallery-expanded-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      /* 方案资料与关联案例：单列 */
+      .materials-grid,
+      .cases-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .material-card {
+        padding: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .material-actions {
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+<style>
+#exportHtmlBtn,.offline-pill,.nav-pill,body>.proto-bar,body>.preview-bar,body>.mr-preview-bar,.portal-header .template-nav{display:none!important}
+body>.proto-stage,body>.stage-wrap,body>.mr-preview-stage,body>.preview-stage{padding:0!important;margin:0!important;min-height:100vh!important}
+:is(.proto-stage,.stage-wrap,.mr-preview-stage)>:first-child{width:100%!important;max-width:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100vh!important}
+</style></head>
+<body>
+
+  <!-- =========================================================
+       顶部原型评审控制栏（桌面 1440px / 手机 390px + 实时状态）
+       ========================================================= -->
+  <div class="proto-bar" role="region" aria-label="原型评审控制栏">
+    <div class="proto-bar-left">
+      <span class="proto-title">AOTO 资料检索中心 · 产品方案详情页演示</span>
+      <span class="proto-badge" id="proto-state-badge">
+        <span class="proto-badge-dot"></span>
+        <span id="proto-state-text">列表页 · 筛选：全部</span>
+      </span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-seg" aria-label="视口切换">
+        <span class="proto-seg-label">视口</span>
+        <button type="button" class="proto-btn active" id="btn-vp-desktop" onclick="App.setViewport('desktop')">桌面 1440px</button>
+        <button type="button" class="proto-btn" id="btn-vp-mobile" onclick="App.setViewport('mobile')">手机 390px</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       视口模拟容器（启用 CSS Container Queries）
+       ========================================================= -->
+  <div class="proto-stage">
+    <div class="viewport-frame" id="viewport-frame" data-viewport="desktop">
+      <div class="aoto-app" id="aoto-app">
+
+        <!-- 64px 极简毛玻璃顶栏 -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <button type="button" class="brand-btn" onclick="App.returnToList()" aria-label="返回产品方案列表">
+              <span class="brand-wordmark">AOTO</span>
+              <span class="brand-sep" aria-hidden="true"></span>
+              <span class="brand-sub">资料检索中心</span>
+            </button>
+            <div class="nav-right">
+              <span class="nav-pill">虚构演示样本</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- =====================================================
+             视图 1：产品方案列表 (#view-list)
+             ===================================================== -->
+        <main id="view-list">
+          <section class="band band-white">
+            <div class="container">
+              <div class="list-head-row">
+                <h1 class="page-h1">产品方案</h1>
+                <span class="result-count tabular" id="list-count-text">共 4 项方案</span>
+              </div>
+
+              <div class="search-toolbar">
+                <div class="search-row">
+                  <div class="search-field">
+                    <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input
+                      type="search"
+                      id="list-search-input"
+                      class="search-input"
+                      placeholder="搜索方案名称、系列或应用场景（如：NX、商显、户外）..."
+                      autocomplete="off"
+                      oninput="App.onSearchInput(this.value)"
+                    />
+                    <button type="button" id="list-search-clear" class="search-clear is-hidden" onclick="App.clearSearch()" aria-label="清空搜索">✕</button>
+                  </div>
+                </div>
+
+                <div class="filter-row">
+                  <div class="filter-pills" id="list-category-pills" role="tablist" aria-label="按应用分类筛选"></div>
+                  <button type="button" id="list-reset-btn" class="btn btn-secondary btn-sm is-hidden" onclick="App.resetFilters()">清空筛选</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="band band-subtle" style="flex:1;">
+            <div class="container">
+              <div class="product-grid" id="list-products-mount"></div>
+            </div>
+          </section>
+        </main>
+
+        <!-- =====================================================
+             视图 2：产品方案详情页 (#view-detail)
+             ===================================================== -->
+        <main id="view-detail" class="is-hidden"></main>
+
+        <!-- 弹窗（大图 Lightbox / 文档预览 / 案例详情） -->
+        <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+          <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-head">
+              <strong style="font-size:15px;" id="modal-title">预览</strong>
+              <button type="button" class="modal-close" onclick="App.closeModal()" aria-label="关闭弹窗">✕</button>
+            </div>
+            <div id="modal-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+            <div id="modal-footer" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const App = (() => {
+      /* =========================================================
+         1. 纯虚构 4 款产品方案数据（含 2 款有案例、2 款无案例）
+         ========================================================= */
+      const PRODUCTS = [
+        {
+          id: 'nx-pro',
+          name: 'NX-Pro 虚拟制片方案',
+          category: '虚拟制片',
+          series: 'NX 系列',
+          summary: '面向影视棚与 XR 舞台的高刷低反光曲面显示方案',
+          params: ['7680 Hz 高刷新', '弧形快锁拼接', '低反光哑光面罩'],
+          visuals: [
+            { label: '主视图', svg: 'nx-main' },
+            { label: '弧形拼接结构', svg: 'nx-curve' },
+            { label: '箱体背面快锁', svg: 'nx-back' },
+            { label: '色域均匀性示意', svg: 'nx-color' }
+          ],
+          materials: [
+            { title: 'NX-Pro 产品彩页 (2026版).pdf', type: 'PDF', size: '4.6 MB', date: '2026-12-10' },
+            { title: 'NX-Pro 技术规格与配电手册.pdf', type: 'PDF', size: '3.2 MB', date: '2026-12-08' },
+            { title: 'NX-Pro 吊装与弧形结构图.dwg', type: 'DWG', size: '8.4 MB', date: '2026-12-05' }
+          ],
+          cases: [
+            {
+              id: 'case-nordic',
+              title: '北欧光影虚拟棚 XR 穹顶项目',
+              tag: '北欧 · 240㎡',
+              desc: '240㎡ NX-Pro 弧形主屏配合穹顶天幕，满足多机位实时渲染拍摄。',
+              svg: 'case-xr'
+            },
+            {
+              id: 'case-harbor',
+              title: '海港影视基地 180° 实时渲染影棚',
+              tag: '亚太 · 160㎡',
+              desc: '160㎡ NX-Pro 穹顶联动方案，支持广色域摄影机色彩一致性校准。',
+              svg: 'case-studio'
+            }
+          ]
+        },
+        {
+          id: 'vx-air',
+          name: 'VX-Air 超薄商显方案',
+          category: '商用显示',
+          series: 'VX 系列',
+          summary: '适用于高端零售旗舰店与交通枢纽的前维护超薄屏方案',
+          params: ['28mm 超薄机身', '全前维护磁吸模组', '静音无风扇散热'],
+          visuals: [
+            { label: '旗舰店立面主视图', svg: 'vx-main' },
+            { label: '前维护磁吸结构', svg: 'vx-front' },
+            { label: '超薄壁挂剖面', svg: 'vx-slim' }
+          ],
+          materials: [
+            { title: 'VX-Air 商显彩页.pdf', type: 'PDF', size: '3.8 MB', date: '2026-12-09' },
+            { title: 'VX-Air 前维护安装指南.pdf', type: 'PDF', size: '2.5 MB', date: '2026-12-04' }
+          ],
+          cases: []
+        },
+        {
+          id: 'kx-out',
+          name: 'KX-Out 户外高亮节能方案',
+          category: '户外高亮',
+          series: 'KX 系列',
+          summary: '全天候 IP66 防护与共阴节能驱动的户外地标大屏方案',
+          params: ['IP66 前后防护', '共阴节能驱动', '6500 nits 高亮'],
+          visuals: [
+            { label: '户外转角主视图', svg: 'kx-main' },
+            { label: '共阴节能驱动架构', svg: 'kx-power' },
+            { label: '全天候防护箱体', svg: 'kx-ip66' }
+          ],
+          materials: [
+            { title: 'KX-Out 户外方案彩页.pdf', type: 'PDF', size: '5.1 MB', date: '2026-12-07' },
+            { title: 'KX-Out 钢结构荷载参考.pdf', type: 'PDF', size: '2.9 MB', date: '2026-12-03' },
+            { title: 'KX-Out 节能对比白皮书.pdf', type: 'PDF', size: '1.8 MB', date: '2026-11-28' }
+          ],
+          cases: [
+            {
+              id: 'case-galaxy',
+              title: '星河广场转角裸眼 3D 地标屏',
+              tag: '华东 · 320㎡',
+              desc: '320㎡ KX-Out 户外节能大屏，采用 L 型无缝弧角设计实现全天候裸眼 3D 视效。',
+              svg: 'case-landmark'
+            }
+          ]
+        },
+        {
+          id: 'mx-micro',
+          name: 'MX-Micro 会议一体方案',
+          category: '会议显示',
+          series: 'MX 系列',
+          summary: '面向大型报告厅与指挥中心的标准比例无缝拼接方案',
+          params: ['16:9 标准比例', '低蓝光护眼显示', '双路信号热备份'],
+          visuals: [
+            { label: '报告厅主视图', svg: 'mx-main' },
+            { label: '双路信号备份拓扑', svg: 'mx-signal' },
+            { label: '极窄边框细节', svg: 'mx-bezel' }
+          ],
+          materials: [
+            { title: 'MX-Micro 会议方案彩页.pdf', type: 'PDF', size: '3.4 MB', date: '2026-12-06' },
+            { title: 'MX-Micro 信号接入拓扑图.pdf', type: 'PDF', size: '1.9 MB', date: '2026-12-01' }
+          ],
+          cases: []
+        }
+      ];
+
+      const CATEGORIES = ['全部', '虚拟制片', '商用显示', '户外高亮', '会议显示'];
+
+      const state = {
+        view: 'list',          // 'list' | 'detail'
+        viewport: 'desktop',   // 'desktop' | 'mobile'
+        keyword: '',
+        category: '全部',
+        activeProductId: 'nx-pro',
+        activeVisualIdx: 0,
+        galleryExpanded: false,
+        savedContext: null,    // { keyword, category, lastProductId, listScrollY }
+        modalMode: null
+      };
+
+      const esc = (s) => String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      /* =========================================================
+         2. 明亮高对比度内联 SVG 插画（无任何外部图片）
+         ========================================================= */
+      function getSvgArt(key) {
+        const map = {
+          'nx-main': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><path d="M52 164C52 98 118 62 200 62C282 62 348 98 348 164" fill="#E6F0FF" stroke="#0066FF" stroke-width="2"/><line x1="126" y1="74" x2="126" y2="164" stroke="#BFDBFE" stroke-width="1.2"/><line x1="200" y1="62" x2="200" y2="164" stroke="#BFDBFE" stroke-width="1.2"/><line x1="274" y1="74" x2="274" y2="164" stroke="#BFDBFE" stroke-width="1.2"/><rect x="170" y="172" width="60" height="12" rx="6" fill="#CBD5E1"/><circle cx="200" cy="178" r="3.5" fill="#0066FF"/></svg>`,
+          'nx-curve': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><path d="M70 150Q200 72 330 150" stroke="#0066FF" stroke-width="3" stroke-linecap="round"/><rect x="82" y="114" width="54" height="36" rx="4" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.5" transform="rotate(-14 82 114)"/><rect x="173" y="96" width="54" height="36" rx="4" fill="#EEF5FF" stroke="#0066FF" stroke-width="1.5"/><rect x="266" y="102" width="54" height="36" rx="4" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.5" transform="rotate(14 266 102)"/></svg>`,
+          'nx-back': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><rect x="116" y="34" width="168" height="156" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><rect x="148" y="64" width="104" height="96" rx="6" fill="#EEF5FF" stroke="#93C5FD" stroke-width="1.5"/><circle cx="132" cy="52" r="5" fill="#0066FF"/><circle cx="268" cy="52" r="5" fill="#0066FF"/><circle cx="132" cy="172" r="5" fill="#0066FF"/><circle cx="268" cy="172" r="5" fill="#0066FF"/></svg>`,
+          'nx-color': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><polygon points="200,36 310,180 90,180" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.8"/><circle cx="200" cy="126" r="34" fill="#0066FF" fill-opacity="0.14" stroke="#0066FF" stroke-width="1.5"/><circle cx="176" cy="144" r="24" fill="#34D399" fill-opacity="0.22"/><circle cx="224" cy="144" r="24" fill="#60A5FA" fill-opacity="0.28"/></svg>`,
+
+          'vx-main': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><rect x="64" y="36" width="272" height="140" rx="8" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.8"/><rect x="78" y="50" width="244" height="112" rx="4" fill="#EEF5FF"/><rect x="100" y="72" width="110" height="12" rx="6" fill="#0066FF" fill-opacity="0.25"/><rect x="100" y="94" width="170" height="8" rx="4" fill="#BFDBFE"/><rect x="100" y="110" width="130" height="8" rx="4" fill="#CBD5E1"/><line x1="40" y1="194" x2="360" y2="194" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/></svg>`,
+          'vx-front': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><rect x="92" y="48" width="144" height="128" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/><rect x="172" y="64" width="140" height="108" rx="8" fill="#EEF5FF" stroke="#0066FF" stroke-width="1.8"/><path d="M148 112H164" stroke="#0066FF" stroke-width="2" stroke-linecap="round"/></svg>`,
+          'vx-slim': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><rect x="188" y="30" width="16" height="165" rx="4" fill="#0066FF"/><rect x="212" y="30" width="6" height="165" rx="2" fill="#CBD5E1"/><line x1="130" y1="112" x2="178" y2="112" stroke="#0066FF" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="226" y1="112" x2="274" y2="112" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`,
+
+          'kx-main': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><polygon points="74,50 210,36 210,168 74,154" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.8"/><polygon points="210,36 326,56 326,158 210,168" fill="#EEF5FF" stroke="#0066FF" stroke-width="1.8"/><circle cx="144" cy="96" r="22" fill="#0066FF" fill-opacity="0.16" stroke="#0066FF" stroke-width="1.5"/><rect x="196" y="168" width="28" height="32" rx="3" fill="#CBD5E1"/></svg>`,
+          'kx-power': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><rect x="86" y="54" width="228" height="116" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/><path d="M206 76L176 116H202L194 148L224 108H198L206 76Z" fill="#EEF5FF" stroke="#0066FF" stroke-width="2" stroke-linejoin="round"/></svg>`,
+          'kx-ip66': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><path d="M200 38L276 68V120C276 160 242 184 200 194C158 184 124 160 124 120V68L200 38Z" fill="#FFFFFF" stroke="#0066FF" stroke-width="2"/><path d="M174 114L192 132L228 96" stroke="#0066FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
+          'mx-main': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><rect x="66" y="34" width="268" height="126" rx="8" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.8"/><rect x="80" y="48" width="240" height="98" rx="4" fill="#EEF5FF"/><path d="M104 122L152 84L196 106L252 68L296 92" stroke="#0066FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="114" y="176" width="172" height="14" rx="7" fill="#E5E7EB"/></svg>`,
+          'mx-signal': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><rect x="60" y="88" width="72" height="48" rx="8" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.6"/><rect x="268" y="88" width="72" height="48" rx="8" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.6"/><path d="M132 102H268" stroke="#0066FF" stroke-width="2"/><path d="M132 122H268" stroke="#93C5FD" stroke-width="2" stroke-dasharray="5 4"/></svg>`,
+          'mx-bezel': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><rect x="76" y="44" width="122" height="136" rx="4" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.6"/><rect x="202" y="44" width="122" height="136" rx="4" fill="#EEF5FF" stroke="#0066FF" stroke-width="1.6"/></svg>`,
+
+          'case-xr': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><path d="M44 170C44 96 112 56 200 56C288 56 356 96 356 170" fill="#E6F0FF" stroke="#0066FF" stroke-width="2"/><circle cx="200" cy="176" r="14" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.8"/><circle cx="200" cy="176" r="4.5" fill="#0066FF"/></svg>`,
+          'case-studio': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F7F9FC"/><rect x="54" y="44" width="292" height="114" rx="10" fill="#FFFFFF" stroke="#0066FF" stroke-width="1.8"/><rect x="72" y="60" width="256" height="82" rx="5" fill="#EEF5FF"/><circle cx="144" cy="100" r="18" fill="#0066FF" fill-opacity="0.2"/><rect x="184" y="86" width="118" height="10" rx="5" fill="#93C5FD"/><rect x="184" y="106" width="84" height="8" rx="4" fill="#CBD5E1"/></svg>`,
+          'case-landmark': `<svg viewBox="0 0 400 225" width="100%" height="100%" fill="none" aria-hidden="true"><rect width="400" height="225" fill="#F4F8FF"/><polygon points="88,46 212,30 212,174 88,160" fill="#FFFFFF" stroke="#0066FF" stroke-width="2"/><polygon points="212,30 318,52 318,162 212,174" fill="#E6F0FF" stroke="#0066FF" stroke-width="2"/><path d="M114 130L154 92L192 114" stroke="#0066FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        };
+        return map[key] || map['nx-main'];
+      }
+
+      /* =========================================================
+         3. 控制栏状态与视口切换
+         ========================================================= */
+      function syncProtoBar() {
+        document.getElementById('btn-vp-desktop').classList.toggle('active', state.viewport === 'desktop');
+        document.getElementById('btn-vp-mobile').classList.toggle('active', state.viewport === 'mobile');
+
+        const badge = document.getElementById('proto-state-text');
+        if (state.view === 'list') {
+          const kwText = state.keyword.trim() ? ` · 词「${state.keyword.trim()}」` : '';
+          badge.textContent = `列表页 · 分类：${state.category}${kwText}`;
+        } else {
+          const prod = getProduct(state.activeProductId);
+          badge.textContent = `详情页 · ${prod.name}`;
+        }
+      }
+
+      function setViewport(vp) {
+        state.viewport = vp;
+        document.getElementById('viewport-frame').setAttribute('data-viewport', vp);
+        syncProtoBar();
+      }
+
+      function getProduct(id) {
+        return PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+      }
+
+      /* =========================================================
+         4. 视图 1：产品方案列表渲染与筛选
+         ========================================================= */
+      function getFilteredProducts() {
+        const kw = state.keyword.trim().toLowerCase();
+        return PRODUCTS.filter(p => {
+          if (state.category !== '全部' && p.category !== state.category) return false;
+          if (kw && !`${p.name} ${p.series} ${p.category} ${p.summary}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+      }
+
+      function renderList() {
+        const input = document.getElementById('list-search-input');
+        const clearBtn = document.getElementById('list-search-clear');
+        const resetBtn = document.getElementById('list-reset-btn');
+        if (input && input.value !== state.keyword) input.value = state.keyword;
+        if (clearBtn) clearBtn.classList.toggle('is-hidden', !state.keyword.trim());
+
+        const hasFilter = Boolean(state.keyword.trim() || state.category !== '全部');
+        if (resetBtn) resetBtn.classList.toggle('is-hidden', !hasFilter);
+
+        document.getElementById('list-category-pills').innerHTML = CATEGORIES.map(cat => `
+          <button type="button" role="tab" aria-selected="${state.category === cat}" class="filter-pill ${state.category === cat ? 'active' : ''}" onclick="App.setCategory('${cat}')">${cat}</button>
+        `).join('');
+
+        const items = getFilteredProducts();
+        document.getElementById('list-count-text').textContent = `共 ${items.length} 项方案`;
+
+        const mount = document.getElementById('list-products-mount');
+        if (!items.length) {
+          mount.innerHTML = `
+            <div style="grid-column:1/-1;background:var(--bg-white);border:1px solid var(--border);border-radius:12px;padding:36px 20px;text-align:center;">
+              <div style="font-size:15px;font-weight:600;">未找到匹配的产品方案</div>
+              <div style="font-size:13px;color:var(--text-3);margin-top:6px;">请尝试更换关键词或清空当前分类筛选。</div>
+              <button type="button" class="btn btn-secondary btn-sm" style="margin-top:14px;" onclick="App.resetFilters()">清空筛选</button>
+            </div>
+          `;
+          syncProtoBar();
+          return;
+        }
+
+        mount.innerHTML = items.map(p => {
+          // 关键约束：无案例时只显示资料数，绝不出现“0 个案例”
+          const metaText = p.cases.length > 0
+            ? `${p.materials.length} 份资料 · ${p.cases.length} 个案例`
+            : `${p.materials.length} 份资料`;
+
+          return `
+            <button
+              type="button"
+              class="product-card"
+              data-product-id="${esc(p.id)}"
+              onclick="App.openDetail('${esc(p.id)}')"
+              aria-label="查看 ${esc(p.name)} 详情"
+            >
+              <div class="product-cover">${getSvgArt(p.visuals[0].svg)}</div>
+              <div class="product-body">
+                <div class="product-top-tags">
+                  <span class="tag tag-blue">${esc(p.series)}</span>
+                  <span class="tag">${esc(p.category)}</span>
+                </div>
+                <div class="product-title">${esc(p.name)}</div>
+                <div class="product-summary">${esc(p.summary)}</div>
+                <div class="product-foot">
+                  <span class="tabular">${esc(metaText)}</span>
+                  <span class="product-link-hint" aria-hidden="true">查看方案 →</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        syncProtoBar();
+      }
+
+      function onSearchInput(val) {
+        state.keyword = val;
+        renderList();
+      }
+
+      function clearSearch() {
+        state.keyword = '';
+        renderList();
+        document.getElementById('list-search-input').focus();
+      }
+
+      function setCategory(cat) {
+        state.category = cat;
+        renderList();
+      }
+
+      function resetFilters() {
+        state.keyword = '';
+        state.category = '全部';
+        renderList();
+      }
+
+      /* =========================================================
+         5. 视图 2：产品方案详情页（无案例时不出现任何案例入口或区块）
+         ========================================================= */
+      function openDetail(productId) {
+        state.savedContext = {
+          keyword: state.keyword,
+          category: state.category,
+          lastProductId: productId,
+          listScrollY: window.scrollY
+        };
+        state.activeProductId = productId;
+        state.activeVisualIdx = 0;
+        state.galleryExpanded = false;
+        state.view = 'detail';
+
+        document.getElementById('view-list').classList.add('is-hidden');
+        document.getElementById('view-detail').classList.remove('is-hidden');
+
+        renderDetail();
+        syncProtoBar();
+
+        const frame = document.getElementById('viewport-frame');
+        if (frame) frame.scrollIntoView({ behavior: 'instant', block: 'start' });
+        const backBtn = document.getElementById('detail-back-btn');
+        if (backBtn) backBtn.focus({ preventScroll: true });
+      }
+
+      function returnToList() {
+        if (state.view === 'list') return;
+        const ctx = state.savedContext;
+        if (ctx) {
+          state.keyword = ctx.keyword;
+          state.category = ctx.category;
+        }
+        state.view = 'list';
+        document.getElementById('view-detail').classList.add('is-hidden');
+        document.getElementById('view-list').classList.remove('is-hidden');
+
+        renderList();
+
+        if (ctx && ctx.lastProductId) {
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: ctx.listScrollY || 0, behavior: 'instant' });
+            const card = document.querySelector(`[data-product-id="${ctx.lastProductId}"]`);
+            if (card) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              card.focus({ preventScroll: true });
+              card.classList.add('is-focus-restored');
+              setTimeout(() => card.classList.remove('is-focus-restored'), 2500);
+            }
+            toast('已返回列表，保留筛选条件与原产品焦点');
+          });
+        }
+      }
+
+      function renderDetail() {
+        const p = getProduct(state.activeProductId);
+        const hasCases = p.cases.length > 0;
+
+        // 严格条件渲染：无案例时不输出“关联案例”锚点，也不输出 #sec-cases 区块
+        const casesAnchorHtml = hasCases
+          ? `<button type="button" class="anchor-pill" onclick="App.scrollToSec('sec-cases')">关联案例 (${p.cases.length})</button>`
+          : '';
+
+        const casesSectionHtml = hasCases
+          ? `
+            <section class="band band-white" id="sec-cases" aria-label="关联案例">
+              <div class="container">
+                <div class="sec-head">
+                  <div class="sec-title-wrap">
+                    <h2 class="sec-title">关联案例</h2>
+                    <span class="count-pill tabular">${p.cases.length}</span>
+                  </div>
+                </div>
+                <div class="cases-grid">
+                  ${p.cases.map(c => `
+                    <button type="button" class="case-card" onclick="App.openCaseModal('${esc(c.id)}')">
+                      <div class="case-cover">${getSvgArt(c.svg)}</div>
+                      <div class="case-body">
+                        <div><span class="tag tag-blue">${esc(c.tag)}</span></div>
+                        <div class="case-title">${esc(c.title)}</div>
+                        <div class="case-desc">${esc(c.desc)}</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+          `
+          : '';
+
+        document.getElementById('view-detail').innerHTML = `
+          <div class="detail-subbar">
+            <div class="detail-subbar-inner">
+              <button type="button" class="back-btn" id="detail-back-btn" onclick="App.returnToList()">← 返回产品列表</button>
+              <nav class="anchor-pills" aria-label="页内区块导航">
+                <button type="button" class="anchor-pill" onclick="App.scrollToSec('sec-overview')">图文概览</button>
+                <button type="button" class="anchor-pill" onclick="App.scrollToSec('sec-materials')">方案资料 (${p.materials.length})</button>
+                ${casesAnchorHtml}
+              </nav>
+            </div>
+          </div>
+
+          <!-- Section 1: 图文概览 -->
+          <section class="band band-white" id="sec-overview" aria-label="图文概览">
+            <div class="container">
+              <div class="overview-grid">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="tag tag-blue">${esc(p.series)}</span>
+                    <span class="tag">${esc(p.category)}</span>
+                  </div>
+                  <h1 class="detail-h1">${esc(p.name)}</h1>
+                  <p class="detail-lead">${esc(p.summary)}</p>
+                  <div class="param-chips">
+                    ${p.params.map(pr => `<span class="tag">${esc(pr)}</span>`).join('')}
+                  </div>
+                  <div class="overview-cta">
+                    <button type="button" class="btn btn-primary" onclick="App.toast('正在打包下载：${esc(p.name)} 全套资料 (${p.materials.length} 份)')">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      <span>打包下载方案资料</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="gallery-wrap" id="gallery-mount"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 2: 方案资料 -->
+          <section class="band band-subtle" id="sec-materials" aria-label="方案资料">
+            <div class="container">
+              <div class="sec-head">
+                <div class="sec-title-wrap">
+                  <h2 class="sec-title">方案资料</h2>
+                  <span class="count-pill tabular">${p.materials.length}</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.toast('正在下载全部 ${p.materials.length} 份方案资料')">全部下载</button>
+              </div>
+              <div class="materials-grid">
+                ${p.materials.map((m, idx) => `
+                  <article class="material-card">
+                    <div class="material-left">
+                      <span class="file-badge" aria-hidden="true">${esc(m.type)}</span>
+                      <div style="flex:1;min-width:0;">
+                        <div class="material-title" title="${esc(m.title)}">${esc(m.title)}</div>
+                        <div class="material-meta tabular">${esc(m.size)} · 更新于 ${esc(m.date)}</div>
+                      </div>
+                    </div>
+                    <div class="material-actions">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="App.openDocModal(${idx})">预览</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="App.toast('正在下载：${esc(m.title)}')">下载</button>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          ${casesSectionHtml}
+        `;
+
+        renderGallery();
+      }
+
+      function renderGallery() {
+        const mount = document.getElementById('gallery-mount');
+        if (!mount) return;
+        const p = getProduct(state.activeProductId);
+        const imgs = p.visuals;
+        const active = imgs[state.activeVisualIdx] || imgs[0];
+        const rest = imgs.map((img, i) => ({ img, i })).filter(x => x.i !== state.activeVisualIdx);
+
+        mount.innerHTML = `
+          <div class="gallery-main">
+            ${getSvgArt(active.svg)}
+            <span class="gallery-badge tabular">${state.activeVisualIdx + 1} / ${imgs.length} · ${esc(active.label)}</span>
+            <div class="gallery-overlay-actions">
+              <button type="button" class="overlay-btn" onclick="App.openLightbox(${state.activeVisualIdx})">放大预览</button>
+              <button type="button" class="overlay-btn" onclick="App.toast('正在下载图片：${esc(p.name)}_${esc(active.label)}.png')">下载此图</button>
+            </div>
+          </div>
+
+          ${!state.galleryExpanded ? `
+            <div class="thumbs-row">
+              ${imgs.map((img, i) => `
+                <button type="button" class="thumb-btn ${i === state.activeVisualIdx ? 'active' : ''}" onclick="App.selectVisual(${i})">${esc(img.label)}</button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="gallery-bar">
+            <button type="button" class="gallery-expand-btn" onclick="App.toggleGalleryExpand()">
+              ${state.galleryExpanded ? '收起其余图片 ↑' : `展开其余 ${rest.length} 张图 ↓`}
+            </button>
+          </div>
+
+          ${state.galleryExpanded ? `
+            <div class="gallery-expanded-grid">
+              ${rest.map(({ img, i }) => `
+                <div class="expanded-card">
+                  <div class="expanded-thumb" onclick="App.openLightbox(${i})" role="button" tabindex="0" aria-label="放大预览 ${esc(img.label)}">${getSvgArt(img.svg)}</div>
+                  <div class="expanded-foot">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(img.label)}</span>
+                    <button type="button" class="icon-dl-btn" onclick="App.toast('正在下载图片：${esc(p.name)}_${esc(img.label)}.png')" aria-label="下载 ${esc(img.label)}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function selectVisual(idx) {
+        state.activeVisualIdx = idx;
+        renderGallery();
+      }
+
+      function toggleGalleryExpand() {
+        state.galleryExpanded = !state.galleryExpanded;
+        renderGallery();
+      }
+
+      function scrollToSec(secId) {
+        const el = document.getElementById(secId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      /* =========================================================
+         6. 弹窗：大图 Lightbox / 文档预览 / 案例详情
+         ========================================================= */
+      function openLightbox(idx) {
+        const p = getProduct(state.activeProductId);
+        const imgs = p.visuals;
+        state.activeVisualIdx = (idx + imgs.length) % imgs.length;
+        renderGallery();
+        const img = imgs[state.activeVisualIdx];
+        state.modalMode = 'lightbox';
+
+        document.getElementById('modal-title').textContent = `${p.name} · ${img.label} (${state.activeVisualIdx + 1}/${imgs.length})`;
+        document.getElementById('modal-body').innerHTML = `
+          <div style="width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--border);overflow:hidden;">${getSvgArt(img.svg)}</div>
+        `;
+        document.getElementById('modal-footer').innerHTML = `
+          <button type="button" class="btn btn-secondary btn-sm" onclick="App.openLightbox(${state.activeVisualIdx - 1})">← 上一张</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="App.openLightbox(${state.activeVisualIdx + 1})">下一张 →</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="App.toast('正在下载：${esc(p.name)}_${esc(img.label)}.png')">下载此图</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="App.closeModal()">关闭</button>
+        `;
+        document.getElementById('modal-backdrop').classList.add('open');
+      }
+
+      function openDocModal(matIdx) {
+        const p = getProduct(state.activeProductId);
+        const m = p.materials[matIdx];
+        if (!m) return;
+        state.modalMode = 'doc';
+
+        document.getElementById('modal-title').textContent = m.title;
+        document.getElementById('modal-body').innerHTML = `
+          <div style="border:1px solid var(--border);border-radius:10px;background:var(--bg-subtle);padding:28px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;">
+            <span class="file-badge" style="width:48px;height:48px;font-size:13px;">${esc(m.type)}</span>
+            <div style="font-size:14px;font-weight:600;">${esc(m.title)}</div>
+            <div style="font-size:12px;color:var(--text-3);" class="tabular">${esc(m.size)} · 更新于 ${esc(m.date)} · 模拟文档预览页</div>
+          </div>
+        `;
+        document.getElementById('modal-footer').innerHTML = `
+          <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal()">关闭</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="App.toast('正在下载：${esc(m.title)}'); App.closeModal();">下载文档</button>
+        `;
+        document.getElementById('modal-backdrop').classList.add('open');
+      }
+
+      function openCaseModal(caseId) {
+        const p = getProduct(state.activeProductId);
+        const c = p.cases.find(x => x.id === caseId);
+        if (!c) return;
+        state.modalMode = 'case';
+
+        document.getElementById('modal-title').textContent = c.title;
+        document.getElementById('modal-body').innerHTML = `
+          <div style="width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--border);overflow:hidden;">${getSvgArt(c.svg)}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="tag tag-blue">${esc(c.tag)}</span>
+            <span class="tag">${esc(p.name)}</span>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--text-2);line-height:1.6;">${esc(c.desc)}</p>
+        `;
+        document.getElementById('modal-footer').innerHTML = `
+          <button type="button" class="btn btn-primary btn-sm" onclick="App.closeModal()">关闭</button>
+        `;
+        document.getElementById('modal-backdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-backdrop').classList.remove('open');
+        state.modalMode = null;
+      }
+
+      function toast(msg) {
+        const wrap = document.getElementById('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2500);
+      }
+
+      /* =========================================================
+         7. 键盘快捷键（Esc 关闭弹窗 / Alt+Left 返回列表）与初始化
+         ========================================================= */
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.modalMode) {
+          closeModal();
+        } else if (e.altKey && e.key === 'ArrowLeft' && state.view === 'detail') {
+          e.preventDefault();
+          returnToList();
+        }
+      });
+
+      function init() {
+        renderList();
+        setViewport('desktop');
+      }
+
+      return {
+        init,
+        setViewport,
+        onSearchInput,
+        clearSearch,
+        setCategory,
+        resetFilters,
+        openDetail,
+        returnToList,
+        selectVisual,
+        toggleGalleryExpand,
+        scrollToSec,
+        openLightbox,
+        openDocModal,
+        openCaseModal,
+        closeModal,
+        toast
+      };
+    })();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        App.init();
+      } catch (err) {
+        console.error('App init error:', err);
+      }
+    });
+  </script>
+<script>document.documentElement.dataset.v63='gemini';document.addEventListener('DOMContentLoaded',()=>{const click=s=>document.querySelector(s)?.click();if(innerWidth<760)click('#btn-vp-mobile,#pbtn-mobile,#pbtn-vp-mobile,#btnWidth390');App.openDetail('nx-pro');});</script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

@@ -1,0 +1,4017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据核对与关系维护</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens (Strictly Matched)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #047857;
+      --ok-border: rgba(16, 185, 129, 0.24);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --purple-bg: rgba(99, 102, 241, 0.10);
+      --purple-text: #4338CA;
+      --purple-border: rgba(99, 102, 241, 0.24);
+
+      --teal-bg: rgba(13, 148, 136, 0.10);
+      --teal-text: #0F766E;
+      --teal-border: rgba(13, 148, 136, 0.24);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Ambient Backdrop & Layout Shell
+       ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
+
+    /* =========================================================================
+       3. Sticky Glass Top Navigation
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 38px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .preview-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.20);
+      color: var(--brand-blue);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .route-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .route-btn {
+      min-height: 32px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .route-btn:hover { color: var(--text-primary); }
+    .route-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-scenario-wrap {
+      width: 152px;
+    }
+
+    .nav-scenario-wrap .glass-select-trigger {
+      min-height: 34px;
+      font-size: 12px;
+      border-radius: var(--radius-full);
+      padding: 0 10px 0 12px;
+    }
+
+    .nav-scenario-wrap .glass-select-menu {
+      left: auto;
+      right: 0;
+    }
+
+    /* =========================================================================
+       4. Main Shell & Page Header
+       ========================================================================= */
+    .main-shell {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-cluster {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .route-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       5. Shared Glass Panels, Buttons, Badges, Inputs & Custom Glass Select
+       ========================================================================= */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary.is-active {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .control-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    /* Custom Apple Glass Select Component */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 11px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select-trigger:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-trigger.has-value {
+      border-color: rgba(0, 102, 255, 0.28);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-value.is-placeholder {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 168px);
+      max-width: 260px;
+      max-height: 240px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top center;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu { display: flex; }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .glass-select-check {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* Tags & Status Pills */
+    .short-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .short-tag.is-blue { background: var(--brand-blue-soft); color: var(--brand-blue); }
+    .short-tag.is-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .short-tag.is-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .short-tag.is-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+    .short-tag.is-purple { background: var(--purple-bg); color: var(--purple-text); border: 1px solid var(--purple-border); }
+    .short-tag.is-teal { background: var(--teal-bg); color: var(--teal-text); border: 1px solid var(--teal-border); }
+
+    .unknown-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .notice-banner.is-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .notice-banner.is-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .notice-banner.is-blue {
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    mark.hl {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. VIEW A: /admin/data-audit (Summary, Distributions, Filter & Table)
+       ========================================================================= */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      padding: 16px 18px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), background 0.16s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .stat-card.is-active {
+      background: #FFFFFF;
+      box-shadow: 0 8px 22px rgba(0, 102, 255, 0.10), 0 0 0 1.5px var(--brand-blue), var(--glass-rim-bright);
+    }
+
+    .stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .stat-value.is-unknown {
+      font-size: 21px;
+      color: var(--warn-text);
+    }
+
+    .stat-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* 3 Distribution Panels */
+    .dist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .dist-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .dist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dist-row {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      transition: all 0.15s var(--spring);
+    }
+
+    .dist-row:hover {
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+    }
+
+    .dist-row.is-active {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue);
+    }
+
+    .dist-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .dist-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dist-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dist-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .dist-bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .dist-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.28s var(--spring);
+    }
+
+    /* Filter Workbench */
+    .filter-workbench {
+      position: relative;
+      z-index: 40;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row-primary {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.5fr) repeat(4, minmax(120px, 1fr)) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrap .control-input {
+      padding-left: 36px;
+      padding-right: 32px;
+    }
+
+    .field-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .field-clear-btn:hover {
+      background: rgba(15, 23, 42, 0.07);
+      color: var(--text-primary);
+    }
+
+    .mobile-filter-bar {
+      display: none;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mobile-filter-trigger {
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .mobile-filter-trigger.has-active {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .filter-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .applied-chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .applied-chips-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .applied-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 2px 6px 2px 10px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .applied-chip-remove {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-blue);
+      font-size: 10.5px;
+    }
+
+    .applied-chip-remove:hover { background: rgba(0, 102, 255, 0.16); }
+
+    /* Audit Table Card */
+    .table-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .table-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-wrap {
+      width: 160px;
+    }
+
+    .sort-wrap .glass-select-trigger {
+      min-height: 34px;
+      font-size: 12.5px;
+    }
+
+    .audit-table-wrap {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.86);
+      overflow-x: auto;
+    }
+
+    .audit-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+    }
+
+    .audit-table th {
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      text-align: left;
+      background: rgba(15, 23, 42, 0.028);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .audit-table tbody tr {
+      border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+      transition: background 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .audit-table tbody tr:last-child { border-bottom: none; }
+    .audit-table tbody tr:hover { background: rgba(0, 102, 255, 0.035); }
+    .audit-table tbody tr.is-located {
+      background: rgba(0, 102, 255, 0.10);
+      box-shadow: inset 3px 0 0 var(--brand-blue);
+    }
+
+    .audit-table td {
+      padding: 11px 12px;
+      font-size: 13px;
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    .obj-title-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .obj-name {
+      font-weight: 650;
+      color: var(--text-primary);
+    }
+
+    .obj-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .rel-badges-inline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* Mobile Card List for Audit */
+    .mobile-audit-list {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-audit-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .mobile-audit-card.is-located {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+
+    .mobile-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      font-size: 12px;
+    }
+
+    .mm-k { color: var(--text-muted); font-size: 11px; }
+    .mm-v { font-weight: 600; color: var(--text-primary); margin-top: 2px; }
+
+    /* Pagination Bar */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .page-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-num-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s var(--spring);
+    }
+
+    .page-num-btn:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .page-num-btn.active {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    .page-num-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       7. VIEW B: /admin/relations/repairs (Independent Direct-Entry Workspace)
+       ========================================================================= */
+    .repairs-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .repairs-layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .queue-panel {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+
+    .queue-item {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      transition: all 0.16s var(--spring);
+    }
+
+    .queue-item:hover {
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+    }
+
+    .queue-item.is-active {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 4px 14px rgba(0, 102, 255, 0.10), inset 3px 0 0 var(--brand-blue);
+    }
+
+    .queue-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .queue-item-title {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .repair-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .repair-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .obj-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .meta-k { font-size: 11.5px; color: var(--text-muted); }
+    .meta-v { font-size: 13.5px; font-weight: 650; color: var(--text-primary); margin-top: 2px; }
+
+    /* 4 Relation Types Grid (原方案 / 案例 / 人工 / 合集) */
+    .rel-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rel-bucket {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rel-bucket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rel-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.045);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .rel-chip.is-removed {
+      text-decoration: line-through;
+      opacity: 0.56;
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .rel-chip-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .rel-chip-btn:hover:not(:disabled) {
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--danger-text);
+    }
+
+    /* Candidate Cards */
+    .cand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cand-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: all 0.16s var(--spring);
+    }
+
+    .cand-item.is-selected {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue);
+    }
+
+    .cand-item.is-conflict {
+      border-color: var(--danger-border);
+      background: rgba(254, 242, 242, 0.72);
+    }
+
+    .cand-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .cand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .cand-name {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+    }
+
+    .cand-reason {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Before / After Diff Panel */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .diff-col {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diff-col.is-after {
+      border-color: var(--brand-blue-border);
+      background: rgba(240, 247, 255, 0.86);
+    }
+
+    .diff-col-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .diff-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.08);
+    }
+
+    .diff-row:last-child { border-bottom: none; }
+
+    .diff-add { color: var(--ok-text); font-weight: 600; }
+    .diff-del { color: var(--danger-text); text-decoration: line-through; }
+
+    .action-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .disabled-real-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* State Panels */
+    .state-panel {
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .state-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .state-icon.is-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .state-icon.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .state-title { font-size: 15.5px; font-weight: 700; color: var(--text-primary); }
+    .state-desc { font-size: 13px; color: var(--text-muted); max-width: 420px; }
+
+    /* =========================================================================
+       8. Bottom Fixed Apple Glass Spotlight Dock
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(740px, calc(100vw - 32px));
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list { max-height: 240px; overflow-y: auto; }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(0, 102, 255, 0.05);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .sheet-footer:hover { background: rgba(0, 102, 255, 0.10); }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.16s var(--spring);
+    }
+
+    .dock-back-btn:hover:not(:disabled) {
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+      background: #FFFFFF;
+    }
+
+    .dock-back-btn:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
+
+    .dock-back-short { display: none; }
+
+    /* =========================================================================
+       9. Modals, Mobile Filter Sheet & Toast
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(15, 23, 42, 0.40);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-dialog {
+      width: min(440px, 100%);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-popover);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s var(--spring);
+    }
+
+    .modal-backdrop.open .modal-dialog { transform: translateY(0) scale(1); }
+
+    .modal-title { font-size: 16.5px; font-weight: 700; color: var(--text-primary); }
+    .modal-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; }
+    .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+    /* Mobile Filter Drawer Sheet */
+    .filter-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .filter-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .filter-sheet-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 84vh;
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.20), inset 0 1px 0 #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(20px);
+      transition: transform 0.24s var(--spring);
+    }
+
+    .filter-sheet-backdrop.open .filter-sheet-panel { transform: translateY(0); }
+
+    .filter-sheet-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .filter-sheet-body {
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-sheet-body .glass-select-menu { width: 100%; max-width: 100%; max-height: 184px; }
+
+    .filter-sheet-foot {
+      padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.98);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       10. Responsive Breakpoints: 1440px / 768px / 390px
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-row-primary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .repairs-layout { grid-template-columns: minmax(0, 1fr); }
+      .queue-list { max-height: 220px; }
+      .obj-meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 8px 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .nav-scenario-wrap { width: 132px; }
+      .route-btn { padding: 0 10px; font-size: 12px; }
+
+      .main-shell { padding: 16px 14px 0; gap: 12px; }
+      .page-title { font-size: 22px; }
+
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stat-card { padding: 13px; gap: 6px; }
+      .stat-value { font-size: 21px; }
+
+      .dist-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+      .filter-workbench { padding: 12px; }
+      .filter-row-primary { display: none; }
+      .mobile-filter-bar { display: flex; }
+
+      .table-card, .repair-card { padding: 14px; }
+      .audit-table-wrap { display: none; }
+      .mobile-audit-list { display: flex; }
+
+      .rel-type-grid,
+      .diff-grid { grid-template-columns: minmax(0, 1fr); }
+
+      .bottom-glass-dock { height: 50px; padding: 5px 6px; gap: 6px; }
+      .dock-nav-pill { padding: 0 10px; height: 36px; }
+      .dock-nav-pill span { display: none; }
+      .dock-kbd { display: none; }
+      .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; }
+      .dock-back-btn { height: 36px; padding: 0 10px; font-size: 12px; gap: 3px; }
+      .dock-back-full { display: none; }
+      .dock-back-short { display: inline; }
+      .bottom-glass-dock:focus-within .dock-nav-pill,
+      .bottom-glass-dock:focus-within .dock-back-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <div class="app-content">
+
+    <!-- Sticky Glass Top Navigation -->
+    <header class="top-nav">
+      <div class="top-nav-inner">
+        <div class="brand-group">
+          <span class="brand-wordmark">LUMEN</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-sub">数据核对与关系维护</span>
+          <span class="preview-tag">本地预览</span>
+        </div>
+
+        <nav class="route-seg" aria-label="工作区视图切换">
+          <button type="button" class="route-btn active" id="nav-btn-audit" onclick="requestSwitchRoute('audit')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>数据核对</span>
+          </button>
+          <button type="button" class="route-btn" id="nav-btn-repairs" onclick="requestSwitchRoute('repairs')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span>关系修复</span>
+          </button>
+        </nav>
+
+        <div class="nav-right">
+          <div id="gs-scenario" class="glass-select nav-scenario-wrap" data-key="scenario" data-placeholder="正常样例"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-shell">
+
+      <!-- ===================================================================
+           VIEW A: /admin/data-audit
+           =================================================================== -->
+      <div id="view-audit" style="display:flex;flex-direction:column;gap:16px;">
+
+        <section class="page-header" aria-label="数据核对页眉">
+          <div class="page-title-cluster">
+            <h1 class="page-title">数据核对</h1>
+            <span class="route-code-pill">/admin/data-audit</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="locateNextAnomaly()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>定位下一异常行</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-audit" onclick="exportAuditPreviewCSV()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="btn-export-label">导出核对清单</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Permission / Read-only Notice -->
+        <div class="notice-banner is-warn hidden" id="audit-role-banner" role="status">
+          <span id="audit-role-text"></span>
+        </div>
+
+        <!-- Audit Normal Stage -->
+        <div id="audit-stage" style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- 1. Attribution Gaps Summary Cards -->
+          <section class="summary-grid" id="audit-summary-grid" aria-label="资料归属缺口概览"></section>
+
+          <!-- 2. Three Distributions: Upload Source, Category, Relation -->
+          <section class="dist-grid" aria-label="来源、分类与关联分布">
+            <div class="glass-panel dist-card">
+              <div class="card-head">
+                <h2 class="card-title">上传来源分布</h2>
+                <span class="short-tag" id="dist-source-hint">点击筛选</span>
+              </div>
+              <div class="dist-list" id="dist-source-mount"></div>
+            </div>
+
+            <div class="glass-panel dist-card">
+              <div class="card-head">
+                <h2 class="card-title">资料分类分布</h2>
+                <span class="short-tag" id="dist-cat-hint">点击筛选</span>
+              </div>
+              <div class="dist-list" id="dist-cat-mount"></div>
+            </div>
+
+            <div class="glass-panel dist-card">
+              <div class="card-head">
+                <h2 class="card-title">关联维度分布</h2>
+                <span class="short-tag" id="dist-rel-hint">原方案 / 案例 / 人工 / 合集</span>
+              </div>
+              <div class="dist-list" id="dist-rel-mount"></div>
+            </div>
+          </section>
+
+          <!-- 3. Combined Filter Workbench -->
+          <section class="glass-panel filter-workbench" aria-label="组合筛选条件">
+            <div class="filter-row-primary">
+              <div class="search-input-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" id="f-kw" class="control-input" placeholder="检索对象编号、资料名称或归属..." autocomplete="off" oninput="onAuditFilterChange('kw', this.value)" />
+                <button type="button" class="field-clear-btn hidden" id="f-kw-clear" onclick="onAuditFilterChange('kw', '')" aria-label="清空关键词">✕</button>
+              </div>
+
+              <div id="gs-f-gap" class="glass-select" data-key="gap" data-placeholder="全部异常状态"></div>
+              <div id="gs-f-source" class="glass-select" data-key="source" data-placeholder="全部上传来源"></div>
+              <div id="gs-f-category" class="glass-select" data-key="category" data-placeholder="全部资料分类"></div>
+              <div id="gs-f-relType" class="glass-select" data-key="relType" data-placeholder="全部关联维度"></div>
+
+              <button type="button" class="btn btn-secondary" id="btn-reset-audit" onclick="resetAuditFilters()">重置</button>
+            </div>
+
+            <!-- Mobile Filter Bar -->
+            <div class="mobile-filter-bar">
+              <div class="search-input-wrap" style="flex:1;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" id="m-kw" class="control-input" style="min-height:42px;" placeholder="检索对象编号或资料名称..." autocomplete="off" oninput="onAuditFilterChange('kw', this.value)" />
+                <button type="button" class="field-clear-btn hidden" id="m-kw-clear" onclick="onAuditFilterChange('kw', '')" aria-label="清空关键词">✕</button>
+              </div>
+              <button type="button" class="mobile-filter-trigger" id="btn-open-filter-sheet" onclick="openFilterSheet()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+                </svg>
+                <span>筛选</span>
+                <span class="filter-count-badge hidden tabular" id="mobile-filter-badge">0</span>
+              </button>
+            </div>
+
+            <!-- Active Chips -->
+            <div class="applied-chips-bar hidden" id="audit-chips-bar" aria-label="已选筛选条件"></div>
+          </section>
+
+          <!-- 4. Audit Records Table & Pagination -->
+          <section class="glass-panel table-card" aria-label="资料归属核对明细表">
+            <div class="table-head-bar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 class="card-title">归属核对明细</h2>
+                <span class="short-tag is-blue tabular" id="audit-count-badge">0 条</span>
+              </div>
+              <div class="table-tools">
+                <div id="gs-f-sort" class="glass-select sort-wrap" data-key="sort" data-placeholder="按异常优先排序"></div>
+              </div>
+            </div>
+
+            <div class="audit-table-wrap" id="audit-table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th style="width:24%;">资料名称 / 对象 ID</th>
+                    <th style="width:12%;">异常状态</th>
+                    <th style="width:11%;">上传来源</th>
+                    <th style="width:11%;">资料分类</th>
+                    <th style="width:20%;">当前关联（原/案/人/合）</th>
+                    <th style="width:10%;">关联计数</th>
+                    <th style="width:12%;text-align:right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="mobile-audit-list" id="mobile-audit-list"></div>
+
+            <!-- Empty Result State (Distinct from Load Failure) -->
+            <div class="state-panel hidden" id="audit-empty-state">
+              <div class="state-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
+              <div class="state-title" id="audit-empty-title">暂无匹配的核对记录</div>
+              <div class="state-desc" id="audit-empty-desc">当前筛选条件下没有资料记录，可重置筛选查看全部样例。</div>
+              <button type="button" class="btn btn-primary btn-sm" id="audit-empty-reset-btn" onclick="resetAuditFilters()">重置筛选</button>
+            </div>
+
+            <div class="pagination-bar" id="audit-pagination-bar"></div>
+          </section>
+        </div>
+
+        <!-- Audit Load Failure State (Strictly Separated from Empty) -->
+        <section class="glass-panel state-panel hidden" id="audit-error-stage" role="alert">
+          <div class="state-icon is-error" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="state-title">核对数据读取失败</div>
+          <div class="state-desc">未能读取本地样例核对视图，未以 0 值补齐统计卡与分布数据。当前筛选与分页条件已保留。</div>
+          <button type="button" class="btn btn-primary" onclick="retryLoadScenario()">重试读取</button>
+        </section>
+
+      </div>
+
+      <!-- ===================================================================
+           VIEW B: /admin/relations/repairs
+           =================================================================== -->
+      <div id="view-repairs" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+
+        <section class="page-header" aria-label="关系修复页眉">
+          <div class="page-title-cluster">
+            <h1 class="page-title">关系维护与修复</h1>
+            <span class="route-code-pill" id="repairs-route-pill">/admin/relations/repairs</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="back-pill" id="btn-back-to-audit" onclick="requestReturnToAudit()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span id="btn-back-audit-text">返回数据核对</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openFromCaseManagerDemo()">
+              <span>模拟案例管理带 ID 打开 (OBJ-1003)</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Repairs Context Banner (Source Entry / Unsaved / Read-only) -->
+        <div class="notice-banner is-blue hidden" id="repairs-entry-banner" role="status">
+          <span id="repairs-entry-text"></span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="requestReturnToAudit()">返回原列表位置</button>
+        </div>
+
+        <div class="notice-banner is-warn hidden" id="repairs-unsaved-banner" role="status">
+          <span>当前存在未保存的本地预演变更，切换对象或返回前将提醒确认。</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="cancelRehearsalDraft()">取消预演</button>
+        </div>
+
+        <!-- Repairs Load Failure State -->
+        <section class="glass-panel state-panel hidden" id="repairs-error-stage" role="alert">
+          <div class="state-icon is-error" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="state-title">关系修复详情读取失败</div>
+          <div class="state-desc">对象归属与候选列表读取异常，未修改本地状态。</div>
+          <button type="button" class="btn btn-primary" onclick="retryLoadScenario()">重试读取</button>
+        </section>
+
+        <!-- Repairs Empty State -->
+        <section class="glass-panel state-panel hidden" id="repairs-empty-stage">
+          <div class="state-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </div>
+          <div class="state-title">当前暂无可维护对象</div>
+          <div class="state-desc">空数据场景下无可选择的关系修复对象。</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('normal')">恢复正常样例</button>
+        </section>
+
+        <!-- Repairs Active Workspace -->
+        <div class="repairs-layout" id="repairs-workspace-layout">
+
+          <!-- Left: Object Queue -->
+          <aside class="glass-panel queue-panel" aria-label="待维护对象队列">
+            <div class="card-head">
+              <h2 class="card-title">对象列表</h2>
+              <span class="short-tag tabular" id="queue-count-tag">0 项</span>
+            </div>
+            <div class="queue-list" id="repairs-queue-list"></div>
+          </aside>
+
+          <!-- Right: Current Attribution, Candidates & Diff -->
+          <section class="repair-workspace" id="repairs-detail-mount" aria-live="polite"></section>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Bottom Viewport-Fixed Apple Glass Spotlight Dock -->
+  <div class="fixed-dock-shell" id="fixed-dock-shell">
+    <div class="spotlight-sheet" id="spotlight-sheet" role="listbox" aria-label="Spotlight 对象检索联想"></div>
+
+    <div class="bottom-glass-dock" role="region" aria-label="底部悬浮搜索与返回栏">
+      <button type="button" class="dock-nav-pill" onclick="requestSwitchRoute('audit')" title="数据核对">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span id="dock-nav-label">数据核对</span>
+      </button>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="dock-search-input"
+          class="dock-search-input"
+          placeholder="搜索对象 ID、资料名称或异常状态..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockFocus()"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+          aria-label="底部悬浮搜索"
+        />
+        <button type="button" class="dock-clear-btn hidden" id="dock-clear-btn" onclick="clearDockSearch()" aria-label="清空搜索">✕</button>
+        <kbd class="dock-kbd">⌘K</kbd>
+        <button type="button" class="dock-go-btn" onclick="applyDockSearch()" aria-label="执行筛选">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="handleDockBack()" disabled aria-label="返回上一级">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span class="dock-back-full">返回上一级</span>
+        <span class="dock-back-short">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Filter Sheet -->
+  <div class="filter-sheet-backdrop" id="filter-sheet-backdrop" onclick="if(event.target===this) closeFilterSheet()" role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title">
+    <div class="filter-sheet-panel">
+      <div class="filter-sheet-head">
+        <h2 id="filter-sheet-title" style="font-size:15px;font-weight:700;">组合筛选条件</h2>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeFilterSheet()" aria-label="关闭筛选面板">✕</button>
+      </div>
+      <div class="filter-sheet-body">
+        <div class="field-group">
+          <span class="field-label">异常状态</span>
+          <div id="gs-m-gap" class="glass-select" data-key="gap" data-placeholder="全部异常状态"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">上传来源</span>
+          <div id="gs-m-source" class="glass-select" data-key="source" data-placeholder="全部上传来源"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">资料分类</span>
+          <div id="gs-m-category" class="glass-select" data-key="category" data-placeholder="全部资料分类"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">关联维度</span>
+          <div id="gs-m-relType" class="glass-select" data-key="relType" data-placeholder="全部关联维度"></div>
+        </div>
+      </div>
+      <div class="filter-sheet-foot">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="resetAuditFilters(); closeFilterSheet();">重置筛选</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeFilterSheet()">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Confirmation Modal -->
+  <div class="modal-backdrop" id="unsaved-modal" onclick="if(event.target===this) closeUnsavedModal()" role="dialog" aria-modal="true" aria-labelledby="unsaved-modal-title">
+    <div class="modal-dialog">
+      <h2 class="modal-title" id="unsaved-modal-title">存在未保存的本地预演变更</h2>
+      <p class="modal-desc" id="unsaved-modal-desc">当前对象的关系预演尚未取消。离开或切换对象将丢弃本次本地预演草稿，是否继续？</p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-unsaved-stay" onclick="closeUnsavedModal()">继续编辑</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="confirmDiscardAndProceed()">放弃预演并离开</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Container -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. Fictional Local Preview Dataset (Unknown Values Stay Null, Never 0)
+       ========================================================================= */
+    const REL_META = {
+      origin:     { key: 'origin',     label: '原方案', cls: 'is-blue',   color: '#0066FF' },
+      case:       { key: 'case',       label: '案例',   cls: 'is-teal',   color: '#0D9488' },
+      manual:     { key: 'manual',     label: '人工',   cls: 'is-purple', color: '#6366F1' },
+      collection: { key: 'collection', label: '合集',   cls: 'is-ok',     color: '#059669' }
+    };
+
+    const SCENARIO_OPTIONS = [
+      { value: 'normal',       label: '正常样例' },
+      { value: 'empty',        label: '空数据' },
+      { value: 'error',        label: '读取失败' },
+      { value: 'readonly',     label: '只读模式' },
+      { value: 'unauthorized', label: '未授权导出' }
+    ];
+
+    const SORT_OPTIONS = [
+      { value: 'severity', label: '按异常优先' },
+      { value: 'updated',  label: '按更新时间' },
+      { value: 'relAsc',   label: '按关联数升序' },
+      { value: 'idAsc',    label: '按对象 ID' }
+    ];
+
+    const GAP_STATUSES = ['归属缺失', '候选冲突', '缺候选', '来源未知', '正常'];
+    const UPLOAD_SOURCES = ['后台直传', '批量导入', '同步任务', '外部投稿', '未知'];
+    const CATEGORIES = ['方案手册', '项目案例', '产品规格', '技术文档', '未知'];
+    const REL_FILTER_OPTIONS = ['原方案', '案例', '人工', '合集', '孤立无关联'];
+
+    const RECORDS = [
+      {
+        id: 'OBJ-1001',
+        title: '商业中庭弧形幕墙规划手册',
+        gapStatus: '归属缺失',
+        severity: 4,
+        source: '批量导入',
+        category: '方案手册',
+        uploader: '林青（样例）',
+        updatedAt: '2026-12-14',
+        relationCount: 1,
+        readonlyReason: '',
+        relations: {
+          origin: [],
+          case: [],
+          manual: [{ id: 'R-M1', code: 'MAN-08', label: '华东商业空间手工标签' }],
+          collection: []
+        },
+        candidates: [
+          { id: 'C-101', type: 'origin', code: 'PLN-204', label: '商业中庭标准显示原方案', score: '96%', basis: '文档目录结构与型号关键字高度一致' },
+          { id: 'C-102', type: 'case', code: 'CAS-812', label: '星澜汇中庭双曲沉浸式主屏', score: '91%', basis: '同批次导入，尺寸与弧度参数匹配' },
+          { id: 'C-103', type: 'collection', code: 'COL-31', label: '2026 商业零售精选合集', score: '84%', basis: '同分类高频共现合集' }
+        ]
+      },
+      {
+        id: 'OBJ-1002',
+        title: '轨交枢纽出发大厅联播规格书',
+        gapStatus: '候选冲突',
+        severity: 5,
+        source: '同步任务',
+        category: '产品规格',
+        uploader: '系统同步（样例）',
+        updatedAt: '2026-12-13',
+        relationCount: 2,
+        readonlyReason: '',
+        relations: {
+          origin: [{ id: 'R-O2', code: 'PLN-109', label: '旧版轨交站厅显示原方案' }],
+          case: [{ id: 'R-C2', code: 'CAS-405', label: '明川中央轨交换乘长廊矩阵' }],
+          manual: [],
+          collection: []
+        },
+        candidates: [
+          {
+            id: 'C-201', type: 'origin', code: 'PLN-315', label: '新一代航空港与轨交双备份原方案',
+            score: '93%', basis: '最新参数表指向 PLN-315',
+            conflict: '与当前已绑定的原方案 PLN-109 互斥，采纳前需移除旧原方案'
+          },
+          {
+            id: 'C-202', type: 'collection', code: 'COL-18', label: '交通枢纽高可靠合集',
+            score: '88%', basis: '同系列产品均归属此合集'
+          }
+        ]
+      },
+      {
+        id: 'OBJ-1003',
+        title: '虚拟制片弧形影棚光学参数白皮书',
+        gapStatus: '归属缺失',
+        severity: 4,
+        source: '后台直传',
+        category: '项目案例',
+        uploader: '周衡（样例）',
+        updatedAt: '2026-12-12',
+        relationCount: 1,
+        readonlyReason: '',
+        relations: {
+          origin: [],
+          case: [{ id: 'R-C3', code: 'CAS-901', label: '青岚虚拟制片基地弧形影棚' }],
+          manual: [],
+          collection: []
+        },
+        candidates: [
+          { id: 'C-301', type: 'origin', code: 'PLN-502', label: 'VP/XR 影棚低反光原方案', score: '97%', basis: '刷新率与光学面罩字段一致' },
+          { id: 'C-302', type: 'manual', code: 'MAN-44', label: '广电演播室重点推荐', score: '82%', basis: '同类案例人工标注规则' },
+          { id: 'C-303', type: 'collection', code: 'COL-09', label: '演艺影视年度合集', score: '90%', basis: '关联案例已纳入该合集' }
+        ]
+      },
+      {
+        id: 'OBJ-1004',
+        title: '展陈互动折面屏播控配置清单',
+        gapStatus: '来源未知',
+        severity: 3,
+        source: null,
+        category: '技术文档',
+        uploader: null,
+        updatedAt: null,
+        relationCount: null,
+        readonlyReason: '',
+        relations: {
+          origin: [],
+          case: [{ id: 'R-C4', code: 'CAS-620', label: '北岸光影艺术馆交互空间' }],
+          manual: [],
+          collection: []
+        },
+        candidates: [
+          { id: 'C-401', type: 'origin', code: 'PLN-288', label: '数字展陈多屏联动原方案', score: '86%', basis: '播控协议版本号吻合' },
+          { id: 'C-402', type: 'collection', code: 'COL-22', label: '数字展陈专题合集', score: '80%', basis: '由关联案例推导' }
+        ]
+      },
+      {
+        id: 'OBJ-1005',
+        title: '历史归档结构图纸压缩包（待补）',
+        gapStatus: '缺候选',
+        severity: 4,
+        source: '外部投稿',
+        category: null,
+        uploader: '外部协作者（样例）',
+        updatedAt: '2026-11-30',
+        relationCount: null,
+        readonlyReason: '',
+        relations: {
+          origin: [],
+          case: [],
+          manual: [],
+          collection: []
+        },
+        candidates: []
+      },
+      {
+        id: 'OBJ-1006',
+        title: '旗舰零售门店前维护箱体安装指南',
+        gapStatus: '正常',
+        severity: 1,
+        source: '后台直传',
+        category: '技术文档',
+        uploader: '陈默（样例）',
+        updatedAt: '2026-12-11',
+        relationCount: 3,
+        readonlyReason: '',
+        relations: {
+          origin: [{ id: 'R-O6', code: 'PLN-118', label: '商业零售微间距原方案' }],
+          case: [{ id: 'R-C6', code: 'CAS-102', label: '云湾数字展厅' }],
+          manual: [],
+          collection: [{ id: 'COL-31', code: 'COL-31', label: '2026 商业零售精选合集' }]
+        },
+        candidates: [
+          { id: 'C-601', type: 'manual', code: 'MAN-19', label: '华南展厅实施参考', score: '79%', basis: '可选人工补充归档' }
+        ]
+      },
+      {
+        id: 'OBJ-1007',
+        title: '年度合规审计与标准归档合集说明',
+        gapStatus: '正常',
+        severity: 1,
+        source: '后台直传',
+        category: '方案手册',
+        uploader: '合规组（样例）',
+        updatedAt: '2026-12-08',
+        relationCount: 2,
+        readonlyReason: '该对象已进入年度归档锁定状态，仅支持只读核查，不可修改归属。',
+        relations: {
+          origin: [{ id: 'R-O7', code: 'PLN-001', label: '全站资料归档基础规范' }],
+          case: [],
+          manual: [],
+          collection: [{ id: 'R-COL7', code: 'COL-01', label: '年度合规封存合集' }]
+        },
+        candidates: [
+          { id: 'C-701', type: 'manual', code: 'MAN-99', label: '补录标签示例', score: '72%', basis: '归档锁定状态下不可采纳' }
+        ]
+      },
+      {
+        id: 'OBJ-1008',
+        title: '户外转角裸眼立面节能调光白皮书',
+        gapStatus: '候选冲突',
+        severity: 5,
+        source: '批量导入',
+        category: '方案手册',
+        uploader: '林青（样例）',
+        updatedAt: '2026-12-07',
+        relationCount: 2,
+        readonlyReason: '',
+        relations: {
+          origin: [{ id: 'R-O8', code: 'PLN-210', label: '户外高亮立面原方案' }],
+          case: [],
+          manual: [{ id: 'R-M8', code: 'MAN-51', label: '滨海街区地标专题' }],
+          collection: []
+        },
+        candidates: [
+          {
+            id: 'C-801', type: 'case', code: 'CAS-318', label: '海湾旗舰空间转角立面屏',
+            score: '94%', basis: '项目标题与功耗参数一致'
+          },
+          {
+            id: 'C-802', type: 'origin', code: 'PLN-219', label: '室内半户外折角通用原方案',
+            score: '81%', basis: '折角模组规格重合',
+            conflict: '与当前原方案 PLN-210 防护等级定义冲突，请人工核对后再决定'
+          }
+        ]
+      },
+      {
+        id: 'OBJ-1009',
+        title: '产业园协同演示厅多路信号调度表',
+        gapStatus: '归属缺失',
+        severity: 4,
+        source: '同步任务',
+        category: '技术文档',
+        uploader: '系统同步（样例）',
+        updatedAt: '2026-12-05',
+        relationCount: 1,
+        readonlyReason: '',
+        relations: {
+          origin: [],
+          case: [{ id: 'R-C9', code: 'CAS-704', label: '云海智造产业园演示厅' }],
+          manual: [],
+          collection: []
+        },
+        candidates: [
+          { id: 'C-901', type: 'origin', code: 'PLN-406', label: '企业展厅高可靠调度原方案', score: '92%', basis: '双备份接收卡型号一致' },
+          { id: 'C-902', type: 'collection', code: 'COL-22', label: '数字展陈专题合集', score: '85%', basis: '同应用场景合集' }
+        ]
+      },
+      {
+        id: 'OBJ-1010',
+        title: '未命名扫描件批次_2026Q4',
+        gapStatus: '缺候选',
+        severity: 4,
+        source: null,
+        category: null,
+        uploader: null,
+        updatedAt: null,
+        relationCount: null,
+        readonlyReason: '',
+        relations: {
+          origin: [],
+          case: [],
+          manual: [],
+          collection: []
+        },
+        candidates: []
+      },
+      {
+        id: 'OBJ-1011',
+        title: '剧场透明舞美快速吊装结构说明',
+        gapStatus: '正常',
+        severity: 1,
+        source: '后台直传',
+        category: '产品规格',
+        uploader: '周衡（样例）',
+        updatedAt: '2026-12-03',
+        relationCount: 3,
+        readonlyReason: '',
+        relations: {
+          origin: [{ id: 'R-O11', code: 'PLN-511', label: '演艺舞台轻量化箱体原方案' }],
+          case: [{ id: 'R-C11', code: 'CAS-912', label: '山海大剧院透明舞美阵列' }],
+          manual: [],
+          collection: [{ id: 'R-COL11', code: 'COL-09', label: '演艺影视年度合集' }]
+        },
+        candidates: []
+      },
+      {
+        id: 'OBJ-1012',
+        title: '航空港出发大厅导视色彩校准手册',
+        gapStatus: '来源未知',
+        severity: 3,
+        source: null,
+        category: '产品规格',
+        uploader: null,
+        updatedAt: '2026-12-01',
+        relationCount: 2,
+        readonlyReason: '',
+        relations: {
+          origin: [{ id: 'R-O12', code: 'PLN-315', label: '新一代航空港与轨交双备份原方案' }],
+          case: [{ id: 'R-C12', code: 'CAS-401', label: '东海国际航空港三号航站楼' }],
+          manual: [],
+          collection: []
+        },
+        candidates: [
+          { id: 'C-1201', type: 'collection', code: 'COL-18', label: '交通枢纽高可靠合集', score: '95%', basis: '同项目已归属该合集' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. Application State & Return Context Restoration
+       ========================================================================= */
+    const PAGE_SIZE = 6;
+
+    const state = {
+      route: location.hash==='#/admin/relations/repairs' ? 'repairs' : 'audit', // 'audit' | 'repairs'
+      scenario: 'normal', // 'normal' | 'empty' | 'error' | 'readonly' | 'unauthorized'
+      audit: {
+        kw: '',
+        gap: '',
+        source: '',
+        category: '',
+        relType: '',
+        sort: 'severity',
+        page: 1,
+        locatedId: null
+      },
+      repairs: {
+        objectId: 'OBJ-1001',
+        entryFrom: '', // 'audit' | 'case-manager' | 'tab' | ''
+        draft: null,   // { addedIds: Set, removedIds: Set, rehearsed: boolean }
+        returnContext: null // { filters, sort, page, scrollY, triggerRowId }
+      },
+      openSelectId: null,
+      pendingAction: null,
+      lastFocusBeforeModal: null,
+      sheetOpen: false,
+      sheetItems: [],
+      sheetIdx: -1
+    };
+
+    /* =========================================================================
+       3. Utilities
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = (query || '').trim();
+      if (!q) return safe;
+      const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      return safe.replace(re, '<mark class="hl">$1</mark>');
+    }
+
+    function getActiveRecords() {
+      if (state.scenario === 'empty') return [];
+      return RECORDS;
+    }
+
+    function isGlobalReadOnly() {
+      return state.scenario === 'readonly';
+    }
+
+    function isUnauthorized() {
+      return state.scenario === 'unauthorized';
+    }
+
+    function getObjectById(id) {
+      return getActiveRecords().find(r => r.id === id) || null;
+    }
+
+    function isObjectReadOnly(rec) {
+      return isGlobalReadOnly() || Boolean(rec && rec.readonlyReason);
+    }
+
+    function hasUnsavedRehearsal() {
+      if (state.route !== 'repairs' || !state.repairs.draft) return false;
+      return state.repairs.draft.addedIds.size > 0 || state.repairs.draft.removedIds.size > 0;
+    }
+
+    // In this workspace switching board pages replaces the frame, not its URL.
+    document.addEventListener('aoto-native-before-discard', e => {
+      if (e.defaultPrevented || !e.cancelable || e.target !== document ||
+          parent === window || !hasUnsavedRehearsal()) return;
+      if (state.pendingAction || document.querySelector('#unsaved-modal.open')) {
+        e.preventDefault();
+        return;
+      }
+      let leave = false;
+      try {
+        const frame = window.frameElement;
+        const id = frame?.closest('.frame')?.dataset.id;
+        const route = id === 'entry-07' ? '/admin/data-audit' :
+          id === 'entry-22' ? '/admin/relations/repairs' : '';
+        const expected = location.origin + '/gemini/workspace-5fb20754.html#' + route;
+        if (route && frame.isConnected && frame.contentDocument === document &&
+            !frame.hasAttribute('srcdoc') && frame.src === expected &&
+            location.href === expected && parent.location.pathname === '/visual-editor/') {
+          leave = window.confirm('本页有尚未放弃的关系预演。切换页面后本次预演将被清除，是否放弃并切换？');
+        }
+      } catch {}
+      if (!leave) e.preventDefault();
+    });
+
+    window.addEventListener('beforeunload', e => {
+      if (!hasUnsavedRehearsal()) return;
+      e.preventDefault();
+      e.returnValue = true;
+    });
+
+    function createFreshDraft() {
+      return { addedIds: new Set(), removedIds: new Set(), rehearsed: false };
+    }
+
+    function getGapTagClass(status) {
+      if (status === '候选冲突') return 'is-danger';
+      if (status === '归属缺失' || status === '缺候选' || status === '来源未知') return 'is-warn';
+      return 'is-ok';
+    }
+
+    function recordHasRelType(rec, relLabel) {
+      if (relLabel === '孤立无关联') {
+        const total = rec.relations.origin.length + rec.relations.case.length + rec.relations.manual.length + rec.relations.collection.length;
+        return total === 0;
+      }
+      if (relLabel === '原方案') return rec.relations.origin.length > 0;
+      if (relLabel === '案例') return rec.relations.case.length > 0;
+      if (relLabel === '人工') return rec.relations.manual.length > 0;
+      if (relLabel === '合集') return rec.relations.collection.length > 0;
+      return true;
+    }
+
+    /* =========================================================================
+       4. Custom Apple Glass Select Component
+       ========================================================================= */
+    function renderGlassSelect(containerId, options, selectedVal, onPickFnName, disabled = false) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const key = box.dataset.key;
+      const placeholder = box.dataset.placeholder || '全部';
+      const normalized = options.map(o => typeof o === 'string' ? { value: o, label: o } : o);
+      const matched = normalized.find(o => o.value === selectedVal);
+      const isOpen = state.openSelectId === containerId && !disabled;
+
+      const items = (key === 'scenario' || key === 'sort')
+        ? normalized
+        : [{ value: '', label: placeholder }, ...normalized];
+
+      box.classList.toggle('open', isOpen);
+      box.innerHTML = `
+        <button
+          type="button"
+          class="glass-select-trigger ${matched && key !== 'scenario' && key !== 'sort' ? 'has-value' : ''}"
+          aria-haspopup="listbox"
+          aria-expanded="${isOpen}"
+          ${disabled ? 'disabled' : ''}
+          onclick="toggleGlassSelect('${containerId}', event)"
+          onkeydown="onGlassSelectKeydown('${containerId}', event)"
+        >
+          <span class="glass-select-value ${matched ? '' : 'is-placeholder'}">${escapeHtml(matched ? matched.label : placeholder)}</span>
+          <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="glass-select-menu" role="listbox" aria-label="${escapeHtml(placeholder)}">
+          ${items.map(opt => {
+            const sel = opt.value === (matched ? matched.value : '');
+            return `
+              <button
+                type="button"
+                role="option"
+                aria-selected="${sel}"
+                class="glass-select-option ${sel ? 'is-selected' : ''}"
+                onclick="${onPickFnName}('${containerId}', '${escapeHtml(key)}', '${escapeHtml(opt.value)}', event)"
+              >
+                <span>${escapeHtml(opt.label)}</span>
+                ${sel ? `<svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleGlassSelect(containerId, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = state.openSelectId === containerId ? null : containerId;
+      syncAllSelects();
+    }
+
+    function closeAllGlassSelects() {
+      if (!state.openSelectId) return;
+      state.openSelectId = null;
+      document.querySelectorAll('.glass-select.open').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.glass-select-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function onGlassSelectKeydown(containerId, e) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (e.key === 'Escape' && state.openSelectId === containerId) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeAllGlassSelects();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.openSelectId !== containerId) {
+          state.openSelectId = containerId;
+          syncAllSelects();
+          return;
+        }
+        const opts = Array.from(box.querySelectorAll('.glass-select-option'));
+        if (!opts.length) return;
+        const cur = opts.findIndex(o => o.classList.contains('is-highlighted') || o.classList.contains('is-selected'));
+        const next = e.key === 'ArrowDown' ? (cur + 1) % opts.length : (cur - 1 + opts.length) % opts.length;
+        opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === next));
+        opts[next].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && state.openSelectId === containerId) {
+        const hi = box.querySelector('.glass-select-option.is-highlighted');
+        if (hi) { e.preventDefault(); hi.click(); }
+      }
+    }
+
+    function pickScenarioOption(containerId, key, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      setScenario(val);
+    }
+
+    function pickAuditSelectOption(containerId, key, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      onAuditFilterChange(key, val);
+    }
+
+    function syncAllSelects() {
+      renderGlassSelect('gs-scenario', SCENARIO_OPTIONS, state.scenario, 'pickScenarioOption');
+      renderGlassSelect('gs-f-gap', GAP_STATUSES, state.audit.gap, 'pickAuditSelectOption');
+      renderGlassSelect('gs-f-source', UPLOAD_SOURCES, state.audit.source, 'pickAuditSelectOption');
+      renderGlassSelect('gs-f-category', CATEGORIES, state.audit.category, 'pickAuditSelectOption');
+      renderGlassSelect('gs-f-relType', REL_FILTER_OPTIONS, state.audit.relType, 'pickAuditSelectOption');
+      renderGlassSelect('gs-f-sort', SORT_OPTIONS, state.audit.sort, 'pickAuditSelectOption');
+
+      renderGlassSelect('gs-m-gap', GAP_STATUSES, state.audit.gap, 'pickAuditSelectOption');
+      renderGlassSelect('gs-m-source', UPLOAD_SOURCES, state.audit.source, 'pickAuditSelectOption');
+      renderGlassSelect('gs-m-category', CATEGORIES, state.audit.category, 'pickAuditSelectOption');
+      renderGlassSelect('gs-m-relType', REL_FILTER_OPTIONS, state.audit.relType, 'pickAuditSelectOption');
+    }
+
+    /* =========================================================================
+       5. VIEW A: /admin/data-audit Logic & Rendering
+       ========================================================================= */
+    function getFilteredAuditRecords() {
+      const f = state.audit;
+      const kw = f.kw.trim().toLowerCase();
+      const base = getActiveRecords();
+
+      const filtered = base.filter(r => {
+        if (kw) {
+          const relNames = [
+            ...r.relations.origin, ...r.relations.case, ...r.relations.manual, ...r.relations.collection
+          ].map(x => `${x.code} ${x.label}`).join(' ');
+          const hay = `${r.id} ${r.title} ${r.gapStatus} ${r.source || '未知'} ${r.category || '未知'} ${relNames}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        if (f.gap && r.gapStatus !== f.gap) return false;
+        if (f.source) {
+          const src = r.source === null ? '未知' : r.source;
+          if (src !== f.source) return false;
+        }
+        if (f.category) {
+          const cat = r.category === null ? '未知' : r.category;
+          if (cat !== f.category) return false;
+        }
+        if (f.relType && !recordHasRelType(r, f.relType)) return false;
+        return true;
+      });
+
+      return filtered.sort((a, b) => {
+        if (f.sort === 'severity') return b.severity - a.severity || a.id.localeCompare(b.id);
+        if (f.sort === 'updated') return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        if (f.sort === 'relAsc') {
+          const av = a.relationCount === null ? -1 : a.relationCount;
+          const bv = b.relationCount === null ? -1 : b.relationCount;
+          return av - bv;
+        }
+        return a.id.localeCompare(b.id);
+      });
+    }
+
+    function renderAuditView() {
+      const stage = document.getElementById('audit-stage');
+      const errStage = document.getElementById('audit-error-stage');
+      const roleBanner = document.getElementById('audit-role-banner');
+      const roleText = document.getElementById('audit-role-text');
+      const exportBtn = document.getElementById('btn-export-audit');
+      const exportLbl = document.getElementById('btn-export-label');
+
+      // Export permission control
+      if (isUnauthorized()) {
+        exportBtn.disabled = true;
+        exportBtn.title = '当前账号无导出权限，已禁用导出';
+        exportLbl.textContent = '无权导出';
+        roleBanner.classList.remove('hidden');
+        roleText.textContent = '当前处于「未授权导出」预览状态：可浏览核对明细，但导出功能已禁用。';
+      } else if (isGlobalReadOnly()) {
+        exportBtn.disabled = false;
+        exportBtn.title = '仅导出本地样例预览 CSV';
+        exportLbl.textContent = '导出核对清单';
+        roleBanner.classList.remove('hidden');
+        roleText.textContent = '当前处于「只读模式」预览状态：可核对分布与明细，进入关系修复后仅允许只读查看。';
+      } else {
+        exportBtn.disabled = state.scenario === 'error' || state.scenario === 'empty';
+        exportBtn.title = '导出本地预览 CSV';
+        exportLbl.textContent = '导出核对清单';
+        roleBanner.classList.add('hidden');
+      }
+
+      if (state.scenario === 'error') {
+        stage.classList.add('hidden');
+        errStage.classList.remove('hidden');
+        return;
+      }
+
+      errStage.classList.add('hidden');
+      stage.classList.remove('hidden');
+
+      const all = getActiveRecords();
+      const filtered = getFilteredAuditRecords();
+
+      // Sync keyword inputs
+      const fKw = document.getElementById('f-kw');
+      const mKw = document.getElementById('m-kw');
+      if (fKw && fKw.value !== state.audit.kw) fKw.value = state.audit.kw;
+      if (mKw && mKw.value !== state.audit.kw) mKw.value = state.audit.kw;
+      document.getElementById('f-kw-clear')?.classList.toggle('hidden', !state.audit.kw.trim());
+      document.getElementById('m-kw-clear')?.classList.toggle('hidden', !state.audit.kw.trim());
+
+      // 1. Summary Cards (Unknown never rendered as 0 when dataset empty/unknown)
+      const gapMissing = all.filter(r => r.gapStatus === '归属缺失').length;
+      const gapConflict = all.filter(r => r.gapStatus === '候选冲突').length;
+      const gapNoCand = all.filter(r => r.gapStatus === '缺候选').length;
+      const unknownMeta = all.filter(r => r.source === null || r.category === null || r.relationCount === null).length;
+
+      const summaryCards = [
+        { key: '归属缺失', label: '归属缺失缺口', val: all.length ? gapMissing : null, tag: '待补归属', cls: 'is-warn', foot: '缺少原方案或核心关联' },
+        { key: '候选冲突', label: '候选规则冲突', val: all.length ? gapConflict : null, tag: '高优先', cls: 'is-danger', foot: '需人工裁决后预演' },
+        { key: '缺候选', label: '无匹配候选对象', val: all.length ? gapNoCand : null, tag: '缺候选', cls: 'is-warn', foot: '暂无法自动推荐归属' },
+        { key: '来源未知', label: '字段未知 / 待核实', val: all.length ? unknownMeta : null, tag: '不填 0', cls: 'is-blue', foot: '来源、分类或计数未知' }
+      ];
+
+      document.getElementById('audit-summary-grid').innerHTML = summaryCards.map(c => {
+        const isActive = state.audit.gap === c.key;
+        const valText = c.val === null ? '未知' : `${c.val} 条`;
+        return `
+          <button type="button" class="stat-card ${isActive ? 'is-active' : ''}" onclick="toggleGapCardFilter('${c.key}')" aria-pressed="${isActive}">
+            <div class="stat-head">
+              <span>${escapeHtml(c.label)}</span>
+              <span class="short-tag ${c.cls}">${escapeHtml(c.tag)}</span>
+            </div>
+            <div class="stat-value tabular ${c.val === null ? 'is-unknown' : ''}">${valText}</div>
+            <div class="stat-foot">
+              <span>${escapeHtml(c.foot)}</span>
+              <span style="color:var(--brand-blue);font-weight:600;">${isActive ? '已筛选' : '筛选 ›'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // 2. Three Distributions
+      renderDistributionList(
+        'dist-source-mount',
+        UPLOAD_SOURCES.map((s, i) => ({
+          label: s,
+          count: all.filter(r => (r.source === null ? '未知' : r.source) === s).length,
+          color: s === '未知' ? '#D97706' : ['#0066FF', '#0EA5E9', '#6366F1', '#14B8A6'][i % 4]
+        })),
+        all.length,
+        state.audit.source,
+        'source'
+      );
+
+      renderDistributionList(
+        'dist-cat-mount',
+        CATEGORIES.map((c, i) => ({
+          label: c,
+          count: all.filter(r => (r.category === null ? '未知' : r.category) === c).length,
+          color: c === '未知' ? '#D97706' : ['#0066FF', '#0D9488', '#6366F1', '#0284C7'][i % 4]
+        })),
+        all.length,
+        state.audit.category,
+        'category'
+      );
+
+      renderDistributionList(
+        'dist-rel-mount',
+        REL_FILTER_OPTIONS.map(opt => ({
+          label: opt,
+          count: all.filter(r => recordHasRelType(r, opt)).length,
+          color: opt === '孤立无关联' ? '#DC2626' : (
+            opt === '原方案' ? '#0066FF' : opt === '案例' ? '#0D9488' : opt === '人工' ? '#6366F1' : '#059669'
+          )
+        })),
+        all.length,
+        state.audit.relType,
+        'relType'
+      );
+
+      // 3. Active Chips & Mobile Filter Badge
+      renderAuditChips();
+
+      // 4. Table + Pagination
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (state.audit.page > totalPages) state.audit.page = totalPages;
+      const startIdx = (state.audit.page - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      document.getElementById('audit-count-badge').textContent = all.length ? `${total} / ${all.length} 条` : '0 条';
+
+      const tableWrap = document.getElementById('audit-table-wrap');
+      const mobList = document.getElementById('mobile-audit-list');
+      const emptyBox = document.getElementById('audit-empty-state');
+      const pagBar = document.getElementById('audit-pagination-bar');
+
+      if (!pageItems.length) {
+        tableWrap.classList.add('hidden');
+        mobList.classList.add('hidden');
+        pagBar.classList.add('hidden');
+        emptyBox.classList.remove('hidden');
+        const isScenarioEmpty = state.scenario === 'empty';
+        document.getElementById('audit-empty-title').textContent = isScenarioEmpty ? '当前工作区暂无核对资料' : '没有符合条件的核对记录';
+        document.getElementById('audit-empty-desc').textContent = isScenarioEmpty
+          ? '空数据状态下各统计项标记为未知，未填充 0 值。'
+          : '请调整组合筛选条件或点击重置恢复全部记录。';
+        document.getElementById('audit-empty-reset-btn').textContent = isScenarioEmpty ? '恢复正常样例' : '重置筛选';
+        document.getElementById('audit-empty-reset-btn').onclick = isScenarioEmpty ? () => setScenario('normal') : resetAuditFilters;
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      tableWrap.classList.remove('hidden');
+      mobList.classList.remove('hidden');
+      pagBar.classList.remove('hidden');
+
+      const kw = state.audit.kw;
+
+      document.getElementById('audit-table-body').innerHTML = pageItems.map(r => {
+        const isLoc = state.audit.locatedId === r.id;
+        const relPills = buildRelMiniPills(r);
+        return `
+          <tr id="row-${r.id}" class="${isLoc ? 'is-located' : ''}">
+            <td>
+              <div class="obj-title-cell">
+                <span class="obj-name">${highlightText(r.title, kw)}</span>
+                <span class="obj-id">${highlightText(r.id, kw)} · ${r.updatedAt ? r.updatedAt : '更新时间未知'}</span>
+              </div>
+            </td>
+            <td><span class="short-tag ${getGapTagClass(r.gapStatus)}">${escapeHtml(r.gapStatus)}</span></td>
+            <td>${r.source ? escapeHtml(r.source) : '<span class="unknown-val">未知</span>'}</td>
+            <td>${r.category ? escapeHtml(r.category) : '<span class="unknown-val">未知</span>'}</td>
+            <td><div class="rel-badges-inline">${relPills}</div></td>
+            <td class="tabular">${r.relationCount === null ? '<span class="unknown-val">未知</span>' : `${r.relationCount} 项`}</td>
+            <td style="text-align:right;">
+              <div class="row-actions">
+                <button type="button" id="repair-btn-${r.id}" class="btn btn-secondary btn-sm" onclick="openRepairFromAudit('${r.id}')">
+                  ${isObjectReadOnly(r) ? '只读查看' : '关系修复'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobList.innerHTML = pageItems.map(r => {
+        const isLoc = state.audit.locatedId === r.id;
+        return `
+          <article id="m-row-${r.id}" class="mobile-audit-card ${isLoc ? 'is-located' : ''}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+              <div class="obj-title-cell">
+                <span class="obj-name">${highlightText(r.title, kw)}</span>
+                <span class="obj-id">${highlightText(r.id, kw)}</span>
+              </div>
+              <span class="short-tag ${getGapTagClass(r.gapStatus)}">${escapeHtml(r.gapStatus)}</span>
+            </div>
+            <div class="rel-badges-inline">${buildRelMiniPills(r)}</div>
+            <div class="mobile-meta-grid">
+              <div><div class="mm-k">上传来源</div><div class="mm-v">${r.source || '未知'}</div></div>
+              <div><div class="mm-k">资料分类</div><div class="mm-v">${r.category || '未知'}</div></div>
+              <div><div class="mm-k">关联计数</div><div class="mm-v tabular">${r.relationCount === null ? '未知' : r.relationCount + ' 项'}</div></div>
+              <div><div class="mm-k">更新时间</div><div class="mm-v tabular">${r.updatedAt || '未知'}</div></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" id="m-repair-btn-${r.id}" class="btn btn-secondary btn-sm" onclick="openRepairFromAudit('${r.id}')">
+                ${isObjectReadOnly(r) ? '只读查看' : '进入关系修复 ›'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Pagination controls
+      let pageButtons = '';
+      for (let p = 1; p <= totalPages; p++) {
+        pageButtons += `<button type="button" class="page-num-btn tabular ${p === state.audit.page ? 'active' : ''}" onclick="setAuditPage(${p})">${p}</button>`;
+      }
+
+      pagBar.innerHTML = `
+        <span class="tabular">第 ${state.audit.page} / ${totalPages} 页 · 共 ${total} 条记录</span>
+        <div class="page-btns">
+          <button type="button" class="page-num-btn" ${state.audit.page <= 1 ? 'disabled' : ''} onclick="setAuditPage(${state.audit.page - 1})">上一页</button>
+          ${pageButtons}
+          <button type="button" class="page-num-btn" ${state.audit.page >= totalPages ? 'disabled' : ''} onclick="setAuditPage(${state.audit.page + 1})">下一页</button>
+        </div>
+      `;
+    }
+
+    function buildRelMiniPills(rec) {
+      const pills = [];
+      Object.keys(REL_META).forEach(k => {
+        const cnt = rec.relations[k].length;
+        if (cnt > 0) {
+          pills.push(`<span class="short-tag ${REL_META[k].cls} tabular">${REL_META[k].label} ${cnt}</span>`);
+        }
+      });
+      if (!pills.length) return `<span class="short-tag is-danger">孤立无关联</span>`;
+      return pills.join('');
+    }
+
+    function renderDistributionList(mountId, items, total, activeVal, filterKey) {
+      const mount = document.getElementById(mountId);
+      if (!mount) return;
+      if (!total) {
+        mount.innerHTML = `<div style="padding:18px 8px;text-align:center;color:var(--text-muted);font-size:12.5px;">暂无分布数据（不填 0）</div>`;
+        return;
+      }
+      mount.innerHTML = items.map(it => {
+        const pct = total > 0 ? Math.round((it.count / total) * 100) : 0;
+        const isSel = activeVal === it.label;
+        return `
+          <button type="button" class="dist-row ${isSel ? 'is-active' : ''}" onclick="toggleDistFilter('${filterKey}', '${escapeHtml(it.label)}')">
+            <div class="dist-row-top">
+              <span class="dist-label"><span class="dist-dot" style="background:${it.color};"></span>${escapeHtml(it.label)}</span>
+              <span class="dist-meta tabular">${it.count} 条 · ${pct}%</span>
+            </div>
+            <div class="dist-bar-track">
+              <div class="dist-bar-fill" style="width:${pct}%;background:${it.color};"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAuditChips() {
+      const bar = document.getElementById('audit-chips-bar');
+      const f = state.audit;
+      const chips = [];
+      if (f.kw.trim()) chips.push({ key: 'kw', label: `关键词：${f.kw.trim()}` });
+      if (f.gap) chips.push({ key: 'gap', label: `状态：${f.gap}` });
+      if (f.source) chips.push({ key: 'source', label: `来源：${f.source}` });
+      if (f.category) chips.push({ key: 'category', label: `分类：${f.category}` });
+      if (f.relType) chips.push({ key: 'relType', label: `关联：${f.relType}` });
+
+      const activeFilterCount = (f.gap ? 1 : 0) + (f.source ? 1 : 0) + (f.category ? 1 : 0) + (f.relType ? 1 : 0);
+      const mobBadge = document.getElementById('mobile-filter-badge');
+      const mobTrig = document.getElementById('btn-open-filter-sheet');
+      if (mobBadge && mobTrig) {
+        mobBadge.textContent = String(activeFilterCount);
+        mobBadge.classList.toggle('hidden', activeFilterCount === 0);
+        mobTrig.classList.toggle('has-active', activeFilterCount > 0);
+      }
+
+      if (!chips.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <span class="applied-chips-label">已筛选：</span>
+        ${chips.map(c => `
+          <span class="applied-chip">
+            <span>${escapeHtml(c.label)}</span>
+            <button type="button" class="applied-chip-remove" onclick="onAuditFilterChange('${c.key}', '')" aria-label="清除 ${escapeHtml(c.label)}">✕</button>
+          </span>
+        `).join('')}
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetAuditFilters()">全部重置</button>
+      `;
+    }
+
+    function onAuditFilterChange(key, val) {
+      state.audit[key] = val;
+      if (key !== 'sort') state.audit.page = 1;
+      state.audit.locatedId = null;
+      syncDockInput();
+      renderApp();
+    }
+
+    function toggleGapCardFilter(gapKey) {
+      state.audit.gap = state.audit.gap === gapKey ? '' : gapKey;
+      state.audit.page = 1;
+      renderApp();
+    }
+
+    function toggleDistFilter(key, val) {
+      state.audit[key] = state.audit[key] === val ? '' : val;
+      state.audit.page = 1;
+      renderApp();
+    }
+
+    function resetAuditFilters() {
+      state.audit.kw = '';
+      state.audit.gap = '';
+      state.audit.source = '';
+      state.audit.category = '';
+      state.audit.relType = '';
+      state.audit.sort = 'severity';
+      state.audit.page = 1;
+      state.audit.locatedId = null;
+      syncDockInput();
+      renderApp();
+    }
+
+    function setAuditPage(p) {
+      state.audit.page = p;
+      renderApp();
+      document.getElementById('audit-table-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function locateNextAnomaly() {
+      const list = getFilteredAuditRecords().filter(r => r.gapStatus !== '正常');
+      if (!list.length) {
+        showToast('当前列表没有异常行');
+        return;
+      }
+      const curIdx = list.findIndex(r => r.id === state.audit.locatedId);
+      const next = list[(curIdx + 1) % list.length];
+      const fullList = getFilteredAuditRecords();
+      const idxInFull = fullList.findIndex(r => r.id === next.id);
+      state.audit.page = Math.floor(idxInFull / PAGE_SIZE) + 1;
+      state.audit.locatedId = next.id;
+      renderApp();
+
+      requestAnimationFrame(() => {
+        const isMobile = window.innerWidth <= 640;
+        const el = document.getElementById((isMobile ? 'm-row-' : 'row-') + next.id);
+        const btn = document.getElementById((isMobile ? 'm-repair-btn-' : 'repair-btn-') + next.id);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        btn?.focus({ preventScroll: true });
+      });
+      showToast(`已定位异常行：${next.id}（${next.gapStatus}）`);
+    }
+
+    function exportAuditPreviewCSV() {
+      if (isUnauthorized()) {
+        showToast('未授权：当前账号不可导出核对清单');
+        return;
+      }
+      const list = getFilteredAuditRecords();
+      if (!list.length) {
+        showToast('当前无可导出的核对记录');
+        return;
+      }
+      const header = ['对象ID', '资料名称', '异常状态', '上传来源', '资料分类', '关联计数', '更新时间'];
+      const rows = [header.join(',')];
+      list.forEach(r => {
+        rows.push([
+          r.id,
+          `"${r.title}"`,
+          r.gapStatus,
+          r.source || '未知',
+          r.category || '未知',
+          r.relationCount === null ? '未知' : r.relationCount,
+          r.updatedAt || '未知'
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data-audit-preview.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已下载本地预览 CSV（未知字段保留原样）');
+    }
+
+    /* =========================================================================
+       6. VIEW B: /admin/relations/repairs Logic, Rehearsal & Diff
+       ========================================================================= */
+    function openRepairFromAudit(objectId, dockOrigin = null) {
+      // Save full return context: filters, sort, pagination, scroll & focus target
+      state.repairs.returnContext = {
+        filters: {
+          kw: state.audit.kw,
+          gap: state.audit.gap,
+          source: state.audit.source,
+          category: state.audit.category,
+          relType: state.audit.relType
+        },
+        sort: state.audit.sort,
+        page: state.audit.page,
+        scrollY: window.scrollY,
+        triggerRowId: objectId,
+        dockOrigin
+      };
+      state.repairs.objectId = objectId;
+      state.repairs.entryFrom = 'audit';
+      state.repairs.draft = createFreshDraft();
+      state.route = 'repairs';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openFromCaseManagerDemo() {
+      const proceed = () => {
+        state.repairs.objectId = 'OBJ-1003';
+        state.repairs.entryFrom = 'case-manager';
+        state.repairs.draft = createFreshDraft();
+        state.route = 'repairs';
+        renderApp();
+        showToast('已模拟从案例管理携带 OBJ-1003 打开关系修复');
+      };
+      if (hasUnsavedRehearsal()) {
+        openUnsavedModal(proceed);
+      } else {
+        proceed();
+      }
+    }
+
+    function selectRepairObject(objectId) {
+      if (state.repairs.objectId === objectId) return;
+      const proceed = () => {
+        state.repairs.objectId = objectId;
+        state.repairs.draft = createFreshDraft();
+        renderApp();
+      };
+      if (hasUnsavedRehearsal()) {
+        openUnsavedModal(proceed);
+      } else {
+        proceed();
+      }
+    }
+
+    function requestSwitchRoute(targetRoute) {
+      if (state.route === targetRoute) return;
+      const proceed = () => {
+        if (targetRoute === 'audit') {
+          executeReturnToAudit();
+        } else {
+          // A top-tab visit did not originate from an audit row.
+          state.repairs.returnContext = null;
+          state.repairs.entryFrom = 'tab';
+          state.route = 'repairs';
+          if (!state.repairs.draft) state.repairs.draft = createFreshDraft();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+      if (state.route === 'repairs' && hasUnsavedRehearsal()) {
+        openUnsavedModal(proceed);
+      } else {
+        proceed();
+      }
+    }
+
+    function requestReturnToAudit() {
+      if (hasUnsavedRehearsal()) {
+        openUnsavedModal(executeReturnToAudit);
+      } else {
+        executeReturnToAudit();
+      }
+    }
+
+    function executeReturnToAudit() {
+      state.repairs.draft = createFreshDraft();
+      state.route = 'audit';
+      const fromTab = state.repairs.entryFrom === 'tab';
+      const ctx = state.repairs.entryFrom === 'audit' ? state.repairs.returnContext : null;
+      // Only a completed return consumes its origin; cancelling a discard retains it.
+      state.repairs.returnContext = null;
+      state.repairs.entryFrom = '';
+      if (ctx) {
+        Object.assign(state.audit, ctx.filters);
+        state.audit.sort = ctx.sort;
+        state.audit.page = ctx.page;
+        state.audit.locatedId = ctx.dockOrigin ? null : ctx.triggerRowId;
+      }
+      renderApp();
+
+      if (ctx) {
+        requestAnimationFrame(() => {
+          if (state.route !== 'audit' || state.audit.locatedId !== (ctx.dockOrigin ? null : ctx.triggerRowId) ||
+              state.audit.page !== ctx.page || state.audit.sort !== ctx.sort ||
+              Object.keys(ctx.filters).some(k => state.audit[k] !== ctx.filters[k])) return;
+          window.scrollTo({ top: ctx.scrollY || 0, behavior: 'auto' });
+          if (ctx.dockOrigin) {
+            const input = document.getElementById('dock-search-input');
+            if (input) {
+              input.focus({ preventScroll: true });
+              input.value = ctx.dockOrigin.query;
+              input.setSelectionRange(ctx.dockOrigin.start, ctx.dockOrigin.end, ctx.dockOrigin.direction);
+              document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !input.value.trim());
+              closeSpotlightSheet();
+            }
+            return;
+          }
+          const isMobile = window.innerWidth <= 640;
+          const btn = document.getElementById((isMobile ? 'm-repair-btn-' : 'repair-btn-') + ctx.triggerRowId);
+          btn?.focus({ preventScroll: true });
+        });
+        showToast('已返回数据核对并还原筛选、分页、滚动与焦点');
+      } else if (fromTab) {
+        document.getElementById('nav-btn-repairs')?.focus();
+      }
+    }
+
+    function toggleCandidateSelection(candId, trigger) {
+      const rec = getObjectById(state.repairs.objectId);
+      if (!rec || isObjectReadOnly(rec)) return;
+      if (!state.repairs.draft) state.repairs.draft = createFreshDraft();
+
+      if (state.repairs.draft.addedIds.has(candId)) {
+        state.repairs.draft.addedIds.delete(candId);
+      } else {
+        state.repairs.draft.addedIds.add(candId);
+      }
+      state.repairs.draft.rehearsed = false;
+      const restore = trigger === document.activeElement && trigger?.dataset.repairChoice === candId;
+      renderRepairsView();
+      if (restore && state.repairs.objectId === rec.id) {
+        const matches = [...document.querySelectorAll('#repairs-detail-mount button[data-repair-choice]')]
+          .filter(button => button.dataset.repairChoice === candId);
+        const button = matches.length === 1 && matches[0];
+        if (button && !button.disabled && button.getClientRects().length) {
+          const r = button.getBoundingClientRect();
+          if (!button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+            button.scrollIntoView({ block: 'center', behavior: 'instant' });
+          button.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function toggleRemoveExistingRelation(relId, trigger) {
+      const rec = getObjectById(state.repairs.objectId);
+      if (!rec || isObjectReadOnly(rec)) return;
+      if (!state.repairs.draft) state.repairs.draft = createFreshDraft();
+
+      if (state.repairs.draft.removedIds.has(relId)) {
+        state.repairs.draft.removedIds.delete(relId);
+      } else {
+        state.repairs.draft.removedIds.add(relId);
+      }
+      state.repairs.draft.rehearsed = false;
+      const restore = trigger === document.activeElement && trigger?.dataset.repairMark === relId;
+      renderRepairsView();
+      if (restore && state.repairs.objectId === rec.id) {
+        const matches = [...document.querySelectorAll('#repairs-detail-mount button[data-repair-mark]')]
+          .filter(button => button.dataset.repairMark === relId);
+        const button = matches.length === 1 && matches[0];
+        if (button && !button.disabled && button.getClientRects().length) {
+          const r = button.getBoundingClientRect();
+          if (!button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+            button.scrollIntoView({ block:'center', behavior:'instant' });
+          button.focus({ preventScroll:true });
+        }
+      }
+    }
+
+    function runLocalRehearsal() {
+      if (!state.repairs.draft) return;
+      state.repairs.draft.rehearsed = true;
+      renderRepairsView();
+      showToast('已完成本地差异预演（真实提交已禁用）');
+    }
+
+    function cancelRehearsalDraft() {
+      state.repairs.draft = createFreshDraft();
+      renderRepairsView();
+      showToast('已取消本次本地预演草稿');
+    }
+
+    function renderRepairsView() {
+      const errStage = document.getElementById('repairs-error-stage');
+      const emptyStage = document.getElementById('repairs-empty-stage');
+      const layout = document.getElementById('repairs-workspace-layout');
+      const entryBanner = document.getElementById('repairs-entry-banner');
+      const entryText = document.getElementById('repairs-entry-text');
+      const unsavedBanner = document.getElementById('repairs-unsaved-banner');
+
+      if (state.scenario === 'error') {
+        layout.classList.add('hidden');
+        emptyStage.classList.add('hidden');
+        errStage.classList.remove('hidden');
+        entryBanner.classList.add('hidden');
+        unsavedBanner.classList.add('hidden');
+        return;
+      }
+
+      const list = getActiveRecords();
+      if (!list.length) {
+        layout.classList.add('hidden');
+        errStage.classList.add('hidden');
+        emptyStage.classList.remove('hidden');
+        entryBanner.classList.add('hidden');
+        unsavedBanner.classList.add('hidden');
+        return;
+      }
+
+      errStage.classList.add('hidden');
+      emptyStage.classList.add('hidden');
+      layout.classList.remove('hidden');
+
+      let rec = getObjectById(state.repairs.objectId);
+      if (!rec) {
+        rec = list[0];
+        state.repairs.objectId = rec.id;
+        state.repairs.draft = createFreshDraft();
+      }
+      if (!state.repairs.draft) state.repairs.draft = createFreshDraft();
+
+      document.getElementById('repairs-route-pill').textContent = `/admin/relations/repairs?objectId=${rec.id}`;
+      document.getElementById('btn-back-audit-text').textContent = state.repairs.returnContext ? '返回原核对位置' : '返回数据核对';
+
+      if (state.repairs.entryFrom === 'audit') {
+        entryBanner.classList.remove('hidden');
+        entryText.textContent = `由数据核对异常行携带对象 ${rec.id} 进入，返回后将还原原筛选、分页、滚动位置与行焦点。`;
+      } else if (state.repairs.entryFrom === 'case-manager') {
+        entryBanner.classList.remove('hidden');
+        entryText.textContent = `由案例管理直达携带对象 ${rec.id} 打开，支持直接核查与本地预演关系修复。`;
+      } else {
+        entryBanner.classList.add('hidden');
+      }
+
+      unsavedBanner.classList.toggle('hidden', !hasUnsavedRehearsal());
+
+      // Left Queue
+      document.getElementById('queue-count-tag').textContent = `${list.length} 项`;
+      document.getElementById('repairs-queue-list').innerHTML = list.map(item => {
+        const active = item.id === rec.id;
+        return `
+          <button type="button" class="queue-item ${active ? 'is-active' : ''}" onclick="selectRepairObject('${item.id}')">
+            <div class="queue-item-head">
+              <span class="mono" style="font-size:11px;color:var(--text-muted);">${item.id}</span>
+              <span class="short-tag ${getGapTagClass(item.gapStatus)}">${escapeHtml(item.gapStatus)}</span>
+            </div>
+            <span class="queue-item-title">${escapeHtml(item.title)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Right Detail Panel
+      const readOnly = isObjectReadOnly(rec);
+      const draft = state.repairs.draft;
+      const dirty = hasUnsavedRehearsal();
+      const selectedCands = rec.candidates.filter(c => draft.addedIds.has(c.id));
+      const hasSelectedConflict = selectedCands.some(c => Boolean(c.conflict));
+
+      // Compute Before / After per 4 relation types
+      const diffRowsBefore = [];
+      const diffRowsAfter = [];
+
+      Object.keys(REL_META).forEach(typeKey => {
+        const meta = REL_META[typeKey];
+        const origList = rec.relations[typeKey];
+        const addedList = selectedCands.filter(c => c.type === typeKey);
+
+        const beforeText = origList.length
+          ? origList.map(x => `${x.code} ${x.label}`).join('；')
+          : '空（未归属）';
+
+        const afterItems = [];
+        origList.forEach(x => {
+          if (draft.removedIds.has(x.id)) {
+            afterItems.push(`<span class="diff-del">${escapeHtml(x.code)} ${escapeHtml(x.label)}</span>`);
+          } else {
+            afterItems.push(`<span>${escapeHtml(x.code)} ${escapeHtml(x.label)}</span>`);
+          }
+        });
+        addedList.forEach(c => {
+          afterItems.push(`<span class="diff-add">+ ${escapeHtml(c.code)} ${escapeHtml(c.label)}</span>`);
+        });
+
+        diffRowsBefore.push(`
+          <div class="diff-row">
+            <span class="short-tag ${meta.cls}">${meta.label}</span>
+            <span style="flex:1;text-align:right;color:var(--text-secondary);">${escapeHtml(beforeText)}</span>
+          </div>
+        `);
+
+        diffRowsAfter.push(`
+          <div class="diff-row">
+            <span class="short-tag ${meta.cls}">${meta.label}</span>
+            <span style="flex:1;text-align:right;display:flex;flex-direction:column;gap:2px;">
+              ${afterItems.length ? afterItems.join('') : '<span style="color:var(--text-muted);">空（未归属）</span>'}
+            </span>
+          </div>
+        `);
+      });
+
+      const roNotice = readOnly
+        ? `<div class="notice-banner is-warn" role="status"><span>${escapeHtml(rec.readonlyReason || '当前处于全局只读模式，仅支持查看归属与候选，不可变更草稿。')}</span></div>`
+        : '';
+
+      const conflictNotice = hasSelectedConflict
+        ? `<div class="notice-banner is-danger" role="alert"><span>已勾选含冲突的候选归属，请核对上方原方案或移除冲突项后再预演。</span></div>`
+        : '';
+
+      const candidatesHtml = !rec.candidates.length
+        ? `
+          <div class="state-panel" style="padding:24px 14px;border:1px dashed var(--border-strong);border-radius:var(--radius-md);background:rgba(255,255,255,0.6);">
+            <div class="state-icon is-warn" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="state-title">缺候选：暂无可推荐的关系候选</div>
+            <div class="state-desc">当前对象缺少可用于自动匹配的元数据或上下文特征，请先补充来源与分类信息。</div>
+          </div>
+        `
+        : `
+          <div class="cand-list">
+            ${rec.candidates.map(c => {
+              const meta = REL_META[c.type];
+              const isSel = draft.addedIds.has(c.id);
+              return `
+                <div class="cand-item ${isSel ? 'is-selected' : ''} ${c.conflict ? 'is-conflict' : ''}">
+                  <div class="cand-info">
+                    <div class="cand-title-row">
+                      <span class="short-tag ${meta.cls}">${meta.label}</span>
+                      <span class="cand-name">${escapeHtml(c.label)}</span>
+                      <span class="mono" style="font-size:11.5px;color:var(--text-muted);">${c.code}</span>
+                      <span class="short-tag tabular">匹配度 ${c.score}</span>
+                      ${c.conflict ? `<span class="short-tag is-danger">规则冲突</span>` : ''}
+                    </div>
+                    <div class="cand-reason">${escapeHtml(c.basis)}</div>
+                    ${c.conflict ? `<div style="font-size:12px;color:var(--danger-text);font-weight:600;">冲突说明：${escapeHtml(c.conflict)}</div>` : ''}
+                  </div>
+                  <button type="button" class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} btn-sm" ${readOnly ? 'disabled' : ''} data-repair-choice="${escapeHtml(c.id)}" aria-pressed="${isSel}" onclick="toggleCandidateSelection('${c.id}',this)">
+                    ${isSel ? '已选入预演' : '加入预演'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+      document.getElementById('repairs-detail-mount').innerHTML = `
+        <!-- Object Header & Current Attribution -->
+        <div class="glass-panel repair-card">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 class="card-title" style="font-size:17px;">${escapeHtml(rec.title)}</h2>
+              <span class="short-tag ${getGapTagClass(rec.gapStatus)}">${escapeHtml(rec.gapStatus)}</span>
+              ${readOnly ? '<span class="short-tag is-warn">只读</span>' : ''}
+            </div>
+            <span class="mono" style="font-size:12px;color:var(--text-muted);">${rec.id}</span>
+          </div>
+
+          ${roNotice}
+
+          <div class="obj-meta-strip">
+            <div class="meta-cell">
+              <div class="meta-k">上传来源</div>
+              <div class="meta-v">${rec.source || '<span class="unknown-val">未知</span>'}</div>
+            </div>
+            <div class="meta-cell">
+              <div class="meta-k">资料分类</div>
+              <div class="meta-v">${rec.category || '<span class="unknown-val">未知</span>'}</div>
+            </div>
+            <div class="meta-cell">
+              <div class="meta-k">登记人</div>
+              <div class="meta-v">${rec.uploader || '<span class="unknown-val">未知</span>'}</div>
+            </div>
+            <div class="meta-cell">
+              <div class="meta-k">最近更新时间</div>
+              <div class="meta-v tabular">${rec.updatedAt || '<span class="unknown-val">未知</span>'}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="card-head">
+              <h3 class="card-title" style="font-size:14px;">当前归属（区分原方案、案例、人工、合集）</h3>
+              <span style="font-size:12px;color:var(--text-muted);">点击右侧 × 可在本地预演中标记移除</span>
+            </div>
+            <div class="rel-type-grid">
+              ${Object.keys(REL_META).map(typeKey => {
+                const meta = REL_META[typeKey];
+                const items = rec.relations[typeKey];
+                return `
+                  <div class="rel-bucket">
+                    <div class="rel-bucket-head">
+                      <span class="short-tag ${meta.cls}">${meta.label}</span>
+                      <span class="tabular" style="font-size:11.5px;color:var(--text-muted);">${items.length ? items.length + ' 项' : '未归属'}</span>
+                    </div>
+                    <div class="rel-chip-list">
+                      ${items.length ? items.map(x => {
+                        const isRem = draft.removedIds.has(x.id);
+                        return `
+                          <span class="rel-chip ${isRem ? 'is-removed' : ''}">
+                            <span>${escapeHtml(x.code)} · ${escapeHtml(x.label)}</span>
+                            <button type="button" class="rel-chip-btn" ${readOnly ? 'disabled' : ''} data-repair-mark="${escapeHtml(x.id)}" onclick="toggleRemoveExistingRelation('${x.id}',this)" aria-label="${isRem ? '撤销移除' : '标记移除'} ${escapeHtml(x.label)}" title="${isRem ? '撤销移除' : '在预演中移除'}">${isRem ? '↺' : '✕'}</button>
+                          </span>
+                        `;
+                      }).join('') : `<span style="font-size:12px;color:var(--text-faint);">当前无${meta.label}归属</span>`}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidate Recommendations -->
+        <div class="glass-panel repair-card">
+          <div class="card-head">
+            <h3 class="card-title">候选归属推荐</h3>
+            <span class="short-tag tabular">${rec.candidates.length} 个候选</span>
+          </div>
+          ${conflictNotice}
+          ${candidatesHtml}
+        </div>
+
+        <!-- Before / After Diff & Local Rehearsal Bar -->
+        <div class="glass-panel repair-card">
+          <div class="card-head">
+            <h3 class="card-title">变更前后差异预览</h3>
+            <span class="short-tag ${draft.rehearsed ? 'is-ok' : (dirty ? 'is-blue' : '')}">
+              ${draft.rehearsed ? '本地预演已生成' : (dirty ? '草稿待预演' : '暂无变更')}
+            </span>
+          </div>
+
+          <div class="diff-grid">
+            <div class="diff-col">
+              <div class="diff-col-title"><span>变更前（当前归属）</span></div>
+              ${diffRowsBefore.join('')}
+            </div>
+            <div class="diff-col is-after">
+              <div class="diff-col-title"><span>变更后（本地预演态）</span></div>
+              ${diffRowsAfter.join('')}
+            </div>
+          </div>
+
+          <div class="action-footer-bar">
+            <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" ${readOnly || !dirty ? 'disabled' : ''} onclick="runLocalRehearsal()">本地预演</button>
+              <button type="button" class="btn btn-secondary btn-sm" ${!dirty ? 'disabled' : ''} onclick="cancelRehearsalDraft()">取消预演</button>
+            </div>
+
+            <div class="disabled-real-actions">
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：真实提交已禁用">提交变更（已禁用）</button>
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：线上同步已禁用">同步线上（已禁用）</button>
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：审批流程已禁用">发起审批（已禁用）</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. Bottom Fixed Spotlight Search & Back Navigation
+       ========================================================================= */
+    function syncDockInput() {
+      const inp = document.getElementById('dock-search-input');
+      if (inp && inp.value !== state.audit.kw) inp.value = state.audit.kw;
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !state.audit.kw.trim());
+    }
+
+    function onDockInput(val) {
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !val.trim());
+      renderSpotlightSheet(val);
+    }
+
+    function onDockFocus() {
+      const val = document.getElementById('dock-search-input')?.value || '';
+      if (val.trim()) renderSpotlightSheet(val);
+    }
+
+    function renderSpotlightSheet(val) {
+      const sheet = document.getElementById('spotlight-sheet');
+      const q = (val || '').trim().toLowerCase();
+      if (!q) { closeSpotlightSheet(); return; }
+
+      const hits = getActiveRecords().filter(r =>
+        `${r.id} ${r.title} ${r.gapStatus} ${r.source || ''} ${r.category || ''}`.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      state.sheetItems = hits;
+      state.sheetIdx = hits.length ? 0 : -1;
+      state.sheetOpen = true;
+
+      if (!hits.length) {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>对象检索</span><span>0 条</span></div>
+          <button type="button" class="sheet-footer" onclick="applyDockSearch()">按「${escapeHtml(val.trim())}」筛选核对表 →</button>
+        `;
+      } else {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>↑↓ 选择 · Enter 直达关系修复</span><span class="tabular">${hits.length} 条</span></div>
+          <div class="sheet-list">
+            ${hits.map((h, i) => `
+              <button type="button" class="sheet-item ${i === state.sheetIdx ? 'is-active' : ''}" onclick="pickSpotlightItem(${i})">
+                <span class="sheet-item-title">${highlightText(h.id + ' · ' + h.title, val.trim())}</span>
+                <span class="short-tag ${getGapTagClass(h.gapStatus)}">${escapeHtml(h.gapStatus)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="sheet-footer" onclick="applyDockSearch()">按「${escapeHtml(val.trim())}」筛选核对列表 →</button>
+        `;
+      }
+      sheet.classList.add('open');
+    }
+
+    function closeSpotlightSheet() {
+      state.sheetOpen = false;
+      state.sheetIdx = -1;
+      document.getElementById('spotlight-sheet')?.classList.remove('open');
+    }
+
+    function pickSpotlightItem(idx) {
+      const item = state.sheetItems[idx];
+      if (!item) return;
+      const input = document.getElementById('dock-search-input');
+      const dockOrigin = input ? { query: input.value, start: input.selectionStart, end: input.selectionEnd,
+        direction: input.selectionDirection } : null;
+      closeSpotlightSheet();
+      const proceed = () => {
+        if (state.route === 'audit') {
+          openRepairFromAudit(item.id, dockOrigin);
+        } else {
+          state.repairs.objectId = item.id;
+          state.repairs.draft = createFreshDraft();
+          renderApp();
+        }
+      };
+      if (state.route === 'repairs' && hasUnsavedRehearsal()) {
+        openUnsavedModal(proceed);
+      } else {
+        proceed();
+      }
+    }
+
+    function applyDockSearch() {
+      const val = (document.getElementById('dock-search-input')?.value || '').trim();
+      closeSpotlightSheet();
+      const proceed = () => {
+        // Only executed after leaving is allowed. A later standalone tab must
+        // not bring back a preview the user explicitly chose to discard.
+        if (state.route === 'repairs') {
+          state.repairs.draft = createFreshDraft();
+          state.repairs.entryFrom = '';
+          state.repairs.returnContext = null;
+        }
+        state.route = 'audit';
+        state.audit.kw = val;
+        state.audit.page = 1;
+        renderApp();
+      };
+      if (state.route === 'repairs' && hasUnsavedRehearsal()) {
+        openUnsavedModal(proceed);
+      } else {
+        proceed();
+      }
+    }
+
+    function clearDockSearch() {
+      closeSpotlightSheet();
+      state.audit.kw = '';
+      syncDockInput();
+      if (state.route === 'audit') renderApp();
+    }
+
+    function onDockKeydown(e) {
+      if (e.key === 'ArrowDown' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx + 1) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'ArrowUp' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx - 1 + state.sheetItems.length) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.sheetOpen && state.sheetIdx >= 0 && state.sheetItems[state.sheetIdx]) {
+          pickSpotlightItem(state.sheetIdx);
+        } else {
+          applyDockSearch();
+        }
+      } else if (e.key === 'Escape') {
+        closeSpotlightSheet();
+      }
+    }
+
+    function updateSheetActive() {
+      document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => {
+        el.classList.toggle('is-active', i === state.sheetIdx);
+      });
+    }
+
+    function updateDockBackButton() {
+      const btn = document.getElementById('dock-back-btn');
+      if (!btn) return;
+      const hasAuditFilters = Boolean(state.audit.kw.trim() || state.audit.gap || state.audit.source || state.audit.category || state.audit.relType);
+      btn.disabled = !(state.route === 'repairs' || hasAuditFilters);
+    }
+
+    function handleDockBack() {
+      if (state.route === 'repairs') {
+        requestReturnToAudit();
+      } else {
+        resetAuditFilters();
+        showToast('已重置核对筛选条件');
+      }
+    }
+
+    /* =========================================================================
+       8. Modals, Mobile Filter Sheet, Scenario & Master Render
+       ========================================================================= */
+    function openUnsavedModal(actionFn) {
+      state.pendingAction = actionFn;
+      state.lastFocusBeforeModal = document.activeElement;
+      document.getElementById('unsaved-modal')?.classList.add('open');
+      document.getElementById('btn-unsaved-stay')?.focus({ preventScroll: true });
+    }
+
+    function closeUnsavedModal() {
+      state.pendingAction = null;
+      document.getElementById('unsaved-modal')?.classList.remove('open');
+      if (state.lastFocusBeforeModal && typeof state.lastFocusBeforeModal.focus === 'function') {
+        state.lastFocusBeforeModal.focus({ preventScroll: true });
+      }
+    }
+
+    function confirmDiscardAndProceed() {
+      const fn = state.pendingAction;
+      state.pendingAction = null;
+      document.getElementById('unsaved-modal')?.classList.remove('open');
+      if (typeof fn === 'function') fn();
+    }
+
+    function openFilterSheet() {
+      closeSpotlightSheet();
+      closeAllGlassSelects();
+      state.lastFocusBeforeModal = document.activeElement;
+      document.getElementById('filter-sheet-backdrop')?.classList.add('open');
+    }
+
+    function closeFilterSheet() {
+      closeAllGlassSelects();
+      const backdrop = document.getElementById('filter-sheet-backdrop');
+      if (!backdrop || !backdrop.classList.contains('open')) return;
+      backdrop.classList.remove('open');
+      if (state.lastFocusBeforeModal && typeof state.lastFocusBeforeModal.focus === 'function') {
+        state.lastFocusBeforeModal.focus({ preventScroll: true });
+      }
+    }
+
+    function setScenario(val) {
+      state.scenario = val;
+      renderApp();
+    }
+
+    function retryLoadScenario() {
+      setScenario('normal');
+      showToast('已重新读取本地样例数据');
+    }
+
+    function renderApp() {
+      document.getElementById('nav-btn-audit').classList.toggle('active', state.route === 'audit');
+      document.getElementById('nav-btn-repairs').classList.toggle('active', state.route === 'repairs');
+
+      document.getElementById('view-audit').classList.toggle('hidden', state.route !== 'audit');
+      document.getElementById('view-repairs').classList.toggle('hidden', state.route !== 'repairs');
+      document.getElementById('dock-nav-label').textContent = state.route === 'audit' ? '数据核对' : '关系修复';
+
+      syncAllSelects();
+      if (state.route === 'audit') {
+        renderAuditView();
+      } else {
+        renderRepairsView();
+      }
+      updateDockBackButton();
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    /* =========================================================================
+       9. Global Events & Safe Init
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+      if (!e.target.closest('.glass-select')) closeAllGlassSelects();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        closeAllGlassSelects();
+        closeFilterSheet();
+        const inp = document.getElementById('dock-search-input');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape') {
+        if (document.getElementById('unsaved-modal')?.classList.contains('open')) {
+          closeUnsavedModal();
+          return;
+        }
+        if (state.openSelectId) {
+          closeAllGlassSelects();
+          return;
+        }
+        closeSpotlightSheet();
+        closeFilterSheet();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      try {
+        renderApp();
+      } catch (err) {
+        console.error('Data audit & repairs init error:', err);
+      }
+    });
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

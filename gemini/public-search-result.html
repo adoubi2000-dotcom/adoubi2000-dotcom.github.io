@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+  const entry=new URL('public-home.html',location.href);
+  entry.search=location.search;
+  entry.searchParams.set('view','search');
+
+  if(!entry.searchParams.has('id')&&!(window.parent!==window&&entry.searchParams.has('boardMaterial'))) location.replace(entry.href);
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>普通资料独立详情 · v2</title>
+  <style>
+    /* ==========================================================================
+       1. 设计令牌：近白 Apple Glass、细亮边与克制留白（零外部依赖）
+       ========================================================================== */
+    :root {
+      --bg-canvas: #f6f7f9;
+      --bg-canvas-end: #fbfbfc;
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --glass-bg-strong: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(15, 23, 42, 0.08);
+      --glass-border-hover: rgba(15, 23, 42, 0.16);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+      --glass-shadow-hover: 0 12px 32px rgba(15, 23, 42, 0.07);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #64748b;
+
+      --accent: #0066cc;
+      --accent-hover: #0052a3;
+      --accent-soft: rgba(0, 102, 204, 0.08);
+      --accent-row-focus: rgba(0, 102, 204, 0.065);
+      --accent-border: rgba(0, 102, 204, 0.28);
+      --focus-ring: 0 0 0 3px rgba(0, 102, 204, 0.24);
+
+      --ok-text: #0369a1;
+      --ok-bg: rgba(224, 242, 254, 0.78);
+      --ok-border: rgba(3, 105, 161, 0.22);
+
+      --warn-text: #b45309;
+      --warn-bg: rgba(254, 243, 199, 0.78);
+      --warn-border: rgba(180, 83, 9, 0.24);
+
+      --neutral-text: #475569;
+      --neutral-bg: rgba(241, 245, 249, 0.88);
+      --neutral-border: rgba(100, 116, 139, 0.22);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-end) 100%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* 统一键盘焦点环 */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* 主容器：桌面端 1440px 下居中克制留白，移动端 390px 流式自适应 */
+    .app-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 28px 72px;
+    }
+
+    /* Apple Glass 基础面板 */
+    .glass-panel {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      border-radius: var(--radius-lg);
+    }
+
+    /* ==========================================================================
+       2. 顶部栏
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      margin-bottom: 24px;
+    }
+
+    #detail-picks {margin-inline-start:auto}
+    @media(max-width:560px){
+      .app-shell > header.topbar:has(> #detail-picks:not([hidden])){gap:6px;padding-inline:10px}
+      .app-shell > header.topbar:has(> #detail-picks:not([hidden])) .offline-pill{display:none}
+    }
+    #material-directory[hidden], #material-directory [hidden]{display:none!important}
+    #material-directory{display:flex;align-items:center;flex:0 0 auto;gap:4px}
+    #material-directory > button{
+      display:inline-flex;justify-content:center;align-items:center;min-height:44px;
+      font:600 14px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;
+      padding:6px 13px;white-space:nowrap;color:#075bc7;border-radius:14px;
+      background:rgba(255,255,255,.78);border:1px solid rgba(30,60,120,.14);
+    }
+    #material-directory > button:focus-visible{outline:3px solid #0066ff;outline-offset:2px}
+    @media(hover:hover){#material-directory > button:hover{background:#eef5ff}}
+    @media(max-width:820px){
+      .app-shell > header.topbar:has(> #material-directory:not([hidden])){flex-wrap:wrap;gap:7px}
+      .app-shell > header.topbar:has(> #material-directory:not([hidden])) .topbar-left{margin-right:auto;gap:7px}
+      .app-shell > header.topbar:has(> #material-directory:not([hidden])) .offline-pill{display:none}
+      #material-directory{flex-basis:100%;gap:8px}
+      #material-directory > button{flex:1}
+    }
+    @media(max-width:360px){
+      .app-shell > header.topbar:has(> #material-directory:not([hidden])) .brand-icon{width:30px;height:30px}
+      .app-shell > header.topbar:has(> #material-directory:not([hidden])) .topbar-title{white-space:nowrap}
+    }
+    .topbar:has(#directory-actions[open]){position:relative;z-index:44}
+    #directory-actions>nav button{font-family:inherit;background-color:transparent;border:none}
+    #directory-actions>summary{background:rgba(255,255,255,.78);border-radius:14px;border:1px solid rgba(30,60,120,.14)}
+    @media(min-width:821px) and (max-width:980px){
+      .topbar:has(#directory-actions:not([hidden])) .offline-pill{display:none}
+      .topbar:has(#directory-actions:not([hidden])){gap:8px}
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0066cc 0%, #004c99 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 12px rgba(0, 102, 204, 0.22);
+    }
+
+    .topbar-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--glass-border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .offline-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #10b981;
+    }
+
+    /* 通用按钮（最小触控高度 44px） */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      box-shadow: var(--glass-highlight);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #ffffff;
+      border-color: var(--glass-border-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 102, 204, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--glass-border);
+      color: var(--text-secondary);
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       3. 视图一：模拟搜索列表（#list-view）
+       ========================================================================== */
+    .filter-card {
+      padding: 24px 26px;
+      margin-bottom: 18px;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 46px 0 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: var(--focus-ring);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .search-clear-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+    }
+
+    /* 两个独立的筛选栏（上下分行，互不干扰） */
+    .filter-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-dimension-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dimension-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 44px;
+      flex-shrink: 0;
+    }
+
+    .chip-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      background: #ffffff;
+      color: var(--text-primary);
+      border-color: var(--glass-border-hover);
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 102, 204, 0.22);
+    }
+
+    /* 筛选状态栏 */
+    .filter-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--glass-border);
+    }
+
+    .status-summary-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .match-count-text {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .active-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+    }
+
+    .active-tag.is-filtered {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 500;
+    }
+
+    /* 状态徽标 */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-badge--preview-only {
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .status-badge--preview-failed {
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .status-badge--no-file {
+      color: var(--neutral-text);
+      background: var(--neutral-bg);
+      border-color: var(--neutral-border);
+    }
+
+    /* 虚构资料列表 */
+    .material-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .material-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .material-row:hover {
+      background: var(--glass-bg-strong);
+      border-color: var(--glass-border-hover);
+      box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
+    }
+
+    /* 清晰钴蓝色键盘焦点环与浅蓝底色 */
+    .material-row:focus,
+    .material-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-color: var(--accent);
+      background: var(--accent-row-focus);
+      box-shadow: var(--focus-ring), var(--glass-shadow-hover);
+    }
+
+    .row-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-meta-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .meta-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(248, 250, 252, 0.95);
+      border: 1px solid var(--glass-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid var(--glass-border);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .meta-pill--source {
+      color: #1e3a8a;
+      background: rgba(239, 246, 255, 0.85);
+      border-color: rgba(191, 219, 254, 0.9);
+    }
+
+    .row-title {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .row-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.58;
+    }
+
+    .row-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .row-action-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    /* 空状态卡片 */
+    .empty-state-card {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty-state-title {
+      margin: 12px 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .empty-state-desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       4. 视图二：普通资料独立详情（#detail-view，整页切换，非弹窗）
+       ========================================================================== */
+    .detail-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+    }
+
+    .detail-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--glass-border-hover);
+      color: var(--text-secondary);
+    }
+
+    .detail-main-card {
+      padding: 32px 34px;
+      margin-bottom: 20px;
+    }
+
+    .detail-top-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .detail-title {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .detail-summary {
+      margin: 0 0 24px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+    }
+
+    /* 详情属性网格：来源、分类、格式、语言 */
+    .detail-attr-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(248, 250, 252, 0.8);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 28px;
+    }
+
+    .attr-label {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .attr-value {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .block-heading {
+      margin: 0 0 14px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 在线预览三态容器 */
+    .preview-box {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.76);
+      overflow: hidden;
+    }
+
+    /* 态 A：无文件 */
+    .state-panel-center {
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .state-panel-center--nofile {
+      background: rgba(248, 250, 252, 0.72);
+    }
+
+    .state-panel-center--failed {
+      background: rgba(255, 251, 235, 0.52);
+    }
+
+    .state-circle {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--neutral-bg);
+      border: 1px solid var(--neutral-border);
+      color: var(--neutral-text);
+    }
+
+    .state-circle--warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .state-heading {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .state-subtext {
+      margin: 0 auto;
+      max-width: 540px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+
+    /* The result view reuses the board's sample plates; no original file or URL. */
+    .inline-reader{margin-top:8px;min-width:0}
+    .inline-reader .preview-reader-body{padding:12px;min-width:0}
+    .inline-reader .preview-only-header{padding:8px 14px;gap:8px;align-items:center}
+    .inline-reader .preview-only-header .btn,.inline-reader-controls button{min-height:42px;padding:6px 10px}
+    .inline-reader-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px}
+    .inline-reader-controls>div{display:flex;align-items:center;gap:6px}
+    .inline-reader-controls button{min-width:44px}
+    .inline-reader-controls [aria-disabled=true]{background:transparent;color:var(--text-secondary);opacity:.62;cursor:default}
+    .inline-reader-controls output{font-size:13px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center;white-space:nowrap}
+    .inline-reader-window{overflow:auto;max-height:min(52vh,510px);border-radius:10px;background:#f1f5f9}
+    .inline-reader-window:focus-visible,.inline-reader-controls button:focus-visible{outline:2px solid #0066ff;outline-offset:2px}
+    .inline-reader-window figure{position:relative;margin:0 auto;max-width:none;overflow:hidden}
+    .inline-reader-window svg{display:block;width:100%;height:auto}
+    .inline-reader-window .preview-watermark{color:#415f89;font-size:clamp(12px,1.5vw,22px);pointer-events:none;white-space:nowrap;position:absolute;opacity:.48;transform:translate(-50%,-50%) rotate(-20deg);left:50%;top:50%}
+    @media(max-width:440px){.inline-reader .preview-only-header{padding:8px 10px}.inline-reader .preview-reader-body{padding:9px}}
+    /* 态 B：仅预览 */
+    .preview-only-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 12px 18px;
+      background: var(--ok-bg);
+      border-bottom: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .preview-only-sub {
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .preview-reader-body {
+      padding: 24px 26px;
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .reader-paragraph {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .spec-table th {
+      width: 36%;
+      background: rgba(248, 250, 252, 0.92);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .spec-table td {
+      color: var(--text-primary);
+    }
+
+    /* 态 C：预览失败重试日志 */
+    .retry-log-pill {
+      margin: 14px auto 18px;
+      max-width: 540px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--warn-border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--warn-text);
+    }
+
+    /* 关联入口区 */
+    .related-card {
+      padding: 26px 34px;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .related-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--glass-highlight);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-sans);
+      transition: all 0.15s ease;
+    }
+
+    .related-btn:hover {
+      background: #ffffff;
+      border-color: var(--accent-border);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .related-btn-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .related-btn-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .related-btn-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .related-btn-meta {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .related-empty-box {
+      padding: 24px 18px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--glass-border-hover);
+      background: rgba(248, 250, 252, 0.65);
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-tertiary);
+    }
+
+    /* 导出反馈轻提示 */
+    .toast-banner {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 13px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+      z-index: 60;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       5. 响应式适配：兼容 1440px 桌面端与 390px 移动端视口，无横向溢出
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 14px 14px 48px;
+      }
+
+      .topbar {
+        padding: 12px 14px;
+        margin-bottom: 16px;
+      }
+
+      .topbar-title {
+        font-size: 16px;
+      }
+
+      .filter-card {
+        padding: 16px;
+      }
+
+      .filter-dimension-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .filter-status-bar {
+        padding: 12px 14px;
+      }
+
+      .filter-status-bar .btn {
+        width: 100%;
+      }
+
+      .material-row {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .row-side {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid var(--glass-border);
+      }
+
+      .detail-nav-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+      }
+
+      .detail-nav-left {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .detail-nav-bar .btn {
+        width: 100%;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+
+      .detail-main-card {
+        padding: 20px 16px;
+      }
+
+      .detail-title {
+        font-size: 20px;
+      }
+
+      .detail-attr-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px;
+      }
+
+      .preview-reader-body {
+        padding: 16px;
+      }
+
+      .related-card {
+        padding: 20px 16px;
+      }
+
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toast-banner {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        text-align: center;
+      }
+    }
+  </style>
+<style>
+#exportHtmlBtn,.offline-pill,.nav-pill,body>.proto-bar,body>.preview-bar,body>.mr-preview-bar,.portal-header .template-nav{display:none!important}
+body>.proto-stage,body>.stage-wrap,body>.mr-preview-stage,body>.preview-stage{padding:0!important;margin:0!important;min-height:100vh!important}
+:is(.proto-stage,.stage-wrap,.mr-preview-stage)>:first-child{width:100%!important;max-width:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100vh!important}
+</style><link rel="stylesheet" href="/visual-editor/material-reader.css"></head>
+<body>
+  <div class="app-shell">
+    <!-- 1. 顶部栏 -->
+    <header class="topbar glass-panel">
+      <div class="topbar-left">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <div class="topbar-title-wrap">
+          <h1 class="topbar-title">普通资料独立详情</h1>
+          <span class="offline-pill">
+            <span class="offline-dot" aria-hidden="true"></span>
+            纯内存演示 · 零外部依赖
+          </span>
+        </div>
+      </div>
+
+      <button type="button" class="preview-tray" id="detail-picks" data-basket-open="public-search-result" aria-label="资料收集篮" aria-haspopup="dialog" aria-expanded="false" title="资料收集篮" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-2 10a2 2 0 0 1-2 1H7a2 2 0 0 1-2-1L3 9Zm4 0 3-6m7 6-3-6M10 13v3m4-3v3"/></svg><span>收集篮</span><b data-basket-count></b></button>
+      <button type="button" class="aoto-share-trigger" data-public-share-trigger="public-search-result" aria-label="分享当前网页" aria-haspopup="dialog" aria-expanded="false" title="分享当前网页" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L7 8m5-5 5 5M7 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg><span>分享当前网页</span></button><button type="button" id="exportHtmlBtn" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        导出 HTML
+      </button>
+      <div role="group" id="material-directory" aria-label="资料目录" hidden>
+        <button type="button" hidden data-material-directory="products" data-catalog-path="/products?lang=zh">产品资料</button>
+        <button type="button" hidden data-material-directory="cases" data-catalog-path="/cases?lang=zh">案例资料</button>
+        <details id="directory-actions" hidden>
+          <summary aria-label="更多资料操作" title="更多资料操作"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
+          <nav aria-label="更多资料操作">
+            <button type="button" data-directory-link="records" data-native-href="/admin/documents/my-records" hidden>我的资料</button>
+            <button type="button" data-directory-link="lookup" data-native-href="/search?source=all" hidden>全库检索</button>
+            <button type="button" data-directory-link="home" data-native-href="/" hidden>资料首页</button>
+            <button type="button" data-directory-link="upload" data-native-href="/admin/upload" hidden>提交资料</button>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         2. 视图一：模拟搜索列表（#list-view，整页展示，非弹窗）
+         ====================================================================== -->
+    <main id="list-view" aria-label="模拟搜索列表">
+      <section class="filter-card glass-panel" aria-label="关键词与多维筛选">
+        <!-- 关键词搜索框 -->
+        <div class="search-box-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="按编号、名称、说明、来源或分类实时搜索..."
+            aria-label="关键词搜索框"
+          />
+          <button
+            type="button"
+            id="clearSearchBtn"
+            class="search-clear-btn hidden"
+            aria-label="清空搜索关键词"
+            title="清空关键词"
+          >×</button>
+        </div>
+
+        <!-- 两个独立筛选栏（上下分行，互不干扰） -->
+        <div class="filter-rows">
+          <div class="filter-dimension-row">
+            <span class="dimension-label" id="sourceFilterLabel">来源</span>
+            <div class="chip-list" id="sourceChips" role="group" aria-labelledby="sourceFilterLabel"></div>
+          </div>
+
+          <div class="filter-dimension-row">
+            <span class="dimension-label" id="categoryFilterLabel">分类</span>
+            <div class="chip-list" id="categoryChips" role="group" aria-labelledby="categoryFilterLabel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 筛选状态栏 -->
+      <div class="filter-status-bar" aria-live="polite">
+        <div class="status-summary-group">
+          <span class="match-count-text" id="matchCountText">共匹配 6 条资料</span>
+          <span class="active-tag" id="tagQuery">关键词：无</span>
+          <span class="active-tag" id="tagSource">来源：全部来源</span>
+          <span class="active-tag" id="tagCategory">分类：全部分类</span>
+        </div>
+        <button type="button" id="resetFiltersBtn" class="btn btn-ghost">重置筛选</button>
+      </div>
+
+      <!-- 资料列表 -->
+      <ul id="materialList" class="material-list" aria-label="虚构资料结果列表"></ul>
+
+      <!-- 筛选空态 -->
+      <div id="listEmptyState" class="empty-state-card glass-panel hidden">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <h2 class="empty-state-title">没有符合当前组合条件的虚构资料</h2>
+        <p class="empty-state-desc">请尝试放宽关键词、来源或分类筛选条件。</p>
+        <button type="button" id="emptyResetBtn" class="btn btn-primary">重置全部筛选</button>
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         3. 视图二：普通资料独立详情（#detail-view，整页切换，非弹窗）
+         ====================================================================== -->
+    <section id="detail-view" class="hidden" aria-label="普通资料独立详情">
+      <!-- 双返回操作栏 -->
+      <nav class="detail-nav-bar glass-panel" aria-label="详情页返回导航">
+        <div class="detail-nav-left">
+          <button type="button" id="backToSearchBtn" class="btn btn-primary">
+            ← 返回搜索列表
+          </button>
+          <span class="kbd-hint">快捷键 <kbd>Esc</kbd> 返回并聚焦原记录行</span>
+        </div>
+        <button type="button" id="backToCenterBtn" class="btn">
+          返回资料中心
+        </button>
+      </nav>
+
+      <!-- 详情主体信息卡（含在线预览三态） -->
+      <article id="detailMainCard" class="detail-main-card glass-panel"></article>
+
+      <!-- 关联入口区 -->
+      <aside id="detailRelatedCard" class="related-card glass-panel" aria-label="关联入口区"></aside>
+    </section>
+  </div>
+
+  <!-- 导出提示 -->
+  <div id="exportToast" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. 全虚构样本数据与筛选选项
+         ====================================================================== */
+      const SOURCES = ['全部来源', '虚构资料中心', '虚构合作库'];
+      const CATEGORIES = ['全部分类', '产品白皮书', '技术规格书', '培训手册', '案例简报'];
+
+      const MATERIALS = [
+        {
+          id: 'MAT-101',
+          name: 'Aurora X9 超清微间距显示模组白皮书',
+          source: '虚构资料中心',
+          category: '产品白皮书',
+          format: 'PDF（虚拟）',
+          language: '简体中文',
+          status: 'preview-only',
+          summary: '介绍 Aurora X9 虚构系列室内微间距 LED 箱体结构、共阴驱动节能原理与虚拟光学封装参数，仅供在线阅览核心参数表，不提供原件下载。',
+          relatedIds: ['MAT-102', 'MAT-104'],
+          previewContent: {
+            intro: '本白皮书节选 Aurora X9 虚构微间距模组的核心光学与结构设计参数，适用于指挥调度中心及高精度演播室方案评审。',
+            specs: [
+              { key: '虚拟像素间距', value: 'P0.93 / P1.25（共阴极 COB 封装）' },
+              { key: '典型峰值功耗', value: '320 W/m²（较常规共阳架构降低约 28%）' },
+              { key: '刷新率与灰阶', value: '7680 Hz 虚拟刷新 · 16-bit 逐点色度校准' },
+              { key: '分发权限说明', value: '仅预览 · 不可下载原件' }
+            ]
+          }
+        },
+        {
+          id: 'MAT-102',
+          name: 'Helios Pro 户外格栅屏结构与抗风压规格书',
+          source: '虚构合作库',
+          category: '技术规格书',
+          format: 'PDF（虚拟）',
+          language: '中英双语',
+          status: 'preview-failed',
+          summary: '汇总 Helios Pro 虚构户外高通透格栅屏的铝合金龙骨荷载、IP66 防护模拟测试及安装节点说明。',
+          relatedIds: ['MAT-101'],
+          failureDetail: 'ERR_MOCK_RENDER_504：虚拟文档渲染管线超时（模拟错误），无法生成在线预览页面。'
+        },
+        {
+          id: 'MAT-103',
+          name: '2026 虚拟展厅中控协议与现场交付培训手册',
+          source: '虚构资料中心',
+          category: '培训手册',
+          format: '无电子原件',
+          language: '简体中文',
+          status: 'no-file',
+          summary: '用于内部演示的线下实操讲义摘要，当前仅收录编目元数据，尚未挂载任何电子附件。',
+          relatedIds: []
+        },
+        {
+          id: 'MAT-104',
+          name: 'LumenWave 曲面舞台租赁屏技术规格书',
+          source: '虚构合作库',
+          category: '技术规格书',
+          format: 'DOCX（虚拟）',
+          language: 'English',
+          status: 'preview-only',
+          summary: 'Defines fictional ±15° arc-lock mechanics, lightweight magnesium frame tolerances, and fast-lock rigging notes for virtual touring stages.',
+          relatedIds: ['MAT-101', 'MAT-105'],
+          previewContent: {
+            intro: 'Excerpt from the fictional LumenWave Touring Series engineering specification sheet for curved rental configurations.',
+            specs: [
+              { key: 'Cabinet Dimensions', value: '500 mm × 1000 mm × 78 mm (Die-cast Magnesium)' },
+              { key: 'Curvature Lock Range', value: '-15° Concave to +15° Convex (2.5° step increments)' },
+              { key: 'Max Hanging Load', value: 'Up to 24 cabinets vertically under fictional rigging standard' },
+              { key: 'Access Policy', value: 'Preview Only · Original file download disabled' }
+            ]
+          }
+        },
+        {
+          id: 'MAT-105',
+          name: '星海湾虚拟沉浸式剧场项目案例简报',
+          source: '虚构合作库',
+          category: '案例简报',
+          format: 'PDF（虚拟）',
+          language: '简体中文',
+          status: 'preview-only',
+          summary: '记录虚构商业综合体 270° 环幕与天幕联动改造的屏体配置、信号冗余拓扑及验收节点概述。',
+          relatedIds: ['MAT-104'],
+          previewContent: {
+            intro: '星海湾虚构沉浸式剧场采用弧形主屏与穹顶天幕协同渲染方案，实现多视点实时空间叙事演出。',
+            specs: [
+              { key: '虚拟总显示面积', value: '480 m²（270° 环幕 + 异形穹顶天幕）' },
+              { key: '播控与同步架构', value: '双机热备帧同步控制器 · 光纤环网主备切换 < 12ms' },
+              { key: '项目交付周期', value: '虚拟工期 42 天（含钢结构复测与暗场色域联调）' },
+              { key: '分发权限说明', value: '仅预览 · 不可下载原件' }
+            ]
+          }
+        },
+        {
+          id: 'MAT-106',
+          name: 'Nebula OS 播控终端基础操作培训手册',
+          source: '虚构资料中心',
+          category: '培训手册',
+          format: '无电子原件',
+          language: '简体中文',
+          status: 'no-file',
+          summary: '虚构播控软件界面导航与节目单排期课堂提纲，当前未关联在线附件。',
+          relatedIds: ['MAT-103']
+        }
+      ];
+
+      /* ======================================================================
+         2. 纯内存应用状态
+         ====================================================================== */
+      const state = {
+        view: 'list', // 'list' | 'detail'
+        searchQuery: '',
+        selectedSource: '全部来源',
+        selectedCategory: '全部分类',
+        currentDetailId: null,
+        // 从列表进入详情时记录的完整上下文快照（即使详情内点击关联跳转也保留最初入口快照）
+        entrySnapshot: null, // { searchQuery, selectedSource, selectedCategory, scrollY, originItemId }
+        retryCount: 0,
+        retryMessage: ''
+      };
+
+      /* ======================================================================
+         3. DOM 引用
+         ====================================================================== */
+      const els = {
+        exportHtmlBtn: document.getElementById('exportHtmlBtn'),
+        exportToast: document.getElementById('exportToast'),
+
+        listView: document.getElementById('list-view'),
+        searchInput: document.getElementById('searchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        sourceChips: document.getElementById('sourceChips'),
+        categoryChips: document.getElementById('categoryChips'),
+        matchCountText: document.getElementById('matchCountText'),
+        tagQuery: document.getElementById('tagQuery'),
+        tagSource: document.getElementById('tagSource'),
+        tagCategory: document.getElementById('tagCategory'),
+        resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+        materialList: document.getElementById('materialList'),
+        listEmptyState: document.getElementById('listEmptyState'),
+        emptyResetBtn: document.getElementById('emptyResetBtn'),
+
+        detailView: document.getElementById('detail-view'),
+        backToSearchBtn: document.getElementById('backToSearchBtn'),
+        backToCenterBtn: document.getElementById('backToCenterBtn'),
+        detailMainCard: document.getElementById('detailMainCard'),
+        detailRelatedCard: document.getElementById('detailRelatedCard')
+      };
+
+      /* ======================================================================
+         4. 工具函数
+         ====================================================================== */
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getStatusBadgeInfo(status) {
+        if (status === 'preview-only') {
+          return { text: '仅预览', className: 'status-badge status-badge--preview-only' };
+        }
+        if (status === 'preview-failed') {
+          return { text: '预览失败', className: 'status-badge status-badge--preview-failed' };
+        }
+        return { text: '无文件', className: 'status-badge status-badge--no-file' };
+      }
+
+      function getFilteredMaterials() {
+        const kw = state.searchQuery.trim().toLowerCase();
+        return MATERIALS.filter(function (item) {
+          const matchSource =
+            state.selectedSource === '全部来源' || item.source === state.selectedSource;
+          if (!matchSource) return false;
+
+          const matchCategory =
+            state.selectedCategory === '全部分类' || item.category === state.selectedCategory;
+          if (!matchCategory) return false;
+
+          if (!kw) return true;
+          return (
+            item.id.toLowerCase().includes(kw) ||
+            item.name.toLowerCase().includes(kw) ||
+            item.summary.toLowerCase().includes(kw) ||
+            item.source.toLowerCase().includes(kw) ||
+            item.category.toLowerCase().includes(kw)
+          );
+        });
+      }
+
+      /* ======================================================================
+         5. 渲染视图一：模拟搜索列表（#list-view）
+         ====================================================================== */
+      function renderFilterChips() {
+        // 渲染「来源」独立筛选栏
+        els.sourceChips.innerHTML = '';
+        SOURCES.forEach(function (src) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-chip';
+          btn.textContent = src;
+          btn.setAttribute('aria-pressed', String(state.selectedSource === src));
+          btn.addEventListener('click', function () {
+            state.selectedSource = src;
+            renderListView();
+          });
+          els.sourceChips.appendChild(btn);
+        });
+
+        // 渲染「分类」独立筛选栏
+        els.categoryChips.innerHTML = '';
+        CATEGORIES.forEach(function (cat) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-chip';
+          btn.textContent = cat;
+          btn.setAttribute('aria-pressed', String(state.selectedCategory === cat));
+          btn.addEventListener('click', function () {
+            state.selectedCategory = cat;
+            renderListView();
+          });
+          els.categoryChips.appendChild(btn);
+        });
+      }
+
+      function renderFilterStatusBar(filteredCount) {
+        const trimmedKw = state.searchQuery.trim();
+        const isDefault =
+          trimmedKw === '' &&
+          state.selectedSource === '全部来源' &&
+          state.selectedCategory === '全部分类';
+
+        els.matchCountText.textContent = '共匹配 ' + filteredCount + ' 条资料';
+
+        els.tagQuery.textContent = '关键词：' + (trimmedKw ? '“' + trimmedKw + '”' : '无');
+        els.tagQuery.classList.toggle('is-filtered', trimmedKw !== '');
+
+        els.tagSource.textContent = '来源：' + state.selectedSource;
+        els.tagSource.classList.toggle('is-filtered', state.selectedSource !== '全部来源');
+
+        els.tagCategory.textContent = '分类：' + state.selectedCategory;
+        els.tagCategory.classList.toggle('is-filtered', state.selectedCategory !== '全部分类');
+
+        els.resetFiltersBtn.disabled = isDefault;
+      }
+
+      function renderListView() {
+        state.view = 'list';
+        els.listView.classList.remove('hidden');
+        els.detailView.classList.add('hidden');
+
+        els.searchInput.value = state.searchQuery;
+        els.clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+
+        renderFilterChips();
+
+        const filtered = getFilteredMaterials();
+        renderFilterStatusBar(filtered.length);
+
+        if (filtered.length === 0) {
+          els.materialList.innerHTML = '';
+          els.listEmptyState.classList.remove('hidden');
+          return;
+        }
+
+        els.listEmptyState.classList.add('hidden');
+        const fragment = document.createDocumentFragment();
+
+        filtered.forEach(function (item) {
+          const li = document.createElement('li');
+          const row = document.createElement('div');
+          const badge = getStatusBadgeInfo(item.status);
+
+          row.className = 'material-row';
+          row.setAttribute('role', 'button');
+          row.setAttribute('tabindex', '0');
+          row.setAttribute('data-item-id', item.id);
+          row.setAttribute(
+            'aria-label',
+            item.id + ' ' + item.name + '，来源' + item.source + '，分类' + item.category + '，状态' + badge.text
+          );
+
+          row.innerHTML =
+            '<div class="row-main">' +
+              '<div class="row-meta-top">' +
+                '<span class="meta-code">' + escapeHtml(item.id) + '</span>' +
+                '<span class="meta-pill meta-pill--source">' + escapeHtml(item.source) + '</span>' +
+                '<span class="meta-pill">' + escapeHtml(item.category) + '</span>' +
+                '<span class="meta-pill">' + escapeHtml(item.format) + '</span>' +
+                '<span class="meta-pill">' + escapeHtml(item.language) + '</span>' +
+              '</div>' +
+              '<h2 class="row-title">' + escapeHtml(item.name) + '</h2>' +
+              '<p class="row-desc">' + escapeHtml(item.summary) + '</p>' +
+            '</div>' +
+            '<div class="row-side">' +
+              '<span class="' + badge.className + '">' + escapeHtml(badge.text) + '</span>' +
+              '<span class="row-action-hint">' +
+                '查看详情' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<polyline points="9 18 15 12 9 6"></polyline>' +
+                '</svg>' +
+              '</span>' +
+            '</div>';
+
+          // 鼠标点击进入详情
+          row.addEventListener('click', function () {
+            enterDetailFromList(item.id);
+          });
+
+          // 键盘交互：Enter / Space 进入详情；↑ / ↓ 在当前列表行之间移动焦点
+          row.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              enterDetailFromList(item.id);
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              const allRows = Array.from(els.materialList.querySelectorAll('.material-row'));
+              const currentIndex = allRows.indexOf(row);
+              const nextIndex = e.key === 'ArrowDown' ? currentIndex + 1 : currentIndex - 1;
+              if (nextIndex >= 0 && nextIndex < allRows.length) {
+                allRows[nextIndex].focus();
+              }
+            }
+          });
+
+          li.appendChild(row);
+          fragment.appendChild(li);
+        });
+
+        els.materialList.innerHTML = '';
+        els.materialList.appendChild(fragment);
+      }
+
+      /* ======================================================================
+         6. 进入独立详情页与关联资料切换
+         ====================================================================== */
+      function enterDetailFromList(itemId) {
+        // 记录从列表点击进入时的完整内存快照
+        state.entrySnapshot = {
+          searchQuery: state.searchQuery,
+          selectedSource: state.selectedSource,
+          selectedCategory: state.selectedCategory,
+          scrollY: window.scrollY || document.documentElement.scrollTop || 0,
+          originItemId: itemId
+        };
+        openDetailView(itemId);
+      }
+
+      function openDetailView(itemId) {
+        const item = MATERIALS.find(function (m) { return m.id === itemId; });
+        if (!item) return;
+
+        state.view = 'detail';
+        state.currentDetailId = itemId;
+        state.retryCount = 0;
+        state.retryMessage = '';
+
+        els.listView.classList.add('hidden');
+        els.detailView.classList.remove('hidden');
+
+        renderDetailMainCard(item);
+        renderDetailRelatedCard(item);
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        requestAnimationFrame(function () {
+          els.backToSearchBtn.focus({ preventScroll: true });
+        });
+      }
+
+      function renderDetailMainCard(item) {
+        const badge = getStatusBadgeInfo(item.status);
+        let previewHtml = '';
+
+        if (item.status === 'no-file') {
+          // 态 1：无文件（明确提示，绝不展示假下载按钮）
+          previewHtml =
+            '<div class="preview-box">' +
+              '<div class="state-panel-center state-panel-center--nofile">' +
+                '<div class="state-circle" aria-hidden="true">' +
+                  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>' +
+                    '<polyline points="14 2 14 8 20 8"></polyline>' +
+                    '<line x1="9" y1="15" x2="15" y2="15"></line>' +
+                  '</svg>' +
+                '</div>' +
+                '<h3 class="state-heading">当前资料暂无电子文件，暂不支持在线预览</h3>' +
+                '<p class="state-subtext">本条目仅收录编目元数据与摘要说明，未绑定可在线渲染的电子文档原件。</p>' +
+              '</div>' +
+            '</div>';
+        } else if (item.status === 'preview-only') {
+          // 态 2：仅预览（展示内嵌虚构技术参数表或摘要正文，明确标注不可下载原件，无下载按钮）
+          const specsRows = item.previewContent.specs.map(function (row) {
+            return (
+              '<tr>' +
+                '<th>' + escapeHtml(row.key) + '</th>' +
+                '<td>' + escapeHtml(row.value) + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+
+          previewHtml =
+            '<div class="preview-box">' +
+              '<div class="preview-only-header">' +
+                '<span>仅预览 · 不可下载原件</span>' +
+                '<span class="preview-only-sub">内嵌受控阅览视图（无原件下载权限）</span>' +
+              '</div>' +
+              '<div class="preview-reader-body">' +
+                '<p class="reader-paragraph">' + escapeHtml(item.previewContent.intro) + '</p>' +
+                '<table class="spec-table" aria-label="虚构技术参数表">' +
+                  '<tbody>' + specsRows + '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>';
+        } else {
+          // 态 3：预览失败（不冒充无资料，提供可反复验证的「重试预览」按钮）
+          const retryNotice = state.retryMessage
+            ? '<div class="retry-log-pill" role="status">' + escapeHtml(state.retryMessage) + '</div>'
+            : '';
+
+          previewHtml =
+            '<div class="preview-box">' +
+              '<div class="state-panel-center state-panel-center--failed">' +
+                '<div class="state-circle state-circle--warn" aria-hidden="true">' +
+                  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>' +
+                    '<line x1="12" y1="9" x2="12" y2="13"></line>' +
+                    '<line x1="12" y1="17" x2="12.01" y2="17"></line>' +
+                  '</svg>' +
+                '</div>' +
+                '<h3 class="state-heading">在线预览加载失败（模拟错误），但当前资料条目与属性完整可用，不冒充无资料</h3>' +
+                '<p class="state-subtext" style="margin-bottom:16px;">' + escapeHtml(item.failureDetail || '模拟预览通道异常。') + '</p>' +
+                retryNotice +
+                '<button type="button" id="retryPreviewBtn" class="btn">重试预览</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        els.detailMainCard.innerHTML =
+          '<div class="detail-top-badges">' +
+            '<span class="meta-code">' + escapeHtml(item.id) + '</span>' +
+            '<span class="' + badge.className + '">' + escapeHtml(badge.text) + '</span>' +
+          '</div>' +
+          '<h2 class="detail-title">' + escapeHtml(item.name) + '</h2>' +
+          '<p class="detail-summary">' + escapeHtml(item.summary) + '</p>' +
+          '<div class="detail-attr-grid" aria-label="资料基本属性">' +
+            '<div>' +
+              '<div class="attr-label">来源</div>' +
+              '<div class="attr-value">' + escapeHtml(item.source) + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="attr-label">分类</div>' +
+              '<div class="attr-value">' + escapeHtml(item.category) + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="attr-label">格式</div>' +
+              '<div class="attr-value">' + escapeHtml(item.format) + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="attr-label">语言</div>' +
+              '<div class="attr-value">' + escapeHtml(item.language) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<h3 class="block-heading">在线预览</h3>' +
+          previewHtml;
+
+        const retryBtn = document.getElementById('retryPreviewBtn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', function () {
+            retryBtn.disabled = true;
+            retryBtn.textContent = '正在重试预览...';
+            setTimeout(function () {
+              state.retryCount += 1;
+              state.retryMessage =
+                '已执行第 ' + state.retryCount + ' 次模拟重试：预览引擎仍返回模拟失败（保留失败态，条目元数据不受影响）。';
+              renderDetailMainCard(item);
+              const refreshedBtn = document.getElementById('retryPreviewBtn');
+              if (refreshedBtn) {
+                refreshedBtn.focus({ preventScroll: true });
+              }
+            }, 240);
+          });
+        }
+      }
+
+      function renderDetailRelatedCard(item) {
+        const relatedDocs = (item.relatedIds || [])
+          .map(function (rid) {
+            return MATERIALS.find(function (m) { return m.id === rid; });
+          })
+          .filter(Boolean);
+
+        if (relatedDocs.length === 0) {
+          els.detailRelatedCard.innerHTML =
+            '<h3 class="block-heading">关联资料</h3>' +
+            '<div class="related-empty-box">暂无关联资料</div>';
+          return;
+        }
+
+        els.detailRelatedCard.innerHTML =
+          '<h3 class="block-heading">关联资料</h3>' +
+          '<div class="related-grid" id="relatedGrid"></div>';
+
+        const grid = document.getElementById('relatedGrid');
+        relatedDocs.forEach(function (rel) {
+          const relBadge = getStatusBadgeInfo(rel.status);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'related-btn';
+          btn.innerHTML =
+            '<span class="related-btn-main">' +
+              '<span class="related-btn-top">' +
+                '<span class="meta-code">' + escapeHtml(rel.id) + '</span>' +
+                '<span class="' + relBadge.className + '">' + escapeHtml(relBadge.text) + '</span>' +
+              '</span>' +
+              '<span class="related-btn-title">' + escapeHtml(rel.name) + '</span>' +
+              '<span class="related-btn-meta">' + escapeHtml(rel.source + ' · ' + rel.category) + '</span>' +
+            '</span>' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">' +
+              '<polyline points="9 18 15 12 9 6"></polyline>' +
+            '</svg>';
+
+          // 切换查看关联资料详情，但不覆盖最初从列表进入的 entrySnapshot
+          btn.addEventListener('click', function () {
+            openDetailView(rel.id);
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      /* ======================================================================
+         7. 双返回操作逻辑
+         ====================================================================== */
+      function returnToSearchList() {
+        const snap = state.entrySnapshot;
+        if (snap) {
+          state.searchQuery = snap.searchQuery;
+          state.selectedSource = snap.selectedSource;
+          state.selectedCategory = snap.selectedCategory;
+        }
+        state.currentDetailId = null;
+
+        renderListView();
+
+        requestAnimationFrame(function () {
+          if (snap) {
+            window.scrollTo({ top: snap.scrollY, behavior: 'instant' });
+            const originRow = els.materialList.querySelector(
+              '[data-item-id="' + snap.originItemId + '"]'
+            );
+            if (originRow) {
+              originRow.focus({ preventScroll: true });
+            }
+          }
+        });
+      }
+
+      function returnToDataCenter() {
+        state.searchQuery = '';
+        state.selectedSource = '全部来源';
+        state.selectedCategory = '全部分类';
+        state.currentDetailId = null;
+        state.entrySnapshot = null;
+
+        renderListView();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+      }
+
+      /* ======================================================================
+         8. 导出完整单文件 HTML（ordinary_material_detail_v2.html）
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(text) {
+        els.exportToast.textContent = text;
+        els.exportToast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.exportToast.classList.add('hidden');
+        }, 2800);
+      }
+
+      function exportStandaloneHtml() {
+        try {
+          const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ordinary_material_detail_v2.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1000);
+          showToast('已导出单文件：ordinary_material_detail_v2.html');
+        } catch (err) {
+          showToast('当前沙箱限制了直接下载，可直接复制源码保存为 ordinary_material_detail_v2.html');
+        }
+      }
+
+      /* ======================================================================
+         9. 事件监听与初始化
+         ====================================================================== */
+      
+// One board detail, never the independent draft's unrelated first row.
+const boardMaterialKey=new URL(location.href).searchParams.get('boardMaterial');
+if (boardMaterialKey!==null && window.parent!==window) {
+  els.listView.classList.add('hidden');
+  els.detailView.classList.remove('hidden');
+  els.exportHtmlBtn.classList.add('hidden');
+  document.querySelector('.topbar-title').textContent='资料详情';
+  document.querySelector('.offline-pill').textContent='画板预览';
+  document.querySelector('.kbd-hint').textContent='Esc 返回搜索';
+  els.backToSearchBtn.dataset.materialNav='search';
+  els.backToCenterBtn.dataset.materialNav='center';
+  els.backToCenterBtn.title='原站对应入口：营销工具包';
+  els.detailMainCard.setAttribute('aria-live','polite');
+  const status=(label,copy)=>'<div class="preview-box"><div class="state-panel-center state-panel-center--nofile" role="status"><h3 class="state-heading">'+escapeHtml(label)+'</h3><p class="state-subtext">'+escapeHtml(copy)+'</p></div></div>';
+  const attr=(label,value)=>'<div><div class="attr-label">'+escapeHtml(label)+'</div><div class="attr-value">'+escapeHtml(value)+'</div></div>';
+  const routeCard=(target,label,meta,related='')=>'<button type="button" class="related-btn" '+(related?'disabled data-material-nav="product" data-related-route="'+escapeHtml(related)+'"':target?'data-material-nav="'+target+'"':'disabled')+'><span class="related-btn-main"><span class="related-btn-title">'+escapeHtml(label)+'</span><span class="related-btn-meta">'+escapeHtml(meta)+'</span></span></button>';
+  if(boardMaterialKey==='expired'){
+    els.detailView.dataset.materialState='expired';
+    els.detailMainCard.innerHTML=status('请重新确认资料','页面已刷新，返回检索后可重新选择。');
+    els.detailRelatedCard.classList.add('hidden');
+    els.backToCenterBtn.classList.add('hidden');
+    els.backToCenterBtn.disabled=true;
+    els.backToSearchBtn.textContent='← 返回检索';
+  }else if(boardMaterialKey==='qa-figma-material-1'){
+    const detail={"id":"qa-figma-material-1","name":"QA 资料表单 A","summary":"只用于展示的合成资料，不含附件","business":"营销工具包","format":"PDF","language":"中文","product":"QA 产品 A","preview":"暂不支持在线预览"};
+    document.title=detail.name+' · 资料详情';
+    els.detailView.dataset.materialId=detail.id;
+    state.view='detail';state.currentDetailId=detail.id;
+    els.detailMainCard.innerHTML='<div class="detail-top-badges"><span class="status-badge status-badge--no-file">无附件</span></div>'+
+     '<h2 class="detail-title">'+escapeHtml(detail.name)+'</h2>'+
+     '<p class="detail-summary">'+escapeHtml(detail.summary)+'</p>'+
+     '<div class="detail-attr-grid" aria-label="资料基本属性">'+attr('来源','资料中心')+
+        attr('业务归属',detail.business)+attr('格式',detail.format)+attr('语言',detail.language)+'</div>'+
+     '<h3 class="block-heading">在线预览</h3>'+status(detail.preview,'这份资料没有附件。');
+    els.detailRelatedCard.innerHTML='<h3 class="block-heading">关联入口</h3><div class="related-grid">'+
+      routeCard('center',detail.business,'工具包')+routeCard('',detail.product,'演示系列 · 暂无同款入口','/products/qa-figma-product-1?lang=zh#documents')+'</div>';
+  }else if(/^mat-[1-6]$/.test(boardMaterialKey)){
+    // A title click in the active same-origin results frame supplies the record once.
+    // A URL alone never grants a record, preview access or a download.
+    els.backToSearchBtn.disabled=els.backToCenterBtn.disabled=true;
+    els.detailRelatedCard.classList.add('hidden');
+    els.detailMainCard.innerHTML=status('无法确认这份资料','请返回来源页面重新选择。');
+    
+        // Derive the four read-only sample drawings from the same declared board records.
+        // An unrecognized row still has the original source action and never gets a substitute illustration.
+        const plateIndex={"mat-1":["虚拟拍摄精选案例集（精装版）","v3.2","PDF","案例集","18.4 MB","2026-11-18",false],"mat-2":["MX-A 系列高端租赁产品彩页","v2.4","PDF","产品彩页","9.2 MB","2026-11-10",false],"mat-3":["2026 广电演播室方案内部参考手册","v1.8","PDF","内部参考","14.6 MB","2026-11-05",true],"mat-4":["交通枢纽 LED 安装与配电规范集","v2.1","PPTX","技术规范","11.8 MB","2026-10-28",true]};
+        const matchedPlate=row=>{
+          const p=plateIndex[row.id];
+          return row.preview===true&&p&&[row.title,row.version,row.format,row.sub,row.size,row.date].every((v,i)=>v===p[i])
+            ?{title:row.title,version:row.version,pages:3,restricted:p[6]}:null;
+        };
+        function renderDocPageSVG(mat, pageNum) {
+      const titles = ['封面与核心概览', '技术配置与场景参数', '交付标准与结构示意'];
+      const subtitle = titles[(pageNum - 1) % titles.length];
+      return `
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#FFFFFF"/>
+          <rect x="32" y="28" width="576" height="46" rx="8" fill="#F5F7FB"/>
+          <text x="48" y="56" fill="#111827" font-size="13" font-weight="700" font-family="sans-serif">${escapeHtml(mat.title)} · ${subtitle}</text>
+          <text x="592" y="56" text-anchor="end" fill="#6B7280" font-size="11" font-family="sans-serif">${escapeHtml(mat.version)} · 第 ${pageNum}/${mat.pages} 页</text>
+          ${pageNum === 1 ? `
+            <rect x="32" y="96" width="276" height="152" rx="10" fill="#EEF4FF" stroke="#DBEAFE"/>
+            <rect x="52" y="120" width="236" height="104" rx="8" fill="#1E3A8A"/>
+            <circle cx="170" cy="172" r="28" fill="#38BDF8" fill-opacity="0.5"/>
+            <rect x="330" y="102" width="246" height="14" rx="4" fill="#111827" fill-opacity="0.82"/>
+            <rect x="330" y="128" width="212" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.6"/>
+            <rect x="330" y="150" width="232" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.6"/>
+            <rect x="330" y="172" width="184" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.6"/>
+            <rect x="330" y="204" width="112" height="28" rx="6" fill="#EEF5FF" stroke="#BFDBFE"/>
+            <rect x="32" y="272" width="576" height="94" rx="10" fill="#F8FAFC" stroke="#E5E7EB"/>
+            <line x1="32" y1="304" x2="608" y2="304" stroke="#E5E7EB"/>
+            <line x1="32" y1="336" x2="608" y2="336" stroke="#E5E7EB"/>
+            <rect x="50" y="284" width="108" height="10" rx="3" fill="#4B5563" fill-opacity="0.7"/>
+            <rect x="210" y="284" width="180" height="10" rx="3" fill="#6B7280" fill-opacity="0.5"/>
+            <rect x="50" y="316" width="96" height="10" rx="3" fill="#4B5563" fill-opacity="0.7"/>
+            <rect x="210" y="316" width="220" height="10" rx="3" fill="#6B7280" fill-opacity="0.5"/>
+            <rect x="50" y="348" width="124" height="10" rx="3" fill="#4B5563" fill-opacity="0.7"/>
+            <rect x="210" y="348" width="160" height="10" rx="3" fill="#6B7280" fill-opacity="0.5"/>
+          ` : pageNum === 2 ? `
+            <rect x="32" y="96" width="576" height="122" rx="10" fill="#F8FAFC" stroke="#E5E7EB"/>
+            <rect x="52" y="116" width="164" height="82" rx="8" fill="#EEF4FF"/>
+            <rect x="238" y="116" width="164" height="82" rx="8" fill="#ECFEFF"/>
+            <rect x="424" y="116" width="164" height="82" rx="8" fill="#F5F3FF"/>
+            <rect x="32" y="240" width="576" height="126" rx="10" fill="#F8FAFC" stroke="#E5E7EB"/>
+            <rect x="52" y="262" width="536" height="12" rx="4" fill="#111827" fill-opacity="0.72"/>
+            <rect x="52" y="288" width="480" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.55"/>
+            <rect x="52" y="312" width="510" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.55"/>
+            <rect x="52" y="336" width="390" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.55"/>
+          ` : `
+            <rect x="32" y="96" width="276" height="270" rx="10" fill="#F1F5F9" stroke="#E2E8F0"/>
+            <rect x="64" y="130" width="212" height="202" rx="10" fill="#1E293B"/>
+            <rect x="92" y="160" width="156" height="142" rx="6" fill="#0066FF" fill-opacity="0.4"/>
+            <rect x="330" y="96" width="278" height="270" rx="10" fill="#F8FAFC" stroke="#E5E7EB"/>
+            <rect x="352" y="122" width="160" height="14" rx="4" fill="#111827" fill-opacity="0.8"/>
+            <rect x="352" y="152" width="224" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.6"/>
+            <rect x="352" y="176" width="208" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.6"/>
+            <rect x="352" y="200" width="230" height="10" rx="4" fill="#9CA3AF" fill-opacity="0.6"/>
+            <rect x="352" y="238" width="190" height="96" rx="8" fill="#EEF4FF" stroke="#BFDBFE"/>
+          `}
+        </svg>
+      `;
+    }
+        const inlineReader=(item,sourceAction)=>{
+          const button=(key,label,content)=>'<button type="button" class="btn" data-reader-control data-reader="'+key+'" aria-label="'+label+'" aria-controls="inline-paper">'+content+'</button>';
+          return '<section class="preview-box inline-reader" data-material-reader aria-label="同条示例预览">'+
+            '<div class="preview-only-header"><span>示例预览 · 无原件</span>'+sourceAction+'</div>'+
+            '<div class="preview-reader-body"><div class="inline-reader-controls" data-reader-toolbar role="group" aria-label="翻页和缩放"><div>'+
+            button('prev','上一页','‹')+'<output id="inline-count" data-reader-readout aria-live="polite"></output>'+button('next','下一页','›')+
+            '</div><div>'+button('minus','缩小','−')+'<output id="inline-scale" data-reader-readout aria-live="polite"></output>'+button('plus','放大','＋')+
+            '</div></div><div id="inline-paper" class="inline-reader-window" data-reader-surface role="region" tabindex="0"><figure><div data-preview-art aria-hidden="true"></div>'+
+            (item.restricted?'<span aria-hidden="true" class="preview-watermark">内部资料 · 仅限在线预览 · 禁止下载外传</span>':'')+
+            '</figure></div></div></section>';
+        };
+        function bindInlineReader(item,place){
+          const panel=els.detailMainCard.querySelector('.inline-reader');
+          const surface=panel.querySelector('#inline-paper'),paper=surface.querySelector('figure');
+          const art=paper.querySelector('[data-preview-art]');
+          const count=panel.querySelector('#inline-count'),scale=panel.querySelector('#inline-scale');
+          const stops=[85,100,115,150,200];
+          let page=1, zoom=1;
+          const bounded=n=>Number.isFinite(n)&&n>=0&&n<=1;
+          const resume=Array.isArray(place)&&place.length===4&&Number.isInteger(place[0])&&
+            place[0]>=1&&place[0]<=item.pages&&Number.isInteger(place[1])&&place[1]>=0&&
+            place[1]<stops.length&&bounded(place[2])&&bounded(place[3]);
+          if(resume){page=place[0];zoom=place[1]}
+          function update(turn){
+            for(const [key,off] of Object.entries({prev:page<=1,next:page>=item.pages,minus:zoom<=0,plus:zoom>=stops.length-1}))
+              panel.querySelector('[data-reader="'+key+'"]').setAttribute('aria-disabled',String(off));
+            if(turn){
+              art.innerHTML=renderDocPageSVG(item,page);
+              count.textContent=page+' / '+item.pages;surface.scrollTop=0;
+              surface.setAttribute('aria-label',item.title+'，示例预览，第 '+page+' 页');
+            }
+            surface.dataset.leaf=String(page);surface.dataset.level=String(zoom);
+            scale.textContent=stops[zoom]+'%';
+            const center=(surface.scrollLeft+surface.clientWidth/2)/Math.max(surface.scrollWidth,1);
+            paper.style.width=stops[zoom]+'%';
+            surface.scrollLeft=turn?0:surface.scrollWidth*center-surface.clientWidth/2;
+          }
+          const active=e=>e.isTrusted&&!e.defaultPrevented&&document.documentElement.hasAttribute('data-aoto-browse-mode')&&
+            panel.isConnected&&els.detailView.dataset.materialId===boardMaterialKey&&
+            location.search==='?boardMaterial='+boardMaterialKey&&!document.querySelector('dialog[open]');
+          function show(n){
+            if(n<1||n>item.pages||n===page)return false;
+            page=n;update(true);return true;
+          }
+          panel.addEventListener('click',e=>{
+            const control=e.target.closest('[data-reader]');
+            if(!control||control.getAttribute('aria-disabled')==='true'||!active(e))return;
+            const key=control.dataset.reader;
+            if(key==='prev'||key==='next')return show(page+(key==='prev'?-1:1));
+            const z=zoom+(key==='minus'?-1:1);
+            if(z>=0&&z<stops.length){zoom=z;update(false)}
+          });
+          surface.addEventListener('keydown',e=>{
+            if(!active(e)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+            if(!['PageDown','PageUp','Home','End'].includes(e.key))return;
+            const up=e.key==='PageUp'||e.key==='Home';
+            const last=surface.scrollHeight-surface.clientHeight;
+            if(up?surface.scrollTop>1:surface.scrollTop<last-1)return;
+            e.preventDefault();
+            if(show(e.key==='Home'?1:e.key==='End'?item.pages:page+(up?-1:1))&&e.key==='PageUp')
+              surface.scrollTop=surface.scrollHeight;
+          });
+          update(true);
+          if(resume){
+            surface.scrollLeft=place[2]*Math.max(0,surface.scrollWidth-surface.clientWidth);
+            surface.scrollTop=place[3]*Math.max(0,surface.scrollHeight-surface.clientHeight);
+          }
+        }
+        window.receiveResultMaterial=function(row,source,place){
+      if(!row||row.id!==boardMaterialKey||!row.title||els.detailView.dataset.materialId||
+       !['home','dl','search'].includes(source))return false;
+      document.title=row.title+' · 资料详情';
+      els.detailView.dataset.materialId=row.id;
+      state.view='detail';state.currentDetailId=row.id;
+      els.backToSearchBtn.disabled=els.backToCenterBtn.disabled=false;
+      const label=source==='search'?'检索结果':source==='dl'?'产品详情':'首页';
+      els.backToSearchBtn.textContent='← 返回'+label;
+      document.querySelector('.kbd-hint').textContent='Esc 返回'+label;
+      const item=matchedPlate(row);
+          const sourceAction='<button class="btn btn-primary" data-material-nav="preview" type="button">返回并预览</button>';
+          const view=item?inlineReader(item,sourceAction):row.preview===true?
+            '<div class="preview-box"><div class="state-panel-center">'+sourceAction+'</div></div>':
+            status('不可在线预览',row.previewReason||'此格式暂不支持预览。');
+      els.detailMainCard.innerHTML='<div class="detail-top-badges"><span class="meta-code">'+escapeHtml(row.format)+'</span>'+
+        '<span class="status-badge status-badge--preview-only">版本 '+escapeHtml(row.version)+'</span></div>'+
+        '<h2 class="detail-title">'+escapeHtml(row.title)+'</h2>'+
+        '<div class="detail-attr-grid" aria-label="资料基本属性">'+attr('分类',row.sub)+attr('格式',row.format)+
+        attr('大小',row.size)+attr('更新日期',row.date)+'</div>'+
+        '<h3 class="block-heading">在线预览</h3>'+view+
+        '<p class="detail-summary" role="status">'+escapeHtml(row.downloadReason)+'</p>';
+          if(item)bindInlineReader(item,place);
+      return true;
+    };
+  }else{
+    els.detailMainCard.innerHTML=status('无法确认这份资料','请回到搜索结果重新选择。');
+    els.detailRelatedCard.classList.add('hidden');
+    els.backToSearchBtn.disabled=els.backToCenterBtn.disabled=true;
+  }
+  return;
+}
+els.searchInput.addEventListener('input', function (e) {
+        state.searchQuery = e.target.value;
+        renderListView();
+      });
+
+      els.clearSearchBtn.addEventListener('click', function () {
+        state.searchQuery = '';
+        renderListView();
+        els.searchInput.focus();
+      });
+
+      function resetAllFilters() {
+        state.searchQuery = '';
+        state.selectedSource = '全部来源';
+        state.selectedCategory = '全部分类';
+        renderListView();
+        els.searchInput.focus();
+      }
+
+      els.resetFiltersBtn.addEventListener('click', resetAllFilters);
+      els.emptyResetBtn.addEventListener('click', resetAllFilters);
+
+      els.backToSearchBtn.addEventListener('click', returnToSearchList);
+      els.backToCenterBtn.addEventListener('click', returnToDataCenter);
+      els.exportHtmlBtn.addEventListener('click', exportStandaloneHtml);
+
+      // 详情页支持按 Esc 返回搜索列表并聚焦原记录行
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.view === 'detail') {
+          e.preventDefault();
+          returnToSearchList();
+        }
+      });
+
+      // 首次渲染
+      renderListView();
+    })();
+  </script>
+<script>document.documentElement.dataset.v63='gemini';document.addEventListener('DOMContentLoaded',()=>{const click=s=>document.querySelector(s)?.click();if(innerWidth<760)click('#btn-vp-mobile,#pbtn-mobile,#pbtn-vp-mobile,#btnWidth390');click('.material-row');});</script>
+<script type="module" src="/visual-editor/public-basket.mjs"></script><script type="module" src="/visual-editor/public-share.mjs"></script><script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

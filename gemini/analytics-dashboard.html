@@ -1,0 +1,3927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据分析台 · Apple Glass</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #047857;
+      --ok-border: rgba(16, 185, 129, 0.24);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-backdrop);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Top Viewport & Simulation Control Bar
+       ========================================================================= */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      padding: 9px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .proto-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .proto-pill {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 7px 0 6px;
+      user-select: none;
+    }
+
+    .proto-btn {
+      color: #D1D5DB;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+      min-height: 28px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active { background: var(--brand-blue); color: #FFFFFF; }
+
+    /* =========================================================================
+       3. Viewport Stage & Container Query (.app-frame)
+       ========================================================================= */
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 50px);
+    }
+
+    .app-frame {
+      container-type: inline-size;
+      container-name: viewport;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 86px);
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.24s var(--spring), max-width 0.24s var(--spring), border-radius 0.24s var(--spring);
+    }
+
+    .app-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 8px auto;
+      height: min(820px, calc(100vh - 76px));
+      min-height: 540px;
+      border-radius: 32px;
+      border: 8px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
+
+    .app-frame[data-viewport="mobile"] .app-content {
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+    }
+
+    /* =========================================================================
+       4. Sticky Glass Top Navigation
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .nav-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.045);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .status-dot.is-warn {
+      background: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    /* =========================================================================
+       5. Main Container & Page Header
+       ========================================================================= */
+    .main-shell {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-cluster {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .range-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .range-summary-pill strong {
+      color: var(--brand-blue);
+      font-weight: 700;
+    }
+
+    .gap-notice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. Glass Panel, Buttons, Inputs & Custom Thin-Glass Select Popover
+       ========================================================================= */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.46; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .control-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    /* Custom Thin-Glass Select */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-trigger.has-value {
+      border-color: rgba(0, 102, 255, 0.28);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-value.is-placeholder {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 168px);
+      max-width: 240px;
+      max-height: 236px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top center;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu { display: flex; }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .glass-select-check {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       7. Filter & Date Workbench
+       ========================================================================= */
+    .filter-workbench {
+      position: relative;
+      z-index: 40;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row-primary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .date-seg-btn {
+      min-height: 32px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .date-seg-btn:hover { color: var(--text-primary); }
+    .date-seg-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .filter-selects-cluster {
+      display: grid;
+      grid-template-columns: minmax(136px, 165px) minmax(136px, 165px) auto;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      justify-content: end;
+    }
+
+    .custom-date-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .date-input-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-sep {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .filter-validation-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .applied-chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .applied-chips-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .applied-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 2px 6px 2px 10px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .applied-chip-remove {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-blue);
+      font-size: 10.5px;
+    }
+
+    .applied-chip-remove:hover { background: rgba(0, 102, 255, 0.16); }
+
+    /* Mobile 390 Filter Header Bar */
+    .mobile-filter-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mobile-filter-trigger {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .mobile-filter-trigger.has-active {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .filter-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       8. Main KPI Stat Cards Grid
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      position: relative;
+      padding: 16px 18px 15px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), background 0.16s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .kpi-card.is-active {
+      background: #FFFFFF;
+      box-shadow:
+        0 8px 22px rgba(0, 102, 255, 0.10),
+        0 0 0 1.5px var(--brand-blue),
+        var(--glass-rim-bright);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-active-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .kpi-card.is-active .kpi-active-dot { opacity: 1; }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .kpi-value.is-unknown {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .delta-pill.is-up {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .delta-pill.is-down {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .delta-pill.is-unknown {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .kpi-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-foot .is-warn-text {
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       9. Trend Chart Panel (SVG with Explicit Missing-Data Breakpoints)
+       ========================================================================= */
+    .section-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .section-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .chart-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: var(--brand-blue);
+    }
+
+    .legend-gap {
+      width: 14px;
+      height: 10px;
+      border-radius: 3px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px dashed rgba(154, 85, 0, 0.55);
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      min-height: 256px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-hairline);
+      padding: 10px 10px 6px;
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 244px;
+      display: block;
+      user-select: none;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      min-width: 176px;
+      max-width: 240px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--glass-modal);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: var(--shadow-popover);
+      font-size: 12px;
+      color: var(--text-primary);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s var(--spring);
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tt-date {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 0;
+      color: var(--text-secondary);
+    }
+
+    .tt-val {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tt-warn {
+      margin-top: 4px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .chart-hint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       10. Popular Items Table (Linked with Trend & KPIs)
+       ========================================================================= */
+    .table-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .sort-btn {
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s var(--spring);
+    }
+
+    .sort-btn:hover { color: var(--text-primary); }
+    .sort-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.07);
+    }
+
+    .top-table-wrap {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.84);
+      overflow: hidden;
+    }
+
+    .top-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .top-table th {
+      padding: 10px 14px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      text-align: left;
+      background: rgba(15, 23, 42, 0.028);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .top-table th.num,
+    .top-table td.num { text-align: right; }
+
+    .top-table tbody tr {
+      border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .top-table tbody tr:last-child { border-bottom: none; }
+    .top-table tbody tr:hover { background: rgba(0, 102, 255, 0.045); }
+
+    .top-table tbody tr.is-selected {
+      background: var(--brand-blue-soft);
+    }
+
+    .top-table td {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    .item-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-badge.is-top {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .item-title-stack {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-weight: 650;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .short-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .short-tag.is-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .short-tag.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      font-weight: 600;
+    }
+
+    .sparkline-svg {
+      width: 84px;
+      height: 24px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .unknown-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    mark.hl {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* Mobile Card List for Top Table (<= 640px) */
+    .mobile-top-list {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-top-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .mobile-top-card.is-selected {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue);
+    }
+
+    .mobile-top-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .mtm-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mtm-k { font-size: 11px; color: var(--text-muted); }
+    .mtm-v { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+    /* State Panel (Empty / Error) */
+    .state-panel {
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .state-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .state-icon.is-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .state-title { font-size: 15.5px; font-weight: 700; color: var(--text-primary); }
+    .state-desc { font-size: 13px; color: var(--text-muted); max-width: 400px; }
+
+    /* =========================================================================
+       11. TRUE VIEWPORT-FIXED BOTTOM APPLE GLASS SPOTLIGHT DOCK
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(740px, calc(100vw - 40px));
+      transition: width 0.24s var(--spring);
+    }
+
+    body[data-viewport="mobile"] .fixed-dock-shell {
+      width: 358px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list { max-height: 230px; overflow-y: auto; }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(0, 102, 255, 0.05);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .sheet-footer:hover { background: rgba(0, 102, 255, 0.10); }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.16s var(--spring);
+    }
+
+    .dock-back-btn:hover:not(:disabled) {
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+      background: #FFFFFF;
+    }
+
+    .dock-back-btn:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
+
+    .dock-back-short { display: none; }
+
+    body[data-viewport="mobile"] .bottom-glass-dock { height: 50px; padding: 5px 6px; gap: 6px; }
+    body[data-viewport="mobile"] .dock-nav-pill { padding: 0 10px; height: 36px; }
+    body[data-viewport="mobile"] .dock-nav-pill span { display: none; }
+    body[data-viewport="mobile"] .dock-kbd { display: none; }
+    body[data-viewport="mobile"] .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; }
+    body[data-viewport="mobile"] .dock-back-btn { height: 36px; padding: 0 10px; font-size: 12px; gap: 3px; }
+    body[data-viewport="mobile"] .dock-back-full { display: none; }
+    body[data-viewport="mobile"] .dock-back-short { display: inline; }
+
+    body[data-viewport="mobile"] .bottom-glass-dock:focus-within .dock-nav-pill,
+    body[data-viewport="mobile"] .bottom-glass-dock:focus-within .dock-back-btn {
+      display: none;
+    }
+
+    /* =========================================================================
+       12. Mobile 390 Filter Drawer Sheet — Inside .app-frame Boundary
+       ========================================================================= */
+    .filter-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 960;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .filter-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .filter-sheet-panel {
+      width: 100%;
+      max-height: calc(100% - 16px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.20), inset 0 1px 0 #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(20px);
+      transition: transform 0.24s var(--spring);
+    }
+
+    .filter-sheet-backdrop.open .filter-sheet-panel { transform: translateY(0); }
+
+    .filter-sheet-head {
+      flex-shrink: 0;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .filter-sheet-head h2 { font-size: 15px; font-weight: 700; }
+
+    .filter-sheet-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .filter-sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 14px 14px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-sheet-body .glass-select-menu { width: 100%; max-width: 100%; max-height: 180px; }
+
+    .filter-sheet-foot {
+      flex-shrink: 0;
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.98);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       13. Responsive Rules: 390px Container Query
+       ========================================================================= */
+    @container viewport (max-width: 640px) {
+      .top-nav { height: 52px; padding: 0 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .nav-status-pill { display: none; }
+
+      .main-shell { padding: 16px 14px 0; gap: 12px; }
+      .page-title { font-size: 22px; }
+
+      .filter-workbench { padding: 12px; }
+      .filter-row-primary,
+      .custom-date-row { display: none !important; }
+      .mobile-filter-bar { display: flex; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .kpi-card { padding: 12px 13px; gap: 7px; }
+      .kpi-value { font-size: 20px; }
+
+      .section-card { padding: 14px; gap: 12px; }
+      .chart-stage { min-height: 210px; padding: 8px 4px 4px; }
+      .chart-svg { height: 200px; }
+
+      .top-table-wrap { display: none; }
+      .mobile-top-list { display: flex; }
+    }
+  </style>
+<style>
+body>.proto-bar{display:none!important}
+body>.stage-wrap{padding:0!important;margin:0!important;min-height:100vh!important}
+body .app-frame[data-viewport]{width:100%!important;max-width:100%!important;height:auto!important;min-height:100vh!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+</style>
+<style>
+/* A5A7 analytics insight presentation. No data adapter or export action. */
+.ag-analysis-note{display:grid;gap:4px;padding:12px 16px;color:#222f48;border:1px solid #d6e3f9;background:rgba(255,255,255,.67);border-radius:var(--radius-md)}
+.ag-analysis-note p,[data-ag-analysis-preview] [data-limit],.ag-legacy-body>p{margin:0;color:#475569;font-size:13px;line-height:1.6}
+[data-ag-analysis-preview]{display:grid;gap:16px}
+[data-ag-analysis-preview] .insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+[data-ag-analysis-preview] .section-card{min-width:0}
+[data-ag-analysis-preview] .section-head{align-items:flex-start;flex-wrap:wrap}
+[data-ag-analysis-preview] .pill-seg-group{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--border-hairline);border-radius:999px;background:#eceff4}
+[data-ag-analysis-preview] .pill-seg-btn{padding:0 11px;border-radius:999px;min-height:44px;white-space:nowrap;color:#475569;font-weight:650;font-size:12px}
+[data-ag-analysis-preview] .pill-seg-btn.active{background:#fff;color:#0066ff;box-shadow:0 1px 4px rgba(15,23,42,.12)}
+[data-ag-analysis-preview] .breakdown-body{display:grid;grid-template-columns:148px minmax(0,1fr);gap:18px;align-items:center;flex:1}
+[data-ag-analysis-preview] .donut-wrap{position:relative;display:grid;place-items:center;margin:auto;width:144px;height:144px}
+[data-ag-analysis-preview] .donut-svg{width:100%;height:100%}
+[data-ag-analysis-preview] .donut-center{position:absolute;display:grid;place-content:center;inset:0;text-align:center;font-size:12px;color:#475569}
+[data-ag-analysis-preview] .donut-center-val{font-size:20px;color:#111827;font-weight:650}
+[data-ag-analysis-preview] .local-state{padding:10px 0}
+[data-ag-analysis-preview] .state-title{margin:0 0 5px;font-weight:650}
+[data-ag-analysis-preview] .funnel-list{display:flex;flex-direction:column;gap:9px;padding:0;list-style:none;margin:0 0 8px}
+[data-ag-analysis-preview] .funnel-step{display:grid;gap:6px;padding:9px 12px;border-radius:var(--radius-md);background:rgba(255,255,255,.78);border:1px solid var(--border-hairline)}
+[data-ag-analysis-preview] .funnel-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px}
+[data-ag-analysis-preview] .funnel-name{display:flex;align-items:center;gap:7px;color:#111827;font-weight:650}
+[data-ag-analysis-preview] .funnel-idx{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--brand-blue-soft);color:var(--brand-blue);font-size:11px}
+[data-ag-analysis-preview] .funnel-meta{color:#475569;white-space:nowrap}
+[data-ag-analysis-preview] .funnel-bar-track{width:100%;height:7px;border:1px dashed #c5cede;border-radius:999px}
+[data-ag-analysis-preview] .local-gaps{padding:16px;background:#f5f7fc;border:1px dashed #c5cede;border-radius:var(--radius-md)}
+[data-ag-analysis-preview] .local-csv:disabled{min-height:44px;color:#5d687c;background:#eef2f9;cursor:not-allowed;opacity:1}
+[data-ag-analysis-preview] [hidden]{display:none!important}
+/* Legacy controls stay out of ordinary browsing, including the initial paint. */
+.ag-legacy-demo[hidden]{display:none!important}
+.ag-legacy-demo{padding:4px 12px 12px;border:1px solid var(--border-hairline);border-radius:var(--radius-md);background:var(--glass-bg)}
+.ag-legacy-demo>summary{min-height:44px;padding:11px 4px;cursor:pointer;color:#334155;font-size:13px;font-weight:650}
+.ag-legacy-demo>.ag-legacy-body{display:flex;flex-direction:column;gap:16px}
+.ag-legacy-demo:not([open])>.ag-legacy-body{display:none!important}
+.ag-legacy-meta{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.ag-legacy-meta .ag-legacy-status{display:flex;align-items:center;gap:6px;color:#475569;font-size:12px}
+@container viewport (max-width:780px){[data-ag-analysis-preview] .insights-grid{grid-template-columns:minmax(0,1fr)}}
+@container viewport (max-width:480px){
+ [data-ag-analysis-preview] .breakdown-body{grid-template-columns:106px minmax(0,1fr);gap:12px}
+ [data-ag-analysis-preview] .donut-wrap{width:106px;height:106px}
+ [data-ag-analysis-preview] .donut-center{font-size:11px}
+}
+/* Fixed pieces of the old simulator are outside the disclosures in the legacy DOM. */
+body:has(main .ag-legacy-demo:is([hidden],:not([open]))) :is(#fixed-dock-shell,#filter-sheet-backdrop,#toast-wrap){display:none!important}
+/* 390 mode is displayed through the Studio's fit scale: page-scoped hit area. */
+@container viewport (max-width:480px){
+ [data-ag-analysis-preview] .pill-seg-btn{min-height:58px;min-width:58px}
+}
+</style>
+<style>
+/* Analytics · reuse the base Glass tokens; scope controls to the frozen native report. */
+#ro18{--row-bg:rgba(255,255,255,.75);color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:0;max-width:100%;container-type:inline-size;container-name:ag18}
+#ro18:where([open]){background:transparent;box-shadow:none;backdrop-filter:none}
+#ro18 [hidden]{display:none!important}
+#ro18 :where(section,article,div,details,li,dd,dt,fieldset){min-width:0;overflow-wrap:anywhere}
+#ro18 :where(input,summary,button,[tabindex]){scroll-margin:92px 0 24px}
+#ro18 summary{padding:14px 16px;min-height:52px;font-weight:650;cursor:pointer}
+#ro18>summary{font-size:15px;border-radius:var(--radius-lg);background:var(--glass-bg);box-shadow:var(--shadow-glass)}
+#ro18 summary::marker{color:var(--brand-blue)}
+#ro18 .ro18-stamp{display:inline-flex;margin-left:14px;background:var(--brand-blue-soft);color:var(--brand-blue-hover);border-radius:var(--radius-full);padding:4px 10px;white-space:nowrap;font-size:12px;font-weight:600}
+#ro18:is([open])>.ro18-stack{padding-top:14px}
+#ro18 .ro18-stack,#ro18-report,#ro18 .ro18-pair{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#ro18 .ro18-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ro18 .ro18-note{font-size:13px;color:var(--text-secondary);line-height:1.55;font-weight:400}
+#ro18 .ro18-more{padding:0 16px 10px}
+#ro18 .ro18-more summary{padding-left:0}
+#ro18 .ro18-group{border:0;display:block}
+#ro18 .ro18-group legend,#ro18 .ro18-field>label{float:left;width:6.5em;line-height:44px;font-size:13px;color:var(--text-secondary)}
+#ro18 .ro18-group>div{display:flex;flex-wrap:wrap;gap:4px 6px}
+#ro18 .ro18-group label{position:relative;display:inline-flex;cursor:pointer;align-items:center;justify-content:center;min-height:44px}
+#ro18 .ro18-group input{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0;margin:0}
+#ro18 .ro18-group label>span{display:inline-block;padding:8px 14px;border-radius:var(--radius-full);font-size:13px;font-weight:550;background:rgba(15,23,42,.04);border:1px solid transparent;color:var(--text-body)}
+#ro18 .ro18-group label:hover>span{background:rgba(15,23,42,.07)}
+#ro18 .ro18-group input:checked+span{color:var(--brand-blue-hover);border-color:var(--brand-blue-border);background:var(--brand-blue-soft)}
+#ro18 .ro18-group input:focus-visible+span{outline:2px solid var(--brand-blue);outline-offset:2px}
+#ro18 .ro18-field{display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#ro18 .ro18-field input{min-width:0;width:100%;border:1px solid var(--border-hairline);border-radius:var(--radius-md);padding:10px 12px;height:44px;background:var(--row-bg)}
+#ro18 button{min-height:44px}
+#ro18-status{color:var(--brand-blue-hover);font-size:13px;font-weight:600}
+#ro18-filter[data-changed="true"] #ro18-status{color:var(--warn-text)}
+#ro18 .ro18-summary{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#ro18 .ro18-summary>div{padding:12px;background:var(--row-bg);border:1px solid var(--border-hairline);border-radius:var(--radius-lg)}
+#ro18 .ro18-summary dt{color:var(--text-secondary);font-size:13px}
+#ro18 .ro18-summary dd:first-of-type{font-size:22px;font-weight:680;margin:4px 0;letter-spacing:-.03em}
+#ro18 .ro18-lines,#ro18-ranks{list-style:none}
+#ro18 .ro18-lines li,#ro18-ranks li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--border-hairline)}
+#ro18 .ro18-lines li:last-child,#ro18-ranks li:last-child{border-bottom:0}
+#ro18-ranks small{display:block;font-size:12px;color:var(--text-secondary);margin-top:4px}
+#ro18-ranks dl{display:grid;width:42%;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:right}
+#ro18-ranks dt{color:var(--text-secondary);font-size:12px}
+#ro18-ranks dd{font-size:15px;font-weight:600}
+#ro18-drill{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--brand-blue-hover);font-weight:650}
+#ro18-drill>span{font-size:12px;font-weight:500;white-space:nowrap}
+#ro18-drill:hover{text-decoration:underline}
+#ro18 .ro18-grid{max-height:clamp(180px,44vh,376px);overflow:auto;border-radius:var(--radius-md);border:1px solid var(--border-hairline)}
+#ro18 .ro18-table{border-spacing:0;width:100%;table-layout:fixed;font-size:13px;line-height:1.5;text-align:center}
+#ro18 .ro18-table :is(td,th){padding:10px 3px;border-bottom:1px solid var(--border-hairline)}
+#ro18 .ro18-table thead th{background:#F0F5FF;position:sticky;top:0;z-index:1}
+#ro18 .ro18-table th:first-child{width:37%}
+#ro18 .ro18-table tbody th{font-weight:500}
+#ro18 .ro18-table .ro18-bucket th{padding-left:12px;text-align:left;background:rgba(15,23,42,.04);font-weight:620}
+#ro18 [data-mark=unknown]{color:var(--text-secondary)}
+#ro18 [data-mark=observed]{font-weight:600;color:var(--brand-blue-hover)}
+#ro18 [data-mark=verified-zero]{color:var(--ok-text);font-weight:600}
+#ro18 [data-mark=not-updated]{color:var(--warn-text)}
+@container ag18 (max-width:760px){
+ #ro18 .ro18-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ro18 .ro18-more,#ro18 .section-card{padding:12px}
+ #ro18 .ro18-group legend,#ro18 .ro18-field>label{float:none;line-height:1.7;display:block}
+ #ro18 .ro18-field{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ro18 .ro18-field :is(label,input){grid-column:1/-1}
+ #ro18 .ro18-pair{grid-template-columns:minmax(0,1fr)}
+ #ro18-ranks li{flex-direction:column;align-items:stretch;gap:8px}
+ #ro18-ranks dl{text-align:left;width:auto}
+ #ro18 .ro18-summary>div{padding:10px}
+ #ro18 .ro18-summary .ro18-note{font-size:12px}
+ #ro18 .ro18-summary dd:first-of-type{font-size:20px}
+ #ro18 .ro18-group label>span{padding:8px 12px}
+}
+@container ag18 (max-width:375px){
+ #ro18 .ro18-stamp{margin-left:6px;font-size:11px}
+ #ro18 .ro18-group label>span{padding:7px 9px}
+ #ro18 .ro18-table{font-size:12px}
+ #ro18 .ro18-summary>div{padding:8px}
+ #ro18 .ro18-summary dd:first-of-type{font-size:18px}
+ #ro18>summary{font-size:14px;padding:12px}
+}
+</style></head>
+<body data-viewport="desktop">
+
+  <!-- 1. Top Viewport & State Bar -->
+  <div class="proto-bar" role="region" aria-label="视口与状态控制栏">
+    <div class="proto-title">
+      <span>analytics-dashboard · Apple Glass</span>
+      <span class="proto-pill" id="vp-indicator">当前视口：1440px</span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-seg" role="group" aria-label="预览视口宽度">
+        <span class="proto-seg-label">视口</span>
+        <button type="button" class="proto-btn active" id="btn-vp-desktop" onclick="switchViewport('desktop')">桌面 1440px</button>
+        <button type="button" class="proto-btn" id="btn-vp-mobile" onclick="switchViewport('mobile')">手机 390px</button>
+      </div>
+      <div class="proto-seg" role="group" aria-label="数据状态">
+        <span class="proto-seg-label">状态</span>
+        <button type="button" class="proto-btn active" id="btn-state-normal" onclick="setSimState('normal')">含断点数据</button>
+        <button type="button" class="proto-btn" id="btn-state-error" onclick="setSimState('error')">加载失败</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Viewport Stage -->
+  <div class="stage-wrap">
+    <div class="app-frame" id="app-frame" data-viewport="desktop">
+
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+      </div>
+
+      <div class="app-content">
+
+        <!-- Sticky Glass Top Nav -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <button type="button" class="brand-group" onclick="resetToOverview()" aria-label="返回数据分析总览">
+              <span class="brand-wordmark">AOTO</span>
+              <span class="brand-divider" aria-hidden="true"></span>
+              <span class="brand-sub">数据分析台</span>
+            </button>
+
+            <div class="nav-right">
+              <span class="nav-status-pill">布局预览</span>
+              <span class="nav-status-pill tabular" id="nav-coverage-pill" hidden style="display:none!important">
+                <span class="status-dot is-warn" id="nav-coverage-dot" aria-hidden="true"></span>
+                <span id="nav-coverage-text">采集完整性监测中</span>
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Shell -->
+        <main class="main-shell">
+
+          <!-- Page Header -->
+          <section class="page-header" aria-label="页面标题与当前区间状态">
+            <div class="page-title-cluster">
+              <h1 class="page-title">数据分析</h1>
+            </div>
+          </section>
+
+<details class="glass-panel" id="ro18">
+<summary>
+  <span>运营概览、排行与趋势</span>
+  <span class="ro18-stamp">合成快照 · 只读</span>
+</summary>
+<div class="ro18-stack">
+<div class="glass-panel section-card" id="ro18-filter" role="search" aria-label="数据分析范围">
+ <div class="section-head"><h2 class="section-title">统计范围</h2>
+ <span class="ro18-note">2026/11/15 10:08 – 2026/12/15 10:08 · 上海时间</span></div>
+ <fieldset class="ro18-group"><legend>时间范围</legend><div><label><input type="radio" autocomplete="off" name="days" value="7"><span>最近 7 天</span></label><label><input type="radio" autocomplete="off" name="days" value="30" checked><span>最近 30 天</span></label><label><input type="radio" autocomplete="off" name="days" value="90"><span>最近 90 天</span></label></div></fieldset>
+ <fieldset class="ro18-group"><legend>内容类型</legend><div><label><input type="radio" autocomplete="off" name="type" value="" checked><span>全部类型</span></label><label><input type="radio" autocomplete="off" name="type" value="product"><span>产品</span></label><label><input type="radio" autocomplete="off" name="type" value="case"><span>案例</span></label><label><input type="radio" autocomplete="off" name="type" value="material"><span>资料</span></label><label><input type="radio" autocomplete="off" name="type" value="asset"><span>资源文件</span></label></div></fieldset>
+ <div class="ro18-field">
+  <label for="ro18-q">内容关键词</label>
+  <input id="ro18-q" type="text" name="q" autocomplete="off" placeholder="标题、业务模块、行业或目标 ID" enterkeyhint="search">
+  <button id="ro18-apply" class="btn btn-primary" type="button">应用筛选</button>
+  <button id="ro18-reset" class="btn btn-secondary" type="button">重置</button>
+ </div>
+ <p id="ro18-status" role="status" tabindex="-1">当前：30 天 · 全部类型</p>
+ <p class="ro18-note">只显示原页留下的合成记录，非实时统计。未核实的空白及零值标为未确认。</p>
+</div>
+<div id="ro18-report">
+ <section class="glass-panel section-card">
+ <div class="section-head"><h3 class="section-title">运营概览</h3></div><p class="ro18-note">按已识别账号 ID 去重，不等同于已核验人数。下载仅指请求。</p>
+ <dl class="ro18-summary"><div><dt>浏览次数</dt><dd>4</dd><dd class="ro18-note">已排除自动化验证流量</dd></div><div><dt>下载请求数</dt><dd>2</dd><dd class="ro18-note">最近 30 天；全部类型；排除自动化验证流量</dd></div><div><dt>已识别用户</dt><dd>5</dd><dd class="ro18-note">沿用当前账号 ID 去重口径</dd></div><div><dt>被浏览内容</dt><dd>2</dd><dd class="ro18-note">所选范围内有浏览行为的内容数</dd></div><div><dt>被下载内容</dt><dd>2</dd><dd class="ro18-note">所选范围内有下载行为的内容数</dd></div><div><dt>排除自动流量</dt><dd>未确认</dd><dd class="ro18-note">当前范围内已识别并排除的自动化事件</dd></div><div><dt>下载/浏览目标比</dt><dd>100%</dd><dd class="ro18-note">下载目标数 ÷ 浏览目标数；可超过 100%，非用户转化率</dd></div><div><dt>零结果搜索</dt><dd>1</dd><dd class="ro18-note">共 2 次搜索</dd></div></dl>
+ </section>
+ <section class="glass-panel section-card">
+ <div class="section-head"><h3 class="section-title">内容排行</h3></div><p class="ro18-note">按下载请求、浏览次数排序。次数比不是转化率，缺少独立覆盖的零值不推算。</p>
+ <ol id="ro18-ranks"><li data-report-id="qa-figma-material-1">
+   <div><strong>QA 资料表单 A</strong><small>资料 · 演示系列 / 未分类</small><small>归属：产品：QA 产品 A</small></div>
+   <dl><div><dt>浏览</dt><dd>3</dd></div><div><dt>下载请求</dt><dd>1</dd></div><div><dt>次数比</dt><dd>33.3%</dd></div></dl>
+  </li><li data-report-id="qa-f94-analytics-scope">
+   <div><button type="button" id="ro18-drill" aria-controls="ro18-one">f94analyticscheckpoint<span>逐日核对 ›</span></button><small>资料 · 待归属 / 未分类</small><small>归属：未建立业务归属</small></div>
+   <dl><div><dt>浏览</dt><dd>未确认</dd></div><div><dt>下载请求</dt><dd>1</dd></div><div><dt>次数比</dt><dd>—</dd></div></dl>
+  </li><li data-report-id="qa-figma-product-1">
+   <div><strong>QA 产品 A</strong><small>产品 · 演示系列 / 未分类</small><small>归属：产品：QA 产品 A</small></div>
+   <dl><div><dt>浏览</dt><dd>1</dd></div><div><dt>下载请求</dt><dd>未确认</dd></div><div><dt>次数比</dt><dd>—</dd></div></dl>
+  </li></ol>
+ </section>
+ <section class="glass-panel section-card">
+ <div class="section-head"><h3 class="section-title">浏览与下载趋势</h3></div><p class="ro18-note">上海时间 · 仅显示已记录次数。按周或月分组，不加总覆盖不全的日期。</p>
+ <fieldset class="ro18-group"><legend>显示方式</legend><div><label><input type="radio" autocomplete="off" name="perspective18" value="day" checked><span>按日</span></label><label><input type="radio" autocomplete="off" name="perspective18" value="week"><span>按周</span></label><label><input type="radio" autocomplete="off" name="perspective18" value="month"><span>按月</span></label></div></fieldset>
+ <div class="ro18-grid" tabindex="0" role="region" aria-label="全部类型逐日状态"><table class="ro18-table" aria-label="上海日期 · 已记录次数" data-period="day"><thead><tr><th scope="col">上海日期</th><th scope="col">浏览</th><th scope="col">下载请求</th></tr></thead><tbody><tr data-day="2026-12-15"><th scope="row">2026-12-15</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-14"><th scope="row">2026-12-14</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-13"><th scope="row">2026-12-13</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-12"><th scope="row">2026-12-12</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-11"><th scope="row">2026-12-11</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-10"><th scope="row">2026-12-10</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-09"><th scope="row">2026-12-09</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="observed">已记录 2</td></tr><tr data-day="2026-12-08"><th scope="row">2026-12-08</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-07"><th scope="row">2026-12-07</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-06"><th scope="row">2026-12-06</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-05"><th scope="row">2026-12-05</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-04"><th scope="row">2026-12-04</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-03"><th scope="row">2026-12-03</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-02"><th scope="row">2026-12-02</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-01"><th scope="row">2026-12-01</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-30"><th scope="row">2026-11-30</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-29"><th scope="row">2026-11-29</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-28"><th scope="row">2026-11-28</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-27"><th scope="row">2026-11-27</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-26"><th scope="row">2026-11-26</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-25"><th scope="row">2026-11-25</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-24"><th scope="row">2026-11-24</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-23"><th scope="row">2026-11-23</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-22"><th scope="row">2026-11-22</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-21"><th scope="row">2026-11-21</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-20"><th scope="row">2026-11-20</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-19"><th scope="row">2026-11-19</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-18"><th scope="row">2026-11-18</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-17"><th scope="row">2026-11-17</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-16"><th scope="row">2026-11-16</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-15"><th scope="row">2026-11-15</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody></table><table class="ro18-table" aria-label="上海日期 · 已记录次数" data-period="week" hidden><thead><tr><th scope="col">上海日期</th><th scope="col">浏览</th><th scope="col">下载请求</th></tr></thead><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">周 · 12月14日 – 12月15日</th></tr><tr data-day="2026-12-15"><th scope="row">2026-12-15</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-14"><th scope="row">2026-12-14</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">周 · 12月07日 – 12月13日</th></tr><tr data-day="2026-12-13"><th scope="row">2026-12-13</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-12"><th scope="row">2026-12-12</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-11"><th scope="row">2026-12-11</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-10"><th scope="row">2026-12-10</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-09"><th scope="row">2026-12-09</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="observed">已记录 2</td></tr><tr data-day="2026-12-08"><th scope="row">2026-12-08</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-07"><th scope="row">2026-12-07</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">周 · 11月30日 – 12月06日</th></tr><tr data-day="2026-12-06"><th scope="row">2026-12-06</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-05"><th scope="row">2026-12-05</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-04"><th scope="row">2026-12-04</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-03"><th scope="row">2026-12-03</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-02"><th scope="row">2026-12-02</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-01"><th scope="row">2026-12-01</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-30"><th scope="row">2026-11-30</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">周 · 11月23日 – 11月29日</th></tr><tr data-day="2026-11-29"><th scope="row">2026-11-29</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-28"><th scope="row">2026-11-28</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-27"><th scope="row">2026-11-27</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-26"><th scope="row">2026-11-26</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-25"><th scope="row">2026-11-25</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-24"><th scope="row">2026-11-24</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-23"><th scope="row">2026-11-23</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">周 · 11月16日 – 11月22日</th></tr><tr data-day="2026-11-22"><th scope="row">2026-11-22</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-21"><th scope="row">2026-11-21</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-20"><th scope="row">2026-11-20</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-19"><th scope="row">2026-11-19</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-18"><th scope="row">2026-11-18</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-17"><th scope="row">2026-11-17</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-16"><th scope="row">2026-11-16</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">周 · 11月15日 – 11月15日</th></tr><tr data-day="2026-11-15"><th scope="row">2026-11-15</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody></table><table class="ro18-table" aria-label="上海日期 · 已记录次数" data-period="month" hidden><thead><tr><th scope="col">上海日期</th><th scope="col">浏览</th><th scope="col">下载请求</th></tr></thead><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">月 · 12月01日 – 12月15日</th></tr><tr data-day="2026-12-15"><th scope="row">2026-12-15</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-14"><th scope="row">2026-12-14</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-13"><th scope="row">2026-12-13</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-12"><th scope="row">2026-12-12</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-11"><th scope="row">2026-12-11</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-10"><th scope="row">2026-12-10</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-09"><th scope="row">2026-12-09</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="observed">已记录 2</td></tr><tr data-day="2026-12-08"><th scope="row">2026-12-08</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-07"><th scope="row">2026-12-07</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-06"><th scope="row">2026-12-06</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-05"><th scope="row">2026-12-05</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-04"><th scope="row">2026-12-04</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-03"><th scope="row">2026-12-03</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-02"><th scope="row">2026-12-02</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-01"><th scope="row">2026-12-01</th><td data-measure="views" data-mark="observed">已记录 1</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody><tbody><tr class="ro18-bucket"><th scope="rowgroup" colspan="3">月 · 11月15日 – 11月30日</th></tr><tr data-day="2026-11-30"><th scope="row">2026-11-30</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-29"><th scope="row">2026-11-29</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-28"><th scope="row">2026-11-28</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-27"><th scope="row">2026-11-27</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-26"><th scope="row">2026-11-26</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-25"><th scope="row">2026-11-25</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-24"><th scope="row">2026-11-24</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-23"><th scope="row">2026-11-23</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-22"><th scope="row">2026-11-22</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-21"><th scope="row">2026-11-21</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-20"><th scope="row">2026-11-20</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-19"><th scope="row">2026-11-19</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-18"><th scope="row">2026-11-18</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-17"><th scope="row">2026-11-17</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-16"><th scope="row">2026-11-16</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-15"><th scope="row">2026-11-15</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody></table></div>
+ </section>
+ <div class="ro18-pair">
+ <section class="glass-panel section-card">
+ <div class="section-head"><h3 class="section-title">业务模块分布</h3></div><p class="ro18-note">仅计已读取的浏览与下载请求，不限于内容排行。</p>
+ <ul class="ro18-lines" aria-label="模块总次数"><li><span>演示系列</span><strong>5</strong></li><li><span>待归属</span><strong>1</strong></li></ul>
+ </section>
+ <section class="glass-panel section-card">
+ <div class="section-head"><h3 class="section-title">搜索洞察</h3></div><p class="ro18-note">按时间与关键词筛选。日志不作为用户身份证明。</p>
+ <ul class="ro18-lines" aria-label="热门搜索"><li><span>合成验收未命中</span><strong>1</strong></li><li><span>合成验收命中</span><strong>1</strong></li></ul>
+ <p class="ro18-note">零结果：合成验收未命中</p>
+ </section>
+ </div>
+ <details class="glass-panel ro18-more"><summary>近 30 天未记录活跃的资料 · 最多 10 项</summary>
+ <p class="ro18-note">仅列满 30 天的资料，记录可能不完整。</p>
+ <ul class="ro18-lines" aria-label="活跃记录待核"><li><span>验收彩页 53</span><strong>material</strong></li><li><span>验收彩页 54</span><strong>material</strong></li><li><span>验收彩页 02</span><strong>material</strong></li><li><span>验收彩页 03</span><strong>material</strong></li><li><span>验收彩页 05</span><strong>material</strong></li><li><span>验收彩页 06</span><strong>material</strong></li><li><span>验收彩页 08</span><strong>material</strong></li><li><span>验收彩页 09</span><strong>material</strong></li><li><span>验收彩页 11</span><strong>material</strong></li><li><span>验收彩页 12</span><strong>material</strong></li></ul></details>
+ </div>
+<div id="ro18-one" class="glass-panel section-card" hidden>
+ <div class="section-head"><h3 tabindex="-1" id="ro18-record" class="section-title">f94analyticscheckpoint</h3>
+ <button type="button" id="ro18-back" class="btn btn-secondary">返回原排行</button></div>
+ <p class="ro18-note">仅此合成资料 · qa-f94-analytics-scope，不代表其他搜索或全部资料。</p>
+ <dl class="ro18-summary"><div><dt>12/09 浏览</dt><dd data-mark="verified-zero">已核 0</dd></div><div><dt>12/09 下载请求</dt><dd data-mark="observed">已记录 1</dd></div></dl>
+ <p class="ro18-note">12 月 11 日数据未更新。未确认的日期不作零值处理。</p>
+ <div class="ro18-grid" tabindex="0" role="region" aria-label="单条资料逐日状态"><table class="ro18-table" aria-label="上海日期 · 已记录次数" data-period="day"><thead><tr><th scope="col">上海日期</th><th scope="col">浏览</th><th scope="col">下载请求</th></tr></thead><tbody><tr data-day="2026-12-15"><th scope="row">2026-12-15</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-14"><th scope="row">2026-12-14</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-13"><th scope="row">2026-12-13</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-12"><th scope="row">2026-12-12</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-11"><th scope="row">2026-12-11</th><td data-measure="views" data-mark="not-updated">未更新</td><td data-measure="downloads" data-mark="not-updated">未更新</td></tr><tr data-day="2026-12-10"><th scope="row">2026-12-10</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-09"><th scope="row">2026-12-09</th><td data-measure="views" data-mark="verified-zero">已核 0</td><td data-measure="downloads" data-mark="observed">已记录 1</td></tr><tr data-day="2026-12-08"><th scope="row">2026-12-08</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-07"><th scope="row">2026-12-07</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-06"><th scope="row">2026-12-06</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-05"><th scope="row">2026-12-05</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-04"><th scope="row">2026-12-04</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-03"><th scope="row">2026-12-03</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-02"><th scope="row">2026-12-02</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-12-01"><th scope="row">2026-12-01</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-30"><th scope="row">2026-11-30</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-29"><th scope="row">2026-11-29</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-28"><th scope="row">2026-11-28</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-27"><th scope="row">2026-11-27</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-26"><th scope="row">2026-11-26</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-25"><th scope="row">2026-11-25</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-24"><th scope="row">2026-11-24</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-23"><th scope="row">2026-11-23</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-22"><th scope="row">2026-11-22</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-21"><th scope="row">2026-11-21</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-20"><th scope="row">2026-11-20</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-19"><th scope="row">2026-11-19</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-18"><th scope="row">2026-11-18</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-17"><th scope="row">2026-11-17</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-16"><th scope="row">2026-11-16</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr><tr data-day="2026-11-15"><th scope="row">2026-11-15</th><td data-measure="views" data-mark="unknown">未确认</td><td data-measure="downloads" data-mark="unknown">未确认</td></tr></tbody></table></div>
+ </div>
+<section id="ro18-missing" class="glass-panel section-card" hidden>
+ <h3 id="ro18-miss-title" class="section-title" tabindex="-1">该范围没有可核对的快照</h3>
+ <p>未连接统计服务，不能据此判断结果为空。可查看 30 天全部类型，或从排行核对有记录的单条资料。</p>
+ <div><button id="ro18-undo" type="button" class="btn btn-secondary">恢复上次范围</button></div>
+</section>
+</div></details>
+        <div data-ag-analysis-preview>
+    <section class="insights-grid" aria-label="结构分布与转化质量分析">
+     <article class="glass-panel section-card" aria-labelledby="breakdown-title">
+      <div class="section-head">
+       <div class="section-title-group"><h2 class="section-title" id="breakdown-title">渠道来源分布</h2><span class="section-badge">待接数据</span></div>
+       <div class="pill-seg-group" role="group" aria-label="分布维度">
+        <button type="button" class="pill-seg-btn option-button active" data-bd="channel" aria-controls="breakdown-mount" aria-pressed="true">按渠道</button>
+        <button type="button" class="pill-seg-btn option-button" data-bd="device" aria-controls="breakdown-mount" aria-pressed="false">按终端</button>
+       </div>
+      </div>
+      <div class="breakdown-body" id="breakdown-mount">
+       <div class="donut-wrap" aria-hidden="true">
+        <svg class="donut-svg" viewBox="0 0 144 144"><circle cx="72" cy="72" r="54" fill="none" stroke="#c5cede" stroke-width="5" stroke-dasharray="2 4"></circle></svg>
+        <div class="donut-center"><span class="donut-center-val">—</span><span class="donut-center-lbl">未接入</span></div>
+       </div>
+       <div class="local-state" aria-live="polite"><p class="state-title">未接入渠道数据</p><p data-limit id="breakdown-note">原站已有业务模块统计，但它不是访问渠道来源。不显示推断占比。</p></div>
+      </div>
+     </article>
+     <article class="glass-panel section-card" aria-labelledby="quality-title">
+      <div class="section-head">
+       <div class="section-title-group"><h2 class="section-title" id="quality-title">核心转化漏斗</h2><span class="section-badge">阶段示意</span></div>
+       <div class="pill-seg-group" role="group" aria-label="转化与数据说明">
+        <button type="button" class="pill-seg-btn option-button active" data-qm="funnel" aria-pressed="true" aria-controls="quality-funnel quality-gaps">转化漏斗</button>
+        <button type="button" class="pill-seg-btn option-button" data-qm="gaps" aria-pressed="false" aria-controls="quality-funnel quality-gaps">断点说明</button>
+       </div>
+      </div>
+      <div id="quality-funnel">
+       <ol class="funnel-list" aria-label="阶段名称，仅供版式参考">
+        <li class="funnel-step"><div class="funnel-top"><span class="funnel-name"><span class="funnel-idx" aria-hidden="true">1</span>独立访客进入</span><span class="funnel-meta">未接入</span></div><div class="funnel-bar-track" aria-hidden="true"></div></li>
+        <li class="funnel-step"><div class="funnel-top"><span class="funnel-name"><span class="funnel-idx" aria-hidden="true">2</span>有效深度浏览</span><span class="funnel-meta">未接入</span></div><div class="funnel-bar-track" aria-hidden="true"></div></li>
+        <li class="funnel-step"><div class="funnel-top"><span class="funnel-name"><span class="funnel-idx" aria-hidden="true">3</span>关键交互触发</span><span class="funnel-meta">未接入</span></div><div class="funnel-bar-track" aria-hidden="true"></div></li>
+        <li class="funnel-step"><div class="funnel-top"><span class="funnel-name"><span class="funnel-idx" aria-hidden="true">4</span>最终有效转化</span><span class="funnel-meta">未接入</span></div><div class="funnel-bar-track" aria-hidden="true"></div></li>
+       </ol>
+       <p data-limit>下载请求不等于成功下载或有效转化。</p>
+      </div>
+      <div id="quality-gaps" class="local-gaps" hidden>
+       <h3 class="state-title">此预览没有数据覆盖记录</h3>
+       <p data-limit>未知不记作 0。接入后，只有已证覆盖但确无事件的范围才记作 0；未知区间不补点，不跨该区间连线。</p>
+      </div>
+     </article>
+    </section>
+    <section class="glass-panel section-card" aria-labelledby="ag-analytics-export-title">
+     <div class="section-head"><h2 class="section-title" id="ag-analytics-export-title">热门内容与页面排行</h2><button class="btn btn-secondary btn-sm local-csv" type="button" disabled aria-describedby="ag-analytics-export-note">导出 CSV</button></div>
+     <p data-limit id="ag-analytics-export-note">未接入真实排行与导出权限。此预览没有运营记录可导出，不会下载文件。</p>
+    </section>
+        </div>
+        <details class="ag-legacy-demo" hidden inert>
+          <summary>旧版演示（虚构样例，非运营数据）</summary>
+          <div class="ag-legacy-body">
+            <p>下方是旧版用来试交互的合成样例，不是运营指标。样例筛选与重试不会发出请求或改变真实报告。</p>
+            <div class="ag-legacy-meta">
+              <span class="range-summary-pill tabular" id="range-summary-pill"></span>
+            <div class="gap-notice-pill hidden" id="gap-notice-pill" role="status">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span id="gap-notice-text"></span>
+            </div>
+            </div>
+          <!-- Filter & Date Workbench -->
+          <section class="glass-panel filter-workbench" aria-label="日期与维度筛选">
+            <!-- Desktop Row -->
+            <div class="filter-row-primary">
+              <div class="date-seg-group" role="group" aria-label="时间范围切换">
+                <button type="button" class="date-seg-btn" data-preset="7" onclick="selectDatePreset('7')">7天</button>
+                <button type="button" class="date-seg-btn active" data-preset="30" onclick="selectDatePreset('30')">30天</button>
+                <button type="button" class="date-seg-btn" data-preset="90" onclick="selectDatePreset('90')">90天</button>
+                <button type="button" class="date-seg-btn" data-preset="custom" onclick="selectDatePreset('custom')">自定义</button>
+              </div>
+
+              <div class="filter-selects-cluster">
+                <div id="gs-d-channel" class="glass-select" data-key="channel" data-placeholder="全部渠道"></div>
+                <div id="gs-d-device" class="glass-select" data-key="device" data-placeholder="全部终端"></div>
+                <button type="button" class="btn btn-ghost hidden" id="btn-reset-all" onclick="resetAllFilters()">全部清除</button>
+              </div>
+            </div>
+
+            <!-- Custom Date Inputs Row (Desktop) -->
+            <div class="custom-date-row hidden" id="desktop-custom-date-row">
+              <div class="field-group">
+                <span class="field-label">自定义起止日期</span>
+                <div class="date-input-pair">
+                  <input type="date" id="d-date-from" class="control-input tabular" aria-label="起始日期" />
+                  <span class="date-sep">至</span>
+                  <input type="date" id="d-date-to" class="control-input tabular" aria-label="结束日期" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="applyCustomDateDesktop()">应用日期</button>
+              <button type="button" class="btn btn-secondary" onclick="fillKnownGapDemoRange()">查看含断点区间</button>
+            </div>
+
+            <!-- Mobile 390 Bar -->
+            <div class="mobile-filter-bar">
+              <div class="date-seg-group" role="group" aria-label="快捷时间范围">
+                <button type="button" class="date-seg-btn" data-preset="7" onclick="selectDatePreset('7')">7天</button>
+                <button type="button" class="date-seg-btn active" data-preset="30" onclick="selectDatePreset('30')">30天</button>
+                <button type="button" class="date-seg-btn" data-preset="90" onclick="selectDatePreset('90')">90天</button>
+              </div>
+              <button type="button" class="mobile-filter-trigger" id="btn-open-filter-sheet" onclick="openFilterSheet()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+                </svg>
+                <span>筛选</span>
+                <span class="filter-count-badge hidden tabular" id="mobile-filter-badge">0</span>
+              </button>
+            </div>
+
+            <!-- Date Validation Alert -->
+            <div class="filter-validation-alert hidden" id="date-validation-alert" role="alert">
+              <span id="date-validation-text"></span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="fixReverseCustomDate()">自动对调起止日期</button>
+            </div>
+
+            <!-- Applied Chips -->
+            <div class="applied-chips-bar hidden" id="applied-chips-bar" aria-label="当前联动筛选条件"></div>
+          </section>
+
+          <!-- Main Analytics Stage -->
+          <div id="analytics-stage" style="display:flex;flex-direction:column;gap:16px;">
+
+            <!-- 1. Main KPI Stat Cards -->
+            <section class="kpi-grid" id="kpi-grid" aria-label="核心统计指标卡片"></section>
+
+            <!-- 2. Trend Chart Card -->
+            <section class="glass-panel section-card" aria-label="指标趋势图">
+              <div class="section-head">
+                <div class="section-title-group">
+                  <h2 class="section-title" id="trend-title">访问趋势</h2>
+                  <span class="section-badge" id="trend-scope-badge">全站汇总</span>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-line"></span>已采集趋势</span>
+                  <span class="legend-item"><span class="legend-gap"></span>数据未知（断点不填 0）</span>
+                </div>
+              </div>
+
+              <div class="chart-stage" id="chart-stage">
+                <svg class="chart-svg" id="trend-svg" viewBox="0 0 920 244" preserveAspectRatio="none" role="img" aria-label="按日指标趋势图"></svg>
+                <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true"></div>
+              </div>
+
+              <div class="chart-hint-row">
+                <span id="chart-foot-note">点击任意日期节点可与下方热门表联动查看当日明细；点击空白处或再次点击取消聚焦。</span>
+                <span class="tabular" id="chart-coverage-summary"></span>
+              </div>
+            </section>
+
+            <!-- 3. Popular Items Table Card -->
+            <section class="glass-panel section-card" aria-label="热门内容与页面排行">
+              <div class="section-head">
+                <div class="section-title-group">
+                  <h2 class="section-title" id="table-title">热门页面与事件</h2>
+                  <span class="section-badge tabular" id="table-count-badge">0 项</span>
+                </div>
+
+                <div class="table-tools">
+                  <div class="sort-pill-group" role="group" aria-label="热门表排序指标">
+                    <button type="button" class="sort-btn active" data-sort="pv" onclick="setTableSort('pv')">按访问量</button>
+                    <button type="button" class="sort-btn" data-sort="uv" onclick="setTableSort('uv')">按访客数</button>
+                    <button type="button" class="sort-btn" data-sort="conv" onclick="setTableSort('conv')">按转化数</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Desktop Table -->
+              <div class="top-table-wrap" id="top-table-wrap">
+                <table class="top-table">
+                  <thead>
+                    <tr>
+                      <th style="width:32%;">名称 / 路径</th>
+                      <th style="width:12%;">主渠道</th>
+                      <th class="num" style="width:13%;">访问量 (PV)</th>
+                      <th class="num" style="width:12%;">独立访客</th>
+                      <th class="num" style="width:12%;">有效转化</th>
+                      <th class="num" style="width:10%;">转化率</th>
+                      <th style="width:9%;text-align:right;">区间走势</th>
+                    </tr>
+                  </thead>
+                  <tbody id="top-table-body"></tbody>
+                </table>
+              </div>
+
+              <!-- Mobile Cards -->
+              <div class="mobile-top-list" id="mobile-top-list"></div>
+
+              <!-- Empty State for Table -->
+              <div class="state-panel hidden" id="table-empty-state">
+                <div class="state-title" id="table-empty-title">暂无匹配的排行数据</div>
+                <div class="state-desc" id="table-empty-desc">请调整日期区间或清除关键词与维度筛选。</div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="resetAllFilters()">恢复默认视图</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Load Error Stage -->
+          <section class="glass-panel state-panel hidden" id="error-stage" role="alert">
+            <div class="state-icon is-error" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="state-title">分析数据加载失败</div>
+            <div class="state-desc">指标接口暂不可用，当前日期与筛选条件已保留，未以 0 值填充替代。</div>
+            <button type="button" class="btn btn-primary" onclick="retryLoad()">重试加载</button>
+          </section>
+
+          </div>
+        </details>
+        </main>
+      </div>
+
+      <!-- Mobile 390 Filter Sheet (Bounded Inside .app-frame) -->
+      <div class="filter-sheet-backdrop" id="filter-sheet-backdrop" onclick="if(event.target===this) closeFilterSheet()" role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title">
+        <div class="filter-sheet-panel">
+          <div class="filter-sheet-head">
+            <h2 id="filter-sheet-title">日期与维度筛选</h2>
+            <button type="button" class="filter-sheet-close" onclick="closeFilterSheet()" aria-label="关闭筛选面板">✕</button>
+          </div>
+          <div class="filter-sheet-body">
+            <div class="field-group">
+              <span class="field-label">自定义起始日期</span>
+              <input type="date" id="m-date-from" class="control-input tabular" />
+            </div>
+            <div class="field-group">
+              <span class="field-label">自定义结束日期</span>
+              <input type="date" id="m-date-to" class="control-input tabular" />
+            </div>
+            <div class="field-group">
+              <span class="field-label">流量渠道</span>
+              <div id="gs-m-channel" class="glass-select" data-key="channel" data-placeholder="全部渠道"></div>
+            </div>
+            <div class="field-group">
+              <span class="field-label">访问终端</span>
+              <div id="gs-m-device" class="glass-select" data-key="device" data-placeholder="全部终端"></div>
+            </div>
+            <div class="filter-validation-alert hidden" id="m-date-validation-alert" role="alert">
+              <span id="m-date-validation-text"></span>
+            </div>
+          </div>
+          <div class="filter-sheet-foot">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetAllFilters(); closeFilterSheet();">全部清除</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="applyMobileSheet()">应用筛选</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. TRUE VIEWPORT-FIXED BOTTOM APPLE GLASS SPOTLIGHT DOCK -->
+  <div class="fixed-dock-shell" id="fixed-dock-shell">
+    <div class="spotlight-sheet" id="spotlight-sheet" role="listbox" aria-label="Spotlight 热门项联想"></div>
+
+    <div class="bottom-glass-dock" role="region" aria-label="底部固定搜索与返回栏">
+      <button type="button" class="dock-nav-pill" onclick="resetToOverview()" title="数据总览">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>数据总览</span>
+      </button>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="dock-search-input"
+          class="dock-search-input"
+          placeholder="检索页面、路径或渠道..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockFocus()"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+          aria-label="底部固定搜索"
+        />
+        <button type="button" class="dock-clear-btn hidden" id="dock-clear-btn" onclick="clearDockSearch()" aria-label="清空搜索">✕</button>
+        <kbd class="dock-kbd">⌘K</kbd>
+        <button type="button" class="dock-go-btn" onclick="applyDockSearch()" aria-label="应用关键词筛选">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="handleDockBack()" disabled aria-label="返回上一级">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span class="dock-back-full">返回上一级</span>
+        <span class="dock-back-short">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Container -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. Deterministic Fictional Analytics Dataset (With Explicit Unknown Gaps)
+       ========================================================================= */
+    const ANCHOR_DATE_STR = '2026-12-15';
+    const CHANNELS = ['自然搜索', '内容社区', '站内推荐', '邮件订阅'];
+    const DEVICES = ['桌面端', '移动端', '平板端'];
+
+    const ITEMS_META = [
+      { id: 'itm-home', name: '工作台概览页', path: '/workspace/overview', channel: '站内推荐', basePv: 460, convRate: 0.084, dur: 196, convTracked: true },
+      { id: 'itm-pricing', name: '方案配置与计价器', path: '/plans/calculator', channel: '自然搜索', basePv: 390, convRate: 0.142, dur: 248, convTracked: true },
+      { id: 'itm-docs', name: '开放接口快速指南', path: '/docs/quickstart', channel: '自然搜索', basePv: 340, convRate: 0.068, dur: 312, convTracked: true },
+      { id: 'itm-template', name: '可视化模板中心', path: '/gallery/templates', channel: '内容社区', basePv: 310, convRate: 0.095, dur: 214, convTracked: true },
+      { id: 'itm-changelog', name: '版本更新日志 4.2', path: '/releases/v4-2', channel: '邮件订阅', basePv: 255, convRate: null, dur: 142, convTracked: false },
+      { id: 'itm-collab', name: '多人协作白板入口', path: '/tools/whiteboard', channel: '站内推荐', basePv: 230, convRate: 0.116, dur: 275, convTracked: true },
+      { id: 'itm-security', name: '权限与审计配置页', path: '/settings/audit', channel: '自然搜索', basePv: 185, convRate: 0.052, dur: 184, convTracked: true },
+      { id: 'itm-export', name: '批量报表导出任务', path: '/reports/export', channel: '站内推荐', basePv: 162, convRate: 0.128, dur: 160, convTracked: true },
+      { id: 'itm-community', name: '创作者专题讨论区', path: '/community/topics', channel: '内容社区', basePv: 148, convRate: null, dur: 228, convTracked: false },
+      { id: 'itm-onboarding', name: '新成员引导清单', path: '/welcome/checklist', channel: '邮件订阅', basePv: 124, convRate: 0.175, dur: 170, convTracked: true }
+    ];
+
+    // Explicit global outage dates (telemetry unknown -> NEVER filled with 0)
+    const GLOBAL_GAP_DATES = new Set([
+      '2026-12-11', // 4 days ago: within 7/30/90d
+      '2026-11-28', // within 30/90d
+      '2026-11-29', // within 30/90d
+      '2026-10-19', // within 90d
+      '2026-10-20'  // within 90d
+    ]);
+
+    // Explicit per-item gap dates (partial missing telemetry)
+    const ITEM_GAP_MAP = {
+      'itm-template': new Set(['2026-12-13']),
+      'itm-export': new Set(['2026-12-06', '2026-12-07'])
+    };
+
+    function parseISO(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function formatISO(dateObj) {
+      const y = dateObj.getUTCFullYear();
+      const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(str, delta) {
+      const dt = parseISO(str);
+      dt.setUTCDate(dt.getUTCDate() + delta);
+      return formatISO(dt);
+    }
+
+    function enumerateDates(fromStr, toStr) {
+      const list = [];
+      let cur = parseISO(fromStr);
+      const end = parseISO(toStr);
+      let guard = 0;
+      while (cur <= end && guard < 366) {
+        list.push(formatISO(cur));
+        cur.setUTCDate(cur.getUTCDate() + 1);
+        guard++;
+      }
+      return list;
+    }
+
+    function seededNoise(seed) {
+      const x = Math.sin(seed * 12.9898) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    // Build 180 days of fictional telemetry ending at ANCHOR_DATE_STR (supports 90d + prior 90d comparison)
+    const TELEMETRY = new Map(); // dateStr -> { status: 'ok' | 'unknown', reason?, items: Map<id, {pv,uv,conv,dur,deviceSplit}> }
+    (function buildTelemetry() {
+      const startStr = addDays(ANCHOR_DATE_STR, -179);
+      const allDates = enumerateDates(startStr, ANCHOR_DATE_STR);
+
+      allDates.forEach((dateStr, dayIdx) => {
+        if (GLOBAL_GAP_DATES.has(dateStr)) {
+          TELEMETRY.set(dateStr, {
+            status: 'unknown',
+            reason: '采集节点维护中断，当日原始日志未上报（已按未知断点处理，未填 0）',
+            items: new Map()
+          });
+          return;
+        }
+
+        const dt = parseISO(dateStr);
+        const dow = dt.getUTCDay();
+        const weekendFactor = (dow === 0 || dow === 6) ? 0.82 : 1.05;
+        const trendWave = 1 + 0.14 * Math.sin(dayIdx / 9.5) + (dayIdx / 180) * 0.16;
+
+        const itemMap = new Map();
+        ITEMS_META.forEach((meta, idx) => {
+          if (ITEM_GAP_MAP[meta.id] && ITEM_GAP_MAP[meta.id].has(dateStr)) {
+            itemMap.set(meta.id, {
+              status: 'unknown',
+              reason: '该页面当日埋点同步延迟，数据未知'
+            });
+            return;
+          }
+
+          const n1 = seededNoise(dayIdx * 31 + idx * 17 + 3);
+          const n2 = seededNoise(dayIdx * 19 + idx * 43 + 7);
+          const pv = Math.max(24, Math.round(meta.basePv * weekendFactor * trendWave * (0.84 + n1 * 0.34)));
+          const uv = Math.max(18, Math.round(pv * (0.62 + n2 * 0.14)));
+          const conv = meta.convTracked
+            ? Math.max(1, Math.round(uv * meta.convRate * (0.85 + n1 * 0.3)))
+            : null; // null = unknown (not tracked), NEVER 0
+          const dur = Math.round(meta.dur * (0.88 + n2 * 0.24));
+
+          // Device distribution ratios
+          const deskShare = 0.46 + (n1 - 0.5) * 0.08;
+          const mobShare = 0.42 + (n2 - 0.5) * 0.08;
+          const tabShare = Math.max(0.06, 1 - deskShare - mobShare);
+
+          itemMap.set(meta.id, {
+            status: 'ok',
+            pv,
+            uv,
+            conv,
+            dur,
+            deviceWeights: { '桌面端': deskShare, '移动端': mobShare, '平板端': tabShare }
+          });
+        });
+
+        TELEMETRY.set(dateStr, { status: 'ok', items: itemMap });
+      });
+    })();
+
+    /* =========================================================================
+       2. Application State
+       ========================================================================= */
+    const METRICS = {
+      pv:   { key: 'pv',   label: '活跃访问量 (PV)', unit: '',   isAvg: false },
+      uv:   { key: 'uv',   label: '独立访客数 (UV)', unit: '',   isAvg: false },
+      conv: { key: 'conv', label: '有效转化数',      unit: '',   isAvg: false },
+      dur:  { key: 'dur',  label: '平均停留时长',    unit: 's',  isAvg: true  }
+    };
+
+    const state = {
+      viewport: 'desktop',
+      simStatus: 'normal',
+      preset: '30', // '7' | '30' | '90' | 'custom'
+      dateFrom: addDays(ANCHOR_DATE_STR, -29),
+      dateTo: ANCHOR_DATE_STR,
+      channel: '',
+      device: '',
+      keyword: '',
+      activeMetric: 'pv',
+      tableSort: 'pv',
+      focusedItemId: null, // linked selection from popular table
+      focusedDate: null,   // linked selection from trend chart
+      openSelectId: null,
+      historyStack: [],    // enables dock "返回上一级"
+      sheetOpen: false,
+      sheetItems: [],
+      sheetIdx: -1
+    };
+
+    /* =========================================================================
+       3. Formatting & Utility Helpers
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function fmtNum(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '未知';
+      return Math.round(val).toLocaleString('zh-CN');
+    }
+
+    function fmtDur(sec) {
+      if (sec === null || sec === undefined || Number.isNaN(sec)) return '未知';
+      const s = Math.round(sec);
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return m > 0 ? `${m}分 ${String(rem).padStart(2, '0')}秒` : `${rem}秒`;
+    }
+
+    function fmtRate(conv, uv) {
+      if (conv === null || uv === null || !uv) return null;
+      return (conv / uv) * 100;
+    }
+
+    function fmtMetricValue(metricKey, val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      if (metricKey === 'dur') return fmtDur(val);
+      return fmtNum(val);
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = (query || '').trim();
+      if (!q) return safe;
+      const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      return safe.replace(re, '<mark class="hl">$1</mark>');
+    }
+
+    function snapshotState() {
+      return {
+        preset: state.preset,
+        dateFrom: state.dateFrom,
+        dateTo: state.dateTo,
+        channel: state.channel,
+        device: state.device,
+        keyword: state.keyword,
+        focusedItemId: state.focusedItemId,
+        focusedDate: state.focusedDate
+      };
+    }
+
+    function pushHistory() {
+      state.historyStack.push(snapshotState());
+      if (state.historyStack.length > 20) state.historyStack.shift();
+    }
+
+    /* =========================================================================
+       4. Data Aggregation Engine (Never Converts Unknown/Null to 0)
+       ========================================================================= */
+    function getFilteredMetaItems() {
+      const kw = state.keyword.trim().toLowerCase();
+      return ITEMS_META.filter(m => {
+        if (state.channel && m.channel !== state.channel) return false;
+        if (kw) {
+          const hay = `${m.name} ${m.path} ${m.channel}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function computeDailySeries(dateList, metaItems, deviceFilter, focusedItemId) {
+      const targetItems = focusedItemId
+        ? metaItems.filter(m => m.id === focusedItemId)
+        : metaItems;
+
+      return dateList.map(dateStr => {
+        const dayRec = TELEMETRY.get(dateStr);
+        if (!dayRec || dayRec.status === 'unknown') {
+          return {
+            date: dateStr,
+            known: false,
+            reason: dayRec ? dayRec.reason : '所选日期超出已采集归档区间，数据未知（未以 0 替代）',
+            pv: null,
+            uv: null,
+            conv: null,
+            dur: null
+          };
+        }
+
+        if (!targetItems.length) {
+          return { date: dateStr, known: false, reason: '当前筛选条件下无匹配条目', pv: null, uv: null, conv: null, dur: null };
+        }
+
+        let pvSum = 0;
+        let uvSum = 0;
+        let convSum = 0;
+        let convKnownCount = 0;
+        let durWeightedSum = 0;
+        let knownItemsCount = 0;
+        let missingItemReasons = [];
+
+        targetItems.forEach(meta => {
+          const rec = dayRec.items.get(meta.id);
+          if (!rec || rec.status === 'unknown') {
+            missingItemReasons.push(rec ? rec.reason : '部分条目数据未知');
+            return;
+          }
+
+          const mult = deviceFilter ? (rec.deviceWeights[deviceFilter] || 0.33) : 1;
+          const pv = Math.round(rec.pv * mult);
+          const uv = Math.round(rec.uv * mult);
+          pvSum += pv;
+          uvSum += uv;
+          durWeightedSum += rec.dur * pv;
+          knownItemsCount++;
+
+          if (rec.conv !== null) {
+            convSum += Math.max(0, Math.round(rec.conv * mult));
+            convKnownCount++;
+          }
+        });
+
+        // If focused on a single item and that item is unknown on this day, mark day as unknown breakpoint
+        if (knownItemsCount === 0) {
+          return {
+            date: dateStr,
+            known: false,
+            reason: missingItemReasons[0] || '当日数据未知（未填 0）',
+            pv: null,
+            uv: null,
+            conv: null,
+            dur: null
+          };
+        }
+
+        return {
+          date: dateStr,
+          known: true,
+          partialGap: missingItemReasons.length > 0,
+          pv: pvSum,
+          uv: uvSum,
+          conv: convKnownCount > 0 ? convSum : null,
+          dur: pvSum > 0 ? Math.round(durWeightedSum / pvSum) : null
+        };
+      });
+    }
+
+    function summarizeSeries(series) {
+      const totalDays = series.length;
+      const knownDays = series.filter(d => d.known);
+      const unknownDaysCount = totalDays - knownDays.length;
+
+      if (!knownDays.length) {
+        return {
+          totalDays,
+          knownDaysCount: 0,
+          unknownDaysCount,
+          pv: null,
+          uv: null,
+          conv: null,
+          dur: null,
+          convKnownDays: 0
+        };
+      }
+
+      let pv = 0;
+      let uv = 0;
+      let conv = 0;
+      let convKnownDays = 0;
+      let durWeight = 0;
+      let durPv = 0;
+
+      knownDays.forEach(d => {
+        pv += d.pv;
+        uv += d.uv;
+        if (d.conv !== null) {
+          conv += d.conv;
+          convKnownDays++;
+        }
+        if (d.dur !== null) {
+          durWeight += d.dur * d.pv;
+          durPv += d.pv;
+        }
+      });
+
+      return {
+        totalDays,
+        knownDaysCount: knownDays.length,
+        unknownDaysCount,
+        pv,
+        uv,
+        conv: convKnownDays > 0 ? conv : null,
+        dur: durPv > 0 ? Math.round(durWeight / durPv) : null,
+        convKnownDays
+      };
+    }
+
+    function computeTopTableRows(dateList, metaItems, deviceFilter, focusedDate) {
+      const activeDates = focusedDate ? [focusedDate] : dateList;
+
+      return metaItems.map(meta => {
+        let pv = 0;
+        let uv = 0;
+        let conv = 0;
+        let convKnown = 0;
+        let knownDays = 0;
+        let unknownDays = 0;
+        const spark = [];
+
+        activeDates.forEach(dateStr => {
+          const dayRec = TELEMETRY.get(dateStr);
+          if (!dayRec || dayRec.status === 'unknown') {
+            unknownDays++;
+            spark.push(null);
+            return;
+          }
+          const rec = dayRec.items.get(meta.id);
+          if (!rec || rec.status === 'unknown') {
+            unknownDays++;
+            spark.push(null);
+            return;
+          }
+
+          const mult = deviceFilter ? (rec.deviceWeights[deviceFilter] || 0.33) : 1;
+          const dPv = Math.round(rec.pv * mult);
+          const dUv = Math.round(rec.uv * mult);
+          pv += dPv;
+          uv += dUv;
+          knownDays++;
+          spark.push(dPv);
+
+          if (rec.conv !== null) {
+            conv += Math.round(rec.conv * mult);
+            convKnown++;
+          }
+        });
+
+        // Also build full-range sparkline when focusedDate is set so trend context remains visible
+        const sparkSeries = focusedDate
+          ? dateList.map(ds => {
+              const dr = TELEMETRY.get(ds);
+              if (!dr || dr.status === 'unknown') return null;
+              const r = dr.items.get(meta.id);
+              if (!r || r.status === 'unknown') return null;
+              const mult = deviceFilter ? (r.deviceWeights[deviceFilter] || 0.33) : 1;
+              return Math.round(r.pv * mult);
+            })
+          : spark;
+
+        return {
+          ...meta,
+          knownDays,
+          unknownDays,
+          pv: knownDays > 0 ? pv : null,
+          uv: knownDays > 0 ? uv : null,
+          conv: (knownDays > 0 && convKnown > 0) ? conv : null,
+          convReason: !meta.convTracked ? '未接入转化埋点' : (knownDays === 0 ? '区间数据未知' : ''),
+          rate: (knownDays > 0 && convKnown > 0 && uv > 0) ? (conv / uv) * 100 : null,
+          spark: sparkSeries
+        };
+      });
+    }
+
+    /* =========================================================================
+       5. Custom Thin-Glass Select Renderer
+       ========================================================================= */
+    function renderGlassSelect(containerId, options, selectedVal) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const key = box.dataset.key;
+      const placeholder = box.dataset.placeholder || '全部';
+      const validVal = options.includes(selectedVal) ? selectedVal : '';
+      const isOpen = state.openSelectId === containerId;
+
+      const allItems = [{ value: '', label: placeholder }, ...options.map(v => ({ value: v, label: v }))];
+
+      box.classList.toggle('open', isOpen);
+      box.innerHTML = `
+        <button
+          type="button"
+          class="glass-select-trigger ${validVal ? 'has-value' : ''}"
+          aria-haspopup="listbox"
+          aria-expanded="${isOpen}"
+          onclick="toggleGlassSelect('${containerId}', event)"
+        >
+          <span class="glass-select-value ${validVal ? '' : 'is-placeholder'}">${escapeHtml(validVal || placeholder)}</span>
+          <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="glass-select-menu" role="listbox" aria-label="${escapeHtml(placeholder)}">
+          ${allItems.map(opt => {
+            const selected = opt.value === validVal;
+            return `
+              <button
+                type="button"
+                role="option"
+                aria-selected="${selected}"
+                class="glass-select-option ${selected ? 'is-selected' : ''}"
+                onclick="pickGlassOption('${containerId}', '${escapeHtml(key)}', '${escapeHtml(opt.value)}', event)"
+              >
+                <span>${escapeHtml(opt.label)}</span>
+                ${selected ? `<svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleGlassSelect(containerId, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = state.openSelectId === containerId ? null : containerId;
+      syncControls();
+    }
+
+    function closeAllGlassSelects() {
+      if (!state.openSelectId) return;
+      state.openSelectId = null;
+      document.querySelectorAll('.glass-select.open').forEach(el => el.classList.remove('open'));
+    }
+
+    function pickGlassOption(containerId, key, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      pushHistory();
+      state[key] = val;
+      if (key === 'channel' && state.focusedItemId) {
+        const itm = ITEMS_META.find(m => m.id === state.focusedItemId);
+        if (itm && val && itm.channel !== val) state.focusedItemId = null;
+      }
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. Render KPI Cards, Trend SVG (With Gaps) & Popular Table
+       ========================================================================= */
+    function renderKPIs(curSummary, prevSummary) {
+      const mount = document.getElementById('kpi-grid');
+      const keys = ['pv', 'uv', 'conv', 'dur'];
+
+      mount.innerHTML = keys.map(k => {
+        const meta = METRICS[k];
+        const curVal = curSummary[k];
+        const prevVal = prevSummary[k];
+        const isActive = state.activeMetric === k;
+
+        let deltaHtml = '';
+        if (curVal === null) {
+          deltaHtml = `<span class="delta-pill is-unknown">数据未知</span>`;
+        } else if (prevVal === null || prevVal === 0) {
+          deltaHtml = `<span class="delta-pill is-unknown">环比未知</span>`;
+        } else {
+          // Compare daily average when gap counts differ to avoid misleading totals
+          const curPerDay = meta.isAvg ? curVal : curVal / Math.max(1, k === 'conv' ? curSummary.convKnownDays : curSummary.knownDaysCount);
+          const prevPerDay = meta.isAvg ? prevVal : prevVal / Math.max(1, k === 'conv' ? prevSummary.convKnownDays : prevSummary.knownDaysCount);
+          const pct = ((curPerDay - prevPerDay) / prevPerDay) * 100;
+          const cls = pct >= 0 ? 'is-up' : 'is-down';
+          const arrow = pct >= 0 ? '↑' : '↓';
+          deltaHtml = `<span class="delta-pill ${cls} tabular">${arrow} ${Math.abs(pct).toFixed(1)}%</span>`;
+        }
+
+        let footLeft = '';
+        if (curVal === null) {
+          footLeft = `<span class="is-warn-text">${k === 'conv' && curSummary.knownDaysCount > 0 ? '未接入转化埋点' : '所选区间未采集'}</span>`;
+        } else if (curSummary.unknownDaysCount > 0) {
+          footLeft = `<span class="is-warn-text tabular">已采 ${curSummary.knownDaysCount}/${curSummary.totalDays} 天 · ${curSummary.unknownDaysCount} 天未知</span>`;
+        } else {
+          footLeft = `<span class="tabular">已完整采集 ${curSummary.totalDays}/${curSummary.totalDays} 天</span>`;
+        }
+
+        return `
+          <button type="button" class="kpi-card ${isActive ? 'is-active' : ''}" onclick="selectActiveMetric('${k}')" aria-pressed="${isActive}">
+            <div class="kpi-head">
+              <span class="kpi-label">${escapeHtml(meta.label)}</span>
+              <span class="kpi-active-dot" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value tabular ${curVal === null ? 'is-unknown' : ''}">${escapeHtml(fmtMetricValue(k, curVal))}</span>
+              ${deltaHtml}
+            </div>
+            <div class="kpi-foot">
+              ${footLeft}
+              <span>${isActive ? '趋势展示中' : '点击切趋势'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    let currentChartPoints = [];
+
+    function renderTrendChart(series) {
+      const svg = document.getElementById('trend-svg');
+      const metric = METRICS[state.activeMetric];
+      const focusedItem = state.focusedItemId ? ITEMS_META.find(m => m.id === state.focusedItemId) : null;
+
+      document.getElementById('trend-title').textContent = `${metric.label}趋势`;
+      document.getElementById('trend-scope-badge').textContent = focusedItem
+        ? `聚焦：${focusedItem.name}`
+        : (state.channel || state.device ? `${state.channel || '全部渠道'} · ${state.device || '全部终端'}` : '全站汇总');
+
+      const knownCount = series.filter(d => d.known && d[metric.key] !== null).length;
+      const gapCount = series.length - knownCount;
+      document.getElementById('chart-coverage-summary').textContent =
+        gapCount > 0 ? `有效点 ${knownCount} 天 · 未知断点 ${gapCount} 天` : `有效点 ${knownCount} / ${series.length} 天`;
+
+      const W = 920;
+      const H = 244;
+      const padL = 56;
+      const padR = 20;
+      const padT = 22;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = series.map(d => (d.known ? d[metric.key] : null)).filter(v => v !== null);
+
+      if (!vals.length) {
+        currentChartPoints = [];
+        svg.innerHTML = `
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="10" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.32)" stroke-dasharray="6 4"/>
+          <text x="${W / 2}" y="${H / 2 - 6}" text-anchor="middle" fill="#9A5500" font-size="14" font-weight="700">当前区间与维度下该指标数据未知</text>
+          <text x="${W / 2}" y="${H / 2 + 16}" text-anchor="middle" fill="#6B7280" font-size="12">系统未以 0 值补齐折线，请切换指标、清除筛选或调整日期范围</text>
+        `;
+        return;
+      }
+
+      const maxVal = Math.max(...vals);
+      const minVal = Math.min(...vals);
+      const yMax = Math.ceil((maxVal * 1.12) || 10);
+      const yMin = Math.max(0, Math.floor(minVal * 0.82));
+      const ySpan = Math.max(1, yMax - yMin);
+
+      const n = series.length;
+      const xStep = n > 1 ? plotW / (n - 1) : 0;
+      const getX = (i) => (n > 1 ? padL + i * xStep : padL + plotW / 2);
+      const getY = (v) => padT + plotH - ((v - yMin) / ySpan) * plotH;
+
+      // Grid lines (4 horizontal ticks)
+      let gridHtml = '';
+      for (let t = 0; t <= 3; t++) {
+        const ratio = t / 3;
+        const y = padT + plotH * (1 - ratio);
+        const tickVal = Math.round(yMin + ySpan * ratio);
+        const tickLabel = metric.key === 'dur' ? `${tickVal}s` : (tickVal >= 1000 ? (tickVal / 1000).toFixed(1) + 'k' : String(tickVal));
+        gridHtml += `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(15,23,42,0.07)" stroke-width="1"/>
+          <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#6B7280" font-size="11" class="tabular">${tickLabel}</text>
+        `;
+      }
+
+      // Build contiguous known segments (BREAK path on unknown/null points!)
+      const segments = [];
+      let curSeg = [];
+      const points = series.map((d, i) => {
+        const val = d.known ? d[metric.key] : null;
+        const x = getX(i);
+        const y = val !== null ? getY(val) : null;
+        const pt = { idx: i, date: d.date, val, known: val !== null, reason: d.reason || (d.known && val === null ? '该指标未接入埋点，数据未知' : ''), x, y, raw: d };
+        if (pt.known) {
+          curSeg.push(pt);
+        } else {
+          if (curSeg.length) {
+            segments.push(curSeg);
+            curSeg = [];
+          }
+        }
+        return pt;
+      });
+      if (curSeg.length) segments.push(curSeg);
+      currentChartPoints = points;
+
+      // Unknown gap bands & dashed bridge indicators
+      const bandW = Math.max(12, Math.min(34, n > 1 ? xStep * 0.72 : 48));
+      let gapsHtml = '';
+      points.forEach(p => {
+        if (!p.known) {
+          const bx = Math.max(padL, p.x - bandW / 2);
+          const bw = Math.min(bandW, W - padR - bx);
+          gapsHtml += `
+            <rect x="${bx.toFixed(1)}" y="${padT}" width="${bw.toFixed(1)}" height="${plotH}" rx="4"
+              fill="rgba(245, 158, 11, 0.11)" stroke="rgba(245, 158, 11, 0.42)" stroke-dasharray="4 3" stroke-width="1"/>
+            <text x="${p.x.toFixed(1)}" y="${(padT + 15).toFixed(1)}" text-anchor="middle" fill="#9A5500" font-size="10.5" font-weight="700">?</text>
+          `;
+        }
+      });
+
+      // Area & line paths per contiguous segment
+      let pathsHtml = '';
+      segments.forEach((seg, sIdx) => {
+        if (seg.length === 1) {
+          // Single isolated known day
+          pathsHtml += `<circle cx="${seg[0].x.toFixed(1)}" cy="${seg[0].y.toFixed(1)}" r="4.5" fill="#0066FF" stroke="#FFFFFF" stroke-width="2"/>`;
+        } else {
+          const lineD = seg.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          const areaD = `${lineD} L ${seg[seg.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${seg[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+          pathsHtml += `
+            <path d="${areaD}" fill="url(#trendGrad)"/>
+            <path d="${lineD}" fill="none" stroke="#0066FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          `;
+        }
+
+        // Subtle dashed gap connector between two separated segments to highlight the break visually (not a 0 drop)
+        if (sIdx < segments.length - 1) {
+          const lastPrev = seg[seg.length - 1];
+          const firstNext = segments[sIdx + 1][0];
+          pathsHtml += `<line x1="${lastPrev.x.toFixed(1)}" y1="${lastPrev.y.toFixed(1)}" x2="${firstNext.x.toFixed(1)}" y2="${firstNext.y.toFixed(1)}" stroke="rgba(154, 85, 0, 0.40)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+        }
+      });
+
+      // Focused date vertical highlight
+      let focusHtml = '';
+      if (state.focusedDate) {
+        const fp = points.find(p => p.date === state.focusedDate);
+        if (fp) {
+          focusHtml += `<line x1="${fp.x.toFixed(1)}" y1="${padT}" x2="${fp.x.toFixed(1)}" y2="${padT + plotH}" stroke="#0066FF" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+          if (fp.known) {
+            focusHtml += `<circle cx="${fp.x.toFixed(1)}" cy="${fp.y.toFixed(1)}" r="6" fill="#0066FF" stroke="#FFFFFF" stroke-width="2.5"/>`;
+          }
+        }
+      }
+
+      // Data points (show dots when <= 35 days, otherwise only hover/focus)
+      let dotsHtml = '';
+      if (n <= 35) {
+        points.forEach(p => {
+          if (p.known) {
+            const isSel = p.date === state.focusedDate;
+            dotsHtml += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSel ? 5.5 : 3}" fill="${isSel ? '#0066FF' : '#FFFFFF'}" stroke="#0066FF" stroke-width="2"/>`;
+          }
+        });
+      }
+
+      // X-axis date labels (max 7 labels evenly distributed)
+      const labelStep = Math.max(1, Math.ceil(n / 7));
+      let xLabelsHtml = '';
+      points.forEach((p, i) => {
+        if (i === 0 || i === n - 1 || i % labelStep === 0) {
+          xLabelsHtml += `<text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#6B7280" font-size="11" class="tabular">${p.date.slice(5)}</text>`;
+        }
+      });
+
+      // Interactive hit columns
+      const colW = n > 1 ? xStep : plotW;
+      const hitsHtml = points.map(p => {
+        const hx = Math.max(padL, p.x - colW / 2);
+        const hw = Math.min(colW, W - padR - hx);
+        return `<rect x="${hx.toFixed(1)}" y="${padT}" width="${Math.max(4, hw).toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer;"
+          onmouseenter="showChartTooltip(${p.idx}, event)"
+          onmousemove="showChartTooltip(${p.idx}, event)"
+          onmouseleave="hideChartTooltip()"
+          onclick="toggleFocusDate('${p.date}')"/>`;
+      }).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0066FF" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0066FF" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        ${gapsHtml}
+        ${pathsHtml}
+        ${focusHtml}
+        ${dotsHtml}
+        ${xLabelsHtml}
+        ${hitsHtml}
+      `;
+    }
+
+    function showChartTooltip(idx, evt) {
+      const pt = currentChartPoints[idx];
+      const tt = document.getElementById('chart-tooltip');
+      const stage = document.getElementById('chart-stage');
+      if (!pt || !tt || !stage) return;
+
+      const metric = METRICS[state.activeMetric];
+      if (!pt.known) {
+        tt.innerHTML = `
+          <div class="tt-date tabular"><span>${pt.date}</span><span class="short-tag is-warn">未知断点</span></div>
+          <div class="tt-warn">${escapeHtml(pt.reason || '当日数据未采集，未以 0 替代')}</div>
+        `;
+      } else {
+        const d = pt.raw;
+        tt.innerHTML = `
+          <div class="tt-date tabular"><span>${pt.date}</span><span style="color:var(--brand-blue);font-size:11px;">点击联动</span></div>
+          <div class="tt-row"><span>${escapeHtml(metric.label)}</span><span class="tt-val tabular">${escapeHtml(fmtMetricValue(metric.key, pt.val))}</span></div>
+          <div class="tt-row"><span>独立访客 (UV)</span><span class="tt-val tabular">${escapeHtml(fmtNum(d.uv))}</span></div>
+          <div class="tt-row"><span>有效转化</span><span class="tt-val tabular">${d.conv === null ? '未知' : escapeHtml(fmtNum(d.conv))}</span></div>
+        `;
+      }
+
+      const rect = stage.getBoundingClientRect();
+      const relX = evt.clientX - rect.left;
+      const relY = evt.clientY - rect.top;
+      const ttW = 210;
+      const left = relX + 14 + ttW > rect.width ? Math.max(8, relX - ttW - 12) : relX + 14;
+      const top = Math.max(8, Math.min(rect.height - 110, relY - 24));
+
+      tt.style.left = left + 'px';
+      tt.style.top = top + 'px';
+      tt.classList.add('visible');
+    }
+
+    function hideChartTooltip() {
+      document.getElementById('chart-tooltip')?.classList.remove('visible');
+    }
+
+    function renderSparklineSVG(values) {
+      const valid = values.filter(v => v !== null);
+      if (!valid.length) {
+        return `<span class="short-tag is-warn">无走势</span>`;
+      }
+      const w = 84, h = 24, pad = 3;
+      const max = Math.max(...valid);
+      const min = Math.min(...valid);
+      const span = Math.max(1, max - min);
+      const step = values.length > 1 ? (w - pad * 2) / (values.length - 1) : 0;
+
+      // Break path on null values (never draw down to 0)
+      let dParts = [];
+      let inSeg = false;
+      let gapMarkers = '';
+      values.forEach((v, i) => {
+        const x = pad + i * step;
+        if (v === null) {
+          inSeg = false;
+          gapMarkers += `<line x1="${x.toFixed(1)}" y1="2" x2="${x.toFixed(1)}" y2="${h - 2}" stroke="rgba(245,158,11,0.55)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+        } else {
+          const y = h - pad - ((v - min) / span) * (h - pad * 2);
+          dParts.push(`${inSeg ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+          inSeg = true;
+        }
+      });
+
+      return `
+        <svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+          ${gapMarkers}
+          <path d="${dParts.join(' ')}" fill="none" stroke="#0066FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function renderTopTable(rows) {
+      const tbody = document.getElementById('top-table-body');
+      const mobileList = document.getElementById('mobile-top-list');
+      const emptyBox = document.getElementById('table-empty-state');
+      const tableWrap = document.getElementById('top-table-wrap');
+
+      const sortKey = state.tableSort;
+      const sorted = [...rows].sort((a, b) => {
+        const av = a[sortKey] === null ? -1 : a[sortKey];
+        const bv = b[sortKey] === null ? -1 : b[sortKey];
+        return bv - av;
+      });
+
+      document.getElementById('table-count-badge').textContent = `${sorted.length} 项`;
+      document.getElementById('table-title').textContent = state.focusedDate
+        ? `热门页面与事件（${state.focusedDate} 当日）`
+        : '热门页面与事件';
+
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === state.tableSort);
+      });
+
+      const allUnknown = sorted.length > 0 && sorted.every(r => r.knownDays === 0);
+
+      if (!sorted.length || allUnknown) {
+        tableWrap.classList.add('hidden');
+        mobileList.classList.add('hidden');
+        emptyBox.classList.remove('hidden');
+        document.getElementById('table-empty-title').textContent = allUnknown
+          ? (state.focusedDate ? `${state.focusedDate} 当日数据未知` : '所选区间内暂无已采集记录')
+          : '没有匹配的热门页面或事件';
+        document.getElementById('table-empty-desc').textContent = allUnknown
+          ? '当日采集节点未上报明细，系统保留未知状态且未填充 0 值。'
+          : '请调整关键词、渠道或终端筛选条件。';
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      tableWrap.classList.remove('hidden');
+      mobileList.classList.remove('hidden');
+
+      const kw = state.keyword;
+
+      tbody.innerHTML = sorted.map((r, idx) => {
+        const isSel = state.focusedItemId === r.id;
+        const convHtml = r.conv === null
+          ? `<span class="unknown-cell" title="${escapeHtml(r.convReason || '数据未知')}">未知</span>`
+          : `<span class="tabular">${fmtNum(r.conv)}</span>`;
+        const rateHtml = r.rate === null
+          ? `<span class="unknown-cell" title="${escapeHtml(r.convReason || '转化率未知')}">未知</span>`
+          : `<span class="tabular" style="font-weight:600;color:var(--brand-blue);">${r.rate.toFixed(1)}%</span>`;
+
+        return `
+          <tr class="${isSel ? 'is-selected' : ''}" onclick="toggleFocusItem('${r.id}')" title="点击与趋势图双向联动">
+            <td>
+              <div class="item-name-cell">
+                <span class="rank-badge tabular ${idx < 3 ? 'is-top' : ''}">${idx + 1}</span>
+                <div class="item-title-stack">
+                  <span class="item-title">${highlightText(r.name, kw)}</span>
+                  <span class="item-path">${highlightText(r.path, kw)}${r.unknownDays > 0 ? ` · 含 ${r.unknownDays} 天未知` : ''}</span>
+                </div>
+              </div>
+            </td>
+            <td><span class="short-tag">${highlightText(r.channel, kw)}</span></td>
+            <td class="num tabular" style="font-weight:650;">${r.pv === null ? '<span class="unknown-cell">未知</span>' : fmtNum(r.pv)}</td>
+            <td class="num tabular">${r.uv === null ? '<span class="unknown-cell">未知</span>' : fmtNum(r.uv)}</td>
+            <td class="num">${convHtml}</td>
+            <td class="num">${rateHtml}</td>
+            <td style="text-align:right;">${renderSparklineSVG(r.spark)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = sorted.map((r, idx) => {
+        const isSel = state.focusedItemId === r.id;
+        return `
+          <button type="button" class="mobile-top-card ${isSel ? 'is-selected' : ''}" onclick="toggleFocusItem('${r.id}')">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div class="item-name-cell">
+                <span class="rank-badge tabular ${idx < 3 ? 'is-top' : ''}">${idx + 1}</span>
+                <div class="item-title-stack">
+                  <span class="item-title">${highlightText(r.name, kw)}</span>
+                  <span class="item-path">${highlightText(r.path, kw)}</span>
+                </div>
+              </div>
+              <span class="short-tag">${escapeHtml(r.channel)}</span>
+            </div>
+            <div class="mobile-top-metrics">
+              <div class="mtm-cell">
+                <span class="mtm-k">访问量</span>
+                <span class="mtm-v tabular">${r.pv === null ? '未知' : fmtNum(r.pv)}</span>
+              </div>
+              <div class="mtm-cell">
+                <span class="mtm-k">独立访客</span>
+                <span class="mtm-v tabular">${r.uv === null ? '未知' : fmtNum(r.uv)}</span>
+              </div>
+              <div class="mtm-cell">
+                <span class="mtm-k">转化率</span>
+                <span class="mtm-v tabular" style="${r.rate === null ? 'color:var(--warn-text);' : 'color:var(--brand-blue);'}">${r.rate === null ? '未知' : r.rate.toFixed(1) + '%'}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       7. Applied Chips, Header Notices & Master Render Pipeline
+       ========================================================================= */
+    function renderAppliedChips() {
+      const bar = document.getElementById('applied-chips-bar');
+      const chips = [];
+      if (state.channel) chips.push({ key: 'channel', label: `渠道：${state.channel}` });
+      if (state.device) chips.push({ key: 'device', label: `终端：${state.device}` });
+      if (state.keyword.trim()) chips.push({ key: 'keyword', label: `关键词：${state.keyword.trim()}` });
+      if (state.focusedItemId) {
+        const itm = ITEMS_META.find(m => m.id === state.focusedItemId);
+        if (itm) chips.push({ key: 'focusedItemId', label: `聚焦页面：${itm.name}` });
+      }
+      if (state.focusedDate) {
+        chips.push({ key: 'focusedDate', label: `聚焦日期：${state.focusedDate}` });
+      }
+
+      const btnReset = document.getElementById('btn-reset-all');
+      if (btnReset) btnReset.classList.toggle('hidden', chips.length === 0 && state.preset === '30');
+
+      const mobBadge = document.getElementById('mobile-filter-badge');
+      const mobTrig = document.getElementById('btn-open-filter-sheet');
+      const filterCnt = (state.channel ? 1 : 0) + (state.device ? 1 : 0) + (state.preset === 'custom' ? 1 : 0);
+      if (mobBadge && mobTrig) {
+        mobBadge.textContent = String(filterCnt);
+        mobBadge.classList.toggle('hidden', filterCnt === 0);
+        mobTrig.classList.toggle('has-active', filterCnt > 0);
+      }
+
+      if (!chips.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <span class="applied-chips-label">当前联动：</span>
+        ${chips.map(c => `
+          <span class="applied-chip">
+            <span>${escapeHtml(c.label)}</span>
+            <button type="button" class="applied-chip-remove" onclick="clearSingleFilter('${c.key}')" aria-label="清除 ${escapeHtml(c.label)}">✕</button>
+          </span>
+        `).join('')}
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetAllFilters()">全部清除</button>
+      `;
+    }
+
+    function syncControls() {
+      document.querySelectorAll('.date-seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === state.preset);
+      });
+
+      const customRow = document.getElementById('desktop-custom-date-row');
+      if (customRow) customRow.classList.toggle('hidden', state.preset !== 'custom');
+
+      const dFrom = document.getElementById('d-date-from');
+      const dTo = document.getElementById('d-date-to');
+      if (dFrom && dFrom.value !== state.dateFrom) dFrom.value = state.dateFrom;
+      if (dTo && dTo.value !== state.dateTo) dTo.value = state.dateTo;
+
+      const mFrom = document.getElementById('m-date-from');
+      const mTo = document.getElementById('m-date-to');
+      if (mFrom && mFrom.value !== state.dateFrom) mFrom.value = state.dateFrom;
+      if (mTo && mTo.value !== state.dateTo) mTo.value = state.dateTo;
+
+      renderGlassSelect('gs-d-channel', CHANNELS, state.channel);
+      renderGlassSelect('gs-d-device', DEVICES, state.device);
+      renderGlassSelect('gs-m-channel', CHANNELS, state.channel);
+      renderGlassSelect('gs-m-device', DEVICES, state.device);
+
+      const dockInp = document.getElementById('dock-search-input');
+      if (dockInp && dockInp.value !== state.keyword) dockInp.value = state.keyword;
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !state.keyword.trim());
+
+      updateDockBackButton();
+    }
+
+    function renderAll() {
+      syncControls();
+      renderAppliedChips();
+
+      const stage = document.getElementById('analytics-stage');
+      const errStage = document.getElementById('error-stage');
+      if (state.simStatus === 'error') {
+        stage.classList.add('hidden');
+        errStage.classList.remove('hidden');
+        document.getElementById('range-summary-pill').innerHTML = `状态 <strong>加载失败</strong>`;
+        document.getElementById('gap-notice-pill').classList.add('hidden');
+        return;
+      }
+
+      errStage.classList.add('hidden');
+      stage.classList.remove('hidden');
+
+      const dateList = enumerateDates(state.dateFrom, state.dateTo);
+      if (state.focusedDate && !dateList.includes(state.focusedDate)) {
+        state.focusedDate = null;
+      }
+
+      // Prior period for comparison
+      const spanDays = dateList.length;
+      const prevTo = addDays(state.dateFrom, -1);
+      const prevFrom = addDays(prevTo, -(spanDays - 1));
+      const prevDateList = enumerateDates(prevFrom, prevTo);
+
+      const metaItems = getFilteredMetaItems();
+      const curSeries = computeDailySeries(dateList, metaItems, state.device, state.focusedItemId);
+      const prevSeries = computeDailySeries(prevDateList, metaItems, state.device, state.focusedItemId);
+
+      const curSummary = summarizeSeries(curSeries);
+      const prevSummary = summarizeSeries(prevSeries);
+
+      // Header pills
+      document.getElementById('range-summary-pill').innerHTML =
+        `区间 <strong>${state.dateFrom}</strong> 至 <strong>${state.dateTo}</strong>（${spanDays} 天）`;
+
+      const gapPill = document.getElementById('gap-notice-pill');
+      const gapText = document.getElementById('gap-notice-text');
+      const navDot = document.getElementById('nav-coverage-dot');
+      const navCovText = document.getElementById('nav-coverage-text');
+
+      if (curSummary.unknownDaysCount > 0) {
+        gapPill.classList.remove('hidden');
+        gapText.textContent = `含 ${curSummary.unknownDaysCount} 天数据未知（趋势已断点，未填 0）`;
+        navDot.classList.add('is-warn');
+        navCovText.textContent = `采集率 ${curSummary.knownDaysCount}/${curSummary.totalDays} 天`;
+      } else {
+        gapPill.classList.add('hidden');
+        navDot.classList.remove('is-warn');
+        navCovText.textContent = `数据完整 ${curSummary.totalDays}/${curSummary.totalDays} 天`;
+      }
+
+      renderKPIs(curSummary, prevSummary);
+      renderTrendChart(curSeries);
+
+      const tableRows = computeTopTableRows(dateList, metaItems, state.device, state.focusedDate);
+      renderTopTable(tableRows);
+      updateDockBackButton();
+    }
+
+    /* =========================================================================
+       8. Interactions: Date Presets, Custom Date Validation, Linked Selection
+       ========================================================================= */
+    function hideDateValidation() {
+      document.getElementById('date-validation-alert')?.classList.add('hidden');
+      document.getElementById('m-date-validation-alert')?.classList.add('hidden');
+    }
+
+    function selectDatePreset(preset) {
+      hideDateValidation();
+      closeAllGlassSelects();
+      if (preset === 'custom') {
+        state.preset = 'custom';
+        syncControls();
+        return;
+      }
+
+      pushHistory();
+      state.preset = preset;
+      const days = Number(preset);
+      state.dateTo = ANCHOR_DATE_STR;
+      state.dateFrom = addDays(ANCHOR_DATE_STR, -(days - 1));
+      renderAll();
+    }
+
+    function validateAndApplyDateRange(fromStr, toStr, isMobile) {
+      if (!fromStr || !toStr) {
+        showDateError('请选择完整的起止日期。', isMobile);
+        return false;
+      }
+      if (fromStr > toStr) {
+        showDateError(`起止日期倒序（${fromStr} 晚于 ${toStr}），请调整后再应用。`, isMobile);
+        return false;
+      }
+      const days = enumerateDates(fromStr, toStr).length;
+      if (days > 180) {
+        showDateError('单次自定义查询最长支持 180 天，请缩小范围。', isMobile);
+        return false;
+      }
+
+      hideDateValidation();
+      pushHistory();
+      state.preset = 'custom';
+      state.dateFrom = fromStr;
+      state.dateTo = toStr;
+      renderAll();
+      return true;
+    }
+
+    function showDateError(msg, isMobile) {
+      const box = document.getElementById(isMobile ? 'm-date-validation-alert' : 'date-validation-alert');
+      const txt = document.getElementById(isMobile ? 'm-date-validation-text' : 'date-validation-text');
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function applyCustomDateDesktop() {
+      const fromStr = document.getElementById('d-date-from').value;
+      const toStr = document.getElementById('d-date-to').value;
+      if (validateAndApplyDateRange(fromStr, toStr, false)) {
+        showToast(`已切换至 ${fromStr} 至 ${toStr}`);
+      }
+    }
+
+    function fixReverseCustomDate() {
+      const f = document.getElementById('d-date-from');
+      const t = document.getElementById('d-date-to');
+      if (f && t && f.value > t.value) {
+        const tmp = f.value;
+        f.value = t.value;
+        t.value = tmp;
+        applyCustomDateDesktop();
+      }
+    }
+
+    function fillKnownGapDemoRange() {
+      document.getElementById('d-date-from').value = '2026-11-24';
+      document.getElementById('d-date-to').value = '2026-12-15';
+      applyCustomDateDesktop();
+    }
+
+    function selectActiveMetric(key) {
+      if (!METRICS[key]) return;
+      state.activeMetric = key;
+      renderAll();
+    }
+
+    function setTableSort(key) {
+      state.tableSort = key;
+      renderAll();
+    }
+
+    function toggleFocusItem(itemId) {
+      pushHistory();
+      state.focusedItemId = state.focusedItemId === itemId ? null : itemId;
+      renderAll();
+      if (state.focusedItemId) {
+        const itm = ITEMS_META.find(m => m.id === itemId);
+        if (itm) showToast(`已联动聚焦「${itm.name}」趋势与指标`);
+      }
+    }
+
+    function toggleFocusDate(dateStr) {
+      pushHistory();
+      state.focusedDate = state.focusedDate === dateStr ? null : dateStr;
+      renderAll();
+      if (state.focusedDate) {
+        showToast(`已联动查看 ${dateStr} 当日排行明细`);
+      }
+    }
+
+    function clearSingleFilter(key) {
+      pushHistory();
+      if (key === 'focusedItemId') state.focusedItemId = null;
+      else if (key === 'focusedDate') state.focusedDate = null;
+      else state[key] = '';
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      pushHistory();
+      hideDateValidation();
+      state.preset = '30';
+      state.dateFrom = addDays(ANCHOR_DATE_STR, -29);
+      state.dateTo = ANCHOR_DATE_STR;
+      state.channel = '';
+      state.device = '';
+      state.keyword = '';
+      state.focusedItemId = null;
+      state.focusedDate = null;
+      renderAll();
+      showToast('已恢复默认 30 天全站视图');
+    }
+
+    function resetToOverview() {
+      if (state.focusedItemId || state.focusedDate || state.channel || state.device || state.keyword) {
+        resetAllFilters();
+      }
+      const appContent = document.querySelector('.app-content');
+      if (state.viewport === 'mobile' && appContent) appContent.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       9. Bottom Fixed Spotlight Dock & Back Navigation
+       ========================================================================= */
+    function onDockInput(val) {
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !val.trim());
+      renderSpotlightSheet(val);
+    }
+
+    function onDockFocus() {
+      const val = document.getElementById('dock-search-input')?.value || '';
+      if (val.trim()) renderSpotlightSheet(val);
+    }
+
+    function renderSpotlightSheet(val) {
+      const sheet = document.getElementById('spotlight-sheet');
+      const q = (val || '').trim().toLowerCase();
+      if (!q) {
+        closeSpotlightSheet();
+        return;
+      }
+
+      const hits = ITEMS_META.filter(m =>
+        `${m.name} ${m.path} ${m.channel}`.toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      state.sheetItems = hits;
+      state.sheetIdx = hits.length ? 0 : -1;
+      state.sheetOpen = true;
+
+      if (!hits.length) {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>Spotlight 指标与页面检索</span><span>0 项</span></div>
+          <button type="button" class="sheet-footer" onclick="applyDockSearch()">按「${escapeHtml(val.trim())}」筛选热门表 →</button>
+        `;
+      } else {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>↑↓ 选择 · Enter 聚焦联动</span><span class="tabular">${hits.length} 项</span></div>
+          <div class="sheet-list">
+            ${hits.map((h, i) => `
+              <button type="button" class="sheet-item ${i === state.sheetIdx ? 'is-active' : ''}" onclick="pickSpotlightItem(${i})">
+                <span class="sheet-item-title">${highlightText(h.name, val.trim())}</span>
+                <span class="short-tag is-blue">${escapeHtml(h.channel)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="sheet-footer" onclick="applyDockSearch()">按「${escapeHtml(val.trim())}」筛选全部条目 →</button>
+        `;
+      }
+      sheet.classList.add('open');
+    }
+
+    function closeSpotlightSheet() {
+      state.sheetOpen = false;
+      state.sheetIdx = -1;
+      document.getElementById('spotlight-sheet')?.classList.remove('open');
+    }
+
+    function pickSpotlightItem(idx) {
+      const itm = state.sheetItems[idx];
+      if (!itm) return;
+      closeSpotlightSheet();
+      pushHistory();
+      state.focusedItemId = itm.id;
+      renderAll();
+      showToast(`已聚焦「${itm.name}」趋势与统计卡`);
+    }
+
+    function applyDockSearch() {
+      const val = (document.getElementById('dock-search-input')?.value || '').trim();
+      closeSpotlightSheet();
+      pushHistory();
+      state.keyword = val;
+      renderAll();
+    }
+
+    function clearDockSearch() {
+      closeSpotlightSheet();
+      if (state.keyword) {
+        pushHistory();
+        state.keyword = '';
+        renderAll();
+      } else {
+        const inp = document.getElementById('dock-search-input');
+        if (inp) inp.value = '';
+        document.getElementById('dock-clear-btn')?.classList.add('hidden');
+      }
+    }
+
+    function onDockKeydown(e) {
+      if (e.key === 'ArrowDown' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx + 1) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'ArrowUp' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx - 1 + state.sheetItems.length) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.sheetOpen && state.sheetIdx >= 0 && state.sheetItems[state.sheetIdx]) {
+          pickSpotlightItem(state.sheetIdx);
+        } else {
+          applyDockSearch();
+        }
+      } else if (e.key === 'Escape') {
+        closeSpotlightSheet();
+      }
+    }
+
+    function updateSheetActive() {
+      document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => {
+        el.classList.toggle('is-active', i === state.sheetIdx);
+      });
+    }
+
+    function updateDockBackButton() {
+      const btn = document.getElementById('dock-back-btn');
+      if (!btn) return;
+      const canBack = state.historyStack.length > 0 || Boolean(state.focusedItemId || state.focusedDate || state.channel || state.device || state.keyword);
+      btn.disabled = !canBack;
+    }
+
+    function handleDockBack() {
+      if (state.historyStack.length > 0) {
+        const prev = state.historyStack.pop();
+        Object.assign(state, prev);
+        renderAll();
+        showToast('已返回上一级分析状态');
+      } else {
+        resetAllFilters();
+      }
+    }
+
+    /* =========================================================================
+       10. Mobile Filter Sheet, Viewport & Sim Controls
+       ========================================================================= */
+    function openFilterSheet() {
+      closeSpotlightSheet();
+      closeAllGlassSelects();
+      hideDateValidation();
+      syncControls();
+      document.getElementById('filter-sheet-backdrop')?.classList.add('open');
+    }
+
+    function closeFilterSheet() {
+      closeAllGlassSelects();
+      document.getElementById('filter-sheet-backdrop')?.classList.remove('open');
+    }
+
+    function applyMobileSheet() {
+      const fromStr = document.getElementById('m-date-from').value;
+      const toStr = document.getElementById('m-date-to').value;
+      if (fromStr !== state.dateFrom || toStr !== state.dateTo) {
+        if (!validateAndApplyDateRange(fromStr, toStr, true)) return;
+      } else {
+        renderAll();
+      }
+      closeFilterSheet();
+    }
+
+    function switchViewport(vp) {
+      state.viewport = vp;
+      closeAllGlassSelects();
+      document.body.setAttribute('data-viewport', vp);
+      document.getElementById('app-frame').setAttribute('data-viewport', vp);
+      document.getElementById('btn-vp-desktop').classList.toggle('active', vp === 'desktop');
+      document.getElementById('btn-vp-mobile').classList.toggle('active', vp === 'mobile');
+      document.getElementById('vp-indicator').textContent = vp === 'mobile' ? '当前视口：390px' : '当前视口：1440px';
+      if (vp === 'desktop') closeFilterSheet();
+    }
+
+    function setSimState(mode) {
+      state.simStatus = mode;
+      document.getElementById('btn-state-normal').classList.toggle('active', mode === 'normal');
+      document.getElementById('btn-state-error').classList.toggle('active', mode === 'error');
+      renderAll();
+    }
+
+    function retryLoad() {
+      setSimState('normal');
+      showToast('分析数据已重新加载');
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    /* =========================================================================
+       11. Global Listeners & Safe Init
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+      if (!e.target.closest('.glass-select')) closeAllGlassSelects();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (!document.querySelector('main .ag-legacy-demo[open]:not([hidden])')) return;
+        e.preventDefault();
+        closeAllGlassSelects();
+        closeFilterSheet();
+        const inp = document.getElementById('dock-search-input');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape') {
+        if (state.openSelectId) { closeAllGlassSelects(); return; }
+        closeSpotlightSheet();
+        closeFilterSheet();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      try {
+        renderAll();
+      } catch (err) {
+        console.error('Analytics dashboard init error:', err);
+      }
+    });
+  </script>
+<script>
+(() => {
+'use strict';
+const root = document.querySelector('[data-ag-analysis-preview]');
+if(!root)return;
+const byId = id => document.getElementById(id);
+const buttons = key => [...root.querySelectorAll('button[data-'+key+']')];
+function pick(group, selected) {
+  for(const b of group){
+    const active = b === selected;
+    b.setAttribute('aria-pressed', String(active));
+    b.classList.toggle('active', active);
+  }
+}
+const distribution = buttons('bd');
+for(const b of distribution) b.addEventListener('click', () => {
+  const device = b.dataset.bd === 'device';
+  pick(distribution, b);
+  byId('breakdown-title').textContent = device ? '访问终端分布' : '渠道来源分布';
+  byId('breakdown-mount').querySelector('.state-title').textContent = device ? '未接入终端数据' : '未接入渠道数据';
+  byId('breakdown-note').textContent = device ? '没有可核验的终端统计。空白不代表没有访问。' : '原站已有业务模块统计，但它不是访问渠道来源。不显示推断占比。';
+});
+const quality = buttons('qm');
+for(const b of quality) b.addEventListener('click', () => {
+  const gaps = b.dataset.qm === 'gaps';
+  pick(quality,b);
+  byId('quality-title').textContent = gaps ? '断点说明' : '核心转化漏斗';
+  byId('quality-funnel').hidden = gaps;
+  byId('quality-gaps').hidden = !gaps;
+});
+const legacy = document.querySelector('main .ag-legacy-demo');
+legacy?.addEventListener('toggle', () => {
+ if(legacy.open)return;
+ closeSpotlightSheet();
+ closeFilterSheet();
+ closeAllGlassSelects();
+ document.getElementById('toast-wrap')?.replaceChildren();
+});
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const box = document.getElementById('ro18');
+if (!box) return;
+const get = id => box.querySelector('#ro18-' + id);
+const report = get('report'), detail = get('one'), missing = get('missing');
+const text = get('q'), apply = get('apply'), reset = get('reset');
+const drill = get('drill'), note = get('status');
+const defaults = Object.freeze({ days:'30', type:'', q:'' });
+const stamped = Object.freeze({ days:'30', type:'material', q:'f94analyticscheckpoint' });
+const rangeKey = s => JSON.stringify([s.days, s.type, s.q.trim().toLowerCase()]);
+const modeOf = s => rangeKey(s) === rangeKey(defaults) ? 'summary' :
+  rangeKey(s) === rangeKey(stamped) ? 'one' : 'missing';
+const fields = name => Array.from(box.querySelectorAll('input[name="'+name+'"]'));
+const selected = name => fields(name).find(x=>x.checked)?.value ?? null;
+const inputs = () => ({days:selected('days'), type:selected('type'), q:text.value});
+function put(s){
+ for (const key of ['days','type']) for (const el of fields(key)) el.checked = el.value === s[key];
+ text.value = s.q;
+}
+let applied = defaults, origin = null, previous = null;
+function refreshStatus(){
+ const mode = modeOf(applied), dirty = rangeKey(inputs()) !== rangeKey(applied);
+ note.textContent = (mode==='summary' ? '当前：30 天 · 全部类型' :
+     mode==='one' ? '当前：30 天 · 单条资料' : '当前范围未接入') +
+     (dirty ? ' · 筛选条件尚未应用' : '');
+ get('filter').dataset.changed = dirty ? 'true' : 'false';
+}
+function show(s){
+ applied = {...s};
+ const mode = modeOf(applied);
+ report.hidden = mode !== 'summary';
+ detail.hidden = mode !== 'one';
+ missing.hidden = mode !== 'missing';
+ refreshStatus();
+}
+function focusHere(el, align = 'nearest'){
+ el.focus({preventScroll:true});
+ el.scrollIntoView({behavior:'instant',block:align, inline:'nearest'});
+}
+function submit(){
+ const next = inputs(), target = modeOf(next);
+ if(target==='missing'&&modeOf(applied)!=='missing') previous = {...applied};
+ if(target==='summary') origin = null;
+ if(target!=='missing') previous = null;
+ show(next);
+ if(target==='one') focusHere(get('record'));
+ else if(target==='missing') focusHere(get('miss-title'));
+ else focusHere(note);
+}
+function resetAll(){
+ origin = previous = null;
+ put(defaults); show(defaults); focusHere(text);
+}
+function returnFromRow(){
+ const row = origin;
+ origin = previous = null;
+ put(row?.draft || defaults); show(defaults);
+ if(!row || !drill.isConnected || row.doc!==document){focusHere(text); return;}
+ drill.focus({preventScroll:true});
+ if(innerWidth===row.width && innerHeight===row.height && row.v?.isConnected){
+   row.v.scrollTop = row.sy; row.v.scrollLeft = row.sx;
+   window.scrollTo({top:row.y,left:row.x,behavior:'instant'});
+   const r = drill.getBoundingClientRect();
+   if(Math.abs(r.y-row.top)<2 && r.bottom>0 && r.top<innerHeight) return;
+ }
+ drill.scrollIntoView({block:'center',behavior:'instant'});
+}
+function undoMissing(){
+ const dest=previous||defaults;
+ previous=null; put(dest); show(dest);
+ focusHere(modeOf(dest)==='one' ? get('record') : text);
+}
+function grouping(){
+ const wanted=selected('perspective18');
+ if(!['day','week','month'].includes(wanted))return;
+ for(const table of report.querySelectorAll('[data-period]'))table.hidden=table.dataset.period!==wanted;
+ const scroll=report.querySelector('.ro18-grid');
+ if(scroll)scroll.scrollTop=0;
+}
+drill.addEventListener('click',()=>{
+ if(modeOf(applied)!=='summary'||report.hidden)return;
+ const v=box.closest('.app-content') || document.scrollingElement;
+ origin={doc:document,x:scrollX,y:scrollY,width:innerWidth,height:innerHeight,v,
+   sx:v?.scrollLeft,sy:v?.scrollTop,draft:{...inputs()},top:drill.getBoundingClientRect().y};
+ previous=null;put(stamped);show(stamped);focusHere(get('record'),'center');
+});
+apply.addEventListener('click',submit);
+reset.addEventListener('click',resetAll);
+get('back').addEventListener('click',returnFromRow);
+get('undo').addEventListener('click',undoMissing);
+get('filter').addEventListener('input',refreshStatus);
+for (const r of fields('perspective18')) r.addEventListener('change',grouping);
+box.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.repeat)return;
+ if(e.key==='Enter' && e.target===text){
+  e.preventDefault();e.stopPropagation();submit();return;
+ }
+ if(e.key!=='Escape')return;
+ if (rangeKey(inputs()) !== rangeKey(applied)){
+   e.preventDefault();e.stopPropagation(); put(applied);refreshStatus();return;
+ }
+ if(modeOf(applied)==='summary')return;
+ e.preventDefault();e.stopPropagation();
+ if(modeOf(applied)==='missing')undoMissing();else returnFromRow();
+});
+window.addEventListener('pageshow',()=>{refreshStatus();grouping()});
+refreshStatus();
+})();
+</script>
+<script>document.documentElement.dataset.v63="gemini"</script>
+<script>
+(() => {
+  let active;
+  function fitCanvas() {
+    const mode = innerWidth < 760 ? 'mobile' : innerWidth < 1000 && document.getElementById('btn-vp-tablet') ? 'tablet' : 'desktop';
+    if (mode === active) return;
+    switchViewport(mode);
+    active = mode;
+  }
+  fitCanvas();
+  window.addEventListener('resize',fitCanvas);
+})();
+</script><script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

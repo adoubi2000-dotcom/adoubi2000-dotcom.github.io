@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "name": "AOTO337 Legacy Admin",
+  "status": "active",
+  "visualSource": "legacy-admin-design-system.css",
+  "modes": {
+    "desktop1440": {"viewport": 1440, "sidebar": 232, "pagePadding": 24, "layout": "table-first"},
+    "mobile390": {"viewport": 390, "sidebar": 0, "pagePadding": 14, "layout": "card-and-single-column"},
+    "denseData": {"controlHeight": 36, "tableRow": 44, "use": "explicit data-dense pages only"}
+  },
+  "variables": {
+    "color": ["canvas", "surface", "subtle", "sidebar", "sidebar-active", "border", "text", "muted", "brand", "success", "warning", "danger"],
+    "spacing": [4, 8, 12, 16, 20, 24],
+    "radius": {"control": 8, "panel": 12},
+    "controlHeight": 42,
+    "typography": {"body": "14/1.5", "desktopTitle": 26, "mobileTitle": 22}
+  },
+  "deliveryStates": ["Draft", "Review", "Ready", "Implemented", "Diverged", "Deprecated"],
+  "components": {
+    "AdminPage": {"templateRole": "page-shell", "properties": {"mode":"variant", "capability":"text", "readonly":"boolean"}, "variants": {"mode":["list","detail","edit","review","preview","dashboard"]}, "slots": ["header", "content", "actions"]},
+    "PageHeader": {"templateRole": "page-heading", "properties": {"title":"text", "description":"text", "status":"instance-swap", "showBack":"boolean", "primaryAction":"instance-swap"}, "variants": {"density":["regular","compact"]}, "slots": ["actions"]},
+    "SearchBar": {"templateRole": "query", "properties": {"placeholder":"text", "buttonLabel":"text", "disabled":"boolean"}, "variants": {"state":["default","loading","disabled"]}, "slots": []},
+    "FilterBar": {"templateRole": "query", "properties": {"resetLabel":"text", "showReset":"boolean"}, "variants": {"layout":["inline","wrapped","mobile-grid"]}, "slots": ["filters"]},
+    "DataTable": {"templateRole": "records", "properties": {"selectable":"boolean", "stickyHeader":"boolean", "density":"variant"}, "variants": {"state":["default","loading","empty","error"], "density":["regular","dense"]}, "slots": ["columns", "rows", "pagination"]},
+    "StatusTag": {"templateRole": "status", "properties": {"label":"text", "tone":"variant"}, "variants": {"tone":["neutral","info","success","warning","danger"]}, "slots": []},
+    "Thumbnail": {"templateRole": "media", "properties": {"src":"instance-swap", "alt":"text", "missing":"boolean"}, "variants": {"ratio":["16:10","4:3","square"]}, "slots": []},
+    "DetailDrawer": {"templateRole": "detail", "properties": {"title":"text", "open":"boolean", "readonly":"boolean"}, "variants": {"width":["480","560","fullscreen-mobile"]}, "slots": ["content", "actions"]},
+    "FormSection": {"templateRole": "edit", "properties": {"title":"text", "description":"text", "collapsed":"boolean"}, "variants": {"state":["default","error","readonly"]}, "slots": ["fields"]},
+    "FilePreview": {"templateRole": "media", "properties": {"fileName":"text", "preview":"instance-swap", "downloadable":"boolean"}, "variants": {"state":["ready","loading","missing","unsupported","error"]}, "slots": ["metadata", "actions"]},
+    "RelationSelector": {"templateRole": "relation", "properties": {"label":"text", "multiple":"boolean", "readonly":"boolean"}, "variants": {"state":["default","empty","invalid","disabled"]}, "slots": ["selected-items", "picker"]},
+    "Pagination": {"templateRole": "navigation", "properties": {"page":"text", "pageSize":"text", "total":"text"}, "variants": {"layout":["full","compact-mobile"]}, "slots": []},
+    "EmptyState": {"templateRole": "feedback", "properties": {"title":"text", "description":"text", "action":"instance-swap"}, "variants": {"reason":["empty","error","forbidden","missing-media"]}, "slots": ["illustration", "actions"]},
+    "StickyActionBar": {"templateRole": "actions", "properties": {"saving":"boolean", "readonly":"boolean"}, "variants": {"state":["default","saving","disabled","error"]}, "slots": ["secondary-actions", "primary-action"]}
+  },
+  "rules": {
+    "pageMayOverride": ["business grid", "record card", "asset grid", "domain-specific relation layout"],
+    "pageMustNotOverride": ["foundation variables", "body", "admin shell", "sidebar", "page padding", "base button", "breakpoint"],
+    "codeGenerationGate": "Ready",
+    "stableIdentity": "data-admin-ui-id"
+  }
+}

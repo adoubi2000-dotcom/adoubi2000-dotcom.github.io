@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M系列 · 历史归档</title>
+  <style>
+    /* ==========================================================================
+       1. 预览外壳样式（仅用于桌面 1440 / 手机 390 视口切换，移植时无需复制）
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #E8EEF5;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 隐藏纯 CSS 视口切换单选框，但保留屏幕阅读器与键盘可达性 */
+    .preview-radio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* 顶部极简视口切换栏 */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid #CBD5E1;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .preview-tabs {
+      display: inline-flex;
+      background-color: #F1F5F9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      gap: 4px;
+    }
+
+    .preview-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .preview-tab:hover {
+      color: #0F172A;
+    }
+
+    /* 选中态与键盘焦点态 */
+    #vp-desktop:checked ~ .preview-bar label[for="vp-desktop"],
+    #vp-mobile:checked ~ .preview-bar label[for="vp-mobile"] {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    #vp-desktop:focus-visible ~ .preview-bar label[for="vp-desktop"],
+    #vp-mobile:focus-visible ~ .preview-bar label[for="vp-mobile"] {
+      outline: 2px solid #1D4ED8;
+      outline-offset: 2px;
+    }
+
+    /* 预览舞台容器 */
+    .preview-stage {
+      width: 100%;
+      min-height: calc(100vh - 55px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+    }
+
+    /* 模拟视口框：桌面 1440 默认 */
+    .preview-viewport {
+      width: 100%;
+      max-width: 1440px;
+      min-height: 760px;
+      background-color: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      overflow-x: hidden;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+      transition: max-width 0.2s ease, border-radius 0.2s ease;
+    }
+
+    /* 切换至手机 390 精确单列模拟框 */
+    #vp-mobile:checked ~ .preview-stage .preview-viewport {
+      width: 390px;
+      max-width: 100%;
+      min-height: 760px;
+      border-radius: 24px;
+      border: 6px solid #1E293B;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14);
+    }
+
+    /* ==========================================================================
+       2. 页面本体 Scoped CSS（可直接完整移植至目标项目，零外部依赖）
+       ========================================================================== */
+    .p-archive-notice {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+      padding: 56px 24px 72px;
+    }
+
+    .p-archive-notice *,
+    .p-archive-notice *::before,
+    .p-archive-notice *::after {
+      box-sizing: border-box;
+    }
+
+    .p-archive-notice .pan-container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* 通用内联 SVG 线图标 */
+    .p-archive-notice .pan-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* 顶部独立语义链接：返回产品库 */
+    .p-archive-notice .pan-top-nav {
+      margin-bottom: 24px;
+    }
+
+    .p-archive-notice .pan-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 10px 6px 6px;
+      margin-left: -6px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #334155;
+      text-decoration: none;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .p-archive-notice .pan-back-link:hover {
+      color: #0F172A;
+      background-color: #E2E8F0;
+    }
+
+    .p-archive-notice .pan-back-link:focus-visible {
+      outline: 2px solid #1D4ED8;
+      outline-offset: 2px;
+      color: #0F172A;
+    }
+
+    /* 正文卡片 */
+    .p-archive-notice .pan-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 40px 44px;
+    }
+
+    /* 唯一产品标题 */
+    .p-archive-notice .pan-title {
+      margin: 0 0 20px;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: #0F172A;
+    }
+
+    /* 醒目但克制的归档状态提示条 */
+    .p-archive-notice .pan-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      background-color: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-left: 3px solid #2563EB;
+      border-radius: 8px;
+      color: #1E293B;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .p-archive-notice .pan-status .pan-icon {
+      color: #2563EB;
+    }
+
+    /* 正文说明段落 */
+    .p-archive-notice .pan-body {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.75;
+      color: #334155;
+    }
+
+    /* 底部细分隔线与两个独立语义链接 */
+    .p-archive-notice .pan-footer {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .p-archive-notice .pan-link-secondary,
+    .p-archive-notice .pan-link-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .p-archive-notice .pan-link-secondary {
+      background-color: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+    }
+
+    .p-archive-notice .pan-link-secondary:hover {
+      background-color: #F8FAFC;
+      border-color: #94A3B8;
+      color: #0F172A;
+    }
+
+    .p-archive-notice .pan-link-primary {
+      background-color: #1D4ED8;
+      border: 1px solid #1D4ED8;
+      color: #FFFFFF;
+    }
+
+    .p-archive-notice .pan-link-primary:hover {
+      background-color: #1E40AF;
+      border-color: #1E40AF;
+    }
+
+    .p-archive-notice .pan-link-secondary:focus-visible,
+    .p-archive-notice .pan-link-primary:focus-visible {
+      outline: 2px solid #1D4ED8;
+      outline-offset: 2px;
+    }
+
+    /* 移动端响应式断点（同时适配真实窄屏与预览外壳的 390 切换态） */
+    @media (max-width: 640px) {
+      .p-archive-notice {
+        padding: 24px 16px 40px;
+      }
+
+      .p-archive-notice .pan-top-nav {
+        margin-bottom: 16px;
+      }
+
+      .p-archive-notice .pan-card {
+        padding: 24px 20px;
+      }
+
+      .p-archive-notice .pan-title {
+        font-size: 24px;
+        margin-bottom: 16px;
+      }
+
+      .p-archive-notice .pan-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .p-archive-notice .pan-link-secondary,
+      .p-archive-notice .pan-link-primary {
+        width: 100%;
+      }
+    }
+
+    /* 预览外壳切换至手机 390 时的样式映射（移植时可省略此段，仅保留上方 @media） */
+    #vp-mobile:checked ~ .preview-stage .p-archive-notice {
+      padding: 24px 16px 40px;
+    }
+
+    #vp-mobile:checked ~ .preview-stage .p-archive-notice .pan-top-nav {
+      margin-bottom: 16px;
+    }
+
+    #vp-mobile:checked ~ .preview-stage .p-archive-notice .pan-card {
+      padding: 24px 20px;
+    }
+
+    #vp-mobile:checked ~ .preview-stage .p-archive-notice .pan-title {
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+
+    #vp-mobile:checked ~ .preview-stage .p-archive-notice .pan-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    #vp-mobile:checked ~ .preview-stage .p-archive-notice .pan-link-secondary,
+    #vp-mobile:checked ~ .preview-stage .p-archive-notice .pan-link-primary {
+      width: 100%;
+    }
+  </style>
+<style>
+#exportHtmlBtn,.offline-pill,.nav-pill,body>.proto-bar,body>.preview-bar,body>.mr-preview-bar,.portal-header .template-nav{display:none!important}
+body>.proto-stage,body>.stage-wrap,body>.mr-preview-stage,body>.preview-stage{padding:0!important;margin:0!important;min-height:100vh!important}
+:is(.proto-stage,.stage-wrap,.mr-preview-stage)>:first-child{width:100%!important;max-width:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100vh!important}
+/* The width switch is hidden by the editor. Remove its invisible controls from keyboard traversal too. */
+body>.preview-radio {display:none}
+.p-archive-notice {min-height:100vh;background-color:var(--ag-bg-canvas, #F6F8FC);color:var(--ag-text-primary, #111827);font-family:var(--ag-font-sans, "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif)}
+.p-archive-notice .pan-title {color:var(--ag-text-primary, #111827)}
+.p-archive-notice .pan-back-link {min-height:var(--ag-size-touch, 44px)}
+.p-archive-notice .pan-card {background:var(--ag-glass-panel, rgba(255, 255, 255, 0.78));border:0;border-radius:var(--ag-radius-lg, 14px);box-shadow:var(--ag-glass-shadow, 0 2px 8px rgba(15, 23, 42, 0.03), 0 10px 26px -8px rgba(15, 23, 42, 0.055), 0 0 0 1px var(--ag-line-hair, rgba(15, 23, 42, 0.08)), var(--ag-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.92)))}
+.p-archive-notice .pan-body {color:var(--ag-text-body, #374151)}
+.p-archive-notice .pan-summary {margin:0 0 var(--ag-space-10, 10px);color:var(--ag-text-primary, #111827);font-weight:600;line-height:1.7}
+.p-archive-notice .pan-status {color:var(--ag-text-body, #374151);background:var(--ag-accent-soft, rgba(0, 102, 255, 0.09));border-color:var(--ag-accent-line, rgba(0, 102, 255, 0.24));border-left-color:@accent;border-radius:var(--ag-radius-md, 10px)}
+.p-archive-notice .pan-status .pan-icon {color:@accent}
+.p-archive-notice .pan-link-primary {background-color:@accent;border-color:@accent}
+.p-archive-notice .pan-link-primary:hover {background-color:var(--ag-accent-hover, #0052CC);border-color:var(--ag-accent-hover, #0052CC)}
+.p-archive-notice a:focus-visible {outline:2px solid @accent;outline-offset:3px}
+@media (forced-colors:active){.p-archive-notice .pan-card {outline:1px solid CanvasText}}
+</style></head>
+<body>
+  <!-- 纯 CSS 视口切换控制（零脚本） -->
+  <input class="preview-radio" type="radio" name="viewport" id="vp-desktop" checked>
+  <input class="preview-radio" type="radio" name="viewport" id="vp-mobile">
+
+  <div class="preview-bar" role="region" aria-label="视口预览切换">
+    <div class="preview-tabs">
+      <label class="preview-tab" for="vp-desktop">桌面 1440</label>
+      <label class="preview-tab" for="vp-mobile">手机 390</label>
+    </div>
+  </div>
+
+  <div class="preview-stage">
+    <div class="preview-viewport">
+      <!-- ====================================================================
+           以下为可移植的「单条产品历史归档说明」页面本体
+           ==================================================================== -->
+      <main class="p-archive-notice" data-archive-id="official-cn-product-m-series">
+        <div class="pan-container">
+          <!-- 顶部独立语义链接 -->
+          <nav class="pan-top-nav" aria-label="页面返回导航">
+            <a class="pan-back-link" href="/products?lang=zh">
+              <svg class="pan-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>返回产品库</span>
+            </a>
+          </nav>
+
+          <!-- 正文卡片（严格仅含标题、状态条、正文段落与底部双链接） -->
+          <article class="pan-card">
+            <h1 class="pan-title">M系列</h1>
+
+            <div class="pan-status">
+              <svg class="pan-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+                <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+                <line x1="10" y1="13" x2="14" y2="13"></line>
+              </svg>
+              <span>已归档 · 非当前在售</span>
+            </div>
+
+            <p class="pan-summary">这个产品已归档，不再出现在当前在售产品列表中。</p>
+            <p class="pan-body">部分历史案例仍保留与 M 系列的关联。通过案例进入时保留这个页面，避免跳到“未找到内容”；页面只作历史关联说明，不代表产品当前在售。</p>
+
+            <!-- 底部两个独立语义链接 -->
+            <footer class="pan-footer">
+              <a class="pan-link-secondary" href="/cases?lang=zh" title="查看相关案例">返回案例库</a>
+              <a class="pan-link-primary" href="/products?lang=zh" title="返回当前产品列表">查看在售产品</a>
+            </footer>
+          </article>
+        </div>
+      </main>
+    </div>
+  </div>
+<script id="archive-m-identity">
+(()=>{
+ const qs=new URLSearchParams(location.search), langs=qs.getAll("lang");
+ const ids=[...qs.getAll("id"),...qs.getAll("productId")];
+ if(ids.length && (ids.length!==1||ids[0]!=="official-cn-product-m-series")){
+  const heading=document.querySelector(".pan-title");
+  heading.textContent=document.title="无法确认此归档产品";
+  document.querySelector(".p-archive-notice").removeAttribute("data-archive-id");
+  document.querySelector(".pan-card").replaceChildren(heading);
+ }
+ if(langs.length===1&&["en","ja"].includes(langs[0]))document.querySelector(".pan-back-link").setAttribute("href","/products?lang="+langs[0]);
+})();
+</script>
+<script>document.documentElement.dataset.v63='gemini';document.addEventListener('DOMContentLoaded',()=>{const click=s=>document.querySelector(s)?.click();if(innerWidth<760)click('#btn-vp-mobile,#pbtn-mobile,#pbtn-vp-mobile,#btnWidth390');;});</script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script src="/visual-editor/preview-nav.js"></script><script src="/visual-editor/local-link-guard.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QA 产品 A · AOTO 资料检索</title>
+  <link rel="stylesheet" href="/assets/runtime/public-portal-shell.css?v=3790f357b3c06ce7" />
+  <link rel="preload" as="script" href="/assets/runtime/public-portal-shell.js?v=9823ed22e91888c0" />
+</head>
+<body class="public-material-body public-workbench-body public-active-products">
+  <main class="public-workbench-shell">
+    <aside class="public-workbench-sidebar" aria-label="AOTO 前台导航">
+      <div class="public-workbench-sidebar-head">
+        <a class="public-workbench-brand" href="/" title="AOTO 资料检索首页" aria-label="AOTO 资料检索首页"><img src="/assets/brand/aoto-logo-blue.png" alt="AOTO"></a>
+        <div class="public-workbench-profile" aria-label="门户身份">
+          <span class="public-workbench-profile-mark">Q</span>
+          <strong>QA Local Viewer</strong>
+          <small>编辑成员 · 账号密码</small>
+        </div>
+      </div>
+      <nav class="public-workbench-nav">
+        <a class="" href="/" title="首页" aria-label="首页" data-tooltip="首页"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M10 19v-5h4v5"/></svg></span><span>首页</span></a><a class="active" href="/products?lang=zh" title="产品资料" aria-label="产品资料" data-tooltip="产品资料" aria-current="page"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span><span>产品资料</span></a><a class="" href="/cases?lang=zh" title="案例资料" aria-label="案例资料" data-tooltip="案例资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/></svg></span><span>案例资料</span></a><a class="" href="/toolkit?tab=catalog" title="资料中心" aria-label="资料中心" data-tooltip="资料中心"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h6l4 4V20H7Z"/><path d="M13 3.8V8h4"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></span><span>资料中心</span></a><a class="" href="/admin/documents/my-records" title="我的资料" aria-label="我的资料" data-tooltip="我的资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg></span><span>我的资料</span></a><a class="" href="/admin/upload" title="提交资料" aria-label="提交资料" data-tooltip="提交资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="m8.5 13.5 3.5-3.5 3.5 3.5"/><path d="M5 5h14"/><path d="M5 20h14"/></svg></span><span>提交资料</span></a>
+      </nav>
+      
+      <a class="public-workbench-feedback" href="/search?source=all" title="资料检索" aria-label="资料检索：快速查产品、案例和工具包">
+        <span><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span></span>
+        <strong>资料检索</strong>
+        <small>快速查产品、案例和工具包</small>
+      </a>
+    </aside>
+    <section class="public-workbench-canvas">
+      <div class="public-workbench-breadcrumb"><a href="/">首页</a><span>›</span><strong>QA 产品 A</strong></div>
+      
+      <section class="public-rail-card public-reminder-card public-reminder-flow-card" id="public-work-reminders-flow" data-public-reminders data-reminder-lifecycle data-reminder-static-storage-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922" data-reminder-legacy-keys="[&quot;aoto337:public-reminder-state:v2:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-state:v2:user:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:user:0155e62e178e464a5922&quot;]" data-reminder-default-state="collapsed" aria-label="提醒中心，4 条待办">
+        <div class="public-rail-card-head public-reminder-card-head">
+          <div><span class="section-kicker">工作提醒</span><h2>提醒中心</h2></div>
+          <div class="public-reminder-head-actions">
+            <button class="public-reminder-toggle" type="button" aria-label="展开提醒中心" aria-controls="public-work-reminders-flow-list" aria-expanded="false" data-reminder-toggle>展开</button>
+          </div>
+        </div>
+        <div class="public-reminder-summary" data-reminder-summary>
+          <span class="public-reminder-count"><strong data-reminder-count>4</strong><small>条待办</small></span>
+          <article class="public-reminder-item public-reminder-top" data-reminder-item data-reminder-id="weekly-content-update-20260829" data-reminder-source="static" data-reminder-content-version="本周" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：本周资料与图片更新中"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：本周资料与图片更新中">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>本周资料与图片更新中</strong>
+        <small>正在整理资料分类、产品彩页和全站图片；未通过交付门禁的内容会暂留审核区。</small>
+        <em>本周</em>
+      </a>
+    </article>
+          <div class="public-reminder-empty" data-reminder-empty hidden><strong>暂无工作提醒</strong><small>新提醒会自动显示在这里。</small></div>
+          <div class="public-reminder-error" data-reminder-error role="status" hidden></div>
+        </div>
+        <div class="public-rail-list public-reminder-expanded-list" id="public-work-reminders-flow-list" data-reminder-expanded hidden>
+          <article class="public-reminder-item " data-reminder-item data-reminder-id="static-9cc621469b859388" data-reminder-source="static" data-reminder-content-version="c1f19f96a7227f1e6b5b" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：RM 系列资料导入"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：RM 系列资料导入">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>RM 系列资料导入</strong>
+        <small>查看 RM 系列产品图、官网展示图和中文资料。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-00aee83be5ac554d" data-reminder-source="static" data-reminder-content-version="53a22e6ecf8d6ae2019f" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：图片下载功能"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：图片下载功能">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>图片下载功能</strong>
+        <small>产品图、官网展示图和卖点图支持单张或按已选分组下载，保留原始文件格式。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-c71cc94880a915b2" data-reminder-source="static" data-reminder-content-version="48d1d86be4334deb7614" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：搜索结果收窄"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/search?q=RM%E7%B3%BB%E5%88%97&amp;source=all" aria-label="查看提醒：搜索结果收窄">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>搜索结果收窄</strong>
+        <small>产品资料入口只做路径指引，已减少泛词搜索时出现不相关目录链接的问题。</small>
+        <em>资料</em>
+      </a>
+    </article>
+        </div>
+      </section>
+      <div class="public-material-main public-workbench-content">
+        <span id="stage2-page-content"></span>
+        
+        
+      <section class="public-product-shell">
+        <div class="public-product-shell-head">
+          <div><span class="section-kicker">AOTO 内部资料门户</span><p>产品资料 / QA 产品 A</p></div>
+        </div>
+        
+    <!-- codex-rm-marker-20260708 -->
+    <section class="rm-detail-page">
+      <section class="rm-detail-hero">
+        <div class="rm-detail-intro">
+          <span class="section-kicker">产品资料 / 显示终端 / 其他产品 / QA 产品 A</span>
+          <div class="rm-product-title-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1rem;min-width:0">
+            <h1 style="flex:1 1 14rem;min-width:0;margin:0">QA 产品 A</h1>
+            <nav aria-label="产品官网上线状态" style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.35rem .45rem;max-width:100%;line-height:1.5">
+              <span class="rm-outline-action rm-product-website-status is-offline" data-website-evidence-state="unmapped" style="border-radius:10px">中文站·待核实</span><span class="rm-outline-action rm-product-website-status is-offline" data-website-evidence-state="unmapped" style="border-radius:10px">英文站·待核实</span><span class="rm-outline-action rm-product-website-status is-offline" data-website-evidence-state="unmapped" style="border-radius:10px">日文站·待核实</span>
+            </nav>
+          </div>
+          <p>产品介绍待补充。</p>
+          <div class="rm-detail-tags">
+            <span class="online">合成卖点样例</span>
+          </div>
+          <div class="rm-detail-actions">
+            
+            
+            <button type="button" class="rm-outline-action product-detail-back-action" data-history-back data-fallback="/products?lang=zh">返回上一级</button>
+          </div>
+        </div>
+        <div class="rm-detail-visual rm-primary-hero-visual rm-product-gallery" data-rm-hero-viewer data-product-gallery>
+          <div class="rm-hero-stage">
+            <button class="rm-hero-switch prev" type="button" data-rm-hero-prev aria-label="上一张产品图">‹</button>
+            <figure class="active" data-rm-hero-slide="0" data-url="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-cover.png" aria-hidden="false">
+              <img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-cover.png" alt="QA 产品 A 产品首图" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'product-img-placeholder',textContent:'产品图'}));">
+            </figure><figure class="" data-rm-hero-slide="1" data-url="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-gallery.png" aria-hidden="true">
+              <img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-gallery.png" alt="QA 产品 A 产品首图" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'product-img-placeholder',textContent:'产品图'}));">
+            </figure>
+            <button class="rm-hero-switch next" type="button" data-rm-hero-next aria-label="下一张产品图">›</button>
+          </div>
+          
+          
+          <div class="rm-hero-tabs"><button class="rm-hero-badge active" type="button" data-rm-hero-thumb="0" aria-pressed="true" aria-label="查看产品图 1" title="产品图 1"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-cover.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'product-img-placeholder',textContent:'产品图'}));"></button><button class="rm-hero-badge" type="button" data-rm-hero-thumb="1" aria-pressed="false" aria-label="查看产品图 2" title="产品图 2"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-gallery.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'product-img-placeholder',textContent:'产品图'}));"></button></div>
+        </div>
+      </section>
+
+      <section class="rm-detail-grid">
+        <div class="rm-structure-point-layout">
+          
+
+          
+        </div>
+      </section>
+
+      <section class="rm-detail-card rm-document-panel" id="documents" data-product-material-language-panel>
+        <div class="rm-card-head">
+          <div>
+            <span class="section-kicker">产品彩页与资料下载</span>
+            <h2>产品彩页与资料下载</h2>
+          </div>
+          
+        </div>
+        <div class="rm-document-card-grid">
+          <article class="rm-document-card tone-pdf" data-product-material-language="zh">
+      <div class="rm-document-cover-placeholder"><span class="muted-inline">资料封面待补充</span></div>
+      <div class="rm-document-card-head"><span class="rm-document-icon">PDF</span></div>
+      <strong>QA 合成目录整份 PDF</strong>
+      <small>产品资料 · 中文 · 2.2 KB</small>
+      
+      <div class="rm-document-card-actions">
+        <a class="rm-document-download secondary" href="/preview?file=%2Fuploads%2Fsynthetic-media%2Fqa-ui-toolkit-pdf-five-pages.pdf&amp;materialId=qa-ui-toolkit-pdf-material&amp;fileAssetId=qa-ui-toolkit-pdf-file" data-product-material-preview data-preview-kind="application/pdf" data-preview-title="QA 合成目录整份 PDF">预览</a>
+        
+      </div>
+    </article><article class="rm-document-card tone-pdf" data-product-material-language="zh">
+      <div class="rm-document-cover-placeholder"><span class="muted-inline">资料封面待补充</span></div>
+      <div class="rm-document-card-head"><span class="rm-document-icon">PDF</span></div>
+      <strong>QA 资料表单 A</strong>
+      <small>产品资料 · 中文 · 大小未知</small>
+      
+      <div class="rm-document-card-actions">
+        <span class="muted-inline">预览暂不可用</span>
+        
+      </div>
+    </article>
+        </div>
+      </section>
+
+      
+
+      <section class="rm-detail-card rm-selling-panel" data-source-eligible-count="1">
+        <div class="rm-card-head">
+          <div>
+            <h2>产品卖点展示</h2>
+          </div>
+          <div class="rm-section-actions"><a class="rm-outline-action" href="/download?file=%2Fstorage-files%2Faoto337-synthetic-media%2Fsynthetic-media%2Fqa-hifi-product-selling.png&amp;name=QA%20%E4%BA%A7%E5%93%81%20A-%E5%8D%96%E7%82%B9%E5%B1%95%E7%A4%BA.zip" download>下载本模块</a></div>
+        </div>
+        <div class="rm-selling-showcase" data-selling-count="1" style="--rm-selling-columns:1">
+          <article class="rm-selling-tile">
+            <a class="rm-selling-visual" href="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-product-selling.png" target="_blank" rel="noopener" aria-label="预览合成卖点样例卖点图" data-selling-media>
+              <img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-product-selling.png" alt="合成卖点样例卖点图" loading="lazy" decoding="async" fetchpriority="low" data-selling-image onerror="this.onerror=null;var t=this.closest('.rm-selling-tile');if(t)t.setAttribute('data-selling-media-status','failed');var m=this.closest('[data-selling-media]');if(m)m.classList.add('is-unavailable');var s=document.createElement('span');s.className='rm-selling-media-error';s.setAttribute('role','status');s.textContent='卖点图加载失败';this.replaceWith(s);">
+            </a>
+            <div class="rm-selling-caption">
+              <div>
+                <strong>合成卖点样例</strong>
+                <span>本机测试说明，不代表产品承诺。</span>
+              </div>
+              <div class="rm-selling-actions">
+                <a class="rm-selling-download" href="/download?file=%2Fstorage-files%2Faoto337-synthetic-media%2Fsynthetic-media%2Fqa-hifi-product-selling.png" download>下载</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      
+      <section class="rm-detail-card rm-related-cases-panel" id="related-cases" data-related-source-count="1" data-related-eligible-count="1" data-related-deduped-count="1" data-related-render-count="1" data-related-rejected-count="0">
+        <div class="rm-card-head">
+          <div><span class="section-kicker">关联案例</span><h2>关联案例</h2></div>
+        </div>
+        <div class="case-card-grid related-case-grid" data-related-case-count="1" style="--rm-related-case-columns:1">
+          <a class="case-card product-related-case-card" href="/cases/qa-figma-case-1?lang=zh&amp;returnTo=%2Fproducts%2Fqa-figma-product-1%3Flang%3Dzh%23related-cases" aria-label="查看案例：QA 案例 A" data-related-case-id="qa-figma-case-1" data-relation-source="linked" data-cover-status="ok">
+            <div class="case-card-cover"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png" alt="QA 案例 A" loading="lazy" decoding="async" onerror="var cover=this.closest('.case-card-cover');if(cover){cover.classList.add('is-unavailable');this.replaceWith(Object.assign(document.createElement('span'),{className:'case-card-cover-empty',textContent:'案例封面'}));}"></div>
+            <div class="case-card-content">
+              <strong>QA 案例 A</strong>
+              <small>影视 · 中国 · 2025</small>
+              <div class="case-card-actions"><span class="case-card-action">查看案例</span></div>
+            </div>
+          </a>
+        </div>
+      </section>
+    </section><script>
+(() => {
+  if (window.__aotoRmHeroViewerBound) return;
+  window.__aotoRmHeroViewerBound = true;
+  const resolveDownloadUrl = (url) => {
+    const value = String(url || '');
+    return value.startsWith('/assets/') || value.startsWith('/product-source-assets/')
+      ? '/download?file=' + encodeURIComponent(value)
+      : (value || '#');
+  };
+  const activateRmHero = (viewer, nextIndex) => {
+    if (!viewer) return;
+    const slides = Array.from(viewer.querySelectorAll('[data-rm-hero-slide]'));
+    const tabs = Array.from(viewer.querySelectorAll('[data-rm-hero-thumb]'));
+    const download = viewer.querySelector('[data-rm-hero-download]');
+    if (!slides.length) return;
+    const activeIndex = (Number(nextIndex || 0) + slides.length) % slides.length;
+    slides.forEach((slide, index) => {
+      const active = index === activeIndex;
+      slide.classList.toggle('active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+    });
+    tabs.forEach((tab, index) => {
+      const active = index === activeIndex;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+    const nextUrl = slides[activeIndex]?.dataset.url || '';
+    if (download && nextUrl) download.href = resolveDownloadUrl(nextUrl);
+    viewer.dataset.rmHeroActive = String(activeIndex);
+  };
+  document.querySelectorAll('[data-rm-hero-viewer]').forEach((viewer) => activateRmHero(viewer, Number(viewer.dataset.rmHeroActive || 0)));
+  document.addEventListener('click', (event) => {
+    const thumb = event.target.closest('[data-rm-hero-thumb]');
+    const prev = event.target.closest('[data-rm-hero-prev]');
+    const next = event.target.closest('[data-rm-hero-next]');
+    if (!thumb && !prev && !next) return;
+    const viewer = event.target.closest('[data-rm-hero-viewer]');
+    if (!viewer) return;
+    event.preventDefault();
+    const currentIndex = Number(viewer.dataset.rmHeroActive || 0);
+    if (thumb) return activateRmHero(viewer, Number(thumb.dataset.rmHeroThumb || 0));
+    if (prev) return activateRmHero(viewer, currentIndex - 1);
+    if (next) return activateRmHero(viewer, currentIndex + 1);
+  });
+})();
+</script><style>
+    [data-product-material-language-panel] [data-product-material-language][hidden]{display:none!important}
+    /* Keep the single-card fallback until the script fits all visible cards.
+       Card/cover sizes remain owned by the existing orientation styles. */
+    .rm-detail-page > .rm-document-panel[data-product-material-language-panel]:has(.rm-document-card-grid > .rm-document-card:not([hidden])):not(:has(.rm-document-card-grid > .rm-document-card:not([hidden]) ~ .rm-document-card:not([hidden]))){width:100%;max-width:29rem;justify-self:start;box-sizing:border-box}
+    .rm-detail-page > .rm-document-panel[data-product-material-language-panel] > .rm-card-head{flex-wrap:wrap}
+  </style><script>
+    (() => {
+      document.querySelectorAll('[data-product-material-language-panel]').forEach(panel => {
+        const grid = panel.matches('.rm-detail-page > .rm-document-panel')
+          ? panel.querySelector(':scope > .rm-document-card-grid') : null;
+        if (!grid || panel.dataset.documentLayoutBound === '1') return;
+        const rows = Array.from(grid.querySelectorAll(':scope > .rm-document-card'));
+        const fitVisibleCards = () => {
+          // Use unshrunk CSS flex bases, not current rectangles: narrow-screen
+          // wrapping must not prevent the panel growing again on resize.
+          const widths = rows.filter(row => row.parentElement === grid && !row.hidden)
+            .map(row => Number.parseFloat(getComputedStyle(row).flexBasis));
+          if (!widths.length || widths.some(width => !Number.isFinite(width) || width <= 0)) {
+            panel.style.removeProperty('max-width');
+            return;
+          }
+          const box = getComputedStyle(panel);
+          const inset = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
+            .reduce((total, key) => total + (Number.parseFloat(box[key]) || 0), 0);
+          const gap = Number.parseFloat(getComputedStyle(grid).columnGap) || 0;
+          const width = widths.reduce((total, value) => total + value, 0)
+            + gap * (widths.length - 1) + inset;
+          // The existing width:100% still caps this to the available column.
+          panel.style.maxWidth = Math.ceil(width) + 'px';
+        };
+        panel.dataset.documentLayoutBound = '1';
+        // Lazy covers change orientation classes. Observe visibility without
+        // changing it; fitting the panel never filters or rewrites a card.
+        const observer = new MutationObserver(fitVisibleCards);
+        rows.forEach(row => observer.observe(row, { attributes: true, attributeFilter: ['class', 'hidden'] }));
+        window.addEventListener('resize', fitVisibleCards);
+        fitVisibleCards();
+      });
+    })();
+  </script><style>
+    .toolkit-version-preview-dialog{box-sizing:border-box;width:min(calc(100vw - 32px),1180px);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--border,#d8dee8);border-radius:18px;background:var(--surface,#fff);color:var(--text,#172033);box-shadow:0 24px 80px rgba(12,20,36,.28);overflow:auto}
+    .toolkit-version-preview-dialog::backdrop{background:rgba(10,16,28,.62);backdrop-filter:blur(3px)}
+    .toolkit-version-preview-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--surface,#fff);border-bottom:1px solid var(--border,#d8dee8)}
+    .toolkit-version-preview-head strong{min-width:0;overflow-wrap:anywhere;font-size:15px}
+    .toolkit-version-preview-close{flex:none;min-width:44px;min-height:44px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+    .toolkit-version-preview-status{padding:28px;text-align:center;color:var(--muted,#667085)}
+    .toolkit-version-preview-body{box-sizing:border-box;width:100%;padding:18px}
+    .toolkit-version-preview-body .toolkit-material-detail{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0}
+    .toolkit-version-preview-body .public-material-detail{box-sizing:border-box;width:100%;max-width:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;gap:24px;min-width:0}
+    .toolkit-version-preview-body .public-material-detail .material-detail-preview,.toolkit-version-preview-body .public-material-detail .material-detail-copy{min-width:0}
+    .toolkit-version-preview-body .public-material-detail .material-detail-copy{overflow-wrap:anywhere}
+    .toolkit-version-preview-body .toolkit-preview-close{display:none}
+    .toolkit-version-preview-body .toolkit-material-versions{margin-top:20px}
+    .toolkit-version-preview-body .toolkit-material-version-grid{width:100%;max-width:100%;min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+    .product-material-preview-frame{position:relative;display:grid;place-items:center;width:100%;min-width:0;min-height:180px;max-height:calc(100dvh - 170px);overflow:auto;background:#f4f6f8;border-radius:12px}
+    .product-material-preview-frame img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 190px);object-fit:contain}
+    .product-material-preview-frame > img[data-preview-raster-painted]{opacity:0}
+    .product-material-preview-raster{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+    .product-material-preview-frame iframe{display:block;width:100%;height:min(74dvh,820px);min-height:260px;border:0;background:#fff}
+    .product-material-preview-frame video{display:block;width:100%;height:auto;max-width:100%;max-height:calc(100dvh - 190px);background:#111}
+    .product-material-preview-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;min-width:0}
+    .product-material-preview-actions .material-basket-inline{display:inline-flex;max-width:100%}
+    .product-material-preview-actions a,.product-material-preview-actions button{max-width:100%;overflow-wrap:anywhere}
+    .toolkit-version-preview-dialog[open]:has(.product-material-preview-frame > img){display:flex;flex-direction:column;width:min(calc(100vw - 32px),760px);height:min(calc(100dvh - 32px),900px);overflow:hidden}
+    .toolkit-version-preview-dialog[open]:has(.product-material-preview-frame > img) > :not(.toolkit-version-preview-body){flex:none}
+    .toolkit-version-preview-body:has(> .product-material-preview-frame > img){display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;flex:1;min-height:0;overflow:hidden}
+    .product-material-preview-frame:has(> img){min-height:0;max-height:none;overflow:hidden}
+    .product-material-preview-frame > img{width:100%;height:100%;min-height:0;max-height:none}
+    .product-material-preview-frame:has(> img) + .product-material-preview-actions{margin-top:0}
+    .product-material-preview-frame:has(> img) + .product-material-preview-actions :is(a,button){min-height:44px;display:inline-flex;align-items:center}
+    @media(max-width:760px){.toolkit-version-preview-dialog[open]:has(.product-material-preview-frame > img){width:calc(100vw - 16px);height:min(calc(100dvh - 16px),900px)}}
+    .product-material-preview-fallback{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid var(--border,#d8dee8);border-radius:9px;color:inherit;text-decoration:none}
+    .toolkit-version-preview-body a:focus-visible,.toolkit-version-preview-close:focus-visible{outline:2px solid var(--blue,#2878d0);outline-offset:3px}
+    .rm-document-card-version-trigger{display:block;color:inherit;text-decoration:none}
+    .rm-document-card-version-trigger:focus-visible{outline:2px solid var(--blue,#2878d0);outline-offset:3px;border-radius:8px}
+    .toolkit-inline-version-status{margin:12px 0;padding:10px 14px;border:1px solid #dbe5f3;border-radius:10px;color:#475467;background:#f8fafc;font-size:13px}
+    .toolkit-inline-version-status[hidden]{display:none}
+    .product-material-version-preview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:22px;min-width:0}
+    .product-material-version-preview-media{display:grid;place-items:center;min-width:0;min-height:240px;background:#f4f6f8;border-radius:12px;overflow:hidden}
+    .product-material-version-preview-media img{display:block;max-width:100%;max-height:72dvh;width:auto;height:auto;object-fit:contain}
+    .product-material-version-preview-media iframe{display:block;width:100%;height:min(72dvh,900px);min-height:420px;border:0;background:#fff}
+    .product-material-version-preview-info{min-width:0;overflow-wrap:anywhere}
+    .product-material-version-preview-info h2{margin:0 0 8px;font-size:19px}
+    .product-material-version-preview-language{display:block;margin-bottom:16px;color:var(--muted,#667085);font-size:13px}
+    .product-material-version-switches{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+    .product-material-version-switches button{min-height:42px;padding:8px 14px;border:1px solid var(--border,#d8dee8);border-radius:9px;background:var(--surface,#fff);color:inherit;font:inherit;cursor:pointer}
+    .product-material-version-switches button[aria-pressed="true"]{border-color:var(--blue,#2878d0);background:var(--blue,#2878d0);color:#fff}
+    .product-material-version-switches button:focus-visible{outline:2px solid var(--blue,#2878d0);outline-offset:3px}
+    .product-material-version-preview-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+    .product-material-version-preview-actions .material-basket-inline{display:inline-flex}
+    @media(max-width:760px){.product-material-version-preview{grid-template-columns:minmax(0,1fr)}.product-material-version-preview-media iframe{height:60dvh;min-height:240px}.product-material-version-preview-media{min-height:160px}.product-material-preview-frame{max-height:62dvh}.product-material-preview-frame img{max-height:58dvh}.product-material-preview-frame iframe{height:60dvh;min-height:240px}}
+    @media(max-width:760px){.toolkit-version-preview-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:14px}.toolkit-version-preview-body{padding:10px}.toolkit-version-preview-head{padding:10px 12px}.toolkit-version-preview-body .toolkit-material-detail,.toolkit-version-preview-body .public-material-detail{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <dialog class="toolkit-version-preview-dialog" data-toolkit-version-preview aria-label="资料版本预览">
+    <div class="toolkit-version-preview-head"><strong data-toolkit-version-preview-title>资料版本预览</strong><button class="toolkit-version-preview-close" type="button" data-toolkit-version-preview-close aria-label="关闭预览">关闭</button></div>
+    <div class="toolkit-version-preview-status" data-toolkit-version-preview-status role="status" aria-live="polite">正在载入预览…</div>
+    <div class="toolkit-version-preview-body" data-toolkit-version-preview-body hidden></div>
+  </dialog>
+  <script>
+  (() => {
+    function createToolkitPdfVersionPreloader({
+  documentObject = document,
+  windowObject = window,
+  timeoutMs = 30000
+} = {}) {
+  let active = null;
+  const visibleOverlays = new Set();
+
+  const removeVisibleState = (state) => {
+    if (!state || state.removed) return;
+    state.removed = true;
+    state.activated = false;
+    if (state.listenersAttached) {
+      windowObject.removeEventListener('scroll', state.sync, true);
+      windowObject.removeEventListener('resize', state.sync);
+      state.listenersAttached = false;
+    }
+    state.resizeObserver?.disconnect();
+    state.host.remove();
+    visibleOverlays.delete(state);
+    if (active === state) active = null;
+  };
+
+  const activateState = (state, placeholder) => {
+    if (state.cancelled || state.removed || !placeholder?.parentNode
+      || state.frame.parentNode !== state.host
+      || state.host.parentNode !== state.hostParent) return null;
+
+    const previousPlaceholder = state.placeholder || null;
+    state.placeholder = placeholder;
+    if (!state.sync) {
+      state.sync = () => {
+        if (state.removed || !state.placeholder?.isConnected) return false;
+        const rect = state.placeholder.getBoundingClientRect();
+        if (!rect.width || !rect.height) return false;
+        state.host.style.cssText = 'position:fixed;top:' + rect.top + 'px;left:' + rect.left
+          + 'px;width:' + rect.width + 'px;height:' + rect.height
+          + 'px;opacity:1;pointer-events:auto;z-index:4;overflow:hidden;contain:strict;';
+        return true;
+      };
+    }
+    if (!state.sync()) {
+      state.placeholder = previousPlaceholder;
+      if (previousPlaceholder) state.sync();
+      return null;
+    }
+
+    state.frame.removeAttribute('aria-hidden');
+    state.frame.title = placeholder.title || 'PDF 预览';
+    state.frame.style.cssText = 'display:block;width:100%;height:100%;border:0;';
+    state.host.removeAttribute('aria-hidden');
+    if (!state.listenersAttached) {
+      windowObject.addEventListener('scroll', state.sync, true);
+      windowObject.addEventListener('resize', state.sync);
+      state.listenersAttached = true;
+    }
+    if (state.resizeObserver) {
+      state.resizeObserver.disconnect();
+      state.resizeObserver.observe(placeholder);
+    } else if (typeof ResizeObserver === 'function') {
+      state.resizeObserver = new ResizeObserver(state.sync);
+      state.resizeObserver.observe(placeholder);
+    }
+
+    state.activated = true;
+    state.cancelled = false;
+    state.lease = (state.lease || 0) + 1;
+    visibleOverlays.add(state);
+    if (active === state) active = null;
+    const lease = state.lease;
+    return {
+      refresh() {
+        if (state.lease !== lease || !state.activated || state.removed) return false;
+        return state.sync();
+      },
+      remove() {
+        // A same-identity retarget creates a new lease. The previous caller
+        // must not tear down the still-visible browsing context.
+        if (state.lease !== lease || !state.activated || state.removed) return;
+        removeVisibleState(state);
+      }
+    };
+  };
+
+  const preparedFor = (state, reused = false) => ({
+    frame: state.frame,
+    href: state.href,
+    expected: state.expected,
+    preparePlaceholder(placeholder) {
+      if (state.cancelled || state.removed || !placeholder) return false;
+      const actualHref = String(placeholder.getAttribute('src') || '');
+      let expectedHref;
+      try { expectedHref = new URL(actualHref, windowObject.location.href); } catch { return false; }
+      const target = new URL(state.href, windowObject.location.href);
+      if (expectedHref.origin !== target.origin
+        || expectedHref.pathname !== target.pathname
+        || expectedHref.search !== target.search
+        || expectedHref.hash !== target.hash) return false;
+      const data = placeholder.dataset || {};
+      if (data.materialId !== state.expected.materialId
+        || String(data.fileAssetId || '') !== state.expected.fileAssetId
+        || String(data.storedFileId || '') !== state.expected.storedFileId) return false;
+      // Keep the new detail's layout slot but remove its iframe source before
+      // insertion. A reused Viewer remains the only PDF request.
+      placeholder.removeAttribute('src');
+      placeholder.style.visibility = 'hidden';
+      placeholder.setAttribute('data-toolkit-pdf-preload-placeholder', '');
+      return true;
+    },
+    activate(placeholder) {
+      return activateState(state, placeholder);
+    },
+    discard() {
+      // A reused Viewer is already visible. A failed/stale caller may discard
+      // its lease, but must never remove the current browsing context.
+      if (reused || state.activated || state.removed) return;
+      state.cancelled = true;
+      state.resizeObserver?.disconnect();
+      if (active === state) active = null;
+      state.host.remove();
+      state.removed = true;
+    }
+  });
+
+  const dispose = () => {
+    const current = active;
+    active = null;
+    if (current && typeof current.cancel === 'function') current.cancel();
+  };
+
+  const prepare = ({
+    href,
+    materialId,
+    fileAssetId = '',
+    storedFileId = '',
+    hostParent = documentObject.body
+  } = {}) => {
+    dispose();
+    const expected = {
+      materialId: String(materialId || '').trim(),
+      fileAssetId: String(fileAssetId || '').trim(),
+      storedFileId: String(storedFileId || '').trim()
+    };
+    if (!expected.materialId || (!expected.fileAssetId && !expected.storedFileId)) {
+      return Promise.reject(new Error('pdf_version_identity_missing'));
+    }
+    let target;
+    try {
+      target = new URL(String(href || ''), windowObject.location.href);
+    } catch {
+      return Promise.reject(new Error('pdf_version_href_invalid'));
+    }
+    if (target.origin !== windowObject.location.origin
+      || !['/materials/', '/toolkit/material/'].some(prefix => target.pathname.startsWith(prefix))
+      || target.searchParams.getAll('pdfViewer').length !== 1
+      || target.searchParams.get('pdfViewer') !== '1'
+      || !hostParent || typeof hostParent.append !== 'function') {
+      return Promise.reject(new Error('pdf_version_href_invalid'));
+    }
+
+    // Reuse only the exact already-visible preview: same Material, both real
+    // asset bindings, exact authorized Viewer URL, and same presentation layer.
+    // A matching title or shared Material alone is never an identity.
+    const reusable = [...visibleOverlays].find(state =>
+      state.activated && !state.cancelled && !state.removed
+      && state.hostParent === hostParent
+      && state.host.parentNode === hostParent
+      && state.frame.parentNode === state.host
+      && state.href === target.href
+      && state.expected.materialId === expected.materialId
+      && state.expected.fileAssetId === expected.fileAssetId
+      && state.expected.storedFileId === expected.storedFileId
+    );
+    if (reusable) return Promise.resolve(preparedFor(reusable, true));
+
+    return new Promise((resolve, reject) => {
+      const host = documentObject.createElement('div');
+      host.setAttribute('data-toolkit-pdf-version-preload', '');
+      host.setAttribute('aria-hidden', 'true');
+      host.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;opacity:0;pointer-events:none;z-index:-1;overflow:hidden;contain:strict;';
+      const frame = documentObject.createElement('iframe');
+      frame.title = 'PDF 版本预加载';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'display:block;width:100%;height:100%;border:0;';
+      host.append(frame);
+      const state = {
+        host, frame, hostParent, href: target.href, expected,
+        timer: null, onMessage: null, onLoad: null,
+        cancelled: false, removed: false, activated: false,
+        listenersAttached: false, resizeObserver: null, sync: null,
+        placeholder: null, lease: 0, cancel: null
+      };
+      active = state;
+      let settled = false;
+      const cleanupListeners = () => {
+        clearTimeout(state.timer);
+        windowObject.removeEventListener('message', state.onMessage);
+        frame.removeEventListener('load', state.onLoad);
+      };
+      const fail = code => {
+        if (settled) return;
+        settled = true;
+        state.cancelled = true;
+        state.removed = true;
+        cleanupListeners();
+        if (active === state) active = null;
+        host.remove();
+        reject(new Error(code));
+      };
+      state.cancel = () => {
+        if (!settled) return fail('pdf_version_preload_cancelled');
+        state.cancelled = true;
+        cleanupListeners();
+        if (active === state) active = null;
+        if (!state.activated) {
+          state.removed = true;
+          state.resizeObserver?.disconnect();
+          host.remove();
+        }
+      };
+      state.onLoad = () => {
+        if (settled || state.cancelled) return;
+        try {
+          const config = frame.contentDocument?.getElementById('aotoPdfConfig');
+          if (!config) return fail('pdf_version_viewer_not_authorized');
+          const actual = config.dataset || {};
+          if (actual.materialId !== expected.materialId
+            || String(actual.fileAssetId || '') !== expected.fileAssetId
+            || String(actual.storedFileId || '') !== expected.storedFileId) {
+            return fail('pdf_version_identity_changed');
+          }
+        } catch {
+          fail('pdf_version_viewer_unavailable');
+        }
+      };
+      state.onMessage = event => {
+        if (settled || state.cancelled || event.source !== frame.contentWindow
+          || event.origin !== windowObject.location.origin) return;
+        const data = event.data;
+        if (!data || data.type !== 'aoto-pdf-first-page') return;
+        if (data.materialId !== expected.materialId
+          || String(data.fileAssetId || '') !== expected.fileAssetId
+          || String(data.storedFileId || '') !== expected.storedFileId) {
+          return fail('pdf_version_identity_changed');
+        }
+        if (data.error === true) return fail('pdf_version_first_page_failed');
+        if (settled) return;
+        settled = true;
+        cleanupListeners();
+        resolve(preparedFor(state, false));
+      };
+      frame.addEventListener('load', state.onLoad);
+      windowObject.addEventListener('message', state.onMessage);
+      state.timer = setTimeout(() => fail('pdf_version_preload_timeout'), timeoutMs);
+      // Set the destination before insertion so the iframe's initial
+      // about:blank load cannot be mistaken for a denied Viewer response.
+      frame.src = target.href;
+      hostParent.append(host);
+    });
+  };
+
+  return { prepare, dispose };
+}
+    function renderResponsivePreviewImage(image, frame, signal) {
+  if (signal.aborted || typeof ResizeObserver !== 'function') return;
+  const canvas = image.ownerDocument.createElement('canvas');
+  const context = canvas.getContext('2d', { alpha: false });
+  if (!context) return;
+
+  canvas.className = 'product-material-preview-raster';
+  canvas.setAttribute('aria-hidden', 'true');
+
+  function paint() {
+    if (signal.aborted || !image.complete || !image.naturalWidth || !image.naturalHeight) return;
+    const bounds = image.getBoundingClientRect();
+    const fit = Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight, 1);
+    if (fit <= 0) return;
+
+    const width = image.naturalWidth * fit;
+    const height = image.naturalHeight * fit;
+    const pixelScale = Math.min(fit * (image.ownerDocument.defaultView.devicePixelRatio || 1), 1);
+    const pixelWidth = Math.max(1, Math.round(image.naturalWidth * pixelScale));
+    const pixelHeight = Math.max(1, Math.round(image.naturalHeight * pixelScale));
+
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    if (canvas.isConnected && canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+    try {
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, 0, 0, pixelWidth, pixelHeight);
+      if (!canvas.isConnected) frame.append(canvas);
+      image.setAttribute('data-preview-raster-painted', '');
+    } catch {
+      showOriginalImage();
+    }
+  }
+
+  function showOriginalImage() {
+    image.removeAttribute('data-preview-raster-painted');
+    canvas.remove();
+    canvas.width = 1;
+    canvas.height = 1;
+  }
+
+  const observer = new ResizeObserver(paint);
+  observer.observe(image);
+  image.addEventListener('load', paint, { signal });
+  image.addEventListener('error', showOriginalImage, { signal });
+  image.ownerDocument.defaultView.addEventListener('resize', paint, { signal });
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    showOriginalImage();
+  }, { once: true });
+  paint();
+}
+    function scopedDisplayPreviewSource(value, origin = 'http://portal.invalid') {
+  try {
+    const url = new URL(value || '', origin);
+    if (url.origin !== origin || url.pathname !== '/preview' || url.hash) return '';
+    const params = url.searchParams;
+    if ([...params.keys()].some(key => !['file', 'materialId', 'fileAssetId', 'aoto_candidate'].includes(key))
+      || [...params.keys()].some(key => params.getAll(key).length !== 1)) return '';
+    const file = params.get('file') || '';
+    if (!/^\/(?:storage-files|cloud-files|db-files|uploads|assets|product-source-assets)\//.test(file)
+      || /[?#\\\u0000-\u001f]/.test(file) || file.includes('/../')) return '';
+    const extension = file.match(/\.([a-z0-9]+)$/i)?.[1];
+    if (extension ? !/^(?:png|jpe?g|webp)$/i.test(extension) : !params.has('materialId')) return '';
+    return url.pathname + url.search;
+  } catch {
+    return '';
+  }
+}
+    function eligibleStorageCover(raw = '', displayVariant = false) {
+  const source = String(raw || '').trim();
+  if (!source.startsWith('/storage-files/') || /[?#\\\u0000-\u001f]/.test(source)) return '';
+  let url;
+  try { url = new URL(source, 'http://search-card.invalid'); }
+  catch { return ''; }
+  const encoded = url.pathname.slice('/storage-files/'.length).split('/');
+  if (encoded.length < 3 || !encoded[0]) return '';
+  const parts = [];
+  try {
+    for (const segment of encoded) {
+      const decoded = decodeURIComponent(segment);
+      if (!decoded || decoded === '.' || decoded === '..' || /[\\/\u0000-\u001f]/.test(decoded)) return '';
+      parts.push(decoded);
+    }
+  } catch { return ''; }
+  // The existing /storage-files gate remains the only authority. This narrower
+  // display allowlist excludes arbitrary originals, videos and other namespaces.
+  const objectName = parts.slice(1).join('/');
+  if (!(objectName.startsWith('materials/') || objectName.startsWith('cases/') ||
+        objectName.startsWith('aoto-337-official-cn/toolkit-covers/') ||
+        (displayVariant && objectName.startsWith('aoto-337-official-cn/') && /^aoto-337-official-cn\/[^/]+\/product\//.test(objectName)))) return '';
+  if (!/\.(?:png|jpe?g|webp)$/i.test(objectName)) return '';
+  return url.pathname;
+}
+    const displayImagePolicyEnabled = false;
+    const dialog=document.querySelector('[data-toolkit-version-preview]');
+    if(!dialog||dialog.dataset.bound==='1')return;
+    dialog.dataset.bound='1';
+    const status=dialog.querySelector('[data-toolkit-version-preview-status]');
+    const body=dialog.querySelector('[data-toolkit-version-preview-body]');
+    const heading=dialog.querySelector('[data-toolkit-version-preview-title]');
+    const close=dialog.querySelector('[data-toolkit-version-preview-close]');
+    // This helper is intentionally embedded in the emitted browser script.
+    // The module import boundary exists only on the Node/server renderer side.
+    const STATE_KEY='aotoToolkitCatalogPreview';
+    const historyState=windowObject=>{
+      const state=windowObject.history?.state;
+      return state&&typeof state==='object'&&!Array.isArray(state)?state:{};
+    };
+    const createToolkitCatalogPreviewHistory=windowObject=>{
+      let active=false,last=null;
+      const currentEntry=()=>historyState(windowObject)[STATE_KEY]||null;
+      const enter=(href,trigger,{fromHistory=false}={})=>{
+        if(!fromHistory&&!trigger?.closest?.('.toolkit-catalog-page'))return false;
+        const state=historyState(windowObject);
+        try{
+          const entry={...(state[STATE_KEY]||{}),href:String(href||'')};
+          if(fromHistory)active=true;
+          else if(active||currentEntry())windowObject.history.replaceState({...state,[STATE_KEY]:entry},'',windowObject.location.href);
+          else windowObject.history.pushState({...state,[STATE_KEY]:entry},'',windowObject.location.href);
+          active=true;last={href:entry.href,trigger:trigger||last?.trigger||null};
+          if(fromHistory&&currentEntry()?.href!==entry.href)windowObject.history.replaceState({...historyState(windowObject),[STATE_KEY]:entry},'',windowObject.location.href);
+          return true;
+        }catch{active=false;return false;}
+      };
+      const update=href=>{
+        if(!active||!currentEntry())return false;
+        const state=historyState(windowObject),entry={...currentEntry(),href:String(href||'')};
+        try{windowObject.history.replaceState({...state,[STATE_KEY]:entry},'',windowObject.location.href);last={href:entry.href,trigger:last?.trigger||null};return true;}
+        catch{return false;}
+      };
+      const dismiss=()=>{
+        if(!active)return false;
+        active=false;
+        if(currentEntry()){try{windowObject.history.back();}catch{}}
+        return true;
+      };
+      const onPopState=()=>{
+        const entry=currentEntry();
+        if(active&&!entry){active=false;return{action:'close',href:last?.href||'',trigger:last?.trigger||null};}
+        if(!active&&entry?.href){active=true;last={href:String(entry.href),trigger:last?.trigger||null};return{action:'open',href:last.href,trigger:last.trigger};}
+        if(active&&entry?.href){last={href:String(entry.href),trigger:last?.trigger||null};return{action:'keep',href:last.href,trigger:last.trigger};}
+        return{action:'none'};
+      };
+      return{enter,update,dismiss,onPopState,get active(){return active;},get href(){return last?.href||'';}};
+    };
+    const catalogPreviewHistory=createToolkitCatalogPreviewHistory(window);
+    let catalogPreviewTrigger=null,currentCatalogPreviewHref='';
+    let opener=null,generation=0,controller=null;
+    let inlineGeneration=0,inlineController=null,currentInlineHref=location.href;
+    const pdfVersionPreloader=createToolkitPdfVersionPreloader();
+    let currentPdfOverlay=null,currentDialogPdfOverlay=null;
+    const disposePdfPreload=()=>pdfVersionPreloader.dispose();
+    const safeHref=value=>{try{const url=new URL(value,location.href);return url.origin===location.origin&&/^\/(?:materials\/|toolkit\/material\/)/.test(url.pathname)?url.href:'';}catch{return'';}};
+    const outside=(selector)=>Array.from(document.querySelectorAll(selector)).find(node=>!dialog.contains(node))||null;
+    const focusCurrentVersion=(root)=>{
+      const selected=root?.querySelector?.('.toolkit-material-version-card.is-active .toolkit-material-version-actions a[aria-current="true"], .toolkit-material-version-card.is-active .toolkit-material-version-actions a');
+      selected?.focus?.({preventScroll:true});
+    };
+    const bindDynamicContent=(root)=>{
+      if(!root?.querySelectorAll)return;
+      root.querySelectorAll('[data-toolkit-download-chooser]').forEach(chooser=>{
+        if(chooser.dataset.inlineBound==='1')return;
+        const select=chooser.querySelector('[data-toolkit-download-select]');
+        const link=chooser.querySelector('[data-toolkit-download-link]');
+        if(!select||!link)return;
+        chooser.dataset.inlineBound='1';
+        const sync=()=>{const option=select.options[select.selectedIndex];const href=option?.value||'';link.href=href;link.textContent=/\.pptx?(?:$|[?#])/i.test(href)?'下载 PPTX':'下载';};
+        select.addEventListener('change',sync);sync();
+      });
+      root.querySelectorAll('[data-history-back]').forEach(button=>{
+        if(button.dataset.inlineBound==='1')return;
+        button.dataset.inlineBound='1';
+        button.addEventListener('click',event=>{
+          if(button.tagName==='A'&&(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
+          event.preventDefault();
+          const returnTo=button.dataset.returnTo,fallback=button.dataset.fallback||'/toolkit?tab=catalog';
+          if(returnTo&&window.__aotoReturnTo)window.__aotoReturnTo(returnTo,fallback);
+          else if(returnTo)window.location.assign(window.__aotoCandidateUrl?window.__aotoCandidateUrl(returnTo):returnTo);
+          else if(window.__aotoSafeBack)window.__aotoSafeBack(fallback);
+          else window.location.assign(window.__aotoCandidateUrl?window.__aotoCandidateUrl(fallback):fallback);
+        });
+      });
+    };
+    const fetchDetail=async(url,signal)=>{
+      const response=await fetch(url.href,{credentials:'same-origin',headers:{Accept:'text/html'},signal});
+      if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('preview_unavailable');
+      const finalUrl=new URL(response.url||url.href,location.href);
+      if(finalUrl.origin!==location.origin||!safeHref(finalUrl.href))throw new Error('preview_unavailable');
+      const parsed=new DOMParser().parseFromString(await response.text(),'text/html');
+      const detail=parsed.querySelector('.toolkit-material-detail');
+      const preview=detail?.querySelector('.toolkit-material-preview')||parsed.querySelector('.material-detail-preview');
+      const info=detail?.querySelector('.toolkit-material-info')||parsed.querySelector('.material-detail-copy');
+      if(!preview||!info)throw new Error('preview_unavailable');
+      return {parsed,detail,preview,info,breadcrumb:parsed.querySelector('.toolkit-layer-breadcrumb'),versions:parsed.querySelector('.toolkit-material-versions'),related:parsed.querySelector('.toolkit-material-related'),title:parsed.title||info.querySelector('h1,h2')?.textContent?.trim()||'资料版本预览'};
+    };
+    const open=async(href,trigger,{fromHistory=false}={})=>{
+      const url=safeHref(href);if(!url)return;
+      disposePdfPreload();
+      const wasOpen=dialog.open,previousScrollTop=dialog.scrollTop;
+      const previousBodyHidden=body.hidden,previousHeading=heading.textContent;
+      currentCatalogPreviewHref=url;
+      if(!wasOpen){
+        opener=trigger||catalogPreviewTrigger||document.activeElement;
+        const catalogTrigger=trigger?.closest?.('.toolkit-catalog-page');
+        if(catalogTrigger)catalogPreviewTrigger=trigger;
+        if(catalogTrigger||(fromHistory&&catalogPreviewTrigger?.isConnected))catalogPreviewHistory.enter(url,catalogPreviewTrigger||trigger,{fromHistory});
+        inlineGeneration++;inlineController?.abort();inlineController=null;
+      }else catalogPreviewHistory.update(url);
+      const ticket=++generation;controller?.abort();controller=new AbortController();
+      const activeController=controller;
+      let preparedPdf=null,previousNodes=null,bodyReplaced=false,committed=false;
+      heading.textContent='资料版本预览';
+      status.hidden=false;status.textContent='正在载入预览…';
+      if(!wasOpen)body.hidden=true;
+      if(!dialog.open)dialog.showModal();
+      try{
+        const allowPdfVersionPreload=wasOpen&&!!trigger&&dialog.contains(trigger);
+        const preloadHref=String(trigger?.dataset?.toolkitPdfPreloadHref||'').trim();
+        const preloadMaterialId=String(trigger?.dataset?.toolkitPdfMaterialId||'').trim();
+        const preloadFileAssetId=String(trigger?.dataset?.toolkitPdfFileAssetId||'').trim();
+        const preloadStoredFileId=String(trigger?.dataset?.toolkitPdfStoredFileId||'').trim();
+        const preloadPromise=allowPdfVersionPreload&&preloadHref&&preloadMaterialId&&(preloadFileAssetId||preloadStoredFileId)
+          ?pdfVersionPreloader.prepare({href:preloadHref,materialId:preloadMaterialId,fileAssetId:preloadFileAssetId,storedFileId:preloadStoredFileId,hostParent:dialog})
+          :null;
+        const detailPromise=fetchDetail(new URL(url,location.href),activeController.signal);
+        const [result,prepared]=preloadPromise
+          ?await Promise.all([detailPromise,preloadPromise])
+          :[await detailPromise,null];
+        preparedPdf=prepared;
+        if(ticket!==generation){preparedPdf?.discard();return;}
+        const previewColumn=result.preview.cloneNode(true);
+        previewColumn.querySelectorAll('.toolkit-preview-close').forEach(node=>node.remove());
+        let stagedPlaceholder=null;
+        if(preparedPdf){
+          stagedPlaceholder=previewColumn.querySelector('iframe.toolkit-material-frame');
+          if(!stagedPlaceholder||!preparedPdf.preparePlaceholder(stagedPlaceholder))
+            throw new Error('pdf_version_detail_identity_mismatch');
+        }
+        const section=document.createElement('section');
+        section.className=result.detail?'toolkit-material-detail':'public-material-detail';
+        section.append(previewColumn,result.info.cloneNode(true));
+        previousNodes=Array.from(body.childNodes);
+        body.replaceChildren(section);bodyReplaced=true;
+        if(result.versions)body.append(result.versions.cloneNode(true));
+        if(result.related)body.append(result.related.cloneNode(true));
+        body.querySelectorAll('script').forEach(node=>node.remove());
+        heading.textContent=result.info.querySelector('h1')?.textContent?.trim()
+          ||result.info.querySelector('h2')?.textContent?.trim()||result.title||'资料版本预览';
+        bindDynamicContent(body);
+        status.hidden=true;body.hidden=false;
+        dialog.scrollTop=wasOpen?previousScrollTop:0;
+        if(preparedPdf){
+          const nextOverlay=preparedPdf.activate(stagedPlaceholder);
+          if(!nextOverlay)throw new Error('pdf_version_viewer_activation_failed');
+          const previousOverlay=currentDialogPdfOverlay;
+          currentDialogPdfOverlay=nextOverlay;
+          preparedPdf=null;
+          committed=true;
+          previousOverlay?.remove();
+        }else{
+          currentDialogPdfOverlay?.remove();
+          currentDialogPdfOverlay=null;
+          committed=true;
+        }
+        focusCurrentVersion(body);
+      }catch(error){
+        preparedPdf?.discard();
+        if(ticket!==generation||error?.name==='AbortError')return;
+        disposePdfPreload();
+        if(bodyReplaced&&!committed&&previousNodes){
+          body.replaceChildren(...previousNodes);
+          body.hidden=previousBodyHidden;
+          heading.textContent=previousHeading;
+          dialog.scrollTop=previousScrollTop;
+          currentDialogPdfOverlay?.refresh?.();
+        }
+        status.hidden=false;
+        const fallback=document.createElement('a');fallback.href=url;fallback.textContent='打开原资料页面';
+        status.replaceChildren(document.createTextNode('当前版本暂时无法载入预览，'),fallback);
+        body.hidden=!wasOpen;
+      }
+    };
+    const setInlineStatus=(message)=>{
+      let node=outside('[data-toolkit-inline-version-status]');
+      if(!node){node=document.createElement('div');node.className='toolkit-inline-version-status';node.dataset.toolkitInlineVersionStatus='';node.setAttribute('role','status');node.setAttribute('aria-live','polite');const versions=outside('.toolkit-material-versions'),detail=outside('.toolkit-material-detail');if(versions)versions.prepend(node);else detail?.after(node);}
+      if(node){node.textContent=message;node.hidden=!message;}
+    };
+    const replaceNode=(selector,next,anchor)=>{
+      const current=outside(selector);
+      if(current&&next)current.replaceWith(next.cloneNode(true));
+      else if(current&&!next)current.remove();
+      else if(!current&&next)(anchor||outside('.toolkit-material-detail'))?.after(next.cloneNode(true));
+    };
+    const switchInline=async(href,trigger,{push=true}={})=>{
+      const raw=safeHref(href);if(!raw)return;
+      if(!outside('.toolkit-material-detail'))return open(raw,trigger);
+      const previousScrollY=window.scrollY;
+      const ticket=++inlineGeneration;inlineController?.abort();inlineController=new AbortController();
+      disposePdfPreload();
+      setInlineStatus('正在切换资料版本…');
+      try{
+        const result=await fetchDetail(new URL(raw,location.href),inlineController.signal);
+        if(!result.detail)throw new Error('preview_unavailable');
+        if(ticket!==inlineGeneration)return;
+        const currentDetail=outside('.toolkit-material-detail');
+        if(!currentDetail)return;
+        const breadcrumbAnchor=currentDetail.previousElementSibling;
+        const nextDetail=result.detail.cloneNode(true);
+        currentDetail.replaceWith(nextDetail);
+        currentPdfOverlay?.remove();
+        currentPdfOverlay=null;
+        replaceNode('.toolkit-layer-breadcrumb',result.breadcrumb,breadcrumbAnchor);
+        const currentVersions=outside('.toolkit-material-versions');
+        if(currentVersions&&result.versions)currentVersions.replaceWith(result.versions.cloneNode(true));
+        else if(currentVersions&&!result.versions)currentVersions.remove();
+        else if(!currentVersions&&result.versions)nextDetail.after(result.versions.cloneNode(true));
+        const currentRelated=outside('.toolkit-material-related');
+        if(currentRelated&&result.related)currentRelated.replaceWith(result.related.cloneNode(true));
+        else if(currentRelated&&!result.related)currentRelated.remove();
+        else if(!currentRelated&&result.related)(outside('.toolkit-material-versions')||nextDetail).after(result.related.cloneNode(true));
+        setInlineStatus('');
+        document.title=result.title;
+        if(push&&window.history?.pushState){try{window.history.pushState({...window.history.state,toolkitMaterialVersion:true},'',raw);}catch{}}
+        currentInlineHref=raw;
+        bindDynamicContent(nextDetail);
+        bindDynamicContent(outside('.toolkit-material-versions'));
+        bindDynamicContent(outside('.toolkit-material-related'));
+        requestAnimationFrame(()=>{window.scrollTo(0,previousScrollY);focusCurrentVersion(nextDetail.parentElement||document);});
+      }catch(error){
+        if(ticket!==inlineGeneration||error?.name==='AbortError')return;
+        disposePdfPreload();
+        inlineController?.abort();inlineController=null;
+        setInlineStatus('当前版本暂时无法载入，原阅读内容已保留，请稍后重试。');
+        if(!push&&safeHref(currentInlineHref)&&window.history?.replaceState){try{window.history.replaceState(window.history.state,'',currentInlineHref);}catch{}}
+        if(trigger?.isConnected)trigger.focus({preventScroll:true});
+      }
+    };
+    const dismiss=({fromHistory=false}={})=>{generation++;controller?.abort();controller=null;disposePdfPreload();currentDialogPdfOverlay?.remove();currentDialogPdfOverlay=null;if(!fromHistory)catalogPreviewHistory.dismiss();if(dialog.open)dialog.close();body.replaceChildren();body.hidden=true;if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;};
+    document.addEventListener('click',event=>{
+      const versionSwitch=event.target.closest?.('[data-toolkit-version-switch]');
+      if(versionSwitch){
+        const href=safeHref(versionSwitch.href);
+        if(!href||versionSwitch.hasAttribute('data-material-download-file')||versionSwitch.hasAttribute('download'))return;
+        event.preventDefault();event.stopPropagation();
+        if(versionSwitch.hasAttribute('aria-current'))return;
+        if(dialog.open&&dialog.contains(versionSwitch))open(href,versionSwitch);
+        else switchInline(href,versionSwitch);
+        return;
+      }
+      const productMediaLink=event.target.closest?.('[data-product-material-preview]');
+      if(productMediaLink&&!productMediaLink.hasAttribute('data-material-download-file')&&!productMediaLink.hasAttribute('download')){
+        const rawHref=String(productMediaLink.href||'').trim();
+        let mediaUrl;
+        try{mediaUrl=new URL(rawHref,location.href);}catch{return;}
+        if(mediaUrl.origin!==location.origin||!['https:','https:'].includes(mediaUrl.protocol))return;
+        event.preventDefault();event.stopPropagation();
+        if(!dialog.open)opener=productMediaLink;
+        const ticket=++generation;controller?.abort();controller=null;
+        heading.textContent=productMediaLink.dataset.previewTitle||productMediaLink.getAttribute('aria-label')||'产品资料预览';
+        currentDialogPdfOverlay?.remove();currentDialogPdfOverlay=null;
+        body.replaceChildren();body.hidden=false;status.hidden=false;status.textContent='正在载入预览…';
+        const mediaKind=String(productMediaLink.dataset.previewMediaKind||productMediaLink.dataset.previewKind||'').split(';',1)[0].trim().toLowerCase();
+        const isImage=/^(?:图片|image|raster|img|image\/(?:jpeg|png|webp|gif|avif|bmp)|jpe?g|png|webp|gif|avif|bmp)$/.test(mediaKind);
+        const isPdf=/^(?:pdf|application\/pdf)$/.test(mediaKind);
+        const isVideo=/^(?:video\/(?:mp4|webm|quicktime|x-m4v)|mp4|webm|mov|m4v)$/.test(mediaKind);
+        if(!isImage&&!isPdf&&!isVideo){
+          status.textContent='此资料没有可确认的图片或 PDF 预览类型。';
+          const fallback=document.createElement('a');fallback.href=mediaUrl.href;fallback.textContent='打开原预览入口';fallback.className='product-material-preview-fallback';
+          status.append(document.createTextNode(' '),fallback);
+          if(!dialog.open)dialog.showModal();
+          return;
+        }
+        const frame=document.createElement('div');frame.className='product-material-preview-frame';
+        const media=document.createElement(isImage?'img':isVideo?'video':'iframe');
+        if(isImage){media.alt=productMediaLink.dataset.previewTitle||'产品资料预览';media.decoding='async';media.loading='eager';}
+        else if(isVideo){media.controls=true;media.playsInline=true;media.preload='metadata';media.title=productMediaLink.dataset.previewTitle||'产品视频预览';}
+        else{media.title=productMediaLink.dataset.previewTitle||'产品 PDF 预览';media.setAttribute('loading','eager');}
+        const actionSource=productMediaLink.closest?.('.rm-document-card')?.querySelector?.('.rm-document-card-actions')
+          ||productMediaLink.closest?.('[data-product-material-actions]')?.querySelector?.('[data-product-material-actions-slot]');
+        const actions=document.createElement('div');actions.className='product-material-preview-actions';
+        if(actionSource){
+          const cloned=actionSource.cloneNode(true);
+          cloned.querySelectorAll?.('script,a[data-product-material-preview]').forEach(node=>node.remove());
+          actions.append(cloned);
+        }
+        const showFallback=message=>{
+          status.hidden=false;status.textContent=message;
+          const fallback=document.createElement('a');fallback.href=mediaUrl.href;fallback.textContent='打开原预览入口';fallback.className='product-material-preview-fallback';
+          status.append(document.createTextNode(' '),fallback);
+        };
+        media.addEventListener(isVideo?'loadedmetadata':'load',()=>{
+          if(ticket===generation)status.hidden=true;
+        },{once:true});
+        media.addEventListener('error',()=>{
+          if(ticket===generation)showFallback('暂时无法打开预览。');
+        },{once:true});
+        frame.append(media);body.append(frame);if(actionSource)body.append(actions);
+        // Keep animated and other image formats on the existing native player.
+        const jpegSource=mediaUrl.searchParams.get('file')||mediaUrl.pathname;
+        const isJpeg=/^(?:image\/jpeg|jpe?g)$/.test(mediaKind)
+          ||(/^(?:图片|image|raster|img)$/.test(mediaKind)&&/\.jpe?g$/i.test(jpegSource));
+        if(isImage&&isJpeg){
+          controller=new AbortController();
+          renderResponsivePreviewImage(media,frame,controller.signal);
+        }
+        const scoped = isImage && displayImagePolicyEnabled && scopedDisplayPreviewSource(mediaUrl.href, location.origin);
+        const storage = isImage && displayImagePolicyEnabled && !mediaUrl.search && !mediaUrl.hash
+          && eligibleStorageCover(mediaUrl.pathname, true);
+        if (scoped || storage) {
+          const params = new URLSearchParams({ variant:'display-detail' });
+          if (scoped) params.set('preview', scoped);
+          else params.set('src', storage);
+          media.src='/search-card-thumbnail?' + params;
+        } else media.src=mediaUrl.href;
+        if(!dialog.open)dialog.showModal();
+        return;
+      }
+      const link=event.target.closest?.('.toolkit-material-versions a[href], [data-home-material-preview], [data-product-material-version-preview]');if(!link||link.hasAttribute('data-material-download-file')||link.hasAttribute('download'))return;
+      const href=safeHref(link.href);if(!href)return;
+      const isVersionLink=link.matches('.toolkit-material-versions a[href]');
+      if(isVersionLink&&link.hasAttribute('aria-current')){event.preventDefault();return;}
+      event.preventDefault();event.stopPropagation();
+      if(isVersionLink&&dialog.open&&dialog.contains(link)){open(href,link);return;}
+      if(isVersionLink&&!dialog.open&&!link.matches('.toolkit-material-version-cover')){switchInline(href,link);return;}
+      open(href,link);
+    },true);
+    window.addEventListener('popstate',()=>{
+      const previewNavigation=catalogPreviewHistory.onPopState();
+      if(previewNavigation.action==='close'){
+        dismiss({fromHistory:true});
+        return;
+      }
+      if(previewNavigation.action==='open'){
+        open(previewNavigation.href,previewNavigation.trigger||catalogPreviewTrigger,{fromHistory:true});
+        return;
+      }
+      if(previewNavigation.action==='keep'&&dialog.open&&previewNavigation.href!==currentCatalogPreviewHref){
+        open(previewNavigation.href,previewNavigation.trigger||catalogPreviewTrigger,{fromHistory:true});
+        return;
+      }
+      const href=location.pathname+location.search+location.hash;
+      if(safeHref(href)&&outside('.toolkit-material-detail'))switchInline(href,null,{push:false});
+      else{inlineGeneration++;inlineController?.abort();inlineController=null;disposePdfPreload();}
+    });
+    close.addEventListener('click',dismiss);dialog.addEventListener('click',event=>{if(event.target===dialog)dismiss();});
+    dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+    dialog.addEventListener('close',()=>{generation++;controller?.abort();controller=null;disposePdfPreload();currentDialogPdfOverlay?.remove();currentDialogPdfOverlay=null;catalogPreviewHistory.dismiss();if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
+  })();
+  </script>
+      </section>
+      </div>
+    </section>
+    <aside class="public-workbench-rail" aria-label="提醒">
+      <section class="public-rail-card public-reminder-card public-reminder-rail-card" id="public-work-reminders-rail" data-public-reminders data-reminder-lifecycle data-reminder-static-storage-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922" data-reminder-legacy-keys="[&quot;aoto337:public-reminder-state:v2:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-state:v2:user:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:user:0155e62e178e464a5922&quot;]" data-reminder-default-state="collapsed" aria-label="提醒中心，4 条待办">
+        <div class="public-rail-card-head public-reminder-card-head">
+          <div><span class="section-kicker">工作提醒</span><h2>提醒中心</h2></div>
+          <div class="public-reminder-head-actions">
+            <button class="public-reminder-toggle" type="button" aria-label="展开提醒中心" aria-controls="public-work-reminders-rail-list" aria-expanded="false" data-reminder-toggle>展开</button>
+          </div>
+        </div>
+        <div class="public-reminder-summary" data-reminder-summary>
+          <span class="public-reminder-count"><strong data-reminder-count>4</strong><small>条待办</small></span>
+          <article class="public-reminder-item public-reminder-top" data-reminder-item data-reminder-id="weekly-content-update-20260829" data-reminder-source="static" data-reminder-content-version="本周" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：本周资料与图片更新中"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：本周资料与图片更新中">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>本周资料与图片更新中</strong>
+        <small>正在整理资料分类、产品彩页和全站图片；未通过交付门禁的内容会暂留审核区。</small>
+        <em>本周</em>
+      </a>
+    </article>
+          <div class="public-reminder-empty" data-reminder-empty hidden><strong>暂无工作提醒</strong><small>新提醒会自动显示在这里。</small></div>
+          <div class="public-reminder-error" data-reminder-error role="status" hidden></div>
+        </div>
+        <div class="public-rail-list public-reminder-expanded-list" id="public-work-reminders-rail-list" data-reminder-expanded hidden>
+          <article class="public-reminder-item " data-reminder-item data-reminder-id="static-9cc621469b859388" data-reminder-source="static" data-reminder-content-version="c1f19f96a7227f1e6b5b" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：RM 系列资料导入"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：RM 系列资料导入">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>RM 系列资料导入</strong>
+        <small>查看 RM 系列产品图、官网展示图和中文资料。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-00aee83be5ac554d" data-reminder-source="static" data-reminder-content-version="53a22e6ecf8d6ae2019f" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：图片下载功能"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：图片下载功能">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>图片下载功能</strong>
+        <small>产品图、官网展示图和卖点图支持单张或按已选分组下载，保留原始文件格式。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-c71cc94880a915b2" data-reminder-source="static" data-reminder-content-version="48d1d86be4334deb7614" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：搜索结果收窄"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/search?q=RM%E7%B3%BB%E5%88%97&amp;source=all" aria-label="查看提醒：搜索结果收窄">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>搜索结果收窄</strong>
+        <small>产品资料入口只做路径指引，已减少泛词搜索时出现不相关目录链接的问题。</small>
+        <em>资料</em>
+      </a>
+    </article>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <div class="public-case-page-actions" role="group" aria-label="页面操作">
+  <button type="button" class="public-floating-back" data-history-back data-fallback="/products?lang=zh"><span aria-hidden="true">←</span><strong>返回上一步</strong></button>
+  <div class="public-share-control with-companion" data-public-share>
+    <div class="public-share-status" data-public-share-status role="status" aria-live="polite"></div>
+    <button class="public-share-button" type="button" data-public-share-trigger aria-label="分享当前网页" title="分享当前网页">
+      <span class="public-share-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+      <strong>分享</strong>
+    </button>
+  </div>
+  <div class="public-share-dialog-backdrop" data-public-share-dialog hidden>
+    <section class="public-share-dialog" role="dialog" aria-modal="true" aria-labelledby="public-share-title">
+      <header class="public-share-dialog-head">
+        <div><span>AOTO Resource Share</span><h2 id="public-share-title">分享当前网页</h2></div>
+        <button class="public-share-dialog-close" type="button" data-public-share-close aria-label="关闭分享面板">×</button>
+      </header>
+      <div class="public-share-dialog-body">
+        <div class="public-share-preview">
+          <span class="public-share-preview-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+          <div><strong data-public-share-page-title>AOTO 营销资料</strong><small data-public-share-page-url></small></div>
+        </div>
+        <div class="public-share-url-row">
+          <input class="public-share-url" data-public-share-url aria-label="分享链接" readonly>
+          <button class="public-share-action" type="button" data-public-share-copy>复制链接</button>
+        </div>
+        <div class="public-share-actions">
+          <button class="public-share-action primary" type="button" data-public-share-native>打开系统分享</button>
+          <button class="public-share-action" type="button" data-public-share-cancel>取消</button>
+        </div>
+        <p class="public-share-note" data-public-share-note>分享链接不会包含预览版本、登录或跟踪参数。</p>
+      </div>
+    </section>
+  </div>
+  </div>
+  <script>(() => { const initialize = function initializePublicCaseCardLayout(root) {
+  const selector = '.case-grid.case-portal-grid .case-portal-card .case-img, .public-product-shell .related-case-grid .product-related-case-card .case-card-cover img';
+  root.querySelectorAll(selector).forEach(image => {
+    if (image.dataset.publicCaseLayoutBound) return;
+    image.dataset.publicCaseLayoutBound = '1';
+    const card = image.closest('.case-portal-card, .product-related-case-card');
+    if (!card) return;
+    const update = () => {
+      const width = image.naturalWidth, height = image.naturalHeight;
+      const layout = width > 0 && height > 0
+        ? (width > height * 1.08 ? 'landscape' : height > width * 1.08 ? 'portrait' : 'square')
+        : 'unknown';
+      ['landscape', 'portrait', 'square', 'unknown'].forEach(value => card.classList.toggle('case-layout-' + value, layout === value));
+    };
+    image.addEventListener('load', update);
+    image.addEventListener('error', update);
+    update();
+  });
+}; initialize(document); document.addEventListener('aoto:case-cards-added', event => initialize(event.target)); })();</script>
+  <script src="/assets/runtime/public-portal-shell.js?v=9823ed22e91888c0" defer></script>
+  
+<style id="aoto-material-basket-style">
+.material-basket-bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:92;width:min(760px,calc(100vw - 28px));display:none;align-items:center;gap:12px;padding:10px 13px;border:1px solid #dce5ed;border-radius:12px;background:rgba(255,255,255,.97);box-shadow:0 12px 34px rgba(20,40,60,.16);backdrop-filter:blur(12px)}
+.material-basket-bar.is-visible{display:flex}.material-basket-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#edf5fb;color:#1769aa;font-size:19px;flex:none}.material-basket-summary{flex:1;min-width:0}.material-basket-summary strong{display:block;font-size:13px;color:#1d2b38}.material-basket-summary small{display:block;color:#718091;font-size:11px}.material-basket-actions{display:flex;gap:7px;align-items:center}.material-basket-button{border:1px solid #d7e1e9;border-radius:7px;padding:8px 11px;background:#fff;color:#415568;font:inherit;font-size:12px;cursor:pointer}.material-basket-button.primary{background:#1769aa;border-color:#1769aa;color:#fff;font-weight:650}.material-basket-add{border:1px solid #cbddea;border-radius:6px;padding:5px 9px;background:#f5faff;color:#1769aa;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}.material-basket-add.is-added{background:#1769aa;border-color:#1769aa;color:#fff}.material-basket-backdrop{position:fixed;inset:0;z-index:130;background:rgba(14,29,43,.48);display:none}.material-basket-backdrop.is-open{display:block}.material-basket-drawer{position:absolute;right:0;top:0;width:min(500px,100vw);height:100%;display:flex;flex-direction:column;background:#fff;box-shadow:-12px 0 36px rgba(10,25,40,.2)}.material-basket-head{display:flex;align-items:center;padding:19px 21px;border-bottom:1px solid #e8edf1}.material-basket-head h2{margin:0;font-size:19px;color:#1d2b38}.material-basket-head p{margin:3px 0 0;color:#7b8793;font-size:11px}.material-basket-close{margin-left:auto;width:32px;height:32px;border:0;border-radius:50%;background:#f0f3f5;color:#536273;font-size:19px;cursor:pointer}.material-basket-list{padding:8px 21px;overflow:auto;flex:1}.material-basket-row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f3}.material-basket-filetype{width:38px;height:43px;display:grid;place-items:center;border-radius:5px;background:#edf3f7;color:#47647a;font-size:9px;font-weight:750}.material-basket-row strong{display:block;font-size:12px;color:#263645}.material-basket-row small{display:block;color:#7b8793;font-size:10px;margin-top:3px}.material-basket-remove{border:0;background:none;color:#9aa5af;font-size:11px;cursor:pointer}.material-basket-footer{padding:14px 21px;border-top:1px solid #e8edf1;background:#fafbfd}.material-basket-footer-line{display:flex;justify-content:space-between;color:#697887;font-size:12px;margin:5px 0}.material-basket-status{min-height:17px;margin-top:8px;text-align:center;color:#718091;font-size:11px}.material-basket-empty{padding:34px 10px;text-align:center;color:#8793a0;font-size:12px}
+.material-basket-button:focus-visible,.material-basket-add:focus-visible,.material-basket-drawer button:focus-visible{outline:2px solid var(--blue,#2563eb);outline-offset:3px;box-shadow:var(--aoto-focus-ring,0 0 0 3px rgba(37,99,235,.18))}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-chooser:has(> .toolkit-download-choice){grid-template-columns:minmax(0,1fr)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add{box-sizing:border-box;display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;min-width:min(148px,100%);width:auto;height:44px;min-height:44px;padding:0 16px;border:1px solid #2563eb;border-radius:12px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add{background:var(--panel,#fff);color:var(--blue,#2563eb)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add.is-added{background:#eff6ff;border-color:#2563eb;color:#1d4ed8}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:hover:not([aria-disabled="true"]){background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.16)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:hover:not(:disabled):not([aria-disabled="true"]){background:#eff6ff;border-color:#1d4ed8;color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.10)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:focus-visible,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:active:not([aria-disabled="true"]){background:#1e40af;border-color:#1e40af;transform:translateY(1px)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:active:not(:disabled):not([aria-disabled="true"]){background:#dbeafe;border-color:#1e40af;color:#1e40af;transform:translateY(1px)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:disabled,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>:is(a.primary-action,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Catalog business actions share one scoped control treatment; other basket surfaces stay unchanged. */
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:auto;padding:8px 10px;border:1px solid #2563eb;border-radius:12px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.4;text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):hover:not(:disabled):not([aria-disabled="true"]){background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.16)}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):active:not(:disabled):not([aria-disabled="true"]){background:#1e40af;border-color:#1e40af}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>button.material-basket-add:disabled,body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Missing Product wrappers and public original-file rows share the existing 44px action geometry. */
+.rm-detail-page .rm-document-card-actions>.material-basket-inline{display:inline-flex;align-items:center;min-width:0;max-width:100%}
+.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add),.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:auto;padding:8px 14px;border-width:1px;border-style:solid;border-radius:var(--aoto-radius-action,12px);font-family:inherit;font-size:var(--aoto-fs-action,13px);font-weight:500;line-height:1.4;text-align:center;text-decoration:none;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.rm-detail-page .rm-document-card-actions button.material-basket-add,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){border-color:var(--blue,#2563eb);color:var(--blue,#2563eb);background:var(--panel,#fff)}
+.rm-detail-page .rm-document-card-actions button.material-basket-add.is-added,.toolkit-material-detail .material-primary-file-inventory>ol>li>button.material-basket-add.is-added{background:var(--blue,#2563eb);color:var(--panel,#fff)}
+.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add):focus-visible,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add):focus-visible{outline:2px solid var(--blue,#2563eb);outline-offset:2px;box-shadow:var(--aoto-focus-ring)}
+.rm-detail-page .rm-document-card-actions button.material-basket-add:disabled,.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add)[aria-disabled="true"],.toolkit-material-detail .material-primary-file-inventory>ol>li>button.material-basket-add:disabled,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Public Material detail original-file rows use the same paired action geometry without touching generic lists. */
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:44px;padding:0 14px;border:1px solid #2563eb;border-radius:12px;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>a.text-link{background:#2563eb;color:#fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add{background:#f5faff;color:#2563eb}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add.is-added{background:#2563eb;border-color:#2563eb;color:#fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add):focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add:disabled,.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+@media(max-width:640px){.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){flex:1 1 calc(50% - 4px);min-width:min(140px,100%)}}
+.material-basket-row{grid-template-columns:38px minmax(0,1fr) auto}.material-basket-row>span:nth-child(2){min-width:0}.material-basket-row strong,.material-basket-row small,.material-basket-status{overflow-wrap:anywhere}
+@media(max-width:560px){.material-basket-bar{bottom:calc(8px + env(safe-area-inset-bottom));padding:9px}.material-basket-actions{gap:5px}.material-basket-button{padding:8px}.material-basket-summary small{max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<div class="material-basket-bar" id="aoto-material-basket-bar" aria-live="polite">
+  <span class="material-basket-symbol" aria-hidden="true">▤</span>
+  <span class="material-basket-summary"><strong><span data-basket-count>0</span> 个文件已收集</strong><small data-basket-subtitle>可继续浏览产品、案例和资料</small></span>
+  <span class="material-basket-actions"><button class="material-basket-button" type="button" data-basket-open>查看清单</button><button class="material-basket-button primary" type="button" data-basket-download>统一下载</button></span>
+</div>
+<div class="material-basket-backdrop" id="aoto-material-basket-backdrop" data-basket-backdrop>
+  <aside class="material-basket-drawer" role="dialog" aria-modal="true" aria-labelledby="aoto-material-basket-title">
+    <header class="material-basket-head"><div><h2 id="aoto-material-basket-title">资料收集篮</h2><p>跨产品、案例和资料页面收集的正式文件</p></div><button class="material-basket-close" type="button" data-basket-close aria-label="关闭">×</button></header>
+    <div class="material-basket-list" data-basket-list></div>
+    <footer class="material-basket-footer"><div class="material-basket-footer-line"><span>文件数量</span><strong data-basket-total>0</strong></div><div class="material-basket-footer-line"><span>来源页面</span><strong data-basket-sources>0</strong></div><button class="material-basket-button primary" type="button" data-basket-submit style="width:100%;margin-top:10px">生成 ZIP 并下载</button><button class="material-basket-button" type="button" data-basket-clear style="width:100%;margin-top:8px">清空收集篮</button><div class="material-basket-status" data-basket-status role="status"></div></footer>
+  </aside>
+</div>
+<script>(function initializeMaterialBasket() {
+  const KEY = 'aoto.material-basket.v1';
+  const MAX_ITEMS = 50;
+  const root = document;
+  const bar = root.getElementById('aoto-material-basket-bar');
+  const backdrop = root.getElementById('aoto-material-basket-backdrop');
+  if (!bar || !backdrop || bar.dataset.initialized === '1') return;
+  bar.dataset.initialized = '1';
+  const list = backdrop.querySelector('[data-basket-list]');
+  const status = backdrop.querySelector('[data-basket-status]');
+  const submitButton = backdrop.querySelector('[data-basket-submit]');
+  const identity = item => JSON.stringify([item.materialId, item.fileAssetId, item.fileAssetUpdatedAt]);
+  const valid = item => item && ['materialId', 'fileAssetId', 'fileAssetUpdatedAt']
+    .every(key => typeof item[key] === 'string' && item[key].trim());
+  const read = () => {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+      return Array.isArray(value) ? [...new Map(value.filter(valid).map(item => [identity(item), item])).values()].slice(0, MAX_ITEMS) : [];
+    } catch { return []; }
+  };
+  let items = read();
+  let busy = false;
+  let opener = null;
+  const showStatus = message => { status.textContent = message || ''; };
+  const escape = value => String(value ?? '').replace(/[&<>"']/g,
+    char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
+  const render = () => {
+    const focusedRow = backdrop.classList.contains('is-open')
+      ? [...list.querySelectorAll('[data-basket-remove]')].indexOf(root.activeElement) : -1;
+    bar.classList.toggle('is-visible', items.length > 0);
+    bar.querySelector('[data-basket-count]').textContent = String(items.length);
+    bar.querySelector('[data-basket-subtitle]').textContent = '已保存选择，可继续切换业务页面';
+    list.innerHTML = items.length ? items.map((item, index) =>
+      '<div class="material-basket-row"><span class="material-basket-filetype">' + escape(item.format || 'FILE') +
+      '</span><span><strong>' + escape(item.title || '资料文件') + '</strong><small>' +
+      escape(item.sourceTitle || item.sourceType || '资料') + ' · ' + escape(item.language || '未标注语言') +
+      ' · ' + escape(item.format || '文件') + '</small></span><button class="material-basket-remove" type="button" data-basket-remove="' + index + '">移除</button></div>'
+    ).join('') : '<div class="material-basket-empty">收集篮为空，请从产品、案例或资料页面的下载入口添加文件。</div>';
+    backdrop.querySelector('[data-basket-total]').textContent = String(items.length);
+    backdrop.querySelector('[data-basket-sources]').textContent = String(new Set(items.map(item => item.sourceType || 'material')).size);
+    submitButton.disabled = busy || items.length === 0;
+    root.querySelectorAll('[data-material-basket-add]').forEach(button => {
+      let candidate;
+      try { candidate = JSON.parse(button.dataset.basketItem || '{}'); } catch {}
+      const added = Boolean(valid(candidate) && items.some(item => identity(item) === identity(candidate)));
+      button.classList.toggle('is-added', added);
+      button.setAttribute('aria-pressed', String(added));
+      button.textContent = added ? '已加入 ✓' : '加入收集篮';
+    });
+    if (focusedRow >= 0) {
+      const controls = list.querySelectorAll('[data-basket-remove]');
+      (controls[Math.min(focusedRow, controls.length - 1)] || backdrop.querySelector('[data-basket-close]'))?.focus({ preventScroll: true });
+    }
+  };
+  const save = () => {
+    try { sessionStorage.setItem(KEY, JSON.stringify(items)); }
+    catch { showStatus('浏览器无法保存选择；当前页面仍可操作，切换页面可能丢失选择。'); }
+    render();
+  };
+  const open = (downloadRequested = false) => {
+    opener = root.activeElement;
+    render(); backdrop.classList.add('is-open');
+    const focusTarget = downloadRequested && !submitButton.disabled
+      ? submitButton : backdrop.querySelector('[data-basket-close]');
+    focusTarget?.focus();
+  };
+  const close = () => {
+    backdrop.classList.remove('is-open');
+    if (opener?.isConnected) opener.focus();
+  };
+  root.addEventListener('click', event => {
+    const add = event.target.closest('[data-material-basket-add]');
+    if (add) {
+      let item;
+      try { item = JSON.parse(add.dataset.basketItem || '{}'); } catch { return; }
+      if (!valid(item)) { open(); showStatus('文件身份信息不完整，请刷新资料页面。'); return; }
+      if (items.some(existing => identity(existing) === identity(item))) { render(); return; }
+      if (items.length >= MAX_ITEMS) { open(); showStatus('一次最多收集 ' + MAX_ITEMS + ' 个文件，请移除部分文件后再添加。'); return; }
+      items.push(item); showStatus('已加入资料收集篮'); save(); return;
+    }
+    if (event.target.closest('[data-basket-download]')) { open(true); return; }
+    if (event.target.closest('[data-basket-open]')) { open(); return; }
+    if (event.target.closest('[data-basket-close]') || event.target === backdrop) { close(); return; }
+    if (event.target.closest('[data-basket-clear]')) { items = []; showStatus('已清空收集篮。'); save(); return; }
+    const remove = event.target.closest('[data-basket-remove]');
+    if (remove) { items.splice(Number(remove.dataset.basketRemove), 1); showStatus('已移除所选文件'); save(); return; }
+    if (event.target.closest('[data-basket-submit]')) void submit();
+  });
+  root.addEventListener('keydown', event => {
+    if (!backdrop.classList.contains('is-open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key !== 'Tab') return;
+    const controls = [...backdrop.querySelectorAll('button:not(:disabled)')];
+    const target = event.shiftKey ? controls.at(-1) : controls[0];
+    if (root.activeElement === (event.shiftKey ? controls[0] : controls.at(-1))) {
+      event.preventDefault(); target?.focus();
+    }
+  });
+  root.addEventListener('aoto:catalog-expanded', render);
+  root.addEventListener('aoto:case-cards-added', render);
+  window.addEventListener('pageshow', () => { if (!busy) { items = read(); render(); } });
+  async function submit() {
+    if (busy || !items.length) return;
+    // Freeze only this request. The user may continue collecting other files.
+    const selections = items.map(({materialId, fileAssetId, fileAssetUpdatedAt}) => ({materialId, fileAssetId, fileAssetUpdatedAt}));
+    busy = true; render(); submitButton.textContent = '正在核验并打包…';
+    showStatus('正在重新核对文件身份、版本和下载权限。');
+    try {
+      const tokenResponse = await fetch('/api/material-basket/token', {
+        credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: {Accept: 'application/json'}
+      });
+      if (!tokenResponse.ok || tokenResponse.redirected || !(tokenResponse.headers.get('content-type') || '').includes('application/json'))
+        throw new Error('无法验证当前会话，请重新登录后重试。');
+      const data = await tokenResponse.json();
+      if (typeof data.csrfToken !== 'string' || !data.csrfToken) throw new Error('会话验证信息缺失，请刷新页面。');
+      const response = await fetch('/api/material-basket/download', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+        headers: {'Content-Type': 'application/json', Accept: 'application/zip, application/json', 'X-CSRF-Token': data.csrfToken},
+        body: JSON.stringify({items: selections})
+      });
+      if (!response.ok) {
+        let message = '打包失败，已保留收集篮。';
+        if ((response.headers.get('content-type') || '').includes('application/json')) {
+          const error = await response.json();
+          if (typeof error.message === 'string') message = error.message;
+        }
+        throw new Error(message);
+      }
+      if (response.status !== 200 || response.redirected ||
+        (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase() !== 'application/zip')
+        throw new Error('服务器未返回 ZIP 文件，收集篮已保留，请重新登录后重试。');
+      const blob = await response.blob();
+      const signature = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+      if (!blob.size || signature.join(',') !== '80,75,3,4') throw new Error('返回文件不是有效的资料包，收集篮已保留。');
+      const url = URL.createObjectURL(blob);
+      const anchor = root.createElement('a');
+      anchor.href = url; anchor.download = 'AOTO-materials.zip'; anchor.hidden = true;
+      root.body.appendChild(anchor); anchor.click(); anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      // A browser download gesture is not proof of a file saved to disk.
+      showStatus('ZIP 已交给浏览器下载。清单已保留，确认保存后可手动清空。');
+    } catch (error) { showStatus(error?.message || '打包失败，已保留收集篮。'); }
+    finally { busy = false; submitButton.textContent = '生成 ZIP 并下载'; render(); }
+  }
+  render();
+})();
+</script>
+<link id="canvas-gemini" href="/visual-editor/gemini.css" rel="stylesheet" media="not all"><link id="canvas-polish" href="/visual-editor/portal.css" rel="stylesheet" media="not all"><script src="/visual-editor/portal.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script><script defer src="/visual-editor/draft-view.js"></script></body>
+</html>

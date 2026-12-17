@@ -1,0 +1,3506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>产品中心 · 前台产品目录（Apple Liquid Glass）</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass 设计令牌（对齐 LUMIA 视觉基准，无外部依赖）
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-bg-strong: rgba(255, 255, 255, 0.92);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.82);
+      --glass-modal: rgba(255, 255, 255, 0.96);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-ring: rgba(0, 102, 255, 0.22);
+
+      --status-online: #10B981;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --radius-full: 999px;
+
+      --shadow-glass: 0 2px 8px rgba(15, 23, 42, 0.03), 0 10px 26px -8px rgba(15, 23, 42, 0.06), 0 0 0 1px var(--border-hairline), var(--glass-rim);
+      --shadow-glass-hover: 0 8px 20px rgba(15, 23, 42, 0.06), 0 18px 36px -10px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(0, 102, 255, 0.22), var(--glass-rim-bright);
+      --shadow-dock: 0 14px 40px -6px rgba(15, 23, 42, 0.16), 0 2px 10px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus: 0 18px 46px -6px rgba(0, 102, 255, 0.22), 0 0 0 2px rgba(0, 102, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover: 0 18px 46px -10px rgba(15, 23, 42, 0.16), 0 4px 14px -2px rgba(15, 23, 42, 0.06), 0 0 0 1px var(--border-hairline), var(--glass-rim);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-backdrop);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. 顶部原型控制栏（位于 .app-frame 之外）
+       ========================================================================= */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      padding: 9px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .proto-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .proto-pill {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.26);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 7px 0 6px;
+      user-select: none;
+    }
+
+    .proto-btn {
+      color: #D1D5DB;
+      padding: 4px 10px;
+      border-radius: var(--radius-xs);
+      font-weight: 500;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active { background: var(--brand-blue); color: #FFFFFF; }
+
+    .proto-export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 500;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-export-btn:hover {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       3. 双视口预览舞台（桌面 1440px / 手机 390px）
+       ========================================================================= */
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 48px);
+    }
+
+    .app-frame {
+      container-type: inline-size;
+      container-name: viewport;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 84px);
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.25s var(--spring), max-width 0.25s var(--spring), border-radius 0.25s var(--spring);
+    }
+
+    .app-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 8px auto;
+      min-height: 780px;
+      border-radius: 32px;
+      border: 8px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+      overflow-x: clip;
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 540px;
+      height: 540px;
+      top: -190px;
+      left: 6%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 40px;
+      right: 5%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px; /* 为底部固定玻璃搜索坞留足空间 */
+    }
+
+    /* =========================================================================
+       4. 顶部吸顶玻璃导航栏
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 64px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 15px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-desktop-items {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-mobile-items {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .user-menu-wrap { position: relative; }
+
+    .user-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 5px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      transition: all 0.16s ease;
+    }
+
+    .user-capsule:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-avatar.is-admin {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .user-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 216px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-popover);
+      padding: 10px;
+      z-index: 220;
+    }
+
+    .user-dropdown.open { display: block; }
+
+    /* =========================================================================
+       5. 按钮、极简标识与液态玻璃卡片
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.18s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 11px;
+      font-size: 12px;
+    }
+
+    .series-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-xs);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      white-space: nowrap;
+    }
+
+    .status-dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #065F46;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--status-online);
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s var(--spring), background 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .visual-box {
+      width: 100%;
+      background: #EDF2FA;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.42s var(--spring);
+    }
+
+    .card:hover .visual-box svg { transform: scale(1.03); }
+
+    mark.hl {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. 目录主区域（清爽页头 + 精简工具栏，无顶部重复搜索框）
+       ========================================================================= */
+    .band {
+      width: 100%;
+      padding: 26px 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .catalog-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .catalog-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-h1 {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .catalog-count {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .active-query-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* 精简工具栏：仅保留一级大类 + 排序 + 网格/列表 */
+    .catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      margin-bottom: 24px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .cat-tabs-scroll {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      max-width: 100%;
+    }
+
+    .cat-tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.05);
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: var(--radius-xs);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seg-btn:hover { color: var(--text-primary); }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       7. 产品系列分组 & 大图清爽卡片（网格 / 列表）
+       ========================================================================= */
+    .series-section {
+      margin-bottom: 32px;
+    }
+
+    .series-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .series-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .series-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .series-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* 桌面端 3 列大主图网格 */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 放大且清晰的 16:10 主图区 */
+    .product-card > .visual-box {
+      aspect-ratio: 16 / 10;
+      min-height: 200px;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .product-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .product-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .card-stretched-trigger {
+      display: inline;
+      color: inherit;
+      text-align: left;
+      font: inherit;
+    }
+
+    .card-stretched-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: 1;
+    }
+
+    .product-summary {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer-row {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-cat-path {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-detail-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* 列表视图 */
+    .products-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .list-row-card {
+      position: relative;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .list-row-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-row-thumb {
+      width: 144px;
+      height: 90px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .list-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 空状态 */
+    .empty-glass-panel {
+      padding: 44px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       8. 产品详情目标视图（不重做详情，清晰呈现返回路径区别）
+       ========================================================================= */
+    .detail-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb button:hover { color: var(--brand-blue); }
+    .breadcrumb .current { color: var(--text-primary); font-weight: 600; }
+
+    .detail-shell-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .detail-info-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .detail-route-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.045);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .detail-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-spec-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .detail-spec-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-spec-v {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .detail-visual-card {
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .detail-visual-card .visual-box {
+      aspect-ratio: 16 / 10;
+    }
+
+    .return-note-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 102, 255, 0.05);
+      border: 1px solid rgba(0, 102, 255, 0.14);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       9. 底部真正固定的 Apple Glass Spotlight 搜索与返回坞
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(760px, calc(100vw - 48px));
+      transition: width 0.25s var(--spring), bottom 0.2s ease;
+    }
+
+    body[data-viewport="mobile"] .fixed-dock-shell {
+      width: 366px;
+      max-width: calc(100vw - 24px);
+      bottom: 14px;
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.2s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .spotlight-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(0, 102, 255, 0.05);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .spotlight-sheet .sheet-item { min-height:44px; }
+    .spotlight-sheet .sheet-item-title { min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:1.5; }
+    .spotlight-sheet .sheet-item-title > span { display:block; font-size:12px; line-height:1.45; }
+    .spotlight-sheet .sheet-list { overscroll-behavior:contain; max-height:min(285px, max(46px, calc(100dvh - 210px))); }
+    .spotlight-sheet .sheet-footer { min-height:44px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+    .spotlight-sheet .sheet-item.is-active { box-shadow:inset 3px 0 0 var(--brand-blue); }
+    @media(max-width:360px){ .spotlight-sheet .series-badge { display:none; } }
+    .sheet-footer:hover { background: rgba(0, 102, 255, 0.10); }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.24s var(--spring), transform 0.24s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      flex-shrink: 0;
+    }
+
+    .dock-pill-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.18s var(--spring);
+      white-space: nowrap;
+    }
+
+    .dock-pill-btn:hover { color: var(--text-primary); }
+    .dock-pill-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09);
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: all 0.18s var(--spring);
+      white-space: nowrap;
+    }
+
+    .dock-back-btn:hover:not(:disabled) {
+      color: var(--brand-blue);
+      border-color: rgba(0, 102, 255, 0.25);
+      background: #FFFFFF;
+    }
+
+    .dock-back-btn:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
+
+    .dock-back-short { display: none; }
+
+    /* 手机模式下底部 Dock 紧凑布局（搜索聚焦时隐藏返回按钮，输入优先） */
+    body[data-viewport="mobile"] .bottom-glass-dock { height: 48px; padding: 4px 6px; gap: 5px; }
+    body[data-viewport="mobile"] .dock-pill-btn { padding: 0 8px; height: 34px; }
+    body[data-viewport="mobile"] .dock-pill-btn .dock-label { display: none; }
+    body[data-viewport="mobile"] .dock-kbd { display: none; }
+    body[data-viewport="mobile"] .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; }
+    body[data-viewport="mobile"] .dock-back-btn { height: 36px; padding: 0 10px; font-size: 11px; gap: 3px; }
+    body[data-viewport="mobile"] .dock-back-full { display: none; }
+    body[data-viewport="mobile"] .dock-back-short { display: inline; }
+    body[data-viewport="mobile"] .bottom-glass-dock:has(.dock-search-wrap:focus-within) .dock-back-btn { display: none; }
+
+    /* =========================================================================
+       10. 右侧抽屉、提交弹窗与轻提示
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1500;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer-panel {
+      width: 320px;
+      max-width: 90vw;
+      height: 100%;
+      background: var(--glass-modal);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-left: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-popover);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.28s var(--spring);
+    }
+
+    .drawer-backdrop.open .drawer-panel { transform: translateX(0); }
+
+    dialog.drawer-backdrop {
+      margin: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+      padding: 0; border: 0; color: inherit; overscroll-behavior: none;
+    }
+    dialog.drawer-backdrop:not([open]) { display: none; }
+    dialog.drawer-backdrop::backdrop { background: transparent; }
+    html:has(#drawer-backdrop[open]) { overflow: hidden; }
+    .drawer-panel { overflow: hidden; }
+    #drawer-body { overflow: auto; overscroll-behavior: contain; }
+    #drawer-body > .btn, #drawer-body .btn, #drawer-close { min-height: 44px; flex-shrink: 0; }
+    #drawer-close { min-width: 44px; }
+    #drawer-body .saved-row {
+      display: flex; align-items: center; gap: 6px; padding: 9px 10px;
+      flex: 0 0 auto; justify-content: space-between;
+    }
+    #drawer-body .saved-label { font-size: 13px; font-weight: 600; line-height: 1.55; min-width: 0; overflow-wrap: anywhere; }
+    #drawer-body a.saved-label { display: flex; flex-direction: column; justify-content: center; min-height: 44px; color: var(--brand-blue); border-radius: 6px; }
+    #drawer-body a.saved-label::after { content: none; }
+    #drawer-body a.saved-label:hover { text-decoration: underline; }
+    #drawer-body .saved-label small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+    #drawer-body .saved-label:focus-visible, #drawer-body button:focus-visible, #drawer-close:focus-visible {
+      outline: 2px solid var(--brand-blue); outline-offset: -2px;
+    }
+    #drawer-body .saved-empty { color: var(--text-muted); font-size: 13px; }
+    [data-product-save][aria-pressed="true"] { background: var(--brand-blue-soft); color: var(--brand-blue); }
+    @media (prefers-reduced-motion: reduce){ #drawer-panel, #drawer-backdrop { transition: none; } }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       11. 手机 390px 完整适配（同时兼容 [data-viewport="mobile"] 与窄屏媒体查询）
+       ========================================================================= */
+    .app-frame[data-viewport="mobile"] .top-nav { height: 54px; padding: 0 16px; }
+    .app-frame[data-viewport="mobile"] .brand-wordmark { font-size: 16px; }
+    .app-frame[data-viewport="mobile"] .brand-sub { font-size: 13px; }
+    .app-frame[data-viewport="mobile"] .nav-desktop-items { display: none; }
+    .app-frame[data-viewport="mobile"] .nav-mobile-items { display: flex; }
+
+    .app-frame[data-viewport="mobile"] .band { padding: 18px 16px; }
+    .app-frame[data-viewport="mobile"] .hero-h1 { font-size: 24px; }
+    .app-frame[data-viewport="mobile"] .catalog-head { margin-bottom: 14px; gap: 8px; }
+
+    .app-frame[data-viewport="mobile"] .catalog-toolbar {
+      padding: 8px;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .app-frame[data-viewport="mobile"] .toolbar-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .app-frame[data-viewport="mobile"] .seg-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .app-frame[data-viewport="mobile"] .series-section { margin-bottom: 26px; }
+    .app-frame[data-viewport="mobile"] .series-title { font-size: 16px; }
+
+    /* 手机端单列大主图卡片：图面饱满、字距舒适、无挤压 */
+    .app-frame[data-viewport="mobile"] .products-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .app-frame[data-viewport="mobile"] .product-card > .visual-box {
+      min-height: 204px;
+    }
+
+    .app-frame[data-viewport="mobile"] .product-card-body {
+      padding: 16px;
+      gap: 10px;
+    }
+
+    .app-frame[data-viewport="mobile"] .product-title {
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .app-frame[data-viewport="mobile"] .product-summary {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* 手机端列表视图：左图右文清晰排版 */
+    .app-frame[data-viewport="mobile"] .list-row-card {
+      padding: 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .app-frame[data-viewport="mobile"] .list-row-left {
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .app-frame[data-viewport="mobile"] .list-row-thumb {
+      width: 104px;
+      height: 68px;
+    }
+
+    .app-frame[data-viewport="mobile"] .list-row-right {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .app-frame[data-viewport="mobile"] .detail-shell-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .app-frame[data-viewport="mobile"] .detail-visual-card { order: -1; }
+    .app-frame[data-viewport="mobile"] .detail-info-card { padding: 18px; }
+    .app-frame[data-viewport="mobile"] .detail-h1 { font-size: 22px; }
+    .app-frame[data-viewport="mobile"] .detail-specs-grid { grid-template-columns: 1fr; }
+
+    @media (max-width: 640px) {
+      .stage-wrap { padding: 0; }
+      .app-frame { border-radius: 0; box-shadow: none; }
+      .top-nav { height: 54px; padding: 0 16px; }
+      .nav-desktop-items { display: none; }
+      .nav-mobile-items { display: flex; }
+      .band { padding: 18px 16px; }
+      .hero-h1 { font-size: 24px; }
+      .catalog-toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-right { width: 100%; justify-content: space-between; }
+      .products-grid { grid-template-columns: 1fr; gap: 16px; }
+      .detail-shell-grid { grid-template-columns: 1fr; }
+      .detail-visual-card { order: -1; }
+      .fixed-dock-shell { width: calc(100vw - 24px); bottom: 14px; }
+      .bottom-glass-dock { height: 48px; padding: 4px 6px; gap: 5px; }
+      .dock-pill-btn { padding: 0 8px; height: 34px; }
+      .dock-pill-btn .dock-label { display: none; }
+      .dock-kbd { display: none; }
+      .dock-back-full { display: none; }
+      .dock-back-short { display: inline; }
+      .bottom-glass-dock:has(.dock-search-wrap:focus-within) .dock-back-btn { display: none; }
+    }
+  </style>
+<style>
+#exportHtmlBtn,.offline-pill,.nav-pill,body>.proto-bar,body>.preview-bar,body>.mr-preview-bar,.portal-header .template-nav{display:none!important}
+body>.proto-stage,body>.stage-wrap,body>.mr-preview-stage,body>.preview-stage{padding:0!important;margin:0!important;min-height:100vh!important}
+:is(.proto-stage,.stage-wrap,.mr-preview-stage)>:first-child{width:100%!important;max-width:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100vh!important}
+</style><style data-ag-catalog-tree>
+/* Existing public catalog content stays in the right column. */
+.ag-catalog-layout {
+  display:grid; grid-template-columns:minmax(210px,246px) minmax(0,1fr);
+  gap:clamp(14px,1.7vw,24px); align-items:start; min-width:0;
+}
+.ag-catalog-main { min-width:0; display:grid; gap:14px; align-content:start; }
+.ag-tree-aside { position:sticky; top:16px; min-width:0; }
+.ag-tree-panel {
+  min-width:0; padding:12px; border-radius:17px; border:1px solid #D8E2F0;
+  background:linear-gradient(175deg,rgba(255,255,255,.97),rgba(246,250,255,.92));
+  box-shadow:inset 0 1px 0 #fff,0 12px 28px -22px rgba(34,74,128,.55);
+  color:#192337;
+}
+.ag-tree-head { display:flex; gap:8px; align-items:baseline; justify-content:space-between; padding:5px 6px 10px; }
+.ag-tree-head strong { color:#111C30; font-size:15px; font-weight:650; }
+.ag-tree-head small,.ag-tree-row small { color:#4A5D78; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ag-tree-list,.ag-tree-children { list-style:none; margin:0; padding:0; min-width:0; }
+.ag-tree-list { display:grid; gap:3px; max-height:min(52vh,470px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.ag-tree-children { display:grid; gap:2px; margin:2px 4px 5px 13px; padding:0 0 0 9px; border-inline-start:1px solid #C6D9F4; }
+.ag-tree-row {
+  box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px;
+  width:100%; min-height:44px; border:1px solid transparent; padding:6px 8px;
+  border-radius:9px; background:transparent; color:#25344A; font:inherit; font-size:13px;
+  text-align:start; cursor:pointer; overflow-wrap:anywhere;
+}
+.ag-tree-row[aria-pressed="true"] { color:#12458D; background:#EAF3FF; border-color:#D0E2FE; font-weight:650; }
+.ag-tree-row:hover:not(:disabled) { background:#F2F7FE; }
+.ag-tree-row[aria-pressed="true"]:hover:not(:disabled) { background:#E3EFFF; }
+.ag-tree-row:disabled { color:#60738E; cursor:default; }
+.ag-tree-row:focus-visible,.ag-tree-toggle:focus-visible { outline:2px solid #0663D7; outline-offset:-2px; }
+.ag-tree-toggle { display:none; }
+#view-catalog .ag-catalog-layout .catalog-toolbar { margin:0; }
+#view-catalog .ag-catalog-main #catalog-stage { min-width:0; }
+@media(max-width:760px) {
+  .ag-catalog-layout { grid-template-columns:minmax(0,1fr); gap:9px; }
+  .ag-tree-aside { position:static; }
+  .ag-tree-toggle {
+    display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:9px; align-items:center;
+    box-sizing:border-box; min-height:44px; width:100%; border:1px solid #D8E2F0; border-radius:11px;
+    background:#F6FAFF; color:#25344A; padding:7px 12px; font:inherit; text-align:start; cursor:pointer;
+  }
+  .ag-tree-toggle[aria-expanded="false"] + .ag-tree-panel { display:none; }
+  .ag-tree-panel { margin-top:7px; }
+  .ag-tree-list { max-height:min(40vh,290px); }
+}
+body[data-viewport="mobile"] .ag-catalog-layout { grid-template-columns:minmax(0,1fr); gap:9px; }
+body[data-viewport="mobile"] .ag-tree-aside { position:static; }
+body[data-viewport="mobile"] .ag-tree-toggle {
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:9px; align-items:center;
+  box-sizing:border-box; min-height:44px; width:100%; border:1px solid #D8E2F0; border-radius:11px;
+  background:#F6FAFF; color:#25344A; padding:7px 12px; font:inherit; text-align:start; cursor:pointer;
+}
+body[data-viewport="mobile"] .ag-tree-toggle[aria-expanded="false"] + .ag-tree-panel { display:none; }
+body[data-viewport="mobile"] .ag-tree-panel { margin-top:7px; }
+body[data-viewport="mobile"] .ag-tree-list { max-height:min(40vh,290px); }
+</style>
+<link rel="stylesheet" href="/visual-editor/glass-select.css"><script src="/visual-editor/glass-select.js"></script><style id="product-source-glass">
+.product-frame-image:not([hidden]){display:block;inline-size:100%;block-size:100%;object-fit:contain}
+.product-thumb-blank:not([hidden]){display:grid;place-items:center;width:100%;height:100%;min-height:52px;color:var(--text-muted);font-size:12px}
+.card[data-snapshot-missing]{cursor:default}
+.card[data-snapshot-missing]:hover{transform:none;box-shadow:var(--shadow-glass)}
+.snapshot-unlinked{font-weight:500;font-size:12px;color:var(--text-secondary)}
+.source-sku .detail-shell-grid{align-items:stretch;gap:16px}
+.source-sku .detail-visual-card{display:flex;align-items:center;position:relative;background:var(--bg-canvas)}
+.source-sku .source-gallery .visual-box{inline-size:100%;max-height:370px}
+.source-sku .detail-info-card,.source-sku .source-part{min-width:0;overflow-wrap:anywhere}
+.source-sku .source-language,.source-sku .source-actions{display:flex;flex-wrap:wrap;gap:8px}
+.source-sku .source-language{font-size:12px;color:var(--text-secondary);gap:6px 14px}
+.source-sku .source-actions{margin-top:auto}
+.source-sku .source-image-controls{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;border-radius:99px;box-shadow:var(--shadow-glass);background:var(--glass-bg-strong);backdrop-filter:blur(16px);font-size:12px;white-space:nowrap}
+.source-sku .source-image-controls button{width:44px;height:44px;font-size:24px;color:var(--text-primary);border-radius:50%}
+.source-sku .source-image-controls button:hover{background:rgba(0,102,255,.08);color:var(--brand-blue)}
+.source-sku .source-part{margin-top:16px;padding:18px 22px;scroll-margin:88px 0 115px}
+.source-sku h2{margin:0 0 14px;font-size:16px;letter-spacing:-.02em;color:var(--text-primary)}
+.source-sku h3{margin:0 0 3px;font-size:14px;color:var(--text-body)}
+.source-sku .source-part p,.source-sku .source-part span,.source-sku .source-part small{color:var(--text-secondary);font-size:12px}
+.source-sku .source-part small{display:block;margin-top:4px}
+.source-sku .source-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;min-height:60px;padding:12px 0 4px}
+.source-sku .source-row+.source-row{margin-top:8px;border-top:1px solid var(--border-hairline)}
+.source-sku .source-cover{width:76px;aspect-ratio:16/10;display:flex;background:var(--bg-canvas);border-radius:10px;overflow:hidden}
+.source-sku .source-action{text-align:right}
+.source-sku [data-linked-case]{min-height:44px;scroll-margin-block:94px 108px}
+.source-sku #case-entry-hint[hidden]{display:none}
+.source-sku .source-part .source-actions{margin-top:12px}
+.source-sku .source-part button:disabled{color:var(--text-secondary);cursor:not-allowed;background:var(--bg-canvas);padding:7px 10px;border-radius:10px;font-size:12px}
+.source-sku .source-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.source-sku :is(button,.source-part):focus-visible{outline:3px solid var(--brand-blue);outline-offset:2px}
+@media(max-width:920px){.source-sku .source-links{grid-template-columns:1fr;gap:0}}
+@media(max-width:660px){
+ .source-sku .source-part{padding:16px}
+ .source-sku .source-row{grid-template-columns:auto minmax(0,1fr);gap:8px 12px}
+ .source-sku .source-action{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;text-align:left;gap:8px}
+ .source-sku .source-cover{width:54px}
+ .source-sku .source-image-controls{bottom:6px}
+ .source-sku .source-actions button{min-height:40px}
+ .source-sku .detail-top-bar{margin-bottom:12px}
+}
+.source-sku .anchor-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.source-sku .anchor-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--text-secondary); background: var(--bg-canvas); border: 1px solid var(--border-hairline); transition: all 0.15s ease; }
+.source-sku .anchor-pill:hover { border-color: #BFDBFE; background: var(--brand-blue-soft); color: var(--brand-blue); }
+.source-sku .gallery-wrap { display: flex; flex-direction: column; gap: 10px; }
+.source-sku .gallery-main { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); border: 1px solid var(--border-hairline); background: var(--bg-canvas); overflow: hidden; }
+.source-sku .gallery-badge { position: absolute; left: 12px; top: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(17, 24, 39, 0.62); color: #FFFFFF; font-size: 11px; font-weight: 500; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: none; }
+.source-sku .gallery-overlay-actions { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.source-sku .overlay-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 999px; background: rgba(17, 24, 39, 0.72); color: #FFFFFF; font-size: 12px; font-weight: 500; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background 0.15s ease; }
+.source-sku .overlay-btn:hover { background: rgba(17, 24, 39, 0.9); }
+.source-sku .thumbs-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.source-sku .thumb-btn { padding: 6px 8px; height: 44px; border-radius: var(--radius-md); border: 1.5px solid var(--border-hairline); background: var(--bg-canvas); font-size: 12px; font-weight: 500; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: all 0.15s ease; }
+.source-sku .thumb-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.source-sku .thumb-btn.active { border-color: var(--brand-blue); background: var(--brand-blue-soft); color: var(--brand-blue); font-weight: 600; }
+.source-sku .gallery-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.source-sku .gallery-expand-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; margin-left: -8px; border-radius: 7px; font-size: 12px; font-weight: 500; color: var(--text-secondary); transition: color 0.15s ease, background 0.15s ease; }
+.source-sku .gallery-expand-btn:hover { color: var(--brand-blue); background: var(--brand-blue-soft); }
+.source-sku .gallery-expanded-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 2px; }
+.source-sku .expanded-card { border: 1px solid var(--border-hairline); border-radius: var(--radius-md); background: var(--bg-white); overflow: hidden; display: flex; flex-direction: column; }
+.source-sku .expanded-thumb { width: 100%; aspect-ratio: 16 / 10; background: var(--bg-canvas); border-bottom: 1px solid var(--border-hairline); overflow: hidden; cursor: zoom-in; }
+.source-sku .expanded-foot { padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 500; }
+/* Shared #15/#16: keep the original arrows and exact current-card state. */
+.source-sku .anchor-pills{margin:0 0 14px;gap:6px}
+.source-sku .anchor-pill{min-height:36px}
+.source-sku .anchor-pill:focus-visible,.source-sku .anchor-pill:hover{color:var(--brand-blue);background:var(--brand-blue-soft)}
+.source-sku #sec-overview{scroll-margin:88px 0 112px;align-items:start}
+.source-sku .detail-visual-card.gallery-wrap{padding:10px;min-width:0;align-items:stretch;background:var(--bg-white)}
+.source-sku .gallery-main .visual-box{height:100%;max-height:none}
+.source-sku .thumbs-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.source-sku .thumb-btn{display:flex;align-items:center;gap:8px;justify-content:center}
+.source-sku .thumb-btn .thumb-sample{display:block;width:min(42%,66px);height:30px}
+.source-sku .thumb-btn .product-thumb-blank:not([hidden]){font-size:10px;min-height:0;white-space:normal}
+.source-sku .overlay-btn{height:36px}
+.source-sku .overlay-btn:disabled{display:none}
+.source-sku .source-image-controls{position:static;transform:none;gap:4px;box-shadow:none;background:var(--bg-canvas)}
+.source-sku .gallery-bar{justify-content:space-between;gap:4px}
+.source-sku .gallery-expand-btn{min-height:40px;margin:0}
+.source-sku .gallery-expanded-grid{grid-template-columns:minmax(0,1fr)}
+.source-sku .gallery-expanded-grid[hidden],.source-sku .thumbs-row[hidden]{display:none}
+.source-sku .expanded-thumb{aspect-ratio:16/9;display:block}
+.source-sku .expanded-thumb:disabled{cursor:default}
+.source-sku .photo-lightbox{margin:auto;width:min(94vw,1080px);max-height:94dvh;border:none;border-radius:var(--radius-lg);background:var(--glass-modal);padding:12px;color:var(--text-primary)}
+.source-sku .photo-lightbox::backdrop{background:rgba(17,24,39,.68)}
+.source-sku .photo-lightbox canvas{display:block;width:100%;height:auto;max-height:calc(88dvh - 66px);object-fit:contain;border-radius:var(--radius-md)}
+.source-sku .photo-lightbox .gallery-bar{padding:0 2px 10px}
+.source-sku .photo-lightbox .gallery-bar strong{font-size:14px}
+.source-sku .source-gallery button{scroll-margin:84px 0 108px}
+@media(min-width:921px){.source-sku #sec-overview{grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr)}}
+@media(max-width:520px){.source-sku .anchor-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.source-sku .anchor-pill{padding:4px 6px}}
+</style><style>
+.source-sku #documents,.source-sku #related-cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,278px),1fr));gap:16px;align-items:stretch}
+.source-sku :is(#documents,#related-cases)>:not(.source-row){grid-column:1/-1}
+.source-sku :is(#documents,#related-cases) .source-row{display:flex;flex-direction:column;align-items:stretch;margin:0;gap:12px;border:1px solid #dce4ef;border-radius:16px;padding:14px;background:#fff;overflow:hidden}
+.source-sku #documents .source-row>.series-badge{display:grid;place-items:center;background:linear-gradient(125deg,#eef5ff,#d6e7ff);height:114px;width:100%;font-size:20px;border-radius:10px;color:#2263dc}
+.source-sku #related-cases .source-cover{width:100%;height:142px;aspect-ratio:auto}
+.source-sku #related-cases .source-cover img{width:100%;height:100%;object-fit:cover}
+.source-sku :is(#documents,#related-cases) .source-action{margin-top:auto}
+</style><style>
+#productFilters{padding:15px 16px;margin:0 0 18px;border:1px solid #d8e1ef;border-radius:18px;background:#ffffffad;backdrop-filter:blur(22px);box-shadow:0 5px 18px #304c7810,inset 0 1px 0 white}
+#active-query-bar{display:none!important}
+#productFilters label{display:flex;align-items:center;gap:12px;padding:0 14px;min-width:0;min-height:44px;border-radius:12px;border:1px solid #17294314;background:#ffffffda;color:#61718a;font-size:13px;font-weight:550;white-space:nowrap}
+#productFilters label:focus-within{box-shadow:0 0 0 3px #007aff18;border-color:#2383ff}
+#productFilters :is(input,select){flex:1;min-width:0;width:0;font:inherit;font-size:14px;color:#17253e;outline:0;border:0;background:none;box-shadow:none;padding:0;height:40px}
+#productFilters input::placeholder{color:#8291a8;font-weight:400}
+.pf-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;margin-top:13px;padding-top:13px;border-top:1px solid #10264410}
+#pfClear{margin:0;height:44px;min-height:44px;padding:0 19px;border-radius:12px}
+@media(max-width:750px){#productFilters{padding:10px}.pf-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;padding-top:9px}#productFilters .pf-options label{display:grid;gap:0;align-content:center;font-size:11px;padding:6px 10px}#productFilters select{width:100%;height:25px;font-size:13px}#pfClear{height:100%}}
+</style><style>
+.source-sku #documents .source-row{display:grid;grid-template-columns:26% minmax(0,1fr);grid-template-rows:1fr auto;gap:12px;padding:16px;align-items:center}
+.source-sku #documents .source-row>.series-badge{grid-row:1/3;aspect-ratio:90/116;height:auto;color:#fff;font-size:13px;background:linear-gradient(156deg,#0c265b,#377cef 65%,#82c5fd);border-radius:4px 9px 9px 4px;box-shadow:0 6px 15px #15316625}
+.source-sku #documents .source-row:nth-of-type(2)>.series-badge{background:linear-gradient(156deg,#263563,#5676ab 65%,#98b9e7)}
+.source-sku :is(#documents,#related-cases) .source-row{background:linear-gradient(150deg,#fffe,#f4f8ffc9);border-color:#e4ebf4;border-radius:18px;box-shadow:0 4px 15px #152d5109}
+.source-sku #documents .source-action{grid-column:2;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;font-size:12px}
+.source-sku #related-cases .source-row{padding:0 0 14px;gap:10px}
+.source-sku #related-cases .source-row>:not(.source-cover){margin-inline:14px}
+.source-sku #related-cases .source-cover{border-radius:0}
+</style><link rel="stylesheet" href="/gemini/product-detail-view.css"><script src="/gemini/product-detail-view.js"></script><script src="/gemini/product-practice-entry.js" data-practice-mode="visitor" defer></script><script src="/visual-editor/material-card.js"></script><script src="/gemini/product-reading-sample.js"></script></head>
+<body data-viewport="desktop">
+
+  <!-- 1. 顶部原型控制栏 -->
+  <div class="proto-bar" role="region" aria-label="原型控制栏">
+    <div class="proto-title">
+      <span>LUMIA · 产品目录</span>
+      <span class="proto-pill" id="vp-indicator">当前视口：1440px</span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-seg">
+        <span class="proto-seg-label">视口</span>
+        <button type="button" class="proto-btn active" id="btn-vp-desktop" onclick="switchViewport('desktop')">桌面 1440px</button>
+        <button type="button" class="proto-btn" id="btn-vp-mobile" onclick="switchViewport('mobile')">手机 390px</button>
+      </div>
+      <div class="proto-seg">
+        <span class="proto-seg-label">视角</span>
+        <button type="button" class="proto-btn active" id="btn-role-emp" onclick="switchRole('employee')">普通员工</button>
+        <button type="button" class="proto-btn" id="btn-role-adm" onclick="switchRole('admin')">管理员</button>
+      </div>
+      <button type="button" class="proto-export-btn" onclick="exportHTML()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>导出 HTML</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. 视口舞台 -->
+  <div class="stage-wrap">
+    <div class="app-frame" id="app-frame" data-viewport="desktop">
+
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+      </div>
+
+      <div class="app-content">
+
+        <!-- 顶部吸顶玻璃导航 -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <button type="button" class="brand-group" onclick="returnCatalogRoot(false)" aria-label="返回产品中心">
+              <span class="brand-wordmark">LUMIA</span>
+              <span class="brand-divider"></span>
+              <span class="brand-sub">产品中心</span>
+            </button>
+
+            <div class="nav-right">
+              <div class="nav-desktop-items">
+                <button type="button" class="nav-link" data-work-entry="records" onclick="showBoardEntryHint()">我的资料</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-work-entry="upload" onclick="showBoardEntryHint()">提交资料</button>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="nav-admin-link" onclick="showToast('未接入管理员入口')">管理后台</button>
+
+                <div class="user-menu-wrap">
+                  <button type="button" class="user-capsule" aria-expanded="false" aria-controls="user-dropdown" onclick="toggleUserDropdown(event)" aria-label="用户菜单">
+                    <span class="user-avatar" id="user-avatar-badge">周</span>
+                    <span class="user-label" id="user-role-text">周珩</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="user-dropdown" id="user-dropdown">
+                    <div style="font-size:13px;font-weight:600;padding:4px 8px;" id="dd-role-title">周珩</div>
+                    <div style="height:1px;background:var(--border-hairline);margin:6px 0;"></div>
+                    <button type="button" class="nav-link" style="width:100%;text-align:left;" data-work-entry="records" onclick="showBoardEntryHint()">我的资料</button>
+                  <button class="nav-link" style="width:100%;text-align:left;" type="button" data-saved-open aria-haspopup="dialog" aria-controls="drawer-backdrop" onclick="openDrawer('mine')">我的收藏 <span class="tabular" id="nav-mine-count" style="color:var(--text-muted);">(1)</span></button>
+                    <button type="button" class="nav-link" style="width:100%;text-align:left;" data-work-entry="upload" onclick="showBoardEntryHint()">提交资料</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="nav-mobile-items">
+                <button type="button" class="btn btn-secondary btn-sm" aria-haspopup="dialog" aria-controls="drawer-backdrop" onclick="openDrawer('menu')">菜单</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- VIEW 1: 产品目录 -->
+        <div id="view-catalog">
+          <section class="band" aria-label="产品目录">
+            <div class="container">
+
+              <!-- 清爽页头（无重复搜索框、无冗余介绍） -->
+              <div class="catalog-head">
+                <div class="catalog-title-wrap">
+                  <h1 class="hero-h1">产品目录</h1>
+                  <span class="catalog-count tabular" id="catalog-count-text" tabindex="-1" role="status" aria-live="polite"></span><button type="button" class="preview-tray" id="catalog-picks" data-basket-open="public-products" aria-label="资料收集篮" aria-haspopup="dialog" aria-expanded="false" title="资料收集篮" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-2 10a2 2 0 0 1-2 1H7a2 2 0 0 1-2-1L3 9Zm4 0 3-6m7 6-3-6M10 13v3m4-3v3"/></svg><span>收集篮</span><b data-basket-count></b></button><button type="button" class="aoto-share-trigger" data-public-share-trigger="public-products" aria-label="分享当前网页" aria-haspopup="dialog" aria-expanded="false" title="分享当前网页" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L7 8m5-5 5 5M7 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg><span>分享当前网页</span></button>
+                <details id="directory-actions" hidden>
+                  <summary class="back-pill" aria-label="更多入口" title="更多入口">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="9" r="1.65"/><circle cx="9" cy="9" r="1.65"/><circle cx="15" cy="9" r="1.65"/></svg>
+                  </summary>
+                  <nav aria-label="常用入口">
+                    <button type="button" data-directory-link="cases" data-native-href="/cases?lang=zh" hidden>案例资料</button>
+                    <button type="button" data-directory-link="center" data-native-href="/toolkit?tab=catalog" hidden>资料中心</button>
+                    <button type="button" data-directory-link="lookup" data-native-href="/search?source=all" hidden>资料检索</button>
+                  </nav>
+                </details>
+                </div>
+                <div class="active-query-bar hidden" id="active-query-bar">
+                  <span id="active-query-text"></span>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="resetCatalogState(true)">重置</button>
+                </div>
+              </div>
+
+              <form id="productFilters" role="search" aria-label="筛选产品">
+<label class="pf-search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg><input type="search" maxlength="80" id="pfQuery" autocomplete="off" placeholder="搜索产品名称、系列或应用场景" aria-label="搜索产品"></label>
+<div class="pf-options"><label>产品分类<select id="pfGroup" aria-label="产品分类"></select></label><label>子分类<select id="pfLeaf" aria-label="子分类"></select></label><label>产品系列<select id="pfSeries" aria-label="产品系列"></select></label><button type="button" id="pfClear" class="btn btn-secondary">重置</button></div></form>
+<div class="ag-catalog-layout">
+                <aside class="ag-tree-aside" id="ag-product-tree">
+  <button class="ag-tree-toggle" type="button" aria-expanded="false" aria-controls="ag-product-tree-panel"><span>产品分类目录</span><small data-ag-tree-group-count>—</small><span aria-hidden="true">⌄</span></button>
+  <nav class="ag-tree-panel" id="ag-product-tree-panel" aria-label="产品分类目录">
+    <div class="ag-tree-head"><strong>产品分类目录</strong><small data-ag-tree-group-count>—</small></div>
+    <ul class="ag-tree-list"></ul>
+  </nav>
+</aside>
+                <div class="ag-catalog-main">
+              <div class="catalog-toolbar" role="region" aria-label="目录排序与视图">
+
+                <div class="toolbar-right">
+                  <div class="seg-group" role="group" aria-label="产品排序（各分组内）">
+                    <button type="button" class="seg-btn active" id="sort-default" aria-label="默认排序" onclick="setSortMode('default')">默认</button>
+                    <button type="button" class="seg-btn" id="sort-asc" aria-label="名称升序（分组内）" onclick="setSortMode('asc')">名称↑</button>
+                    <button type="button" class="seg-btn" id="sort-desc" aria-label="名称降序（分组内）" onclick="setSortMode('desc')">名称↓</button>
+                  </div>
+
+                  <div class="seg-group" role="group" aria-label="视图切换">
+                    <button type="button" class="seg-btn active" id="view-grid" onclick="setViewMode('grid')" aria-pressed="true">网格</button>
+                    <button type="button" class="seg-btn" id="view-list" onclick="setViewMode('list')" aria-pressed="false">列表</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 产品系列列表（无重复推荐位） -->
+              <div id="series-catalog-mount"></div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+        </div>
+
+        <!-- VIEW 2: 产品详情目标页（不重做详情，保留真实入口与返回差别） -->
+        <div id="view-detail" class="hidden">
+          <div id="detail-mount"></div>
+        </div>
+
+      </div>
+
+      <!-- 右侧抽屉（我的资料 / 手机端菜单） -->
+      <dialog class="drawer-backdrop" id="drawer-backdrop" inert aria-hidden="true" aria-modal="true" aria-labelledby="drawer-title" onclick="if(event.target===this) closeDrawer()">
+        <div class="drawer-panel" id="drawer-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="font-size:15px;" id="drawer-title">我的收藏</strong>
+            <button type="button" class="icon-btn" id="drawer-close" autofocus onclick="closeDrawer()" aria-label="关闭抽屉">✕</button>
+          </div>
+          <div id="drawer-body" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;"></div>
+        </div>
+      </dialog>
+
+    </div>
+  </div>
+
+  <!-- 3. 底部固定 Apple Glass Spotlight 搜索与返回坞（唯一搜索入口，对齐 LUMIA） -->
+  <div class="fixed-dock-shell" id="fixed-dock-shell">
+    <div role="status" aria-atomic="true" id="dock-query-error" style="text-align:center" hidden></div>
+    <div class="spotlight-sheet" id="spotlight-sheet" inert aria-hidden="true"></div>
+
+    <div class="bottom-glass-dock" role="region" aria-label="底部固定搜索坞">
+      <div class="dock-nav-group">
+        <button type="button" class="dock-pill-btn" data-dock="home" onclick="showBoardEntryHint()" title="首页">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+          <span class="dock-label">首页</span>
+        </button>
+        <button type="button" class="dock-pill-btn active" data-dock="catalog" onclick="returnCatalogRoot(false)" title="产品目录">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="dock-label">产品目录</span>
+        </button>
+      </div>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          type="text"
+          id="dock-search-input" inert role="combobox" aria-expanded="false" aria-label="检索产品" aria-autocomplete="list" aria-haspopup="listbox"
+          class="dock-search-input"
+          placeholder="Spotlight 检索产品名、系列或场景..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockFocus()"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+        />
+        <button type="button" class="dock-clear-btn hidden" id="dock-clear-btn" onclick="clearAllSearch()" aria-label="清空搜索">✕</button>
+        <kbd class="dock-kbd">⌘K</kbd>
+        <button type="button" class="dock-go-btn" inert onclick="applyCatalogSearch()" aria-label="执行检索">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="goBack()" disabled aria-label="返回上一级">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <span class="dock-back-full">返回上一级</span>
+        <span class="dock-back-short">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 提交资料弹窗 -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong style="font-size:15px;" id="modal-title">提交资料</strong>
+        <button type="button" class="icon-btn" onclick="closeModal()" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div id="modal-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script src="/visual-editor/public-search-field.js"></script>
+  <script>
+    const dockField=(() => {
+      const input=document.getElementById('dock-search-input');
+      const go=document.querySelector('#fixed-dock-shell .dock-go-btn');
+      const notice=document.getElementById('dock-query-error');
+      const controller=window.AotoSearchField?.mount({input,go,notice,clear:document.getElementById('dock-clear-btn'),
+        update:value=>onDockInput(value),close:()=>closeSpotlightSheet()});
+      if(!controller){notice.textContent='搜索暂不可用，请重新载入页面';notice.hidden=false;}
+      return controller;
+    })();
+    /* =========================================================================
+       1. 状态管理与完全虚构的产品目录数据（使用可靠内存历史栈，不依赖沙箱 history.back）
+       ========================================================================= */
+    const state = {
+      page: 'catalog',
+      viewport: 'desktop',
+      role: 'employee',
+      query: '',
+      category: '全部',
+      categoryLeaf: '',
+      sort: 'default',
+      viewMode: 'grid',
+      activeProductId: null,
+      lastTriggerId: null,
+      catalogueCardReturn: null,
+      navHistory: [],
+      myDocs: ['晨星二型（户内固装）'],
+      sheetOpen: false,
+      sheetItems: [],
+      sheetIdx: -1
+    };
+
+    const CATEGORIES = ['全部', '户内固装', '租赁演艺', '户外固装', '创意异形'];
+
+    const SERIES_LIST = [
+      { id: 'series-chenxing', name: '晨星系列' },
+      { id: 'series-lingyun', name: '凌云系列' },
+      { id: 'series-yaoshi', name: '曜石系列' },
+      { id: 'series-xinghe', name: '星河系列' }
+    ];
+
+    /* 虚构示例：同名不同卡（晨星二型×2、凌云 S3×2）保持完全独立，不合卡 */
+    const PRODUCTS = [
+      {
+        id: 'chenxing-2-std',
+        route: '/products/chenxing-2-std',
+        seriesId: 'series-chenxing',
+        seriesName: '晨星系列',
+        title: '晨星二型',
+        statusText: '可查看',
+        summary: '室内展陈微间距固装单元，支持全前维护。',
+        category: '户内固装',
+        categoryPath: '户内固装 / 室内展陈',
+        art: 'chenxing-2-a',
+        specs: [
+          { label: '产品全名', value: '晨星二型（标准展陈版）' },
+          { label: '所属系列', value: '晨星系列' },
+          { label: '类别路径', value: '户内固装 / 室内展陈' },
+          { label: '状态', value: '可查看' }
+        ]
+      },
+      {
+        id: 'chenxing-2-hdr',
+        route: '/products/chenxing-2-hdr',
+        seriesId: 'series-chenxing',
+        seriesName: '晨星系列',
+        title: '晨星二型',
+        statusText: '可查看',
+        summary: '宽色域双电源冗余配置，适配广电级展陈空间。',
+        category: '户内固装',
+        categoryPath: '户内固装 / 室内展陈',
+        art: 'chenxing-2-b',
+        specs: [
+          { label: '产品全名', value: '晨星二型（宽色域双备份版）' },
+          { label: '所属系列', value: '晨星系列' },
+          { label: '类别路径', value: '户内固装 / 室内展陈' },
+          { label: '状态', value: '可查看 · 同名独立条目' }
+        ]
+      },
+      {
+        id: 'chenxing-3-cmd',
+        route: '/products/chenxing-3-cmd',
+        seriesId: 'series-chenxing',
+        seriesName: '晨星系列',
+        title: '晨星三型控制室单元',
+        statusText: '可查看',
+        summary: '共阴冷屏结构，适配指挥调度大厅连续运行。',
+        category: '户内固装',
+        categoryPath: '户内固装 / 指挥中心',
+        art: 'chenxing-3',
+        specs: [
+          { label: '产品全名', value: '晨星三型控制室单元' },
+          { label: '所属系列', value: '晨星系列' },
+          { label: '类别路径', value: '户内固装 / 指挥中心' },
+          { label: '状态', value: '可查看' }
+        ]
+      },
+      {
+        id: 'lingyun-s3-main',
+        route: '/products/lingyun-s3-main',
+        seriesId: 'series-lingyun',
+        seriesName: '凌云系列',
+        title: '凌云 S3',
+        statusText: '可查看',
+        summary: '镁合金快装舞台主屏箱体，支持单人快速锁紧。',
+        category: '租赁演艺',
+        categoryPath: '租赁演艺 / 舞台主屏',
+        art: 'lingyun-s3-a',
+        specs: [
+          { label: '产品全名', value: '凌云 S3（标准平装版）' },
+          { label: '所属系列', value: '凌云系列' },
+          { label: '类别路径', value: '租赁演艺 / 舞台主屏' },
+          { label: '状态', value: '可查看' }
+        ]
+      },
+      {
+        id: 'lingyun-s3-arc',
+        route: '/products/lingyun-s3-arc',
+        seriesId: 'series-lingyun',
+        seriesName: '凌云系列',
+        title: '凌云 S3',
+        statusText: '可查看',
+        summary: '高精度多档弧形锁，支持 ±15° 内外弧拼接。',
+        category: '租赁演艺',
+        categoryPath: '租赁演艺 / 弧形租赁',
+        art: 'lingyun-s3-b',
+        specs: [
+          { label: '产品全名', value: '凌云 S3（弧形拼接版）' },
+          { label: '所属系列', value: '凌云系列' },
+          { label: '类别路径', value: '租赁演艺 / 弧形租赁' },
+          { label: '状态', value: '可查看 · 同名独立条目' }
+        ]
+      },
+      {
+        id: 'yaoshi-g8',
+        route: '/products/yaoshi-g8',
+        seriesId: 'series-yaoshi',
+        seriesName: '曜石系列',
+        title: '曜石 G8 户外高亮模组',
+        statusText: '可查看',
+        summary: '全铝防水结构，适配商圈地标与建筑立面。',
+        category: '户外固装',
+        categoryPath: '户外固装 / 商业地标',
+        art: 'yaoshi-g8',
+        specs: [
+          { label: '产品全名', value: '曜石 G8 户外高亮模组' },
+          { label: '所属系列', value: '曜石系列' },
+          { label: '类别路径', value: '户外固装 / 商业地标' },
+          { label: '状态', value: '可查看' }
+        ]
+      },
+      {
+        id: 'xinghe-f2',
+        route: '/products/xinghe-f2',
+        seriesId: 'series-xinghe',
+        seriesName: '星河系列',
+        title: '星河 F2 柔性曲面模组',
+        statusText: '可查看',
+        summary: '超薄柔性基板与强磁吸附，适配商业中庭圆柱包覆。',
+        category: '创意异形',
+        categoryPath: '创意异形 / 圆柱包柱',
+        art: 'xinghe-f2',
+        specs: [
+          { label: '产品全名', value: '星河 F2 柔性曲面模组' },
+          { label: '所属系列', value: '星河系列' },
+          { label: '类别路径', value: '创意异形 / 圆柱包柱' },
+          { label: '状态', value: '可查看' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. 16:10 矢量几何主图（纯内联 SVG，零外部资源）
+       ========================================================================= */
+    // The original fixture is a separate set of five products. Never borrow the
+// NX, LX or demo card details when the snapshot has no matching detail.
+const sourceProductKey='qa-figma-product-1';
+const sourceMedia='/storage-files/aoto337-synthetic-media/synthetic-media/';
+const sourceLogo=photo=>photo?sourceMedia+photo+'.png':'';
+const sourceCatalog=[
+ ['qa-figma-product-1','QA 产品 A','演示系列','qa-ui-product-a-cover','按项目场景快速查看产品概览、关联资料和项目案例。'],
+ ['qa-figma-product-2','QA 产品 B','产品资料','qa-ui-product-b-cover',''],
+ ['qa-ui-rmxc-proof','QA 合成产品 C','演示系列','qa-ui-rmxc-cover','界面验收用合成记录，无真实产品指标。'],
+ ['qa-f94-dam-usage-b','QA DAM 同名橙图使用产品','产品资料','','本机合成验收，不含真实产品'],
+ ['qa-f94-dam-usage-a','QA DAM 同名蓝图使用产品','产品资料','','本机合成验收，不含真实产品']
+].map(([id,title,seriesName,photo,summary])=>({
+ id,title,seriesName,summary,photo,seriesId:'display-terminals',
+ category:'显示终端',categoryPath:'显示终端 / 其他产品',
+ route:'/products/'+id+'?lang=zh',sourceSnapshot:true,statusText:'可查看'
+}));
+CATEGORIES.splice(1,0,'显示终端','显示控制','智能设备');
+SERIES_LIST.unshift({id:'display-terminals',name:'显示终端'});
+PRODUCTS.unshift(...sourceCatalog);
+const readingSample=window.AotoProductReadingSample;
+if(readingSample)SERIES_LIST.push({id:'syn-reading-sample',name:'示例'});
+if(readingSample)PRODUCTS.push({id:readingSample.id,route:'/products/'+readingSample.id,title:readingSample.name,
+  seriesId:'syn-reading-sample',seriesName:'示例',statusText:'示例',summary:readingSample.summary,
+  category:'示例',categoryPath:'示例',art:'',specs:[{label:'型号',value:readingSample.model}]});
+function productSnapshotImage(image,label){
+ const alt=escapeHtml(label);
+ if(!image)return '<span class="product-thumb-blank">暂无预览</span>';
+ return '<img loading="lazy" decoding="async" class="product-frame-image" src="'+escapeHtml(sourceLogo(image))+'" alt="'+alt+'" onerror="this.hidden=true;if(this.isConnected&amp;&amp;this.nextElementSibling?.classList.contains(&quot;product-thumb-blank&quot;))this.nextElementSibling.hidden=false">'+
+  '<span class="product-thumb-blank" hidden>暂无预览</span>';
+}
+function catalogThumbnail(item){
+ return item.sourceSnapshot?productSnapshotImage(item.photo,item.title+' 产品主图'):renderArtSVG(item.art);
+}
+function catalogTitle(item,query){
+ const title=highlightText(productDisplayName(item),query);
+ if(!catalogRow(item.id))return '<span data-unavailable-id="'+escapeHtml(item.id)+'">'+title+'</span>';
+ const key=escapeHtml(item.id);
+ return '<a id="entry-'+key+'" class="card-stretched-trigger" href="#detail-'+key+
+ '" onclick="event.preventDefault(); openProductDetail(\''+key+'\', \'entry-'+key+'\');">'+title+'</a>';
+}
+function catalogAction(item){
+ return catalogRow(item.id)?'<span class="card-detail-link">查看详情 →</span>':
+  '<span class="snapshot-unlinked" role="note">暂无对应详情</span>';
+}
+function focusProductSection(name){
+ if(state.page!=='detail'||state.activeProductId!==sourceProductKey)return false;
+ if(!['sec-overview','documents','selling-points','related-cases'].includes(name))return false;
+ const panel=document.getElementById(name);
+ if(!panel||!document.getElementById('detail-mount').contains(panel))return false;
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start',behavior:'instant'});
+ return true;
+}
+function bindProductGallery(mount,prod,images){
+ const title=escapeHtml(prod.title);
+ let index=0;
+ const gallery=mount.querySelector('.source-gallery');
+ const main=gallery.querySelector('[data-photo-view]'),enlarge=gallery.querySelector('[data-enlarge]');
+ const thumbs=[...gallery.querySelectorAll('[data-rm-hero-thumb]')],row=gallery.querySelector('.thumbs-row');
+ const toggle=gallery.querySelector('.gallery-expand-btn'),more=gallery.querySelector('#more-product-images');
+ const other=more.querySelector('.expanded-thumb'),box=gallery.querySelector('.photo-lightbox'),close=box.querySelector('[data-close-photo]');
+ const canvas=box.querySelector('canvas');
+ let opener=null;
+ const imageFor=(slot,n)=>{
+  const img=slot.querySelector('img');
+  if(!img?.complete||img.hidden||!img.naturalWidth||!img.naturalHeight||!images[n])return null;
+  return img.currentSrc===new URL(sourceLogo(images[n]),location.origin).href?img:null;
+ };
+ function load(slot,action,n){
+  action.disabled=true;
+  slot.innerHTML=productSnapshotImage(images[n],prod.title+' 产品图 '+(n+1));
+  const img=slot.querySelector('img');
+  const ready=()=>{
+   if(img&&img.isConnected&&img===slot.querySelector('img'))action.disabled=!imageFor(slot,n);
+  };
+  img?.addEventListener('load',ready,{once:true});ready();
+ }
+ function show(action,slot,n){
+  if(!gallery.isConnected||!gallery.contains(action)||action.disabled||box.open||
+     state.page!=='detail'||state.role!=='employee'||state.activeProductId!==sourceProductKey||
+     mount.dataset.productId!==sourceProductKey||mount.dataset.productRoute!==prod.route||
+     prod!==catalogRow(sourceProductKey)||gallery.dataset.photoIndex!==String(index))return;
+  const img=imageFor(slot,n);
+  if(!img)return;
+  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+  const context=canvas.getContext('2d');if(!context)return;
+  context.drawImage(img,0,0);
+  const label=prod.title+' · 产品图 '+(n+1)+' / '+images.length;
+  canvas.setAttribute('aria-label',label);
+  box.querySelector('strong').textContent=label;
+  opener=action;box.showModal();close.focus({preventScroll:true});
+ }
+ function dismiss(){
+  if(!box.open)return;
+  box.close();canvas.width=canvas.height=0;
+  const restore=opener;opener=null;
+  if(restore?.isConnected)restore.focus({preventScroll:true});
+ }
+ close.addEventListener('click',dismiss);
+ box.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+ box.addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();dismiss()}
+  else if(e.key==='Tab'){e.preventDefault();close.focus({preventScroll:true})}
+ });
+ enlarge.addEventListener('click',()=>show(enlarge,main,index));
+ other.addEventListener('click',()=>{if(!more.hidden)show(other,other,1-index)});
+ function rest(){
+  const n=1-index;
+  other.setAttribute('aria-label','放大预览 产品图 '+(n+1));
+  more.querySelector('.expanded-foot').textContent='产品图 '+(n+1);
+  load(other,other,n);
+ }
+ toggle.addEventListener('click',()=>{
+  const open=more.hidden;
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.textContent=open?'收起其余图片 ↑':'展开其余 1 张图 ↓';
+  more.hidden=!open;row.hidden=open;
+  if(open)rest();
+ });
+ function change(step) {
+  if(box.open)return;
+  index=(index+step+images.length)%images.length;
+  gallery.dataset.photoIndex=String(index);
+  load(main,enlarge,index);
+  gallery.querySelector('[data-photo-number]').textContent=(index+1)+' / '+images.length;
+  thumbs.forEach((btn,i)=>{btn.classList.toggle('active',i===index);btn.setAttribute('aria-pressed',String(i===index))});
+  if(!more.hidden)rest();
+ }
+ thumbs.forEach((btn,i)=>btn.addEventListener('click',()=>{if(!row.hidden&&index!==i)change(i-index)}));
+ for(const arrow of gallery.querySelectorAll('[data-photo-step]')){
+  arrow.addEventListener('click',()=>change(Number(arrow.dataset.photoStep)));
+ }
+ gallery.addEventListener('keydown',event=>{
+  if(event.isComposing||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault();change(event.key==='ArrowLeft'?-1:1);
+   if(thumbs.includes(event.target))thumbs[index].focus({preventScroll:true});
+  }
+ });
+ gallery.restoreProductPhoto=i=>{if(i===0||i===1)change(i-index)};
+  change(0);
+}
+
+function renderArtSVG(key) {
+      const uid = key + '-' + Math.random().toString(36).slice(2, 6);
+      const map = {
+        'chenxing-2-a': `<svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cx2a-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="60%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#0066FF"/></linearGradient></defs><rect width="360" height="225" fill="#EBF3FF"/><rect x="46" y="32" width="268" height="161" rx="14" fill="url(#cx2a-${uid})" stroke="#FFFFFF" stroke-width="2.5"/><rect x="64" y="48" width="108" height="128" rx="7" fill="#38BDF8" fill-opacity="0.28"/><rect x="184" y="48" width="112" height="58" rx="7" fill="#93C5FD" fill-opacity="0.38"/><rect x="184" y="116" width="112" height="60" rx="7" fill="#DBEAFE" fill-opacity="0.26"/></svg>`,
+        'chenxing-2-b': `<svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="225" fill="#EEF2FF"/><rect x="46" y="32" width="268" height="161" rx="14" fill="#1E1B4B" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="144" cy="112" r="46" fill="#0066FF" fill-opacity="0.68"/><circle cx="212" cy="112" r="46" fill="#38BDF8" fill-opacity="0.48"/><rect x="64" y="48" width="48" height="10" rx="4" fill="#FFFFFF" fill-opacity="0.72"/></svg>`,
+        'chenxing-3': `<svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="225" fill="#F0F9FF"/><rect x="38" y="36" width="284" height="153" rx="14" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/><rect x="54" y="52" width="156" height="121" rx="7" fill="#0284C7" fill-opacity="0.58"/><rect x="222" y="52" width="84" height="54" rx="7" fill="#38BDF8" fill-opacity="0.42"/><rect x="222" y="118" width="84" height="55" rx="7" fill="#1E40AF"/></svg>`,
+        'lingyun-s3-a': `<svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="225" fill="#F1F5F9"/><rect x="76" y="26" width="208" height="173" rx="14" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/><path d="M96 176 L160 64 L212 138 L252 78 L270 176 Z" fill="#0066FF" fill-opacity="0.78"/><circle cx="248" cy="54" r="9" fill="#38BDF8"/></svg>`,
+        'lingyun-s3-b': `<svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="225" fill="#EEF4FF"/><path d="M46 38 C128 74 232 74 314 38 L314 182 C232 146 128 146 46 182 Z" fill="#0F172A"/><path d="M66 54 C134 82 226 82 294 54 L294 164 C226 136 134 136 66 164 Z" fill="#0066FF" fill-opacity="0.68"/></svg>`,
+        'yaoshi-g8': `<svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="225" fill="#F0FDFA"/><polygon points="88,32 222,20 222,196 88,184" fill="#0F172A"/><polygon points="222,20 282,44 282,178 222,196" fill="#0066FF"/><polygon points="102,48 210,38 210,172 102,164" fill="#38BDF8" fill-opacity="0.74"/></svg>`,
+        'xinghe-f2': `<svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="225" fill="#ECFEFF"/><path d="M58 38 C138 12 222 12 302 38 V186 C222 160 138 160 58 186 Z" fill="#0F172A"/><path d="M80 54 C144 34 216 34 280 54 V170 C216 150 144 150 80 170 Z" fill="#0D9488" fill-opacity="0.78"/></svg>`
+      };
+      return map[key] || map['chenxing-2-a'];
+    }
+
+    /* =========================================================================
+       3. 工具函数
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function productDisplayName(row) {
+      // Distinct SKUs can have the exact same series, category path and title.
+      const full = row.specs?.find(s => s.label === '产品全名')?.value;
+      return full && PRODUCTS.some(other => other !== row && other.title === row.title) ? full : row.title;
+    }
+    function highlightText(text, query) {
+      // Compare raw labels only: a later "A" must never match <mark> itself.
+      const raw = String(text);
+      const terms = [...new Set((query || '').normalize('NFKC').trim().split(/\s+/).filter(t => t && t.length <= raw.length))];
+      if (!terms.length) return escapeHtml(raw);
+      const pattern = terms.sort((a, b) => b.length - a.length)
+        .map(s => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')).join('|');
+      let out = '', end = 0;
+      for (const hit of raw.matchAll(new RegExp(pattern, 'gi'))) {
+        out += escapeHtml(raw.slice(end, hit.index)) + '<mark class="hl">' + escapeHtml(hit[0]) + '</mark>';
+        end = hit.index + hit[0].length;
+      }
+      return out + escapeHtml(raw.slice(end));
+    }
+
+    const foldLookup = value=>String(value||'').normalize('NFKC').trim().toLowerCase().replace(/[\s_\-–—/]+/g,'');
+    function matchProduct(item, query) {
+      const search=foldLookup(query);
+      if(!search)return true;
+      const words=[item.title,productDisplayName(item),item.seriesName,item.category,item.categoryPath,item.summary,item.statusText];
+      // A filter term is never a link or a grant. Snapshot tags are the same
+      // visible five synthetic rows used by the current frame /products.
+      const raw=[item.sourceSnapshot?'published active 产品资料维护':'',item.id,...words].join(' ').normalize('NFKC');
+      if(/^[a-z0-9]{1,3}$/.test(search)){
+        const code=search.length===1?search:search+'[a-z0-9]*';
+        if(new RegExp('(^|[^a-z0-9])'+code+'([^a-z0-9]|$)','i').test(raw))return true;
+        return search.length>=2&&new RegExp('(^|[^a-z0-9])'+search+'([^a-z0-9]|$)','i')
+          .test(raw.replace(/[_\-–—/]+/g,''));
+      }
+      if(foldLookup(raw).includes(search))return true;
+      // Retain distinct-model lookups such as “凌云 S3 弧” on the design records.
+      // Never join fragments of a hidden id to turn a same-label record into a hit.
+      if(item.sourceSnapshot)return false;
+      const hay=words.map(foldLookup).join(' ');
+      const parts=String(query).trim().split(/\s+/).map(foldLookup).filter(Boolean);
+      return parts.length>1&&parts.every(term=>hay.includes(term));
+    }
+
+    function syncDockInput(val) {
+      const dockInp = document.getElementById('dock-search-input');
+      if (dockInp && dockInp.value !== val) dockInp.value = val;
+      dockField?.reset();
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !val.trim());
+    }
+
+    /* =========================================================================
+       4. 内存历史栈导航（100% 稳定可用，彻底避免 iframe 沙箱 history.back 失效）
+       ========================================================================= */
+    function pushHistory() {
+      state.navHistory.push({
+        page: state.page,
+        query: state.query,
+        category: state.category,
+        categoryLeaf: state.categoryLeaf, pfSeries:state.pfSeries||'',
+        sort: state.sort,
+        viewMode: state.viewMode,
+        activeProductId: state.activeProductId,
+        lastTriggerId: state.lastTriggerId,
+        scrollY: window.scrollY
+      });
+      if (state.navHistory.length > 30) state.navHistory.shift();
+      updateBackButton();
+    }
+
+    function updateBackButton() {
+      const btn = document.getElementById('dock-back-btn');
+      if (!btn) return;
+      btn.disabled = state.navHistory.length === 0 && state.page === 'catalog';
+    }
+
+    // 底部「返回上一级」：恢复进入详情前的关键词、大类、排序、视图与滚动位置
+    function goBack() {
+      state.catalogueCardReturn = null;
+      if (state.navHistory.length > 0) {
+        const prev = state.navHistory.pop();
+        state.query = prev.query;state.pfSeries=prev.pfSeries||'';
+        state.category = prev.category;
+        state.categoryLeaf = prev.categoryLeaf || '';
+        state.sort = prev.sort;
+        state.viewMode = prev.viewMode;
+        state.activeProductId = prev.activeProductId;
+        state.lastTriggerId = prev.lastTriggerId;
+
+        syncDockInput(state.query);
+        renderView(prev.page);
+        updateBackButton();
+
+        if (prev.page === 'catalog') {
+          window.scrollTo({ top: prev.scrollY || 0, behavior: 'auto' });
+          if (prev.lastTriggerId) {
+            document.getElementById(prev.lastTriggerId)?.focus({ preventScroll: true });
+          }
+          showToast('已返回上一级（恢复原筛选与视图）');
+        }
+        return;
+      }
+
+      if (state.page !== 'catalog') {
+        returnCatalogRoot(false);
+      }
+    }
+
+    // 产品中心导航仍返回默认目录；详情页按钮仅在同卡来源不明时沿用默认回退。
+    function returnCatalogueFromDetail() {
+      const origin = state.catalogueCardReturn;
+      const latest = state.navHistory[state.navHistory.length - 1];
+      if (state.page === 'detail' && origin && origin.id === state.activeProductId
+        && origin.snapshot === latest && latest.page === 'catalog'
+        && origin.trigger === latest.lastTriggerId) {
+        goBack();
+      } else {
+        returnCatalogRoot(true);
+      }
+    }
+    function returnCatalogRoot(fromDetailButton = true) {
+      state.catalogueCardReturn = null;
+      if (state.page !== 'catalog') {
+        pushHistory();
+      }
+      state.query = '';
+      state.category = '全部';
+      state.categoryLeaf = '';state.pfSeries='';
+      state.sort = 'default';
+      state.activeProductId = null;
+
+      syncDockInput('');
+      renderView('catalog');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (fromDetailButton) {
+        showToast('已通过「返回产品库」回到默认目录');
+      }
+    }
+
+    // The catalog fixture has duplicate names. A route/id pair, never its label, is the record.
+function catalogRow(id) {
+  const matches=PRODUCTS.filter(row=>row.id===id&&(row.sourceSnapshot?(id===sourceProductKey&&row.route==='/products/'+id+'?lang=zh'):row.route==='/products/'+id));
+  return matches.length===1?matches[0]:null;
+}
+// Preview-only selection is bound to a catalog record, not a matching title.
+const unboundProductLabel='晨星二型（户内固装）';
+function savedProduct(ref) {
+  if(typeof ref?.id!=='string'||typeof ref.route!=='string')return null;
+  const row=catalogRow(ref.id);
+  return row&&!row.sourceSnapshot&&row.route===ref.route?row:null;
+}
+function verifiedSavedProducts(docs) {
+  if(!Array.isArray(docs))return [];
+  const out=[],seen=new Set();
+  for(const ref of docs){
+    if(ref===unboundProductLabel){if(!out.includes(ref))out.push(ref);continue}
+    const row=savedProduct(ref);
+    if(!row||seen.has(row.id))continue;
+    seen.add(row.id);out.push({id:row.id,route:row.route});
+  }
+  return out;
+}
+function savedProductSelected(row){
+  return !!row&&state.myDocs.some(ref=>savedProduct(ref)===row);
+}
+function refreshSavedProductUi(){
+  const total=state.myDocs.length;
+  document.getElementById('nav-mine-count').textContent='('+total+')';
+  const button=document.querySelector('#detail-mount [data-product-save]');
+  if(button&&state.page==='detail'&&button.dataset.productSave===state.activeProductId){
+    const pressed=savedProductSelected(catalogRow(state.activeProductId));
+    button.setAttribute('aria-pressed', String(pressed));
+    button.textContent=pressed?'已收藏':'收藏';
+  }
+}
+function productBoardRestoreDocs(docs) {
+  if(!Array.isArray(docs))return;
+  state.myDocs=verifiedSavedProducts(docs);
+  refreshSavedProductUi();
+}
+function captureCatalogOrigin(trigger) {
+  if(state.role!=='employee'||!trigger||trigger.disabled||!trigger.getClientRects().length||
+    trigger.closest('[inert],[hidden],[aria-hidden="true"]'))return;
+  let row,anchor,savedY;
+  if(trigger.matches('a.card-stretched-trigger[data-saved-id]')){
+    const drawer=document.getElementById('drawer-backdrop'),body=document.getElementById('drawer-body');
+    if(state.page!=='catalog'||!drawer.open||drawer.dataset.panel!=='mine'||!body.contains(trigger))return;
+    row=catalogRow(trigger.dataset.savedId);
+    if(!row||row.sourceSnapshot||!savedProductSelected(row)||trigger.id!=='saved-'+row.id||
+       document.getElementById(trigger.id)!==trigger||trigger.dataset.savedRoute!==row.route||
+       trigger.getAttribute('href')!=='#detail-'+row.id)return;
+    anchor=trigger.id;savedY=body.scrollTop;
+  }else if(trigger.matches('a.card-stretched-trigger')) {
+    if(state.page!=='catalog'||!document.getElementById('view-catalog').contains(trigger))return;
+    row=catalogRow(trigger.id.slice(6));
+    if(!row||trigger.id!=='entry-'+row.id||document.getElementById(trigger.id)!==trigger||
+       trigger.getAttribute('href')!=='#detail-'+row.id||!getFilteredProducts().includes(row))return;
+    anchor=trigger.id;
+  } else if(state.sheetOpen) {
+    const index=trigger.id==='dock-search-input'?state.sheetIdx:
+      Array.from(document.querySelectorAll('#spotlight-sheet .sheet-item')).indexOf(trigger);
+    row=catalogRow(state.sheetItems[index]?.id);
+    if(!row||!matchProduct(row,state.query))return;
+    anchor='dock-search-input';
+  }
+  if(!row)return;
+  const {role,query,category,categoryLeaf,pfSeries,sort,viewMode,myDocs,navHistory}=state;
+  let suggestion;
+  if(anchor==='dock-search-input'){
+    const input=document.getElementById(anchor);
+    if(!input||input.value!==query||!state.sheetOpen)return;
+    suggestion={key:row.id,start:input.selectionStart,end:input.selectionEnd,direction:input.selectionDirection};
+  }
+  return {key:row.id,route:row.route,role,anchor,query,category,categoryLeaf,pfSeries,sort,viewMode,myDocs,suggestion,savedY,
+    navHistory:navHistory.filter(item=>item.page==='catalog'),scrollY:window.scrollY};
+}
+// A visible board detail may precede its existing host return binding.
+function waitForBoardDetailReturn(mount) {
+  let frame;
+  try {
+    frame=window.frameElement;
+    if(!frame||parent.location.origin!==location.origin||
+       frame.closest('.frame')?.dataset.id!=='public-product-detail')return;
+    const p=new URL(parent.location.href).searchParams;
+    if(p.get('scope')!=='single'||p.get('page')!=='public-product-detail'||p.get('family')!=='products')return;
+  } catch { return; }
+  const html=document.documentElement;
+  const ready=()=>document.readyState==='complete'&&html.hasAttribute('data-aoto-browse-mode');
+  const button=mount.querySelector('[data-board-catalog-back]');
+  if(!button||ready())return;
+  const msg=document.createElement('p');
+  msg.id='board-product-return-wait';msg.setAttribute('role','status');
+  msg.style.cssText='margin:0 0 10px;font-size:13px;color:#475569';
+  msg.textContent='详情加载中，稍后可返回';
+  button.closest('.detail-top-bar')?.after(msg);
+  button.setAttribute('aria-disabled','true');
+  button.setAttribute('aria-describedby',msg.id);
+  const pause=e=>{
+    if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
+    if(ready())return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(button.isConnected)button.focus({preventScroll:true});
+  };
+  button.addEventListener('keydown',pause,true);
+  button.addEventListener('click',pause,true);
+  const observer=new MutationObserver(settle);
+  function cleanup(){
+    observer.disconnect();window.removeEventListener('load',settle);
+    window.removeEventListener('pagehide',cleanup);
+    button.removeEventListener('keydown',pause,true);button.removeEventListener('click',pause,true);
+    button.removeAttribute('aria-disabled');button.removeAttribute('aria-describedby');msg.remove();
+  }
+  function settle(){if(ready()||!button.isConnected)cleanup()}
+  observer.observe(html,{attributes:true,attributeFilter:['data-aoto-browse-mode']});
+  window.addEventListener('load',settle);
+  window.addEventListener('pagehide',cleanup,{once:true});
+  settle();
+}
+function drawBoardProduct(key,docs) {
+  if(state.role!=='employee'||!catalogRow(key))return false;
+  productBoardRestoreDocs(docs);
+  state.activeProductId=key;
+  state.navHistory=[];state.catalogueCardReturn=null;
+  state.query='';syncDockInput('');
+  renderView('detail');
+  const mount=document.getElementById('detail-mount');
+  mount.dataset.productId=key;
+  mount.dataset.productRoute=catalogRow(key).route;
+  waitForBoardDetailReturn(mount);
+  window.scrollTo({top:0,behavior:'instant'});
+  document.getElementById('detail-h1')?.focus({preventScroll:true});
+  return true;
+}
+function primeProductBoard(){
+  const u=productPreviewUrl(),ids=u?.searchParams.getAll('boardProduct')||[];
+  if(!ids.length)return false;
+  if(ids.length===1&&!u.searchParams.has('id')&&!u.searchParams.has('returnTo')&&drawBoardProduct(ids[0]))return true;
+  state.page='detail';
+  document.getElementById('view-catalog').classList.add('hidden');
+  document.getElementById('view-detail').classList.remove('hidden');
+  const mount=document.getElementById('detail-mount');
+  mount.dataset.productId='unavailable';
+  mount.innerHTML='<section class="band"><div class="container"><h1 id="detail-h1" class="detail-h1" tabindex="-1">未找到对应产品</h1><button type="button" class="btn btn-secondary" data-board-catalog-root onclick="returnCatalogRoot(false)">返回产品目录</button></div></section>';
+  return true;
+}
+function restoreLinkedQuery(value){
+ if(state.activeProductId!==sourceProductKey||typeof value!=='string')return;
+ state.query=value;syncDockInput(value);
+}
+function returnProductContext() {
+  return {role:state.role,myDocs:state.myDocs,query:state.query};
+}
+function restoreCatalogOrigin(origin) {
+  if(state.page!=='catalog'||state.role!=='employee'||origin.role!=='employee')return false;
+  const row=catalogRow(origin.key);
+  if(!row||row.route!==origin.route)return false;
+  const {query,category,categoryLeaf,pfSeries,sort,viewMode,anchor,scrollY}=origin;
+  if(typeof query!=='string'||!CATEGORIES.includes(category)||
+    (categoryLeaf&&!PRODUCTS.some(item=>item.category===category&&productPathLeaf(item)===categoryLeaf))||
+    !['default','asc','desc'].includes(sort)||!['list','grid'].includes(viewMode))return false;
+  Object.assign(state,{query,category,categoryLeaf,pfSeries,sort,viewMode,navHistory:origin.navHistory||[]});
+  productBoardRestoreDocs(origin.myDocs);
+  syncDockInput(query);
+  renderView('catalog');
+  if(!anchor)return true;
+  if(anchor==='saved-'+row.id&&!row.sourceSnapshot){
+    if(!Number.isFinite(origin.savedY)||origin.savedY<0)return false;
+    window.scrollTo({top:Number.isFinite(scrollY)?Math.max(0,scrollY):0,behavior:'instant'});
+    if(document.querySelector('.nav-mobile-items button')?.getClientRects().length)openDrawer('menu');
+    openDrawer('mine');
+    const body=document.getElementById('drawer-body');
+    body.scrollTop=origin.savedY;
+    // Removal while the product was open must never focus a similarly named product.
+    if(!savedProductSelected(row)){document.getElementById('drawer-close').focus({preventScroll:true});return true}
+    const link=document.getElementById(anchor);
+    if(!link||!body.contains(link)||link.dataset.savedId!==row.id||link.dataset.savedRoute!==row.route||
+       !link.getClientRects().length||link.getAttribute('href')!=='#detail-'+row.id)return false;
+    link.focus({preventScroll:true});
+    const rect=link.getBoundingClientRect(),box=body.getBoundingClientRect();
+    if(rect.bottom<=box.top||rect.top>=box.bottom)link.scrollIntoView({block:'nearest',behavior:'instant'});
+    return true;
+  }
+  if(![('entry-'+row.id),'dock-search-input'].includes(anchor))return false;
+  const entry=document.getElementById(anchor);
+  if(!entry||!entry.getClientRects().length||entry.closest('[inert],[hidden],[aria-hidden="true"]'))return false;
+  entry.focus({preventScroll:true});
+  if(anchor==='dock-search-input'){
+    const saved=origin.suggestion;
+    if(saved?.key===row.id&&entry.value===query&&query.trim()){
+      if(!state.sheetOpen)renderSpotlightSheet(query);
+      const index=state.sheetItems.findIndex(item=>item===row);
+      if(index<0){closeSpotlightSheet();return false}
+      state.sheetIdx=index;
+      updateSheetActive();
+      if(Number.isInteger(saved.start)&&Number.isInteger(saved.end)&&saved.start>=0&&saved.end>=saved.start&&saved.end<=query.length)
+        entry.setSelectionRange(saved.start,saved.end,saved.direction==='backward'?'backward':'forward');
+    }else closeSpotlightSheet();
+  }
+  const top=Number.isFinite(scrollY)?Math.max(0,scrollY):0;
+  window.scrollTo({top,behavior:'instant'});
+  if(anchor!=='dock-search-input'){
+    const rect=entry.getBoundingClientRect();
+    const roof=document.querySelector('.top-nav')?.getBoundingClientRect().bottom??0;
+    const base=document.querySelector('#fixed-dock-shell')?.getBoundingClientRect().top||innerHeight;
+    if(rect.bottom<=roof||rect.top>=base)entry.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  return true;
+}
+
+function openProductDetail(productId, triggerId) {
+      const target = catalogRow(productId);
+      if (!target) return;
+
+      const id = `entry-${target.id}`;
+      const trigger = triggerId === id ? document.getElementById(id) : null;
+      const fromSameCard = state.page === 'catalog' && trigger?.matches('a.card-stretched-trigger')
+        && trigger.getAttribute('href') === '#detail-' + target.id
+        && document.getElementById('view-catalog')?.contains(trigger)
+        && trigger.getClientRects().length > 0
+        && !trigger.closest('[hidden], [inert], [aria-hidden="true"]');
+      state.lastTriggerId = triggerId || id;
+      pushHistory();
+      state.catalogueCardReturn = fromSameCard
+        ? { id:target.id, trigger:id, snapshot:state.navHistory[state.navHistory.length - 1] } : null;
+      state.activeProductId = target.id;
+      renderView('detail');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('detail-h1')?.focus({ preventScroll: true });
+    }
+
+    function renderView(page) {
+      state.page = page;
+      document.getElementById('view-catalog').classList.toggle('hidden', page !== 'catalog');
+      document.getElementById('view-detail').classList.toggle('hidden', page !== 'detail');
+      closeSpotlightSheet();
+      updateBackButton();
+
+      if (page === 'catalog') renderCatalog();
+      else renderDetail();
+    }
+
+    /* =========================================================================
+       5. 视口与角色切换
+       ========================================================================= */
+    function switchViewport(vp) {
+      state.viewport = vp;
+      document.body.setAttribute('data-viewport', vp);
+      document.getElementById('app-frame').setAttribute('data-viewport', vp);
+      document.getElementById('btn-vp-desktop').classList.toggle('active', vp === 'desktop');
+      document.getElementById('btn-vp-mobile').classList.toggle('active', vp === 'mobile');
+      document.getElementById('vp-indicator').textContent = vp === 'mobile' ? '当前视口：390px' : '当前视口：1440px';
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      document.getElementById('btn-role-emp').classList.toggle('active', role === 'employee');
+      document.getElementById('btn-role-adm').classList.toggle('active', role === 'admin');
+      renderRoleState();
+    }
+
+    function renderRoleState() {
+      const isAdmin = state.role === 'admin';
+      document.getElementById('nav-admin-link')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('detail-admin-edit')?.classList.toggle('hidden', !isAdmin);
+      const avatar = document.getElementById('user-avatar-badge');
+      if (avatar) { avatar.textContent = isAdmin ? '管' : '周'; avatar.classList.toggle('is-admin', isAdmin); }
+      const label = document.getElementById('user-role-text');
+      if (label) label.textContent = isAdmin ? '管理员预览' : '周珩';
+      const ddTitle = document.getElementById('dd-role-title');
+      if (ddTitle) ddTitle.textContent = isAdmin ? '管理员预览' : '周珩';
+    }
+
+    /* =========================================================================
+       6. 筛选、排序与视图控制
+       ========================================================================= */
+    function wireAgCatalogTree(id) {
+      const root = document.getElementById(id);
+      const toggle = root.querySelector('.ag-tree-toggle');
+      const counts = root.querySelectorAll('[data-ag-tree-group-count]');
+      const list = root.querySelector('.ag-tree-list');
+      const setOpen = open => toggle.setAttribute('aria-expanded', String(open));
+      toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+      root.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !toggle.getClientRects().length || toggle.getAttribute('aria-expanded') !== 'true') return;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        toggle.focus({ preventScroll:true });
+      });
+      return function update(groups, filter, pick, unavailable = false) {
+        const prior = list.contains(document.activeElement) ? document.activeElement.dataset.agTreeKey : '';
+        const scrollTop = list.scrollTop;
+        const fragment = document.createDocumentFragment();
+        const make = (record, parent = '') => {
+          const li = document.createElement('li');
+          const row = document.createElement('button');
+          const label = document.createElement('span');
+          const count = document.createElement('small');
+          const token = JSON.stringify([parent, record.key]);
+          row.className = 'ag-tree-row';
+          row.type = 'button';
+          row.dataset.agTreeKey = token;
+          row.setAttribute('aria-pressed', String(token === filter));
+          row.disabled = unavailable;
+          label.textContent = record.label;
+          count.textContent = unavailable ? '—' : String(record.count);
+          row.append(label,count);
+          row.addEventListener('click', () => {
+            const narrow = toggle.getClientRects().length > 0;
+            pick(parent, record.key);
+            if (narrow) { setOpen(false); toggle.focus({ preventScroll:true }); }
+          });
+          li.appendChild(row);
+          if (record.children?.length) {
+            const branch = document.createElement('ul');
+            branch.className = 'ag-tree-children';
+            for (const child of record.children) branch.appendChild(make(child, record.key));
+            li.appendChild(branch);
+          }
+          return li;
+        };
+        for (const group of groups) fragment.appendChild(make(group));
+        list.replaceChildren(fragment);
+        list.scrollTop = scrollTop;
+        for (const node of counts) node.textContent = unavailable ? '—' : String(Math.max(0,groups.length-1))+' 组';
+        if (prior && !unavailable) {
+          [...list.querySelectorAll('button[data-ag-tree-key]')].find(row => row.dataset.agTreeKey === prior)?.focus({ preventScroll:true });
+        }
+      };
+    }
+
+    const drawProductTree = wireAgCatalogTree('ag-product-tree');
+    function productPathLeaf(item) {
+      const parts = String(item.categoryPath || '').split('/').map(part=>part.trim());
+      return parts.length === 2 && parts[0] === item.category && parts[1] ? parts[1] : '';
+    }
+    function productTreeRows(query) {
+      const source = PRODUCTS.filter(item=>seriesMatch(item)&&matchProduct(item,query));
+      const ids = products=>new Set(products.map(item=>item.id)).size;
+      return [{key:'全部', label:'全部', count:ids(source)}, ...CATEGORIES.filter(name=>name!=='全部').flatMap(name=>{
+        const all = PRODUCTS.filter(item=>item.category===name);
+        if (!all.length && !['显示控制','智能设备'].includes(name)) return [];
+        const visible = source.filter(item=>item.category===name);
+        const children = [...new Set(all.map(productPathLeaf).filter(Boolean))].map(leaf=>({
+          key:leaf,label:leaf,count:ids(visible.filter(item=>productPathLeaf(item)===leaf))
+        }));
+        return [{key:name,label:name,count:ids(visible),children}];
+      })];
+    }
+    function productPreviewUrl() {
+      const url = new URL(location.href);
+      return url.pathname === '/gemini/public-products.html' ? url : null;
+    }
+    function readProductPreviewState() {
+      const url = productPreviewUrl();
+      if (!url) return;
+      const params = url.searchParams;
+      state.pfSeries=PRODUCTS.some(p=>p.seriesName===params.get('series'))?params.get('series'):'';const group = params.get('focus') || '全部';
+      const leaf = params.get('productPath') || '';
+      state.category = CATEGORIES.includes(group) ? group : '全部';
+      state.categoryLeaf = PRODUCTS.some(item=>item.category===state.category && productPathLeaf(item)===leaf) ? leaf : '';
+      state.query = (params.get('q') || '').trim().slice(0,80);
+      state.sort = ({'name-asc':'asc','name-desc':'desc'})[params.get('sort')] || 'default';
+      if (!['default','asc','desc'].includes(state.sort)) state.sort = 'default';
+      state.viewMode = params.get('view') === 'list' ? 'list' : 'grid';
+      syncDockInput(state.query);
+    }
+    function syncProductPreviewUrl() {
+      const url = productPreviewUrl();
+      if (!url) return;
+      for (const [key,value] of Object.entries({
+        q:state.query.trim(), focus:state.category==='全部'?'':state.category,
+        productPath:state.categoryLeaf,series:state.pfSeries||'', sort:state.sort==='default'?'':'name-'+state.sort, view:state.viewMode==='list'?'list':''
+      })) {
+        if (value) url.searchParams.set(key,value);
+        else url.searchParams.delete(key);
+      }
+      if (url.href===location.href) return;
+      try { history.replaceState(history.state,'',url.href); } catch (_) { /* iframe may not allow URL updates */ }
+    }
+
+    function setCategory(cat, leaf = '') {
+      if (!CATEGORIES.includes(cat)) return;
+      if (leaf && !PRODUCTS.some(item=>item.category===cat && productPathLeaf(item)===leaf)) return;
+      state.category = cat;
+      state.categoryLeaf = leaf;
+      renderCatalog();
+    }
+
+    function setSortMode(sort) {
+      state.sort = sort;
+      renderCatalog();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      renderCatalog();
+    }
+
+    function clearEmptyCatalog() {
+      resetCatalogState(true);
+      document.getElementById('pfQuery')?.focus();
+    }
+
+    function resetCatalogState(record = false) {
+      if (record) pushHistory();
+      state.query = '';
+      state.category = '全部';
+      state.categoryLeaf = '';state.pfSeries='';
+      state.sort = 'default';
+      syncDockInput('');
+      renderCatalog();
+    }
+
+    function getFilteredProducts() {
+      const q = state.query.trim();
+      let list = PRODUCTS.filter(item => {
+        const matchCat = state.category === '全部' || item.category === state.category;
+        return seriesMatch(item) && matchCat && (!state.categoryLeaf || productPathLeaf(item) === state.categoryLeaf) && matchProduct(item, q);
+      });
+
+      if (state.sort === 'asc'||state.sort==='desc') {
+        const locale=({en:'en',ja:'ja',jp:'ja'})[state.lang]||'zh-Hans-CN';
+        const cmp=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
+        const direction=state.sort==='asc'?1:-1;
+        list=[...list].sort((a,b)=>direction*cmp.compare(a.title,b.title));
+      }
+      return list;
+    }
+
+    /* =========================================================================
+       7. 卡片与目录渲染（无复杂标签、无重复信息、大主图清晰呈现）
+       ========================================================================= */
+    function renderProductCard(item, query) {
+      const live = !!catalogRow(item.id);
+      return `
+        <article class="card product-card" data-catalog-key="${escapeHtml(item.id)}" ${live ? "" : "data-snapshot-missing"}>
+          <div class="visual-box">${catalogThumbnail(item)}</div>
+          <div class="product-card-body">
+            <div class="card-meta-row">
+              <span class="series-badge">${escapeHtml(item.seriesName)}</span>
+              <span class="status-dot-label"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(item.statusText)}</span>
+            </div>
+
+            <h3 class="product-title">
+              ${catalogTitle(item, query)}
+            </h3>
+
+            <p class="product-summary" ${item.summary ? "" : "hidden"}>${highlightText(item.summary, query)}</p>
+
+            <div class="card-footer-row" aria-hidden="${live}">
+              <span class="card-cat-path">${highlightText(item.categoryPath, query)}</span>
+              ${catalogAction(item)}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderProductListRow(item, query) {
+      const live = !!catalogRow(item.id);
+      return `
+        <article class="card list-row-card" data-catalog-key="${escapeHtml(item.id)}" ${live ? "" : "data-snapshot-missing"}>
+          <div class="list-row-left">
+            <div class="visual-box list-row-thumb">${catalogThumbnail(item)}</div>
+            <div class="list-row-info">
+              <div class="card-meta-row" style="justify-content:flex-start;gap:10px;">
+                <span class="series-badge">${escapeHtml(item.seriesName)}</span>
+                <span class="status-dot-label"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(item.statusText)}</span>
+              </div>
+              <h3 class="product-title">
+                ${catalogTitle(item, query)}
+              </h3>
+              <p class="product-summary" ${item.summary ? "" : "hidden"}>${highlightText(item.summary, query)}</p>
+            </div>
+          </div>
+
+          <div class="list-row-right" aria-hidden="${live}">
+            <span class="card-cat-path">${highlightText(item.categoryPath, query)}</span>
+            ${catalogAction(item)}
+          </div>
+        </article>
+      `;
+    }
+
+    
+    function syncFilters(){
+      const byId=id=>document.getElementById(id);
+      const input=byId('pfQuery');
+      if(document.activeElement!==input)input.value=state.query;
+      function fill(id,items,value){
+        const box=byId(id);
+        const values=[...new Set(items.filter(Boolean))];
+        const stamp=JSON.stringify(values);
+        if(box.dataset.values!==stamp){
+          box.replaceChildren(new Option('全部',''),...values.map(v=>new Option(v,v)));
+          box.dataset.values=stamp;
+        }
+        box.value=value;box.disabled=!values.length;
+      }
+      const subset=PRODUCTS.filter(p=>state.category==='全部'||p.category===state.category);
+      fill('pfGroup',productTreeRows('').slice(1).map(row=>row.key),state.category==='全部'?'':state.category);
+      if(byId('pfGroup').selectedIndex<0)byId('pfGroup').add(new Option(state.category,state.category,true,true));
+      fill('pfLeaf',subset.map(productPathLeaf),state.categoryLeaf);
+      fill('pfSeries',PRODUCTS.map(p=>p.seriesName),state.pfSeries||'');
+      function run(){state.query=input.value.trim();syncDockInput(state.query);renderCatalog()}
+      input.oninput=e=>{if(!e.isComposing)run()};
+      input.oncompositionend=run;
+      byId('productFilters').onsubmit=e=>{e.preventDefault();run()};
+      byId('pfGroup').onchange=e=>setCategory(e.target.value||'全部');
+      byId('pfLeaf').onchange=e=>{
+        const leaf=e.target.value;
+        const p=PRODUCTS.find(p=>productPathLeaf(p)===leaf&&(state.category==='全部'||p.category===state.category));
+        setCategory(p?p.category:state.category,leaf)
+      };
+      byId('pfSeries').onchange=e=>{state.pfSeries=e.target.value;renderCatalog()};
+      byId('pfClear').onclick=()=>{input.value='';resetCatalogState(true)};
+    }
+    function seriesMatch(item){return !state.pfSeries||item.seriesName===state.pfSeries}
+    function renderCatalog() {
+      syncFilters();
+      const q = state.query.trim();
+      const filtered = getFilteredProducts();
+
+      document.getElementById('catalog-count-text').textContent = `共 ${filtered.length} 款`;
+
+      const queryBar = document.getElementById('active-query-bar');
+      const queryText = document.getElementById('active-query-text');
+      const hasFilter = Boolean(state.pfSeries)||Boolean(q) || state.category !== '全部' || state.sort !== 'default';
+      queryBar.classList.toggle('hidden', !hasFilter);
+      if (hasFilter) {
+        const parts = [];if(state.pfSeries)parts.push(state.pfSeries);
+        if (state.category !== '全部') parts.push(state.category + (state.categoryLeaf ? ' / '+state.categoryLeaf : ''));
+        if (q) parts.push(`“${q}”`);
+        queryText.textContent = parts.length ? `已筛选：${parts.join(' · ')}` : '已自定义排序';
+      }
+
+      drawProductTree(productTreeRows(q), JSON.stringify(state.categoryLeaf
+        ? [state.category,state.categoryLeaf] : ['',state.category]), (parent,key)=>setCategory(parent||key,parent?key:''));
+      syncProductPreviewUrl();
+
+      // 同步排序与视图高亮态
+      ['default', 'asc', 'desc'].forEach(s => {
+        const button=document.getElementById('sort-'+s);
+        button?.classList.toggle('active',state.sort===s);
+        button?.setAttribute('aria-pressed',String(state.sort===s));
+      });
+      ['grid', 'list'].forEach(v => {
+        const btn = document.getElementById(`view-${v}`);
+        if (btn) {
+          btn.classList.toggle('active', state.viewMode === v);
+          btn.setAttribute('aria-pressed', String(state.viewMode === v));
+        }
+      });
+
+      const mount = document.getElementById('series-catalog-mount');
+      if (!filtered.length) {
+        mount.innerHTML = `
+          <div class="card empty-glass-panel">
+            <div class="empty-title">暂无匹配产品</div>
+            <p class="empty-desc">请更换底部搜索关键词或清除当前筛选条件。</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="clearEmptyCatalog()">重置筛选</button>
+          </div>
+        `;
+        return;
+      }
+
+      const groupsHtml = SERIES_LIST.map(series => {
+        const groupItems = filtered.filter(p => p.seriesId === series.id);
+        if (!groupItems.length) return '';
+
+        const itemsHtml = state.viewMode === 'list'
+          ? `<div class="products-list">${groupItems.map(p => renderProductListRow(p, q)).join('')}</div>`
+          : `<div class="products-grid">${groupItems.map(p => renderProductCard(p, q)).join('')}</div>`;
+
+        return `
+          <section class="series-section" aria-label="${escapeHtml(series.name)}">
+            <div class="series-head">
+              <h2 class="series-title">${escapeHtml(series.name)}</h2>
+              <span class="series-count tabular">${groupItems.length} 款</span>
+            </div>
+            ${itemsHtml}
+          </section>
+        `;
+      }).join('');
+
+      mount.innerHTML = groupsHtml;
+    }
+
+    /* =========================================================================
+       8. 产品详情视图（不重做详情，保留真实路由与两种返回的区别）
+       ========================================================================= */
+    function renderDetail(){
+ const mount=document.getElementById('detail-mount'),row=catalogRow(state.activeProductId);
+ if(!row){mount.replaceChildren();return}
+ const snapshot=row.id===sourceProductKey,isAdmin=state.role==='admin',prod=row,reading=row.id===readingSample?.id;
+ const images=snapshot?['qa-ui-product-a-cover','qa-ui-product-a-gallery']:[];
+ const nav=`<div class="detail-top-bar"><nav class="breadcrumb" aria-label="面包屑"><button type="button" data-board-catalog-root onclick="returnCatalogRoot(true)">产品中心</button><span>/</span><span class="current">${escapeHtml(row.title)}</span></nav><button type="button" class="btn btn-secondary btn-sm" data-board-catalog-back onclick="returnCatalogueFromDetail()">← 返回产品库</button></div>`;
+ const gallery=snapshot?`<div class="card detail-visual-card source-gallery gallery-wrap" aria-label="产品图" role="group">
+      <div class="gallery-main">
+       <div class="visual-box" data-photo-view></div>
+       <span class="gallery-badge tabular" aria-live="polite" data-photo-number></span>
+       <div class="gallery-overlay-actions">
+        <button type="button" class="overlay-btn" data-enlarge aria-haspopup="dialog" disabled>放大预览</button>
+       </div>
+      </div>
+      <div class="thumbs-row">
+       ${images.map((img,i)=>`<button type="button" class="thumb-btn" data-rm-hero-thumb="${i}" aria-label="查看产品图 ${i+1}" aria-pressed="false"><span class="thumb-sample" aria-hidden="true">${productSnapshotImage(img,'')}</span>产品图 ${i+1}</button>`).join('')}
+      </div>
+      <div class="gallery-bar">
+       <button type="button" class="gallery-expand-btn" aria-expanded="false" aria-controls="more-product-images">展开其余 1 张图 ↓</button>
+       <div class="source-image-controls">
+        <button type="button" aria-label="上一张产品图" data-photo-step="-1">‹</button>
+        <button type="button" aria-label="下一张产品图" data-photo-step="1">›</button>
+       </div>
+      </div>
+      <div class="gallery-expanded-grid" id="more-product-images" hidden>
+       <div class="expanded-card">
+        <button type="button" class="expanded-thumb" aria-haspopup="dialog" disabled></button>
+        <div class="expanded-foot"></div>
+       </div>
+      </div>
+      <dialog class="photo-lightbox" role="dialog" aria-modal="true" aria-labelledby="product-photo-heading">
+       <div class="gallery-bar"><strong id="product-photo-heading"></strong><button class="btn btn-secondary btn-sm" type="button" data-close-photo autofocus>关闭</button></div>
+       <canvas role="img"></canvas>
+      </dialog>
+     </div>
+    `:`<div class="dl-gallery-wrap"><div class="visual-box catalog-art">${renderArtSVG(row.art)}</div></div>`;
+ const linkedCards=()=>window.AotoMaterialCard?.linkedDocuments?.(row,[
+     {product:sourceProductKey,id:'qa-ui-toolkit-pdf-material',file:'qa-ui-toolkit-pdf-file',
+      title:'QA 合成目录整份 PDF',format:'PDF',category:'产品资料',language:'中文',size:'2.2 KB'},
+     {product:sourceProductKey,unattached:true,title:'QA 资料表单 A',format:'PDF',category:'产品资料',language:'中文'}
+   ]);
+ const sampleCard=kind=>readingSample.items.filter(x=>x.kind===kind).map(x=>`<button class="btn btn-secondary" type="button" data-syn-kind="${x.kind}" data-syn-id="${x.id}">${escapeHtml(x.title)}</button>`).join("");
+ const docsHtml=reading?sampleCard("doc"):snapshot?(
+   linkedCards()||'<p role="status" class="empty-related" data-material-recovery>关联资料卡未载入，请刷新后重试。</p>'
+ ):'<p class="empty-related">暂无关联资料</p>';
+ const casesHtml=reading?sampleCard("case"):snapshot?`<div class="source-row" data-case-id="qa-figma-case-1">
+       <div class="source-cover">${productSnapshotImage('qa-hifi-case-hero','QA 案例 A')}</div>
+       <div><h3>QA 案例 A</h3><span>影视 · 中国 · 2025</span></div>
+       <span class="source-action"><button type="button" class="btn btn-secondary btn-sm" disabled data-linked-case="qa-figma-case-1" data-case-path="/cases/qa-figma-case-1?lang=zh&amp;returnTo=%2Fproducts%2Fqa-figma-product-1%3Flang%3Dzh%23related-cases">查看案例</button><small id="case-entry-hint">暂无同条详情</small></span>
+      </div>
+     `:'<p class="empty-related">暂无关联案例</p>';
+ const actions=(snapshot||reading)?'':`<button type="button" class="btn btn-primary btn-sm" data-product-save="${escapeHtml(prod.id)}" aria-pressed="${savedProductSelected(prod)}" ${isAdmin?"disabled":""} onclick="addToMyDocs(this)">${savedProductSelected(prod)?"已收藏":"收藏"}</button>
+                  <button type="button" class="btn btn-secondary btn-sm ${isAdmin ? '' : 'hidden'}" id="detail-admin-edit" onclick="showToast('当前预览不能编辑产品')">编辑产品</button>
+                `;
+ const sitesHtml=(snapshot?['中文站','英文站','日文站']:[]).map(site=>`<span class="site-pill"><span class="site-dot"></span>${site}·待核实</span>`).join('')||'<span class="site-pill">待核实</span>';
+ mount.classList.add('source-sku');
+ mountProductDetail(mount,{prod:{name:row.title,badge:row.seriesName,pills:[...new Set([row.categoryPath,row.statusText,...(row.specs||[]).map(item=>item.value).filter(v=>v!==row.seriesName&&v!==row.title)])],description:row.summary||''},sitesHtml,nav,gallery,docsHtml,casesHtml,actions,docCount:reading?1:snapshot?2:0,caseCount:reading?1:snapshot?1:0,awardExample:reading?readingSample.awardExample:undefined},escapeHtml);
+ // Known blank associated sections on catalogue samples are not navigation targets.
+ if(!snapshot&&!isAdmin&&!reading)mount.querySelector('.product-shelf')?.remove();
+ if(reading){
+   mount.querySelector('.dl-gallery-wrap')?.remove();
+   const box=document.createElement('dialog'),back=document.createElement('button'),body=document.createElement('div');
+   box.setAttribute('role','dialog');box.setAttribute('aria-label','关联内容预览');box.style.width='min(88vw,58rem)';
+   back.type='button';back.className='btn btn-secondary';back.textContent='返回同一产品';
+   box.append(back,body);mount.append(box);
+   let origin,position;
+   const close=()=>{box.close();body.replaceChildren();scrollTo({top:position,behavior:'instant'});if(origin?.isConnected)origin.focus({preventScroll:true})};
+   back.onclick=close;box.addEventListener('cancel',e=>{e.preventDefault();close()});
+   for(const b of mount.querySelectorAll('button[data-syn-id]'))b.onclick=e=>{
+     if(!e.isTrusted||state.activeProductId!==readingSample.id||box.open)return;
+     const item=readingSample.read(row.id,b.dataset.synKind,b.dataset.synId);
+     if(!item||!readingSample.show(body,item))return;
+     origin=b;position=scrollY;box.showModal();back.focus();
+   };
+ }
+ if(snapshot){
+   mount.insertAdjacentHTML('beforeend',`<section class="card source-part" id="selling-points" tabindex="-1" aria-labelledby="source-selling-heading">
+      <h2 id="source-selling-heading">产品卖点展示</h2><h3>合成卖点样例</h3>
+      <p>本机测试说明，不代表产品承诺。</p>
+      <div class="source-actions"><button disabled type="button">下载本模块</button><button disabled type="button">下载</button></div>
+      <small>未接入卖点原图，暂不可下载</small>
+     </section>
+     `);
+   bindProductGallery(mount,row,images);
+   // The normal renderer, an older module and a refused projection are
+   // not load failures. Offer recovery only for the original missing script.
+   const lost=mount.querySelector('#documents .materials-list > [data-material-recovery]:only-child');
+   if(lost&&!window.AotoMaterialCard){
+     const pending=()=>lost.isConnected&&mount.contains(lost)&&
+       state.page==='detail'&&state.role==='employee'&&state.activeProductId===sourceProductKey&&
+       row===catalogRow(sourceProductKey)&&mount.dataset.productId===row.id&&
+       mount.dataset.productRoute===row.route&&mount.dataset.detailView==='product';
+     const offerOnce=Object.freeze(function(current,restored){
+       if(this!==lost||!pending())return;
+       import('/visual-editor/material-card-retry.js').then(({offer})=>{
+         if(!pending())return;
+         offer(lost,slot=>{
+           if(slot!==lost||!pending()||!current())return;
+           const html=linkedCards();
+           if(!html)return;
+           const t=document.createElement('template');
+           t.innerHTML=html;
+           if(!pending()||!current())return;
+           lost.replaceWith(t.content);
+           restored();
+         });
+       }).catch(()=>{}); // Keep the original reload guidance.
+     });
+     Object.defineProperty(lost,'recoverLinkedCards',{value:offerOnce});
+   }
+ }
+}
+
+/* =========================================================================
+       9. 底部固定 Spotlight 搜索坞与实时联想面板
+       ========================================================================= */
+    function onDockInput(val) {
+      state.query = val;
+      syncDockInput(val);
+      if (state.page === 'catalog') {
+        renderCatalog();
+      }
+      renderSpotlightSheet(val);
+    }
+
+    function onDockFocus() {
+      if (state.query.trim()) renderSpotlightSheet(state.query);
+    }
+
+    function renderSpotlightSheet(val) {
+      const sheet = document.getElementById('spotlight-sheet');
+      const q = (val || '').trim();
+      if (!q) { closeSpotlightSheet(); return; }
+
+      const matches=PRODUCTS.filter(i=>matchProduct(i,q));
+      const hits=matches.filter(i=>catalogRow(i.id)).slice(0,6);
+      state.sheetItems = hits;
+      state.sheetIdx = hits.length ? 0 : -1;
+      state.sheetOpen = true;
+
+      if(!hits.length&&matches.length){
+        const inList=state.page==='catalog'&&getFilteredProducts().length;
+        sheet.innerHTML='<div class="sheet-head"><span>暂无对应详情</span><span>'+matches.length+' 款</span></div>'+
+          '<button type="button" class="sheet-footer" data-catalog-search data-index-only>'+
+          (inList?'查看当前目录结果':'在全部产品中查看')+' →</button>';
+        sheet.querySelector('[data-index-only]').addEventListener('click',()=>{
+          if(state.page!=='catalog')return;
+          if(!inList){state.category='全部';state.categoryLeaf='';state.pfSeries=''}
+          applyCatalogSearch();
+          document.getElementById('catalog-count-text')?.focus();
+        });
+      }else if (!hits.length) {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>Spotlight 检索</span><span>0 条</span></div>
+          <button type="button" class="sheet-footer" onclick="clearAllSearch()">未找到「${escapeHtml(q)}」，点击清空</button>
+        `;
+      } else {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>↑↓ 选择 · Enter 打开详情</span><span>${hits.length} 条</span></div>
+          <div class="sheet-list" id="product-options" role="listbox" aria-label="实时搜索建议">
+            ${hits.map((h, i) => `
+              <button type="button" role="option" tabindex="-1" id="product-opt-${i}" class="sheet-item ${i === state.sheetIdx ? 'is-active' : ''}" onclick="selectSheetItem(${i})">
+                <span class="sheet-item-title">${highlightText(productDisplayName(h), q)}<span style="font-weight:400;color:var(--text-muted);">${escapeHtml(h.categoryPath)}</span></span>
+                <span class="series-badge">${escapeHtml(h.seriesName)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="sheet-footer" data-catalog-search onclick="applyCatalogSearch()">在目录中查看「${escapeHtml(q)}」全部结果 →</button>
+        `;
+      }
+      sheet.inert = false;
+      sheet.removeAttribute('aria-hidden');
+      sheet.classList.add('open');
+      const field = document.getElementById('dock-search-input');
+      field.setAttribute('aria-expanded', 'true');
+      if (hits.length) field.setAttribute('aria-controls','product-options');
+      else field.removeAttribute('aria-controls');
+      updateSheetActive();
+    }
+
+    function closeSpotlightSheet() {
+      state.sheetOpen = false;
+      state.sheetIdx = -1;
+      const sheet=document.getElementById('spotlight-sheet'), field=document.getElementById('dock-search-input');
+      sheet.inert = true;
+      sheet.setAttribute('aria-hidden','true');
+      sheet.classList.remove('open');
+      field.removeAttribute('aria-activedescendant');
+      field.removeAttribute('aria-controls');
+      field.setAttribute('aria-expanded','false');
+    }
+
+    function selectSheetItem(idx) {
+      const item = state.sheetItems[idx];
+      if (!item) return;
+      closeSpotlightSheet();
+      openProductDetail(item.id);
+    }
+
+    function onDockKeydown(e) {
+      if(e.isComposing||e.keyCode===229)return;
+      if (e.key === 'Tab') { closeSpotlightSheet(); return; }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !state.sheetOpen && state.query.trim()) {
+        e.preventDefault(); renderSpotlightSheet(state.query);
+        if (e.key === 'ArrowUp' && state.sheetItems.length) { state.sheetIdx=state.sheetItems.length-1; updateSheetActive(); }
+        return;
+      }
+      if (e.key === 'ArrowDown' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx + 1) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'ArrowUp' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx - 1 + state.sheetItems.length) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.sheetOpen && state.sheetIdx >= 0 && state.sheetItems[state.sheetIdx]) {
+          selectSheetItem(state.sheetIdx);
+        } else {
+          applyCatalogSearch();
+        }
+      } else if (e.key === 'Escape' && state.sheetOpen) {
+        e.preventDefault(); e.stopPropagation(); closeSpotlightSheet();
+      }
+    }
+
+    function updateSheetActive() {
+      const field = document.getElementById('dock-search-input');
+      field.removeAttribute('aria-activedescendant');
+      document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => {
+        const active = state.sheetOpen && i === state.sheetIdx;
+        el.setAttribute('aria-selected', String(active));
+        el.classList.toggle('is-active', active);
+        if (!active) return;
+        field.setAttribute('aria-activedescendant', el.id);
+        // Move only the suggestions, never the result that owns the return anchor.
+        const list = el.parentElement;
+        const a = el.getBoundingClientRect(), b = list.getBoundingClientRect();
+        if (a.top < b.top) list.scrollTop += a.top - b.top;
+        else if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom;
+      });
+    }
+
+    function applyCatalogSearch() {
+      closeSpotlightSheet();
+      if (state.page !== 'catalog') {
+        pushHistory();
+        renderView('catalog');
+      } else {
+        renderCatalog();
+      }
+    }
+
+    function clearAllSearch() {
+      document.getElementById('dock-search-input')?.focus({preventScroll:true});
+      state.query = '';
+      syncDockInput('');
+      closeSpotlightSheet();
+      if (state.page === 'catalog') {
+        renderCatalog();
+      }
+    }
+
+    /* =========================================================================
+       10. 抽屉、弹窗、导出 HTML 与提示
+       ========================================================================= */
+    function openDrawer(mode) {
+      if(mode!=='mine'&&mode!=='menu')return;
+      const backdrop=document.getElementById('drawer-backdrop');
+      const start=backdrop.open?backdrop.dataset.panel:'';
+      if(mode==='mine'&&state.role!=='employee')return;
+      closeSpotlightSheet();
+      closeUserDropdown();
+      backdrop.dataset.panel=mode;
+      backdrop.dataset.origin=start==='menu'&&mode==='mine'?'mobile':mode==='mine'?'desktop':'root';
+      if(mode==='mine')renderMyDocsDrawer();
+      else{
+        document.getElementById('drawer-title').textContent='导航菜单';
+        renderMobileMenuDrawer();
+      }
+      document.getElementById('drawer-body').scrollTop=0;
+      backdrop.inert=false;
+      backdrop.removeAttribute('aria-hidden');
+      if(!backdrop.open)backdrop.showModal();
+      backdrop.classList.add('open');
+      document.getElementById('drawer-close').focus({preventScroll:true});
+    }
+    function closeDrawer(restore=true) {
+      const backdrop=document.getElementById('drawer-backdrop');
+      if(!backdrop.open)return;
+      const origin=backdrop.dataset.origin;
+      const mobile=document.querySelector('.nav-mobile-items button');
+      const capsule=document.querySelector('.user-capsule');
+      if(restore&&origin==='mobile'&&mobile?.getClientRects().length){
+        openDrawer('menu');
+        document.querySelector('#drawer-body [data-saved-open]')?.focus({preventScroll:true});
+        return;
+      }
+      backdrop.classList.remove('open');
+      backdrop.close();
+      backdrop.inert=true;
+      backdrop.setAttribute('aria-hidden','true');
+      if(!restore)return;
+      if(origin==='desktop'&&capsule?.getClientRects().length){
+        setProductUserMenu(true);
+        document.querySelector('#user-dropdown [data-saved-open]')?.focus({preventScroll:true});
+      }else (mobile?.getClientRects().length?mobile:capsule)?.focus({preventScroll:true});
+    }
+    const productDrawer=document.getElementById('drawer-backdrop');
+    productDrawer.addEventListener('cancel',e=>{e.preventDefault();closeDrawer()});
+    productDrawer.addEventListener('keydown',e=>{
+      if(!productDrawer.open||e.isComposing||e.keyCode===229)return;
+      if(e.key==='Escape'){
+        e.preventDefault();e.stopPropagation();if(!e.repeat)closeDrawer();return;
+      }
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+        e.preventDefault();e.stopPropagation();return;
+      }
+      if(e.key!=='Tab')return;
+      const focusable=Array.from(productDrawer.querySelectorAll('button:not(:disabled),a[href]'))
+        .filter(el=>el.tabIndex>=0&&el.getClientRects().length&&!el.closest('[hidden],[inert],[aria-hidden="true"]'));
+      if(!focusable.length)return;
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(e.shiftKey?document.activeElement===first:document.activeElement===last){
+        e.preventDefault();(e.shiftKey?last:first).focus();
+      }
+    });
+
+    function renderMobileMenuDrawer() {
+      const isAdmin = state.role === 'admin';
+      document.getElementById('drawer-body').innerHTML = `
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" data-catalog-menu onclick="closeDrawer(); returnCatalogRoot(false)">产品目录</button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" data-work-entry="records" onclick="showBoardEntryHint()">我的资料</button>
+      <button class="btn btn-secondary" style="justify-content:flex-start;" type="button" data-saved-open onclick="openDrawer('mine')">我的收藏 (${state.myDocs.length})</button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" data-work-entry="upload" onclick="showBoardEntryHint()">提交资料</button>
+        ${isAdmin ? `<button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeDrawer(); showToast('未接入管理员入口')">管理后台</button>` : ''}
+      `;
+    }
+
+    function renderMyDocsDrawer() {
+      const body = document.getElementById('drawer-body');
+      state.myDocs = verifiedSavedProducts(state.myDocs);
+      refreshSavedProductUi();
+      document.getElementById('drawer-title').textContent = '我的收藏 (' + state.myDocs.length + ')';
+      if(!state.myDocs.length){
+        body.innerHTML = '<div class="saved-empty" role="status">暂无收藏</div>';
+        return;
+      }
+      body.innerHTML = state.myDocs.map(ref => {
+        const row = savedProduct(ref);
+        const label = escapeHtml(row ? productDisplayName(row) : unboundProductLabel);
+        const note = row ? escapeHtml(row.category) : '具体型号未标明';
+        const key = row ? escapeHtml(row.id) : 'unbound';
+        const caption = row && state.page==='catalog'
+          ? '<a class="saved-label card-stretched-trigger" id="saved-'+key+'" data-saved-id="'+key+'" data-saved-route="'+escapeHtml(row.route)+
+            '" href="#detail-'+key+'" onclick="event.preventDefault();showToast(\'请在画板浏览模式查看详情\')">'+label+'<small>'+note+'</small></a>'
+          : '<span class="saved-label">'+label+'<small>'+note+'</small></span>';
+        return '<div class="card saved-row">'+caption+'<button type="button" class="btn btn-secondary btn-sm" data-remove-product="'+key+'" aria-label="移除 '+label+'" onclick="removeMyDoc(this)">移除</button></div>';
+      }).join('');
+    }
+
+    function addToMyDocs(button) {
+      const row=catalogRow(state.activeProductId);
+      const mount=document.getElementById('detail-mount');
+      if(state.page!=='detail'||state.role!=='employee'||!row||row.sourceSnapshot||
+        !button||button.dataset.productSave!==row.id||button!==mount.querySelector('[data-product-save]')||
+        (mount.dataset.productId&&(mount.dataset.productId!==row.id||mount.dataset.productRoute!==row.route)))return;
+      const selected=savedProductSelected(row);
+      if(!selected)state.myDocs.unshift({id:row.id,route:row.route});
+      else state.myDocs=state.myDocs.filter(ref=>savedProduct(ref)!==row);
+      refreshSavedProductUi();
+      showToast((selected?'本次浏览已移除：':'本次浏览已收藏：')+productDisplayName(row));
+    }
+
+    function removeMyDoc(button) {
+      const modal=document.getElementById('drawer-backdrop');
+      if(!modal.open||modal.dataset.panel!=='mine'||state.role!=='employee')return;
+      const body=document.getElementById('drawer-body');
+      const index=Array.from(body.querySelectorAll('[data-remove-product]')).indexOf(button);
+      if(index<0||index>=state.myDocs.length)return;
+      const ref=state.myDocs[index],expected=ref===unboundProductLabel?'unbound':savedProduct(ref)?.id;
+      if(!expected||expected!==button.dataset.removeProduct)return;
+      state.myDocs.splice(index,1);
+      renderMyDocsDrawer();
+      const controls=body.querySelectorAll('[data-remove-product]');
+      const next=controls[Math.min(index,controls.length-1)]||document.getElementById('drawer-close');
+      next.focus();
+    }
+
+    function setProductUserMenu(open) {
+      document.getElementById('user-dropdown').classList.toggle('open',open);
+      document.querySelector('.user-capsule').setAttribute('aria-expanded',String(open));
+    }
+
+    function toggleUserDropdown(e) {
+      if (e) e.stopPropagation();
+      closeSpotlightSheet();
+      setProductUserMenu(!document.getElementById('user-dropdown').classList.contains('open'));
+    }
+
+    function closeUserDropdown() { setProductUserMenu(false); }
+    document.querySelector('.user-menu-wrap').addEventListener('focusout',e=>{
+      const wrap=e.currentTarget;
+      // The focusout checkpoint may still expose BODY before focusin.
+      if(wrap.contains(e.relatedTarget))return;
+      setTimeout(()=>{if(!wrap.contains(document.activeElement))closeUserDropdown()},0);
+    });
+
+    // Allow the host to reuse the records/upload workbench, not the sample submission modal.
+function showBoardEntryHint() {
+  showToast('请在画板浏览模式打开此入口，未执行提交。');
+}
+function rememberWorkEntry() {
+  const {role,page,query,category,categoryLeaf,pfSeries,sort,viewMode,activeProductId,myDocs,navHistory}=state;
+  if(role!=='employee'||!['catalog','detail'].includes(page))return;
+  if(page==='detail'&&(!catalogRow(activeProductId)||document.getElementById('detail-mount')?.dataset.productId!==activeProductId))return;
+  return {role,page,query,category,categoryLeaf,pfSeries,sort,viewMode,activeProductId,myDocs,
+    navHistory:navHistory.filter(item=>item.page==='catalog'),y:window.scrollY};
+}
+// Keep this filter snapshot inside the current board visit. The URL
+// adapter exports facet enums only; no panel text, row data or local IDs.
+function directoryPicksAllowed(){return state.role==='employee'&&state.page==='catalog';}
+function productDoorReady(button) {
+  return state.page==='catalog' && state.role==='employee' && !state.sheetOpen &&
+    !!button && !!document.getElementById('directory-actions') && !button.hidden && !button.disabled &&
+    button.closest('#view-catalog .catalog-title-wrap details#directory-actions')===
+      document.getElementById('directory-actions') &&
+    !document.querySelector('dialog[open]');
+}
+function validProductReturn(s) {
+  const clean=q=>typeof q==='string' && q.length<=512 && !/[\u0000-\u001f\u007f]/.test(q);
+  const position=p=>Number.isFinite(p)&&p>=0;
+  const row=r=>r?.page==='catalog' && clean(r.query) && CATEGORIES.includes(r.category) &&
+    typeof r.categoryLeaf==='string' && (r.categoryLeaf===''||PRODUCTS.some(p=>p.category===r.category&&productPathLeaf(p)===r.categoryLeaf)) &&
+    ['default','asc','desc'].includes(r.sort) && ['grid','list'].includes(r.viewMode);
+  return s?.v===1 && s.original==='/products?lang=zh' && s.role==='employee' && row(s) &&
+    clean(s.raw) && position(s.y) && position(s.treeY) && typeof s.expanded==='boolean' &&
+    Array.isArray(s.navHistory) && s.navHistory.length<=30 && s.navHistory.every(row) &&
+    Array.isArray(s.myDocs);
+}
+function rememberProductDirectory(button) {
+  if(!productDoorReady(button)||!button.getClientRects().length)return;
+  const snap={...rememberWorkEntry(),v:1,original:'/products?lang=zh',
+    raw:document.getElementById('dock-search-input').value,
+    expanded:document.querySelector('#ag-product-tree .ag-tree-toggle').getAttribute('aria-expanded')==='true',
+    treeY:document.querySelector('#ag-product-tree .ag-tree-list').scrollTop};
+  if(validProductReturn(snap))return snap;
+}
+function restoreProductDirectory(saved,button) {
+  if(!productDoorReady(button)||!validProductReturn(saved))return false;
+  const {query,category,categoryLeaf,pfSeries,sort,viewMode,navHistory}=saved;
+  Object.assign(state,{query,category,categoryLeaf,pfSeries,sort,viewMode,navHistory});
+  productBoardRestoreDocs(saved.myDocs);
+  renderView('catalog');
+  syncDockInput(saved.raw);
+  document.querySelector('#ag-product-tree .ag-tree-toggle').setAttribute('aria-expanded',String(saved.expanded));
+  return true;
+}
+function focusProductDirectory(saved,button) {
+  if(!productDoorReady(button)||document.activeElement!==button)return;
+  document.querySelector('#ag-product-tree .ag-tree-list').scrollTop=saved.treeY;
+  window.scrollTo({top:saved.y,behavior:'instant'});
+}
+function restoreWorkEntry(saved,via,entry) {
+  if(saved?.role!=='employee'||saved.role!==state.role||state.page!==saved.page||
+    !['catalog','detail'].includes(saved.page)||!['records','upload'].includes(entry))return false;
+  const {query,category,categoryLeaf,pfSeries,sort,viewMode,activeProductId,myDocs,navHistory}=saved;
+  if(saved.page==='detail'&&(!catalogRow(activeProductId)||state.activeProductId!==activeProductId))return false;
+  Object.assign(state,{query,category,categoryLeaf,pfSeries,sort,viewMode,navHistory});
+  productBoardRestoreDocs(myDocs);
+  syncDockInput(query);
+  if(saved.page==='catalog')renderView('catalog');
+  window.scrollTo({top:saved.y,behavior:'instant'});
+  let container=document.querySelector('.nav-desktop-items');
+  if(!container?.getClientRects().length){
+    openDrawer('menu');
+    container=document.getElementById('drawer-body');
+  }else if(via==='menu'){
+    container=document.getElementById('user-dropdown');
+    setProductUserMenu(true);
+  }
+  const button=Array.from(container.querySelectorAll('button[data-work-entry]'))
+    .find(b=>b.dataset.workEntry===entry&&b.getClientRects().length&&!b.disabled);
+  button?.focus({preventScroll:true});
+  return !!button;
+}
+
+function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function exportHTML() {
+      try {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'product-center-catalog-apple-glass.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已导出 product-center-catalog-apple-glass.html');
+      } catch (err) {
+        showToast('当前预览环境限制直接下载，请使用右侧编辑器导出');
+      }
+    }
+
+    /* =========================================================================
+       11. 全局快捷键与安全初始化
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.user-menu-wrap,#drawer-backdrop')) closeUserDropdown();
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if(e.isComposing||e.keyCode===229||e.defaultPrevented)return;
+      if(e.key==='Escape'&&document.getElementById('user-dropdown').classList.contains('open')){
+        e.preventDefault();closeUserDropdown();
+        document.querySelector('.user-capsule').focus({preventScroll:true});return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const inp = document.getElementById('dock-search-input');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape') {
+        closeSpotlightSheet();
+        closeModal();
+        closeDrawer();
+      }
+    });
+
+    try {
+      renderRoleState();
+      readProductPreviewState();
+      if (!primeProductBoard())
+      renderCatalog();
+      updateBackButton();
+    } catch (err) {
+      console.error('Catalog init error:', err);
+    }
+  </script>
+<script>document.documentElement.dataset.v63='gemini';document.addEventListener('DOMContentLoaded',()=>{const click=s=>document.querySelector(s)?.click();if(innerWidth<760)click('#btn-vp-mobile,#pbtn-mobile,#pbtn-vp-mobile,#btnWidth390');;});</script>
+<script type="module" src="/visual-editor/public-basket.mjs"></script><script type="module" src="/visual-editor/public-share.mjs"></script><script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

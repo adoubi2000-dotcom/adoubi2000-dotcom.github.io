@@ -1,0 +1,3119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>产品关联 · Apple Glass</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens (复用 apple_glass.html / admin-review-detail / documents-detail)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #065F46;
+      --ok-border: rgba(16, 185, 129, 0.28);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Ambient Liquid Glass Background
+       ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(92px);
+    }
+
+    .orb-1 {
+      width: 580px;
+      height: 580px;
+      top: -220px;
+      left: 6%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      top: 40px;
+      right: 5%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    /* =========================================================================
+       3. Sticky Glass Top Navigation (AOTO Brand)
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1360px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       4. Main Shell, Glass Panels, Buttons, Inputs & Badges
+       ========================================================================= */
+    .main-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .main-shell * { min-width: 0; }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-subcard {
+      background: var(--glass-bg-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), 0 0 0 1px var(--border-hairline), var(--glass-rim);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .btn-danger-ghost {
+      color: var(--danger-text);
+      background: rgba(220, 38, 38, 0.06);
+      border: 1px solid rgba(220, 38, 38, 0.16);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: rgba(220, 38, 38, 0.28);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .badge-neutral {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    .control-input, .control-textarea {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .control-textarea {
+      min-height: 68px;
+      padding: 8px 11px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .control-input:focus, .control-textarea:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+      background: #FFFFFF;
+    }
+
+    .control-input:disabled, .control-textarea:disabled, .control-input[readonly] {
+      background: rgba(15, 23, 42, 0.035);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       5. Custom Apple Glass Select Component (复用 apple_glass.html 玻璃下拉)
+       ========================================================================= */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select-trigger:disabled {
+      background: rgba(15, 23, 42, 0.035);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 190px);
+      max-width: 300px;
+      max-height: 228px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu {
+      display: flex;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. Product Summary Header & Projection Check Strip
+       ========================================================================= */
+    .header-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-left-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .product-switcher-box {
+      width: 250px;
+      max-width: 100%;
+    }
+
+    .header-entry-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .product-summary-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .product-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .product-sub-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Independent Permission Switchers (默认无写权限，基础与关系权限独立) */
+    .perm-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .perm-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s var(--spring);
+    }
+
+    .perm-toggle.is-active {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+     .perm-toggle:focus-within{outline:3px solid var(--brand-blue);outline-offset:2px}
+    .perm-toggle:has(input:disabled){cursor:not-allowed;opacity:.66}
+    @media(max-width:520px){
+      .perm-bar {gap:6px}
+      .perm-bar .perm-toggle {flex:1 1 39%;min-height:44px;justify-content:center;padding:0 6px}
+    }
+    .perm-toggle input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+    }
+
+    /* Frontend Projection Check Zone (展示 / 预览许可 / 缺预览来源，不推断下载权限) */
+    .projection-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .proj-cell {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .proj-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .proj-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .proj-val {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    /* =========================================================================
+       7. Section Card & Basic Info Form (17 Fields)
+       ========================================================================= */
+    .section-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .basic-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-box.span-2 { grid-column: span 2; }
+    .field-box.span-4 { grid-column: 1 / -1; }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .switch-card {
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .switch-card.is-disabled {
+      background: rgba(15, 23, 42, 0.035);
+      color: var(--text-secondary);
+    }
+
+    .switch-card input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+    }
+
+    .switch-card input[type="checkbox"]:disabled {
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       8. Separated Relation Workbenches (关联资料 & 关联案例 各自独立双栏)
+       ========================================================================= */
+    .rel-workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .rel-pane {
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pool-filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .pool-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pool-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pool-item.is-checked {
+      border-color: var(--brand-blue-border);
+      background: rgba(0, 102, 255, 0.03);
+    }
+
+    .pool-item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .pool-item-left input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .item-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pager-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Selected Items & Protected Case-Side / Historical Read-Only Items */
+    .selected-item {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selected-item.is-protected {
+      background: rgba(245, 158, 11, 0.045);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .selected-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .selected-order-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .selected-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .alias-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alias-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Inline Clear Confirmation Bar */
+    .confirm-clear-bar {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--danger-text);
+    }
+
+    .empty-box {
+      padding: 24px 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.6);
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       9. Modal Layer (预览 / 查看前台 / 返回详情 / 奖项台账)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: min(600px, 100%);
+      max-height: calc(100vh - 36px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.985);
+      transition: transform 0.22s var(--spring);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .modal-close:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meta-cell.span-2 { grid-column: 1 / -1; }
+    .meta-k { font-size: 11.5px; color: var(--text-muted); }
+    .meta-v { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+
+    .preview-svg-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: #EDF2FA;
+    }
+
+    .preview-svg-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       10. Responsive Rules: 1440 / 768 / 390 (Avoid Horizontal Overflow on Mobile)
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .basic-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rel-workbench-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .projection-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 8px 14px; }
+      .main-shell { padding: 14px 12px 36px; gap: 14px; }
+      .header-card, .section-card { padding: 14px; border-radius: 14px; }
+      .page-title { font-size: 20px; }
+      .projection-grid { grid-template-columns: minmax(0, 1fr); }
+      .basic-grid { grid-template-columns: minmax(0, 1fr); }
+      .field-box.span-2, .field-box.span-4 { grid-column: auto; }
+      .product-switcher-box { width: 100%; }
+      .header-left-cluster, .header-entry-group { width: 100%; }
+      .header-entry-group .btn { flex: 1 1 auto; }
+      .pool-filter-row { grid-template-columns: minmax(0, 1fr); }
+      .alias-row { flex-direction: column; align-items: stretch; gap: 4px; }
+      .meta-grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    #relation-section-jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
+    #relation-section-jump button{min-width:0;min-height:44px;white-space:normal}
+    #relation-section-jump button:focus-visible,h2[data-relation-destination]:focus-visible{outline:2px solid #0066ff;outline-offset:2px}
+  </style>
+<style>
+body>.proto-bar,#btn-export-html{display:none!important}
+body>.stage-wrap{padding:0!important;margin:0!important;min-height:100vh!important}
+body .app-frame[data-viewport]{width:100%!important;max-width:100%!important;height:auto!important;min-height:100vh!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+    .glass-select .glass-select-menu.place-above{top:auto;bottom:calc(100% + 6px);transform-origin:bottom left}
+    .glass-panel:has(.glass-select.open){position:relative;z-index:10}
+    .glass-select-option{flex:0 0 auto}
+    .glass-select-option:focus-visible,.glass-select-trigger:focus-visible,.rel-pane :is(button,input):focus-visible{outline:2px solid var(--brand-blue);outline-offset:1px}
+    .pool-filter-row .glass-select-menu{right:0;left:auto}
+    @media(max-width:760px){
+     .glass-select-menu{width:100%;min-width:0;max-width:100%}
+     .glass-select-option{min-height:40px;overflow-wrap:anywhere}
+     .selected-top{flex-wrap:wrap}
+     .selected-top>div:first-child{min-width:130px}
+     .rel-pane,.selected-item,.item-meta,.item-title,.pool-item-left,.alias-row{min-width:0;overflow-wrap:anywhere}
+    }
+.local-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.local-actions [hidden],#btn-confirm-undo[hidden]{display:none!important}
+.local-note,.local-projection{font-size:12px;line-height:1.5;color:var(--text-secondary);margin:0}
+.local-note{flex-basis:100%;width:100%;margin-top:4px}
+.projection-grid{margin:0;display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.projection-grid>div{min-width:0;padding:10px;background:rgba(237,244,252,.7);border-radius:12px}
+.projection-grid dt{font-size:12px;color:var(--text-secondary)}
+.projection-grid dd{font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line;margin:5px 0 0}
+#btn-confirm-undo{color:#ad2020}
+.local-actions button:focus-visible,.modal-foot button:focus-visible{outline:2px solid var(--brand-blue);outline-offset:2px}
+@media(max-width:640px){
+ .projection-grid{grid-template-columns:minmax(0,1fr)}
+ .local-actions .btn,.modal-foot button{min-height:44px}
+}
+</style>  <style id="doc-evidence-style">
+    #projection-check-grid .proj-cell{min-width:0;overflow-wrap:anywhere}
+    #projection-check-grid .proj-head{flex-wrap:wrap}
+    #doc-evidence-open{align-self:flex-start;min-height:34px;line-height:1.3;max-width:100%;white-space:normal}
+    #doc-evidence-open:focus-visible,.doc-proof summary:focus-visible{outline:3px solid #0066ff;outline-offset:2px}
+    .doc-proof{min-width:0;padding:0;margin:10px 2px;color:var(--text-primary);background:rgba(246,249,255,.76);border:1px solid var(--border-hairline);border-radius:14px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+    .doc-proof summary{cursor:pointer;padding:12px 14px;font-weight:600;border-radius:14px;outline-offset:1px}
+    .doc-proof summary small{display:block;font-weight:400;color:var(--text-muted);margin-top:4px;font-size:12.5px}
+    .doc-proof p{margin:0 14px 10px}
+    .doc-proof .concern{color:#934512}
+    .doc-evidence-note{margin:4px 2px 10px;font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere}
+    #detail-modal-body [data-source-check]{min-width:0;overflow-wrap:anywhere}
+    @media(max-width:768px){#doc-evidence-open,.doc-proof summary{min-height:44px}}
+  </style>
+<style id="managed-relations-layout">
+html[data-linked-product] :is(.header-entry-group,.product-switcher-box,.perm-bar,.local-actions,.rel-pane:not(:first-child),.pool-toolbar,.pool-item-left>input[type=checkbox],.item-meta>.badge-ok){display:none!important}
+html[data-linked-product] .rel-workbench-grid{grid-template-columns:minmax(0,1fr)}
+html[data-linked-product] .managed-value{color:var(--text,#111827);font-size:14px;line-height:1.55;font-weight:500;white-space:pre-wrap}
+html[data-linked-product] :is(.managed-value,.field-box,.product-title-block,.product-sub-meta,.proj-val,.page-title,.rel-pane,.item-title,.item-meta,.pool-item-left>div){min-width:0;overflow-wrap:anywhere;}
+html[data-linked-product] .item-title{white-space:normal;overflow:visible}
+html[data-linked-product] :is(.control-input,[data-preview-doc],[data-preview-case],.back-pill,.glass-select-trigger){scroll-margin-block:24px}
+@media(max-width:520px){
+ html[data-linked-product] .basic-grid{grid-template-columns:minmax(0,1fr)}
+ html[data-linked-product] :is(.back-pill,[data-preview-doc],[data-preview-case]){min-height:44px}
+}
+</style>
+<script src="/gemini/product-practice-entry.js" data-practice-mode="manage" defer></script><script src="/gemini/product-reading-sample.js"></script></head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- Sticky Glass Top Navigation (AOTO Brand) -->
+  <header class="top-nav" aria-label="AOTO 产品管理导航">
+    <div class="top-nav-inner">
+      <div class="brand-group">
+        <span class="brand-wordmark">AOTO</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-sub">产品管理中心</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <span>产品库</span>
+          <span aria-hidden="true">/</span>
+          <span id="crumb-prod-name">CV-P1.2 微间距主屏</span>
+          <span aria-hidden="true">/</span>
+          <strong>前台展示与关联维护</strong>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-html">导出 HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <main class="main-shell">
+
+    <!-- =====================================================================
+         1. 当前产品摘要、切换产品、快捷入口与前台投影检查区
+         ===================================================================== -->
+    <section class="glass-panel header-card" aria-labelledby="page-title">
+      <div class="header-top-row">
+        <div class="header-left-cluster">
+          <button type="button" class="back-pill" id="btn-back-detail">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span>返回详情</span>
+          </button>
+
+          <!-- 切换产品玻璃下拉 -->
+          <div class="product-switcher-box">
+            <div class="glass-select" id="gs-product-switcher"></div>
+          </div>
+        </div>
+
+        <div class="header-entry-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-view-frontend">查看前台</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-award-ledger">奖项台账</button>
+        </div>
+      </div>
+
+      <!-- 产品摘要行 + 独立写权限本地编辑切换（默认无写权限） -->
+      <div class="product-summary-row">
+        <div class="product-title-block">
+          <h1 class="page-title" id="page-title"></h1>
+          <div class="product-sub-meta" id="product-summary-meta"></div>
+        </div>
+
+        <div class="perm-bar" role="group" aria-label="本页编辑范围">
+          <label class="perm-toggle" id="lbl-perm-basic">
+            <input type="checkbox" id="chk-perm-basic" />
+            <span>编辑基础信息</span>
+          </label>
+          <label class="perm-toggle" id="lbl-perm-rel">
+            <input type="checkbox" id="chk-perm-rel" aria-controls="chk-perm-docs chk-perm-cases" />
+            <span>全选关联</span>
+          </label>
+          <label class="perm-toggle" id="lbl-perm-docs">
+            <input type="checkbox" id="chk-perm-docs" aria-controls="docs-selected-list docs-pool-list" />
+            <span>编辑关联资料</span>
+          </label>
+          <label class="perm-toggle" id="lbl-perm-cases">
+            <input type="checkbox" id="chk-perm-cases" aria-controls="cases-selected-list cases-pool-list" />
+            <span>编辑关联案例</span>
+          </label>
+          <p class="local-note">仅修改本页样例，未提交后台。切换产品后保留各自草稿，恢复只读；刷新后清除。</p>
+        </div>
+      </div>
+
+      <!-- 前台投影检查区：分别显示展示、预览许可和缺预览来源，不推断下载权限 -->
+      <div class="projection-grid" id="projection-check-grid" aria-label="前台投影检查区"></div>
+    </section>
+      <nav id="relation-section-jump" class="glass-panel" aria-label="产品关联页面目录">
+        <button type="button" class="btn btn-secondary" data-relation-goto="sec-basic-title">基础信息</button>
+        <button type="button" class="btn btn-secondary" data-relation-goto="sec-docs-title">关联资料</button>
+        <button type="button" class="btn btn-secondary" data-relation-goto="sec-cases-title">关联案例</button>
+      </nav>
+
+    <!-- =====================================================================
+         2. 产品基本信息区（含名称、系列、型号、大类只读、细分、排序、简介、卖点、标签、场景、生命周期、发布状态、前台开关、首页推荐、经理、负责人、联系人ID）
+         ===================================================================== -->
+    <section class="glass-panel section-card" aria-labelledby="sec-basic-title">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="sec-basic-title" data-relation-destination tabindex="-1">产品基本信息</h2>
+          <span class="badge badge-neutral" id="badge-basic-perm">默认只读 · 保存禁用</span>
+        </div>
+        <div class="local-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-undo-basic" hidden disabled>放弃本组草稿</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-basic" disabled>应用到本页</button>
+        </div>
+      </div>
+
+      <div class="basic-grid" id="basic-fields-grid"></div>
+    </section>
+
+    <!-- =====================================================================
+         3. 关联资料维护（独立搜索、分类、分页、多选、预览、加入、已选、排序、改展示名、移除、明确确认清空、保存）
+         ===================================================================== -->
+    <section class="glass-panel section-card" aria-labelledby="sec-docs-title">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="sec-docs-title" data-relation-destination tabindex="-1">关联资料维护</h2>
+          <span class="badge badge-neutral" id="badge-docs-perm">默认只读 · 保存禁用</span>
+        </div>
+        <div class="local-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-undo-docs" hidden disabled>放弃本组草稿</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-docs" disabled>应用到本页</button>
+        </div>
+      </div>
+
+      <div class="rel-workbench-grid">
+        <!-- 左侧：可选资料池 -->
+        <div class="rel-pane" aria-label="可选资料池">
+          <div class="pane-head">
+            <span class="pane-title">可选资料库</span>
+            <span class="badge badge-neutral tabular" id="docs-pool-count">0 条</span>
+          </div>
+
+          <div class="pool-filter-row">
+            <input type="text" class="control-input" id="docs-search-input" placeholder="搜索资料名称或编号..." aria-label="搜索关联资料" autocomplete="off" />
+            <div class="glass-select" id="gs-docs-cat"></div>
+          </div>
+
+          <div class="pool-toolbar">
+            <span class="badge badge-blue tabular" id="docs-checked-badge">已勾选 0 项</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-docs" disabled>批量加入已选</button>
+          </div>
+
+          <div class="item-stack" id="docs-pool-list"></div>
+
+          <div class="pager-row">
+            <span class="tabular" id="docs-page-info" role="status" aria-live="polite">第 1 / 1 页</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-docs-prev">上一页</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-docs-next">下一页</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：已选关联资料 -->
+        <div class="rel-pane" aria-label="已选关联资料">
+          <div class="pane-head">
+            <span class="pane-title">已选关联资料</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge badge-blue tabular" id="docs-selected-count">0 项</span>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-clear-docs-ask" disabled>清空全部</button>
+            </div>
+          </div>
+
+          <!-- 明确确认清空条 -->
+          <div class="confirm-clear-bar" id="docs-clear-confirm" hidden>
+            <span>确认清空当前产品的全部已选资料关联？</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-docs-cancel">取消</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-clear-docs-yes">确认清空</button>
+            </div>
+          </div>
+
+          <div class="item-stack" id="docs-selected-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. 关联案例维护（独立搜索、分类、分页、多选、预览、加入、已选、排序、改展示名、移除、保护案例侧/历史只读关系、明确确认清空、保存）
+         ===================================================================== -->
+    <section class="glass-panel section-card" aria-labelledby="sec-cases-title">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="sec-cases-title" data-relation-destination tabindex="-1">关联案例维护</h2>
+          <span class="badge badge-neutral" id="badge-cases-perm">默认只读 · 保存禁用</span>
+          <span class="badge badge-warn">案例侧 / 历史关系只读保护</span>
+        </div>
+        <div class="local-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-undo-cases" hidden disabled>放弃本组草稿</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-cases" disabled>应用到本页</button>
+        </div>
+      </div>
+
+      <div class="rel-workbench-grid">
+        <!-- 左侧：可选案例池 -->
+        <div class="rel-pane" aria-label="可选案例池">
+          <div class="pane-head">
+            <span class="pane-title">可选案例库</span>
+            <span class="badge badge-neutral tabular" id="cases-pool-count">0 条</span>
+          </div>
+
+          <div class="pool-filter-row">
+            <input type="text" class="control-input" id="cases-search-input" placeholder="搜索案例标题或城市..." aria-label="搜索关联案例" autocomplete="off" />
+            <div class="glass-select" id="gs-cases-cat"></div>
+          </div>
+
+          <div class="pool-toolbar">
+            <span class="badge badge-blue tabular" id="cases-checked-badge">已勾选 0 项</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-cases" disabled>批量加入已选</button>
+          </div>
+
+          <div class="item-stack" id="cases-pool-list"></div>
+
+          <div class="pager-row">
+            <span class="tabular" id="cases-page-info">第 1 / 1 页</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-cases-prev">上一页</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-cases-next">下一页</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：已选关联案例（含受保护的案例侧 / 历史只读关系） -->
+        <div class="rel-pane" aria-label="已选关联案例">
+          <div class="pane-head">
+            <span class="pane-title">已选关联案例</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge badge-blue tabular" id="cases-selected-count">0 项</span>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-clear-cases-ask" disabled>清空可编辑项</button>
+            </div>
+          </div>
+
+          <!-- 明确确认清空条 -->
+          <div class="confirm-clear-bar" id="cases-clear-confirm" hidden>
+            <span>确认清空可编辑关联案例？（受保护的案例侧/历史只读关系将保留）</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-cases-cancel">取消</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-clear-cases-yes">确认清空</button>
+            </div>
+          </div>
+
+          <div class="item-stack" id="cases-selected-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       Modal Layer (预览 / 查看前台 / 返回详情 / 奖项台账 — Esc 逐级回焦)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="detail-modal-backdrop" role="dialog" inert aria-hidden="true" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 class="modal-title" id="detail-modal-title"></h2>
+          <span class="badge badge-blue mono" id="detail-modal-badge"></span>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-modal" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-confirm-undo" hidden>确认放弃</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script src="/gemini/product-presentation-fields.js" integrity="sha256-/HFS384Qwy8aw4w+VWMwInHziUFi70i4p4d3oyb/Rqg="></script>
+  <script>
+    (function () {
+      'use strict';
+      const productText=window.aotoProductPresentation;
+      const textReady=!!productText && Object.isFrozen(productText) &&
+        productText.format==='local-product-text-1' && typeof productText.review==='function';
+
+      const $ = (id) => document.getElementById(id);
+
+      // =======================================================================
+      // 1. 虚构产品、资料池与案例池数据（本地交互，不请求业务接口）
+      // =======================================================================
+      // Scoped projection of the exact local row. No fragment, URL parameter, or
+      // text label is accepted as record identity or as permission to modify it.
+      const managed=(()=>{
+        try{
+          const frame=window.frameElement;
+          if(!frame||frame.id!=='pg-relations-page')return null;
+          const ticket=frame.readAssociations,x=ticket?.entry,box=frame.parentNode;
+          if(location.href!==location.origin+'/gemini/route-044-admin-products-id-relations.html'||
+            parent.location.href!==location.origin+'/gemini/products-list.html'||
+            frame.contentDocument!==document||!box?.matches('dialog#pg-relations[open]')||
+            box.querySelectorAll('iframe').length!==1||!Object.isFrozen(ticket)||!Object.isFrozen(x)||
+            !ticket?.current(document)||!x?.id||!x.name||!x.updatedAt||
+            (!(x.created?/^LOCAL-PREVIEW-[1-9]\d*$/:/^PRD-100[1-8]$/).test(x.id)&&(x.created||x.id!==window.AotoProductReadingSample?.id)))return null;
+          for(const [items,fields] of [[x.docs,['name','type','updated','size']],[x.cases,['title','industry','year']]]){
+            if(!Array.isArray(items)||!Object.isFrozen(items)||(x.created&&items.length)||
+              items.some(row=>!Object.isFrozen(row)||!row?.id||typeof row.id!=='string'||
+                row.id.trim()!==row.id||items.filter(y=>y.id===row.id).length!==1||
+                fields.some(key=>typeof row[key]!=='string')))return null;
+          }
+          const frozen=list=>Object.freeze(list.map(item=>Object.freeze(item)));
+          const docs=frozen(x.docs.map(d=>({id:d.id,title:d.name,category:d.type,lang:'未提供',
+            summary:'文件大小：'+d.size+' · 更新：'+d.updated+'。文件读取与下载资格未核实。',previewAllowed:null})));
+          const cases=frozen(x.cases.map(c=>({id:c.id,title:c.title,category:c.industry,city:'未提供',
+            year:c.year,summary:'仅核对此产品的关联信息，未读取案例原件。',previewAllowed:null})));
+          const product=Object.freeze({id:x.id,basic:Object.freeze({name:x.name,summary:x.summary,model:x.model,series:x.series}),
+            selectedDocs:frozen(docs.map(d=>({docId:d.id,displayName:''}))),
+            selectedCases:frozen(cases.map(c=>({caseId:c.id,displayName:'',protectedReason:'只读'})))});
+          document.documentElement.setAttribute('data-linked-product',x.id);
+          return Object.freeze({ticket,x,docs,cases,product});
+        }catch{return null}
+      })();
+      if(window.frameElement?.id==='pg-relations-page'&&!managed){
+        document.documentElement.hidden=true;
+        return;
+      }
+
+      const DOC_POOL = managed ? managed.docs : [
+        { id: 'DOC-901', title: 'CV 系列微间距箱体安装与维护指南 v2.4', category: '安装手册', lang: 'zh-CN', previewAllowed: true, missingPreviewSource: '', summary: '包含前后维护磁吸模组拆装规范、钢结构平整度公差及双电源冗余接线图。' },
+        { id: 'DOC-902', title: 'CV-P1.2 光学与色域校准技术白皮书', category: '技术白皮书', lang: 'zh-CN', previewAllowed: true, missingPreviewSource: '', summary: '阐述 16bit 灰阶线性度校正算法、低亮高灰表现及 DCI-P3 广色域映射曲线。' },
+        { id: 'DOC-903', title: 'AOTO 商用一体机与拼接屏安全合规认证汇编', category: '认证合规', lang: '中英双语', previewAllowed: true, missingPreviewSource: '', summary: '汇总低蓝光护眼认证、EMC 电磁兼容检测报告与阻燃等级测试摘要。' },
+        { id: 'DOC-904', title: 'RM-XR4 虚拟影棚 7680Hz 同步锁相配置手册', category: '安装手册', lang: 'en-US', previewAllowed: true, missingPreviewSource: '', summary: '说明 Genlock 外同步信号接入、摄影机快门扫描匹配及色彩空间预设。' },
+        { id: 'DOC-905', title: '户外地标裸眼 3D 转角箱体风载结构计算书', category: '结构图纸', lang: 'zh-CN', previewAllowed: false, missingPreviewSource: '原始 CAD 归档未生成网页只读快照', summary: '记录沿海强风区钢架受力节点与 IP66 防护密封工艺参数。' },
+        { id: 'DOC-906', title: 'CV 系列产品彩页与核心参数速查折页', category: '产品彩页', lang: 'zh-CN', previewAllowed: true, missingPreviewSource: '', summary: '面向渠道与客户选型的标准规格对照表，含像素间距、亮度与功耗参数。' }
+      ];
+
+      const CASE_POOL = managed ? managed.cases : [
+        { id: 'CASE-501', title: '东海国际航空港 T3 航站楼全景联播导视屏', category: '交通枢纽', city: '东海市', year: '2026', previewAllowed: true, summary: '覆盖值机岛上方及出发大厅主通道，7×24 小时全天候高亮联播航班与导视信息。' },
+        { id: 'CASE-502', title: '青岚虚拟制片基地弧形 XR 演播影棚', category: '演艺影视', city: '泰晤西港', year: '2026', previewAllowed: true, summary: '采用 7680Hz 超高刷新率与低反射光学面罩，实现实时引擎渲染与实景无缝融合。' },
+        { id: 'CASE-503', title: '云湾旗舰零售体验店双面主视觉幕墙', category: '零售商业', city: '南城', year: '2025', previewAllowed: true, summary: '自然采光与室内射灯混合环境下保持高对比度，支持分时段主题陈列联动。' },
+        { id: 'CASE-504', title: '北岸光影艺术馆 L 型沉浸式数字交互空间', category: '数字展陈', city: '慕林', year: '2025', previewAllowed: true, summary: '结合折面显示与动作捕捉，实时触发光影波纹与空间多声道联动。' },
+        { id: 'CASE-505', title: '明川中央轨交换乘长廊超薄信息矩阵', category: '交通枢纽', city: '明川', year: '2024', previewAllowed: true, summary: '沿换乘通道两侧嵌入式部署前维护超薄箱体，满足大客流远距离清晰识读。' },
+        { id: 'CASE-506', title: '星澜汇商业中庭双曲沉浸式主屏', category: '零售商业', city: '青港', year: '2024', previewAllowed: true, summary: '贴合三层挑空弧形连廊轮廓构建连续双曲主屏，打造城市商业视觉地标。' }
+      ];
+
+      const PRODUCTS = managed ? [managed.product] : [
+        {
+          id: 'PRD-AOTO-108',
+          basic: {
+            name: 'CV-P1.2 微间距主屏',
+            series: 'CV 商用微间距系列',
+            model: 'AOTO-CV12-PRO',
+            majorCategory: '小间距 LED 显示屏', // 大类只读
+            subCategory: '室内超高清主屏',
+            sortOrder: '10',
+            intro: '面向旗舰展厅、指挥中心与高端会议空间打造的微间距全倒装 COB 显示单元，兼顾高对比度与低功耗冷屏表现。',
+            sellingPoints: '全倒装 COB 封装、16bit 精细灰阶、前维护模块化设计、低蓝光护眼认证',
+            tags: '微间距, COB, 旗舰展厅, 4K/8K',
+            scenarios: '企业展厅, 指挥调度中心, 广电演播室',
+            lifecycle: '在售主力',
+            publishStatus: '已发布',
+            frontendVisible: true,
+            homeFeatured: true,
+            manager: '陈景明（虚构）',
+            owner: '林知夏（虚构）',
+            contactId: 'CNT-AOTO-042'
+          },
+          awards: [
+            { title: '国际工业设计卓越金奖（虚构）', year: '2026', code: 'AWD-2026-014' },
+            { title: '年度超高清显示技术创新奖（虚构）', year: '2025', code: 'AWD-2025-089' }
+          ],
+          selectedDocs: [
+            { docId: 'DOC-901', displayName: 'CV-P1.2 安装与前维护操作手册' },
+            { docId: 'DOC-902', displayName: '光学与色域校准技术白皮书' },
+            { docId: 'DOC-905', displayName: '钢结构节点计算书（待补预览快照）' }
+          ],
+          selectedCases: [
+            { caseId: 'CASE-503', displayName: '南城云湾旗舰空间主视觉幕墙', protectedReason: '' },
+            { caseId: 'CASE-501', displayName: '东海航站楼 T3 航站楼联播屏', protectedReason: '案例侧反向绑定（只读保护）' },
+            { caseId: 'CASE-506', displayName: '青港星澜汇中庭双曲主屏', protectedReason: '历史归档关联（只读保护）' }
+          ]
+        },
+        {
+          id: 'PRD-AOTO-215',
+          basic: {
+            name: 'RM-XR4 虚拟制片专用屏',
+            series: 'RM 影视演艺系列',
+            model: 'AOTO-RMXR4-7680',
+            majorCategory: '虚拟拍摄与舞台显示', // 大类只读
+            subCategory: 'XR/VP 弧形影棚箱体',
+            sortOrder: '20',
+            intro: '专为电影级虚拟制片与广电 XR 演播厅研发的高帧率、低反射显示系统，消除摄影机摩尔纹与扫描线。',
+            sellingPoints: '7680Hz 超高刷新率、99.5% DCI-P3 色域、低反光光学面罩、快速弧度锁扣',
+            tags: '虚拟拍摄, XR影棚, 7680Hz, 广色域',
+            scenarios: '影视虚拟影棚, 广电演播厅, 大型舞台舞美',
+            lifecycle: '在售主力',
+            publishStatus: '已发布',
+            frontendVisible: true,
+            homeFeatured: false,
+            manager: '周牧野（虚构）',
+            owner: '沈清禾（虚构）',
+            contactId: 'CNT-AOTO-079'
+          },
+          awards: [
+            { title: '影视制作技术年度创新产品（虚构）', year: '2026', code: 'AWD-2026-031' }
+          ],
+          selectedDocs: [
+            { docId: 'DOC-904', displayName: 'RM-XR4 7680Hz 同步锁相配置手册' },
+            { docId: 'DOC-903', displayName: 'EMC 与安全合规认证汇编' }
+          ],
+          selectedCases: [
+            { caseId: 'CASE-502', displayName: '泰晤西港青岚虚拟制片基地', protectedReason: '' },
+            { caseId: 'CASE-504', displayName: '慕林北岸光影艺术馆交互空间', protectedReason: '案例侧反向绑定（只读保护）' }
+          ]
+        }
+      ];
+
+      // =======================================================================
+      // 2. 状态树（默认无写权限，基础与关系写权限完全独立）
+      // =======================================================================
+      const state = {
+        productIdx: 0,
+        permBasic: false,
+        openSelectId: null,
+        modalReturnFocusEl: null,
+        docsFilter: { kw: '', cat: '', page: 1, pageSize: 3, checkedIds: new Set() },
+        casesFilter: { kw: '', cat: '', page: 1, pageSize: 3, checkedIds: new Set() }
+      };
+
+      function getProduct() {
+        return PRODUCTS[state.productIdx];
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function showToast(msg) {
+        const wrap = $('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      // =======================================================================
+      // 3. 自定义 Apple Glass 下拉选择器（复用 apple_glass.html 组件与键盘支持）
+      // =======================================================================
+      function renderGlassSelect(containerId, options, selectedVal, onPick, disabled) {
+        const box = $(containerId);
+        if (!box) return;
+        const isOpen = !disabled && state.openSelectId === containerId;
+        const current = options.find((o) => o.value === selectedVal) || options[0];
+
+        box.classList.toggle('open', isOpen);
+        box.innerHTML = `
+          <button
+            type="button"
+            class="glass-select-trigger"
+            aria-haspopup="listbox"
+            aria-expanded="${isOpen}"
+            ${disabled ? 'disabled' : ''}
+          >
+            <span class="glass-select-value">${escapeHtml(current ? current.label : '')}</span>
+            <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="glass-select-menu" role="listbox">
+            ${options.map((opt) => {
+              const sel = opt.value === selectedVal;
+              return `
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="${sel}"
+                  class="glass-select-option ${sel ? 'is-selected' : ''}"
+                  data-opt-val="${escapeHtml(opt.value)}"
+                >
+                  <span>${escapeHtml(opt.label)}</span>
+                  ${sel ? '<span aria-hidden="true">✓</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+      const trigger=box.querySelector('.glass-select-trigger');
+      const list=box.querySelector('.glass-select-menu');
+      const buttons=[...list.querySelectorAll('[data-opt-val]')];
+      const chosen=Math.max(0,buttons.findIndex(el=>el.getAttribute('aria-selected')==='true'));
+      const label={'gs-docs-cat':'资料分类','gs-cases-cat':'案例分类','gs-product-switcher':'切换产品',
+       'gs-basic-publish':'发布状态','gs-basic-lifecycle':'生命周期'}[containerId]||'选择';
+      list.id=containerId+'-options';
+      list.setAttribute('aria-label',label);
+      trigger.setAttribute('aria-controls',list.id);
+      trigger.setAttribute('aria-label',label+'：'+trigger.innerText.trim());
+      const live=()=>box.isConnected&&trigger.isConnected&&!disabled&&!trigger.disabled&&box.contains(trigger);
+      const move=idx=>{
+       if(!buttons.length||!live())return;
+       idx=(idx+buttons.length)%buttons.length;
+       const option=buttons[idx];
+       option.focus({preventScroll:true});
+       // Keep the list's own scroll separate from the page, then expose the active option.
+       const r=option.getBoundingClientRect(),clip=list.getBoundingClientRect();
+       if(r.top<clip.top+5)list.scrollTop+=r.top-clip.top-5;
+       else if(r.bottom>clip.bottom-5)list.scrollTop+=r.bottom-clip.bottom+5;
+       bringIntoView(option);
+      };
+      const show=()=>{
+       if(!live())return;
+       closeAllGlassSelects(false);
+       state.openSelectId=containerId;
+       box.classList.add('open');
+       trigger.setAttribute('aria-expanded','true');
+       list.classList.remove('place-above');
+       const gap=Math.max(0,document.querySelector('.top-nav')?.getBoundingClientRect().bottom||0);
+       const rect=trigger.getBoundingClientRect(),spaceAbove=rect.top-gap-12,spaceBelow=innerHeight-rect.bottom-12;
+       const up=spaceBelow<Math.min(228,list.scrollHeight)&&spaceAbove>spaceBelow;
+       list.classList.toggle('place-above',up);
+       list.style.maxHeight=Math.max(112,Math.min(228,Math.floor(up?spaceAbove:spaceBelow)))+'px';
+       move(chosen);
+      };
+      trigger.addEventListener('click',e=>{
+       e.stopPropagation();
+       if(state.openSelectId===containerId)closeAllGlassSelects(true);else show();
+      });
+      trigger.addEventListener('keydown',e=>{
+       if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;
+       if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();show()}
+      });
+      buttons.forEach((btn,index)=>{
+       btn.tabIndex=-1;
+       btn.disabled=Boolean(disabled);
+       btn.addEventListener('click',e=>{
+        if(!live()||!btn.isConnected||state.openSelectId!==containerId)return;
+        e.stopPropagation();
+        const value=btn.getAttribute('data-opt-val');
+        closeAllGlassSelects(false);
+        if(options[index]?.value===value&&value!==selectedVal)onPick(value);
+        bringIntoView($(containerId)?.querySelector('.glass-select-trigger'));
+       });
+       btn.addEventListener('keydown',e=>{
+         if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||state.openSelectId!==containerId)return;
+         if(e.key==='Tab'){closeAllGlassSelects(true);return}
+         const next={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:buttons.length-1}[e.key];
+         if(!Number.isInteger(next))return;
+         e.preventDefault();e.stopPropagation();move(next);
+       });
+      });
+      }
+      function closeAllGlassSelects(restoreFocus){
+       const prevId=state.openSelectId;
+       if(!prevId)return;
+       state.openSelectId=null;
+       const box=$(prevId);
+       if(!box)return;
+       box.classList.remove('open');
+       const trigger=box.querySelector('.glass-select-trigger');
+       trigger?.setAttribute('aria-expanded','false');
+       if(restoreFocus)bringIntoView(trigger);
+      }
+
+      // In-memory sample only; neither the local switches nor the projected relation IDs grant server rights.
+      const groups={
+       docs:{key:'selectedDocs',id:'docId',prefix:'doc',pool:DOC_POOL,filter:state.docsFilter},
+       cases:{key:'selectedCases',id:'caseId',prefix:'case',pool:CASE_POOL,filter:state.casesFilter}
+      };
+      let clearTicket=null;
+      // Distinct, local-only grants. The aggregate checkbox is a convenience, never a grant.
+      // An unknown product or an unverified group cannot inherit the other section's state.
+      const relParts = ['docs','cases'];
+      const relOrigins = new WeakMap();
+      const relEnabled = new Map();
+      const sampleScopes = new Map([
+        ['PRD-AOTO-108',{docs:['DOC-901','DOC-902','DOC-905'],cases:['CASE-503','!CASE-501','!CASE-506']}],
+        ['PRD-AOTO-215',{docs:['DOC-904','DOC-903'],cases:['CASE-502','!CASE-504']}]
+      ]);
+      function relKnown(list,group) {
+        if(!relParts.includes(group)||!Array.isArray(list))return false;
+        const g=groups[group],ids=new Set();
+        for(const x of list) {
+          const id=x?.[g.id];
+          if(ids.has(id)||!singleSource(g.pool,id))return false;
+          ids.add(id);
+        }
+        return true;
+      }
+      function sealApplied(row,group) {
+        const origin=relOrigins.get(row),list=row.applied[groups[group].key];
+        if(!origin||!relKnown(list,group))return null;
+        const stamp=Object.freeze({record:row.owner.id,group,list,serialized:JSON.stringify(list)});
+        origin.set(group,stamp);
+        return stamp;
+      }
+      function bindSampleScopes() {
+        for(const item of PRODUCTS) {
+          const row=productPair(item),initial=sampleScopes.get(item.id);
+          if(!row||!initial)continue;
+          relOrigins.set(row,new Map());
+          for(const part of relParts) {
+            const g=groups[part],list=row.applied[g.key];
+            if(relKnown(list,part)&&noChange(initial[part],list.map(x=>(x.protectedReason?'!':'')+x[g.id])))
+              sealApplied(row,part);
+          }
+        }
+      }
+      function currentScope(prod,group) {
+        if(!relParts.includes(group)||prod!==getProduct())return null;
+        const row=productPair(prod),proof=relOrigins.get(row)?.get(group),g=groups[group];
+        if(!proof||proof.record!==prod.id||proof.group!==group||proof.list!==row.applied[g.key]||
+           proof.serialized!==JSON.stringify(proof.list)||!relKnown(proof.list,group)||
+           !relKnown(prod[g.key],group)||reviewProblem(row,group))return null;
+        return proof;
+      }
+      function relAccess(prod,group) {
+        if(managed)return false;
+        const proof=currentScope(prod,group),box=$('chk-perm-'+group);
+        return !!proof&&relEnabled.get(group)===proof&&!!box?.isConnected&&!box.disabled&&box.checked;
+      }
+      function updateScopes(prod) {
+        let active=0,available=0;
+        for(const group of relParts) {
+          const proof=currentScope(prod,group),box=$('chk-perm-'+group);
+          const on=!!proof&&relEnabled.get(group)===proof;
+          if(!on){relEnabled.delete(group);groups[group].filter.checkedIds.clear();hideClear(group);}
+          box.disabled=!proof;
+          box.checked=on;
+          $('lbl-perm-'+group).classList.toggle('is-active',on);
+          if(proof)available++;
+          if(on)active++;
+        }
+        const both=$('chk-perm-rel');
+        both.checked=active===relParts.length;
+        both.indeterminate=active>0&&!both.checked;
+        both.disabled=available!==relParts.length;
+        $('lbl-perm-rel').classList.toggle('is-active',both.checked);
+      }
+      function changeScope(which,box) {
+        const prod=getProduct(),targets=which==='rel'?relParts:[which];
+        if(!relParts.includes(which)&&which!=='rel')return;
+        if(!box?.isConnected||box!==$('chk-perm-'+which)||box.disabled||
+           $('detail-modal-backdrop').classList.contains('open')){updateScopes(prod);return;}
+        const checked=box.checked,proofs=targets.map(g=>currentScope(prod,g));
+        if(checked&&proofs.some(x=>!x)){updateScopes(prod);return;}
+        for(let i=0;i<targets.length;i++){
+          const group=targets[i];
+          if(checked)relEnabled.set(group,proofs[i]);
+          else {
+            relEnabled.delete(group);
+            groups[group].filter.checkedIds.clear();
+            hideClear(group);
+          }
+        }
+        updateScopes(prod);
+        if(targets.includes('docs'))renderDocsSection();
+        if(targets.includes('cases'))renderCasesSection();
+      }
+      function movable(entries,i,step){
+       if(!entries[i]||entries[i].protectedReason||Math.abs(step)!==1)return -1;
+       for(let k=i+step;k>=0&&k<entries.length;k+=step){
+         if(!entries[k].protectedReason)return k;
+       }
+       return -1;
+      }
+      function bringIntoView(node){
+       if(!node?.isConnected||node.disabled)return;
+       node.focus({preventScroll:true});
+       const r=node.getBoundingClientRect();
+       const bar=document.querySelector('.top-nav')?.getBoundingClientRect();
+       if(r.top<Math.max(8,(bar?.bottom||0)+8)||r.bottom>innerHeight-10||r.left<0||r.right>innerWidth)
+         node.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+      }
+      function hideClear(group,focus=false){
+       if(!clearTicket||clearTicket.group!==group)return;
+       clearTicket=null;
+       $(group+'-clear-confirm').hidden=true;
+       const ask=$('btn-clear-'+group+'-ask');
+       ask.setAttribute('aria-expanded','false');
+       if(focus)bringIntoView(ask);
+      }
+      function hideEveryClear(){
+       if(clearTicket)hideClear(clearTicket.group);
+      }
+      function askClear(group){
+       const prod=getProduct(), g=groups[group], rows=prod[g.key];
+       const ask=$('btn-clear-'+group+'-ask');
+       if(!relAccess(prod,group)||ask.disabled||!rows.some(x=>!x.protectedReason))return;
+       hideEveryClear();
+       clearTicket={group,prod,rows,ids:JSON.stringify(rows)};
+       $(group+'-clear-confirm').hidden=false;
+       ask.setAttribute('aria-expanded','true');
+       bringIntoView($('btn-clear-'+group+'-cancel'));
+      }
+      function confirmClear(group){
+       const prod=getProduct(),g=groups[group],rows=prod[g.key],t=clearTicket;
+       if(t?.group!==group)return;
+       const valid=relAccess(prod,group)&&t.prod===prod&&t.rows===rows&&t.ids===JSON.stringify(rows)&&!$(group+'-clear-confirm').hidden;
+       hideClear(group);
+       if(!valid)return;
+       prod[g.key]=rows.filter(x=>x.protectedReason);
+       g.filter.checkedIds.clear();
+       renderAll();
+       bringIntoView($(group+'-search-input'));
+      }
+      function bindClear(group){
+       const key='btn-clear-'+group+'-',ask=$(key+'ask');
+       ask.setAttribute('aria-controls',group+'-clear-confirm');
+       ask.setAttribute('aria-expanded','false');
+       ask.addEventListener('click',()=>askClear(group));
+       $(key+'cancel').addEventListener('click',()=>hideClear(group,true));
+       $(key+'yes').addEventListener('click',()=>confirmClear(group));
+      }
+      function bindPool(group,prod){
+       const g=groups[group],attr='data-'+g.prefix+'-check',selected=g.filter.checkedIds;
+       $(group+'-pool-list').querySelectorAll('['+attr+']').forEach(el=>{
+         const id=el.getAttribute(attr);
+         el.addEventListener('change',()=>{
+           if(!relAccess(prod,group)||!el.isConnected||el.disabled||el.getAttribute(attr)!==id||
+              !singleSource(g.pool,id)||prod[g.key].some(x=>x[g.id]===id))return;
+           if(el.checked)selected.add(id);else selected.delete(id);
+           el.closest('.pool-item')?.classList.toggle('is-checked',el.checked);
+           $(group+'-checked-badge').textContent='已勾选 '+selected.size+' 项';
+           $('btn-add-'+group).disabled=!selected.size;
+         });
+       });
+      }
+      function addSelection(group){
+       const prod=getProduct(),g=groups[group],selected=g.filter.checkedIds;
+       if(!relAccess(prod,group)||!selected.size)return;
+       let first=null;
+       selected.forEach(id=>{
+         const item=singleSource(g.pool,id);
+         if(!item||prod[g.key].some(x=>x[g.id]===id))return;
+         const row={ [g.id]:id,displayName:item.title };
+         if(group==='cases')row.protectedReason='';
+         if(first===null)first=prod[g.key].length;
+         prod[g.key].push(row);
+       });
+       selected.clear();hideClear(group);renderAll();
+       const target=first===null?null:$(g.prefix+'-alias-'+first);
+       bringIntoView(target||$(group+'-search-input'));
+      }
+      function bindSelected(group,prod){
+       const g=groups[group],rows=prod[g.key],box=$(group+'-selected-list');
+       for(const op of ['up','down','del','alias']){
+         const attr='data-'+g.prefix+'-'+op;
+         box.querySelectorAll('['+attr+']').forEach(el=>{
+           const i=Number(el.getAttribute(attr)), row=rows[i];
+           el.addEventListener(op==='alias'?'input':'click',()=>{
+             if(!relAccess(prod,group)||!el.isConnected||el.disabled||!row||row.protectedReason||
+                el.getAttribute(attr)!==String(i)||prod[g.key]!==rows||row!==rows[i])return;
+             hideClear(group);
+             if(op==='alias'){row.displayName=el.value;return}
+             let focusIndex,primary=attr,secondary=attr;
+             if(op==='del'){
+               rows.splice(i,1);
+               focusIndex=rows.findIndex((x,k)=>k>=i&&!x.protectedReason);
+               if(focusIndex<0)for(let j=rows.length-1;j>=0;j--)if(!rows[j].protectedReason){focusIndex=j;break;}
+             }else{
+               focusIndex=movable(rows,i,op==='up'?-1:1);
+               if(focusIndex<0)return;
+               // Swap editable slots only: a historical/reverse binding may never be reordered.
+               [rows[focusIndex],rows[i]]=[rows[i],rows[focusIndex]];
+               secondary='data-'+g.prefix+(op==='up'?'-down':'-up');
+             }
+             renderAll();
+             const selector=a=>'['+a+'="'+focusIndex+'"]:not(:disabled)';
+             bringIntoView(box.querySelector(selector(primary))||box.querySelector(selector(secondary))||$(group+'-search-input'));
+           });
+         });
+       }
+      }
+      // =======================================================================
+      // 4. 渲染产品摘要、切换产品与前台投影检查区
+      // =======================================================================
+
+      // Each in-page product has a private working copy and one explicit comparison point per section.
+      const sectionNames={basic:'基本信息',docs:'关联资料',cases:'关联案例'};
+      const sectionKeys={basic:'basic',docs:'selectedDocs',cases:'selectedCases'};
+      const cloneLocal=o=>JSON.parse(JSON.stringify(o));
+      const noChange=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+      const productMemory=new Map(PRODUCTS.map(entry=>[entry.id,{
+        owner:entry,applied:cloneLocal(entry),query:{},touch:new Set()
+      }]));
+      function productPair(p){
+        const row=productMemory.get(p?.id);
+        if(row?.owner!==p || !p || row.applied.id!==p.id ||
+          PRODUCTS.filter(q=>q.id===p.id).length!==1)return null;
+        return row;
+      }
+      function sameSection(row,part){
+        return row && Object.hasOwn(sectionKeys,part) &&
+          noChange(row.owner[sectionKeys[part]],row.applied[sectionKeys[part]]);
+      }
+    // A product switch or a permission change is not a discard. Query text is not an edit.
+    Object.defineProperty(window, 'productExitGuard', {value:Object.freeze({
+      canLeave() {
+        try {
+          if (productMemory.size!==PRODUCTS.length) return false;
+          for (const item of PRODUCTS) {
+            const row=productPair(item);
+            if (!row || !sameSection(row,'basic') || !sameSection(row,'docs') || !sameSection(row,'cases')) return false;
+          }
+          return true;
+        } catch { return false; }
+      }
+    })});
+
+      function authorized(row,part){
+        if(managed)return false;
+        if(!row || getProduct()!==row.owner || productPair(row.owner)!==row ||
+          !Object.hasOwn(sectionKeys,part))return false;
+        if(part==='basic')return textReady && state.permBasic && $('chk-perm-basic').checked===true;
+        return relAccess(row.owner,part);
+      }
+      function switchProduct(id){
+        const old=productPair(getProduct()),index=PRODUCTS.findIndex(p=>p.id===id);
+        const next=index>=0 && productPair(PRODUCTS[index]);
+        if(!old || !next || old===next || $('detail-modal-backdrop').classList.contains('open'))return;
+        closeAllGlassSelects(false);hideEveryClear();
+        for(const part of ['docs','cases']){
+          const f=groups[part].filter;
+          old.query[part]={kw:f.kw,cat:f.cat,page:f.page};
+          f.checkedIds.clear();
+          Object.assign(f,next.query[part]||{kw:'',cat:'',page:1});
+          $(part+'-search-input').value=f.kw;
+        }
+        state.productIdx=index;
+        state.permBasic=false;relEnabled.clear();
+        renderAll();
+      }
+      // A basic draft belongs to this row only; no data are shared with the other sample page.
+      function checkRelationCopy(b,invalidOrder=false){
+        if(!textReady)return {ok:false,field:'',message:'产品校验规则未载入，基本信息只读。'};
+        return productText.review({name:b.name,series:b.series,model:b.model,description:b.intro,
+          tags:b.tags,scenarios:b.scenarios,sellingPoints:b.sellingPoints,
+          productManagerName:b.manager,ownerName:b.owner,wecomContactId:b.contactId,
+          displayOrder:invalidOrder?null:b.sortOrder,
+          frontendVisible:b.frontendVisible===true,archived:b.lifecycle==='停产归档',
+          withdrawn:b.publishStatus==='已下线'});
+      }
+      function showBasicProblem(issue) {
+        const key=({description:'intro',productManagerName:'manager',ownerName:'owner',
+                    wecomContactId:'contactId',displayOrder:'sortOrder'})[issue.field]||issue.field;
+        const grid=$('basic-fields-grid');
+        const field=Array.from(grid.querySelectorAll('[data-basic-key],[data-basic-bool]')).find(n=>
+          n.dataset.basicKey===key||n.dataset.basicBool===key);
+        if(!field||field.disabled){showToast(issue.message);return;}
+        const wrap=field.closest('.field-box')||field.parentElement;
+        const alert=document.createElement('span');
+        alert.id='basic-copy-problem';alert.setAttribute('role','alert');
+        alert.style.cssText='display:block;font-size:13px;color:#ad2b1b;line-height:1.55;overflow-wrap:anywhere;';
+        alert.textContent=issue.message;wrap.append(alert);
+        field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',alert.id);
+        const dismiss=()=>{
+          alert.remove();field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');
+          field.removeEventListener('input',dismiss);
+          field.removeEventListener('change',dismiss);
+        };
+        alert.clearField=dismiss;
+        field.addEventListener('input',dismiss);field.addEventListener('change',dismiss);
+        field.focus({preventScroll:true});
+        wrap.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      }
+      function presentRelationCopy(b) {
+        const inspected=checkRelationCopy(b);
+        if(!inspected.ok)return '<p class="local-note">基本字段待核对，暂不显示产品简介和卖点。</p>';
+        const v=inspected.values;
+        const pairs=[['产品型号',v.model],['产品简介',v.description],
+          ['卖点文字',v.sellingPoints.join('\n')],['应用场景',v.scenarios.join('、')]];
+        return pairs.filter(([,value])=>value).map(([title,value])=>
+          '<div class="meta-cell span-2" data-product-copy><span class="meta-k">'+title+'</span>'+
+          '<span class="meta-v" style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(value)+'</span></div>').join('');
+      }
+      function reviewProblem(row,part){
+        const product=row.owner;
+        if(part==='basic'){
+          if(!product.basic.name.trim())return '请填写产品名称。';
+          if(product.basic.majorCategory!==row.applied.basic.majorCategory)return '产品大类只读。';
+          return '';
+        }
+        const g=groups[part],list=product[g.key];
+        const ids=list.map(x=>x[g.id]);
+        const protectedOnly=rows=>rows.filter(x=>x.protectedReason);
+        if(new Set(ids).size!==ids.length || ids.some(id=>g.pool.filter(p=>p.id===id).length!==1))
+          return '关联项未能唯一核实，未应用。';
+        if(!noChange(protectedOnly(row.applied[g.key]),protectedOnly(list)))
+          return '受保护的关系不能移除或修改。';
+        return '';
+      }
+      function syncSection(part) {
+        const row=productPair(getProduct());
+        const okay=authorized(row,part),dirty=!!row&&!sameSection(row,part);
+        const badge=$('badge-'+part+'-perm'), save=$('btn-save-'+part),undo=$('btn-undo-'+part);
+        badge.className='badge '+(dirty?'badge-warn':okay?'badge-blue':'badge-neutral');
+        badge.textContent=!row?'记录未核':(dirty?'本页草稿':row.touch.has(part)?'已应用到本页':'初始内容')+(okay?' · 可修改':' · 只读');
+        if(part!=='basic'&&row&&!currentScope(row.owner,part))
+          badge.textContent='关联依据未核实 · 只读';
+        if(part==='basic'&&!textReady)badge.textContent='校验规则未载入 · 只读';
+        save.disabled=!okay;
+        undo.hidden=!dirty;undo.disabled=!okay||!dirty;
+      }
+      function applySection(part){
+        const row=productPair(getProduct());
+        if(!authorized(row,part)||$('detail-modal-backdrop').classList.contains('open'))return;
+        if (part==='basic') {
+          $('basic-copy-problem')?.clearField();
+          const review=checkRelationCopy(row.owner.basic,$('inp-sort').validity.badInput);
+          if(!review.ok){showBasicProblem(review);return;}
+        }
+        const problem=reviewProblem(row,part);
+        if(problem){
+          showToast(problem);if(part==='basic'&&!row.owner.basic.name.trim())bringIntoView($('inp-name'));
+          return;
+        }
+        if(sameSection(row,part)){showToast('内容未变。');return}
+        hideEveryClear();
+        const key=sectionKeys[part];
+        if(part==='basic'){
+          const b=row.owner.basic, checked=checkRelationCopy(b);
+          if(!checked.ok){showBasicProblem(checked);return;}
+          for(const [key,separator] of [['sellingPoints','\n'],['scenarios','，'],['tags','，']]){
+            if(b[key]===row.applied.basic[key])continue;
+            const text=checked.values[key].join(separator);
+            b[key]=text;
+            $('basic-fields-grid').querySelector('[data-basic-key="'+key+'"]').value=text;
+          }
+          if(sameSection(row,part)){syncSection(part);showToast('内容未变。');return;}
+        }
+        row.applied[key]=cloneLocal(row.owner[key]);row.touch.add(part);
+        if(part!=='basic')relEnabled.set(part,sealApplied(row,part));
+        syncSection(part);
+        showToast(sectionNames[part]+'已应用到本页，未提交后台。');
+      }
+      let discard=null,blockedBehind=[];
+      function showLocalLayer(){
+        const panel=$('detail-modal-backdrop');
+        if(panel.classList.contains('open'))return;
+        panel.inert=false;panel.removeAttribute('aria-hidden');
+        blockedBehind=Array.from(document.querySelectorAll('body>header.top-nav,body>main.main-shell')).filter(x=>!x.inert);
+        for(const node of blockedBehind)node.inert=true;
+        $('btn-confirm-modal').textContent=discard?'继续修改':'关闭';
+        $('btn-confirm-undo').hidden=!discard;
+        $('detail-modal-body').scrollTop=0;
+        panel.classList.add('open');
+        $('btn-close-modal').focus({preventScroll:true});
+      }
+      function endLocalLayer(){
+        const panel=$('detail-modal-backdrop');
+        if(panel.contains(document.activeElement))document.activeElement.blur();
+        panel.classList.remove('open');panel.inert=true;panel.setAttribute('aria-hidden','true');
+        $('btn-confirm-undo').hidden=true;
+        for(const node of blockedBehind)node.inert=false;
+        blockedBehind=[];discard=null;
+      }
+      function askUndo(part){
+        const row=productPair(getProduct());
+        if(!authorized(row,part)||sameSection(row,part)||$('detail-modal-backdrop').classList.contains('open'))return;
+        closeAllGlassSelects(false);hideEveryClear();
+        discard={row,part,values:cloneLocal(row.owner[sectionKeys[part]])};
+        state.modalReturnFocusEl=$('btn-undo-'+part);
+        $('detail-modal-badge').textContent=row.owner.id;
+        $('detail-modal-title').textContent='放弃'+sectionNames[part]+'的草稿？';
+        $('detail-modal-body').textContent='只恢复本产品这一组的上次应用内容，其他修改不受影响。';
+        showLocalLayer();
+      }
+      function restoreSection(){
+        if(!discard||!$('detail-modal-backdrop').classList.contains('open'))return;
+        const {row,part,values}=discard,key=sectionKeys[part];
+        if(!authorized(row,part)||!noChange(row.owner[key],values)){
+          closeModal();showToast('产品、内容或权限已变化，保留原草稿。');return;
+        }
+        row.owner[key]=cloneLocal(row.applied[key]);
+        if(part!=='basic')groups[part].filter.checkedIds.clear();
+        state.modalReturnFocusEl=$('btn-save-'+part);
+        closeModal();renderAll();
+      }
+      function describeApplied(prod){
+        const row=productPair(prod);
+        if(!row)return '';
+        const pending=Object.keys(sectionNames).filter(part=>!sameSection(row,part)).map(part=>sectionNames[part]);
+        const tag=pending.length?'尚未应用：'+pending.join('、'):'与本页表单一致';
+        return '<p class="local-projection">'+tag+'。仅本页，未提交后台。</p>'+
+          '<dl class="projection-grid">'+[['本页名称',row.applied.basic.name],['本页系列',row.applied.basic.series],
+          ['已应用资料',row.applied.selectedDocs.map(x=>x.docId+' · '+x.displayName).join('\n')||'无'],
+          ['已应用案例',row.applied.selectedCases.map(x=>x.caseId+' · '+x.displayName).join('\n')||'无']]
+          .map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escapeHtml(v)+'</dd></div>').join('')+'</dl>';
+      }
+
+      function singleSource(pool,id) {
+        if(typeof id!=='string'||!id||id!==id.trim())return null;
+        const found=pool.filter(row=>row?.id===id);
+        return found.length===1?found[0]:null;
+      }
+      function plannedSources(selected,pool) {
+        // This is the editor selection, never a proof of a public projection or a download.
+        const items=selected.map(entry=>{
+          const id=entry.docId, own=selected.filter(x=>x.docId===id).length===1;
+          const doc=own&&singleSource(pool,id);
+          if(!doc)return {id,problem:'记录身份待核，无法确定关联资料。',permission:null,scope:'unresolved'};
+          const note=typeof doc.missingPreviewSource==='string'?doc.missingPreviewSource.trim():'';
+          const permission=doc.previewAllowed===true?true:doc.previewAllowed===false?false:null;
+          return {id,permission,scope:note?'gap':'unverified',problem:note,
+            name:doc.title,category:doc.category,alias:entry.displayName||''};
+        });
+        const count=fn=>items.filter(fn).length;
+        return {items,allowed:count(x=>x.permission===true),blocked:count(x=>x.permission===false),
+          unknown:count(x=>x.permission===null),gap:count(x=>x.scope==='gap'),
+          unresolved:count(x=>x.scope==='unresolved')};
+      }
+      const permissionText=flag=>flag===true?'标记允许':flag===false?'标记不允许':'未核实';
+      function showSourceEvidence(prod,trigger) {
+        if(!trigger?.isConnected || trigger!==$('doc-evidence-open') ||
+           $('detail-modal-backdrop').classList.contains('open') || getProduct()!==prod)return;
+        const row=productPair(prod);
+        if(!row){showToast('未核实当前产品，暂不能核对。');return;}
+        const {items}=plannedSources(prod.selectedDocs,DOC_POOL);
+        if(!items.length){showToast('暂无关联资料。');return;}
+        const affected=items.find(item=>item.scope!=='unverified'||item.permission!==true);
+        closeAllGlassSelects(false);
+        state.modalReturnFocusEl=trigger;
+        $('detail-modal-badge').textContent=prod.id;
+        $('detail-modal-title').textContent='关联资料核对';
+        const stateLabel=!sameSection(row,'docs')?'当前草稿':row.touch.has('docs')?'本页已应用':'本页选项';
+        const body=$('detail-modal-body');
+        body.innerHTML='<p class="doc-evidence-note">'+stateLabel+' · '+items.length+' 份。未核实前台展示、文件读取或下载权限。</p>'+
+          items.map((item,i)=>{
+            const note=item.problem||'没有标明缺失，预览文件仍待核实。';
+            const unresolved=item.scope==='unresolved';
+            const props=unresolved?'':'<p>原名：'+escapeHtml(item.name)+'</p><p>分类：'+escapeHtml(item.category)+'</p>';
+            return `<details class="doc-proof" data-source-check="${escapeHtml(item.id||'')}" ${item===(affected||items[0])?'open':''}>
+              <summary>${i+1} · ${escapeHtml(item.id||'记录待核')} · ${escapeHtml(unresolved?'身份待核':item.alias||item.name)}
+                <small>在线预览：${permissionText(item.permission)}</small></summary>
+              ${props}<p class="${item.problem?'concern':''}">${escapeHtml(note)}</p></details>`;
+          }).join('');
+        body.querySelectorAll('.doc-proof').forEach(detail=>{
+          detail.addEventListener('toggle',()=>{
+            if(!detail.open||!detail.isConnected||!detail.contains(document.activeElement))return;
+            detail.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+          });
+        });
+        showLocalLayer();
+      }
+
+      function renderHeaderAndProjection() {
+        const prod = getProduct();
+        const b = prod.basic;
+
+        $('crumb-prod-name').textContent = b.name;
+        $('page-title').textContent = `${b.name} · 关联与展示维护`;
+
+        renderGlassSelect(
+          'gs-product-switcher',
+          PRODUCTS.map((p) => ({ value: p.id, label: `${p.id} · ${p.basic.name}` })),
+          prod.id,
+          switchProduct,
+          false
+        );
+
+        $('product-summary-meta').innerHTML = `
+          <span class="badge badge-blue mono">${escapeHtml(prod.id)}</span>
+          <span>系列：<strong>${escapeHtml(b.series)}</strong></span>
+          <span>型号：<strong class="mono">${escapeHtml(b.model)}</strong></span>
+          <span>大类：<strong>${escapeHtml(b.majorCategory)}</strong></span>
+          <span>已选资料 <strong>${prod.selectedDocs.length}</strong> 项 · 已选案例 <strong>${prod.selectedCases.length}</strong> 项</span>
+        `;
+
+        // 权限状态同步
+        $('chk-perm-basic').checked = textReady && state.permBasic;
+        $('chk-perm-basic').disabled = !textReady;
+        updateScopes(prod);
+        $('lbl-perm-basic').classList.toggle('is-active', state.permBasic);
+
+        // 前台投影检查区：分别显示展示、预览许可和缺预览来源，不推断下载权限
+        const visibleInFrontend = b.frontendVisible && b.lifecycle !== '停产归档' && b.publishStatus === '已发布';
+        const info=plannedSources(prod.selectedDocs,DOC_POOL);
+        const total=info.items.length;
+        const issues=info.gap+info.unresolved;
+        const metadata=!total?'暂无关联资料':(info.blocked?info.blocked+' 份未允许。':'')+
+          (info.unknown?info.unknown+' 份待核。':'')+'未核实文件读取或下载权限。';
+        $('projection-check-grid').innerHTML = `
+          <div class="proj-cell">
+            <div class="proj-head">
+              <span class="proj-label">前台展示状态</span>
+              <span class="badge ${visibleInFrontend ? 'badge-ok' : 'badge-warn'}">${visibleInFrontend ? '展示条件待核' : '未满足展示条件'}</span>
+            </div>
+            <div class="proj-val">${visibleInFrontend
+              ? `本页设置为显示${b.homeFeatured ? '（含首页推荐）' : ''}，未核实前台权限。`
+              : `${b.lifecycle==='停产归档'?'产品已归档':!b.frontendVisible?'前台开关关闭':'发布状态：'+escapeHtml(b.publishStatus)}`}</div>
+          </div>
+
+          <div class="proj-cell">
+            <div class="proj-head">
+              <span class="proj-label">在线预览许可</span>
+              <span class="badge badge-blue tabular">${total?`${info.allowed} / ${total} 份标记允许`:'未选择资料'}</span>
+            </div>
+            <div class="proj-val">${escapeHtml(metadata)}</div>
+          </div>
+          <div class="proj-cell">
+            <div class="proj-head">
+              <span class="proj-label">预览来源</span>
+              <span class="badge ${issues?'badge-warn':'badge-neutral'}">${total?
+                [info.gap?info.gap+' 项缺来源':'',info.unresolved?info.unresolved+' 项身份待核':''].filter(Boolean).join(' · ')||'未核实可读性':'暂无关联'}</span>
+            </div>
+            ${total?'<button type="button" class="btn btn-secondary btn-sm" id="doc-evidence-open" aria-haspopup="dialog">逐项核对</button>':''}
+          </div>
+        `;
+        $('doc-evidence-open')?.addEventListener('click',e=>showSourceEvidence(prod,e.currentTarget));
+      }
+
+      // =======================================================================
+      // 5. 渲染产品基本信息（17 个核定字段，大类始终只读）
+      // =======================================================================
+      function renderBasicInfo() {
+        const prod = getProduct();
+        const b = prod.basic;
+        const canEdit = textReady && state.permBasic;
+
+        const badge = $('badge-basic-perm');
+        badge.className = 'badge ' + (canEdit ? 'badge-blue' : 'badge-neutral');
+        badge.textContent = canEdit ? '本地可编辑示例 · 未写入远端' : '默认只读 · 保存禁用';
+        $('btn-save-basic').disabled = !canEdit;
+
+        $('basic-fields-grid').innerHTML = `
+          <div class="field-box">
+            <label class="field-label" for="inp-name">产品名称</label>
+            <input id="inp-name" class="control-input" type="text" value="${escapeHtml(b.name)}" ${canEdit ? '' : 'disabled'} data-basic-key="name" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-series">所属系列</label>
+            <input id="inp-series" class="control-input" type="text" value="${escapeHtml(b.series)}" ${canEdit ? '' : 'disabled'} data-basic-key="series" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-model">产品型号</label>
+            <input id="inp-model" class="control-input mono" type="text" value="${escapeHtml(b.model)}" ${canEdit ? '' : 'disabled'} data-basic-key="model" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-major">产品大类 <span class="badge badge-neutral" style="padding:1px 6px;font-size:10.5px;">只读</span></label>
+            <input id="inp-major" class="control-input" type="text" value="${escapeHtml(b.majorCategory)}" readonly aria-readonly="true" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-sub">产品细分</label>
+            <input id="inp-sub" class="control-input" type="text" value="${escapeHtml(b.subCategory)}" ${canEdit ? '' : 'disabled'} data-basic-key="subCategory" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-sort">前台排序权重</label>
+            <input id="inp-sort" class="control-input tabular" type="number" min="-100000" max="100000" step="1" value="${escapeHtml(b.sortOrder)}" ${canEdit ? '' : 'disabled'} data-basic-key="sortOrder" />
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">生命周期</span>
+            <div class="glass-select" id="gs-basic-lifecycle"></div>
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">发布状态</span>
+            <div class="glass-select" id="gs-basic-publish"></div>
+          </div>
+
+          <div class="field-box span-2">
+            <label class="field-label" for="inp-intro">产品简介</label>
+            <textarea id="inp-intro" class="control-textarea" ${canEdit ? '' : 'disabled'} data-basic-key="intro">${escapeHtml(b.intro)}</textarea>
+          </div>
+
+          <div class="field-box span-2">
+            <label class="field-label" for="inp-selling">卖点文字（每行一项）</label>
+            <textarea id="inp-selling" class="control-textarea" placeholder="最多 24 项，每项 240 字" ${canEdit ? '' : 'disabled'} data-basic-key="sellingPoints">${escapeHtml(b.sellingPoints)}</textarea>
+          </div>
+
+          <div class="field-box span-2">
+            <label class="field-label" for="inp-tags">产品标签</label>
+            <input id="inp-tags" class="control-input" type="text" value="${escapeHtml(b.tags)}" ${canEdit ? '' : 'disabled'} data-basic-key="tags" />
+          </div>
+
+          <div class="field-box span-2">
+            <label class="field-label" for="inp-scenarios">应用场景</label>
+            <input id="inp-scenarios" class="control-input" placeholder="用逗号分隔" type="text" value="${escapeHtml(b.scenarios)}" ${canEdit ? '' : 'disabled'} data-basic-key="scenarios" />
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">前台展示开关</span>
+            <label class="switch-card ${canEdit ? '' : 'is-disabled'}">
+              <span>允许前台目录展示</span>
+              <input type="checkbox" ${b.frontendVisible ? 'checked' : ''} ${canEdit ? '' : 'disabled'} data-basic-bool="frontendVisible" />
+            </label>
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">首页推荐开关</span>
+            <label class="switch-card ${canEdit ? '' : 'is-disabled'}">
+              <span>推荐至首页重点位</span>
+              <input type="checkbox" ${b.homeFeatured ? 'checked' : ''} ${canEdit ? '' : 'disabled'} data-basic-bool="homeFeatured" />
+            </label>
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-manager">产品经理</label>
+            <input id="inp-manager" class="control-input" type="text" value="${escapeHtml(b.manager)}" ${canEdit ? '' : 'disabled'} data-basic-key="manager" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-owner">业务负责人</label>
+            <input id="inp-owner" class="control-input" type="text" value="${escapeHtml(b.owner)}" ${canEdit ? '' : 'disabled'} data-basic-key="owner" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inp-contact">联系人 ID</label>
+            <input id="inp-contact" class="control-input mono" type="text" value="${escapeHtml(b.contactId)}" ${canEdit ? '' : 'disabled'} data-basic-key="contactId" />
+          </div>
+        `;
+
+        // 生命周期与发布状态使用苹果玻璃下拉
+        renderGlassSelect(
+          'gs-basic-lifecycle',
+          [
+            { value: '在售主力', label: '在售主力' },
+            { value: '新品预热', label: '新品预热' },
+            { value: '维护迭代', label: '维护迭代' },
+            { value: '停产归档', label: '停产归档' }
+          ],
+          b.lifecycle,
+          (val) => {
+            if (!state.permBasic || b!==getProduct().basic) return;
+            b.lifecycle = val;
+            renderAll();
+          },
+          !canEdit
+        );
+
+        renderGlassSelect(
+          'gs-basic-publish',
+          [
+            { value: '已发布', label: '已发布' },
+            { value: '草稿待审', label: '草稿待审' },
+            { value: '已下线', label: '已下线' }
+          ],
+          b.publishStatus,
+          (val) => {
+            if (!state.permBasic || b!==getProduct().basic) return;
+            b.publishStatus = val;
+            renderAll();
+          },
+          !canEdit
+        );
+
+        $('basic-fields-grid').querySelectorAll('[data-basic-key]').forEach((el) => {
+          el.addEventListener('input', () => {
+            if (!state.permBasic || !el.isConnected || el.disabled || b!==getProduct().basic) return;
+            const key = el.getAttribute('data-basic-key');
+            b[key] = el.value;
+            if (key === 'name' || key === 'series' || key === 'model') {
+              renderHeaderAndProjection();
+            }
+          });
+        });
+
+        $('basic-fields-grid').querySelectorAll('[data-basic-bool]').forEach((el) => {
+          el.addEventListener('change', () => {
+            if (!state.permBasic || !el.isConnected || el.disabled || b!==getProduct().basic) return;
+            const key = el.getAttribute('data-basic-bool');
+            b[key] = el.checked;
+            renderHeaderAndProjection();
+          });
+        });
+        syncSection('basic');
+      }
+
+      // =======================================================================
+      // 6. 渲染关联资料维护（独立搜索、分类、分页、多选、预览、加入、已选、排序、改展示名、移除、确认清空、保存）
+      // =======================================================================
+      function renderDocsSection() {
+        const prod = getProduct();
+        const f = state.docsFilter;
+        const canEdit = relAccess(prod,'docs');
+
+        const badge = $('badge-docs-perm');
+        badge.className = 'badge ' + (canEdit ? 'badge-blue' : 'badge-neutral');
+        badge.textContent = canEdit ? '本地可编辑示例 · 未写入远端' : '默认只读 · 保存禁用';
+        $('btn-save-docs').disabled = !canEdit;
+
+        // 分类下拉
+        const cats = ['全部资料分类', ...Array.from(new Set(DOC_POOL.map((d) => d.category)))];
+        renderGlassSelect(
+          'gs-docs-cat',
+          cats.map((c, i) => ({ value: i === 0 ? '' : c, label: c })),
+          f.cat,
+          (val) => {
+            f.cat = val;
+            f.page = 1;
+            renderDocsSection();
+          },
+          false
+        );
+
+        // 过滤与分页
+        const kw = f.kw.trim().toLowerCase();
+        const filtered = DOC_POOL.filter((d) => {
+          if (f.cat && d.category !== f.cat) return false;
+          if (kw && !`${d.id} ${d.title} ${d.category}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / f.pageSize));
+        f.page = Math.min(Math.max(1, f.page), totalPages);
+        const start = (f.page - 1) * f.pageSize;
+        const pageItems = filtered.slice(start, start + f.pageSize);
+        const selectedIdSet = new Set(prod.selectedDocs.map((s) => s.docId));
+
+        $('docs-pool-count').textContent = `${filtered.length} 条`;
+        $('docs-page-info').textContent = `第 ${f.page} / ${totalPages} 页`;
+        $('btn-docs-prev').disabled = f.page <= 1;
+        $('btn-docs-next').disabled = f.page >= totalPages;
+
+        $('docs-checked-badge').textContent = `已勾选 ${f.checkedIds.size} 项`;
+        $('btn-add-docs').disabled = !canEdit || f.checkedIds.size === 0;
+
+        $('docs-pool-list').innerHTML = pageItems.length
+          ? pageItems.map((doc) => {
+              const alreadyAdded = selectedIdSet.has(doc.id);
+              const checked = f.checkedIds.has(doc.id);
+              return `
+                <div class="pool-item ${checked ? 'is-checked' : ''}">
+                  <div class="pool-item-left">
+                    <input type="checkbox" ${checked ? 'checked' : ''} ${(!canEdit || alreadyAdded || singleSource(DOC_POOL,doc.id)!==doc) ? 'disabled' : ''} data-doc-check="${escapeHtml(doc.id)}" aria-label="勾选资料 ${escapeHtml(doc.title)}" />
+                    <div>
+                      <div class="item-title">${escapeHtml(doc.title)}</div>
+                      <div class="item-meta">
+                        <span class="mono">${escapeHtml(doc.id)}</span>
+                        <span>${escapeHtml(doc.category)}</span>
+                        <span>${escapeHtml(doc.lang)}</span>
+                        ${alreadyAdded ? '<span class="badge badge-ok" style="padding:1px 7px;font-size:11px;">已加入</span>' : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" data-preview-doc="${escapeHtml(doc.id)}">资料信息</button>
+                </div>
+              `;
+            }).join('')
+          : `<div class="empty-box">当前筛选条件下暂无匹配资料</div>`;
+
+        bindPool('docs',prod);
+
+        $('docs-pool-list').querySelectorAll('[data-preview-doc]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = btn.getAttribute('data-preview-doc');
+            const doc = singleSource(DOC_POOL,id);
+            if (doc) openPreviewModal('doc', doc, e.currentTarget);
+            else showToast('该资料未能唯一核实。');
+          });
+        });
+
+        // 已选列表
+        $('docs-selected-count').textContent = `${prod.selectedDocs.length} 项`;
+        $('btn-clear-docs-ask').disabled = !canEdit || prod.selectedDocs.length === 0;
+
+        $('docs-selected-list').innerHTML = prod.selectedDocs.length
+          ? prod.selectedDocs.map((entry, idx) => {
+              const raw = singleSource(DOC_POOL,entry.docId) || { title: entry.docId, category: '身份待核', id: entry.docId };
+              return `
+                <div class="selected-item">
+                  <div class="selected-top">
+                    <div style="display:flex;align-items:flex-start;gap:8px;flex:1;">
+                      <span class="selected-order-pill tabular">${idx + 1}</span>
+                      <div>
+                        <div class="item-title">${escapeHtml(raw.title)}</div>
+                        <div class="item-meta">
+                          <span class="mono">${escapeHtml(raw.id)}</span>
+                          <span>${escapeHtml(raw.category)}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="selected-controls">
+                      <button type="button" class="btn btn-secondary btn-sm" data-doc-up="${idx}" ${(!canEdit || idx === 0) ? 'disabled' : ''} aria-label="上移">↑</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-doc-down="${idx}" ${(!canEdit || idx === prod.selectedDocs.length - 1) ? 'disabled' : ''} aria-label="下移">↓</button>
+                      <button type="button" class="btn btn-danger-ghost btn-sm" data-doc-del="${idx}" ${!canEdit ? 'disabled' : ''}>移除</button>
+                    </div>
+                  </div>
+                  <div class="alias-row">
+                    <label class="alias-label" for="doc-alias-${idx}">前台展示名</label>
+                    <input id="doc-alias-${idx}" class="control-input" type="text" value="${escapeHtml(entry.displayName)}" ${canEdit ? '' : 'disabled'} data-doc-alias="${idx}" />
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="empty-box">暂未关联资料</div>`;
+
+        bindSelected('docs',prod);
+        syncSection('docs');
+      }
+
+      // =======================================================================
+      // 7. 渲染关联案例维护（独立工作台 + 保护案例侧/历史只读关系）
+      // =======================================================================
+      function renderCasesSection() {
+        const prod = getProduct();
+        const f = state.casesFilter;
+        const canEdit = relAccess(prod,'cases');
+
+        const badge = $('badge-cases-perm');
+        badge.className = 'badge ' + (canEdit ? 'badge-blue' : 'badge-neutral');
+        badge.textContent = canEdit ? '本地可编辑示例 · 未写入远端' : '默认只读 · 保存禁用';
+        $('btn-save-cases').disabled = !canEdit;
+
+        const cats = ['全部案例应用', ...Array.from(new Set(CASE_POOL.map((c) => c.category)))];
+        renderGlassSelect(
+          'gs-cases-cat',
+          cats.map((c, i) => ({ value: i === 0 ? '' : c, label: c })),
+          f.cat,
+          (val) => {
+            f.cat = val;
+            f.page = 1;
+            renderCasesSection();
+          },
+          false
+        );
+
+        const kw = f.kw.trim().toLowerCase();
+        const filtered = CASE_POOL.filter((c) => {
+          if (f.cat && c.category !== f.cat) return false;
+          if (kw && !`${c.id} ${c.title} ${c.category} ${c.city}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / f.pageSize));
+        f.page = Math.min(Math.max(1, f.page), totalPages);
+        const start = (f.page - 1) * f.pageSize;
+        const pageItems = filtered.slice(start, start + f.pageSize);
+        const selectedIdSet = new Set(prod.selectedCases.map((s) => s.caseId));
+
+        $('cases-pool-count').textContent = `${filtered.length} 条`;
+        $('cases-page-info').textContent = `第 ${f.page} / ${totalPages} 页`;
+        $('btn-cases-prev').disabled = f.page <= 1;
+        $('btn-cases-next').disabled = f.page >= totalPages;
+
+        $('cases-checked-badge').textContent = `已勾选 ${f.checkedIds.size} 项`;
+        $('btn-add-cases').disabled = !canEdit || f.checkedIds.size === 0;
+
+        $('cases-pool-list').innerHTML = pageItems.length
+          ? pageItems.map((item) => {
+              const alreadyAdded = selectedIdSet.has(item.id);
+              const checked = f.checkedIds.has(item.id);
+              return `
+                <div class="pool-item ${checked ? 'is-checked' : ''}">
+                  <div class="pool-item-left">
+                    <input type="checkbox" ${checked ? 'checked' : ''} ${(!canEdit || alreadyAdded || singleSource(CASE_POOL,item.id)!==item) ? 'disabled' : ''} data-case-check="${escapeHtml(item.id)}" aria-label="勾选案例 ${escapeHtml(item.title)}" />
+                    <div>
+                      <div class="item-title">${escapeHtml(item.title)}</div>
+                      <div class="item-meta">
+                        <span class="mono">${escapeHtml(item.id)}</span>
+                        <span>${escapeHtml(item.category)}</span>
+                        <span>${escapeHtml(item.city)} · ${escapeHtml(item.year)}</span>
+                        ${alreadyAdded ? '<span class="badge badge-ok" style="padding:1px 7px;font-size:11px;">已加入</span>' : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" data-preview-case="${escapeHtml(item.id)}">${managed?"案例信息":"预览"}</button>
+                </div>
+              `;
+            }).join('')
+          : `<div class="empty-box">当前筛选条件下暂无匹配案例</div>`;
+
+        bindPool('cases',prod);
+
+        $('cases-pool-list').querySelectorAll('[data-preview-case]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = btn.getAttribute('data-preview-case');
+            const item = singleSource(CASE_POOL,id);
+            if (item && e.currentTarget.isConnected && e.currentTarget.dataset.previewCase===id && productPair(getProduct()))
+              openPreviewModal('case', item, e.currentTarget);
+            else showToast('该案例未能唯一核实。');
+          });
+        });
+
+        // 已选案例列表（保护案例侧/历史只读关系：不可改名、不可移除、不可被清空）
+        const editableCount = prod.selectedCases.filter((s) => !s.protectedReason).length;
+        $('cases-selected-count').textContent = `${prod.selectedCases.length} 项`;
+        $('btn-clear-cases-ask').disabled = !canEdit || editableCount === 0;
+
+        $('cases-selected-list').innerHTML = prod.selectedCases.length
+          ? prod.selectedCases.map((entry, idx) => {
+              const raw = singleSource(CASE_POOL,entry.caseId) || { title: entry.caseId, category: '身份待核', city: '', id: entry.caseId };
+              const isProtected = Boolean(entry.protectedReason);
+              const itemCanEdit = canEdit && !isProtected;
+              return `
+                <div class="selected-item ${isProtected ? 'is-protected' : ''}">
+                  <div class="selected-top">
+                    <div style="display:flex;align-items:flex-start;gap:8px;flex:1;">
+                      <span class="selected-order-pill tabular">${idx + 1}</span>
+                      <div>
+                        <div class="item-title">${escapeHtml(raw.title)}</div>
+                        <div class="item-meta">
+                          <span class="mono">${escapeHtml(raw.id)}</span>
+                          <span>${escapeHtml(raw.category)} · ${escapeHtml(raw.city)}</span>
+                          ${isProtected ? `<span class="badge badge-warn" style="padding:1px 7px;font-size:11px;">🔒 ${escapeHtml(entry.protectedReason)}</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="selected-controls">
+                      <button type="button" class="btn btn-secondary btn-sm" data-case-up="${idx}" ${(!itemCanEdit || movable(prod.selectedCases,idx,-1)<0) ? 'disabled' : ''} aria-label="上移">↑</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-case-down="${idx}" ${(!itemCanEdit || movable(prod.selectedCases,idx,1)<0) ? 'disabled' : ''} aria-label="下移">↓</button>
+                      <button type="button" class="btn btn-danger-ghost btn-sm" data-case-del="${idx}" ${!itemCanEdit ? 'disabled' : ''} title="${isProtected ? '受保护只读关系不可移除' : '移除'}">${isProtected ? '只读锁定' : '移除'}</button>
+                    </div>
+                  </div>
+                  <div class="alias-row">
+                    <label class="alias-label" for="case-alias-${idx}">前台展示名</label>
+                    <input id="case-alias-${idx}" class="control-input" type="text" value="${escapeHtml(entry.displayName)}" ${itemCanEdit ? '' : 'disabled'} data-case-alias="${idx}" />
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="empty-box">暂未关联案例</div>`;
+
+        bindSelected('cases',prod);
+        syncSection('cases');
+      }
+
+      // =======================================================================
+      // 8. 弹窗系统（预览 / 查看前台 / 返回详情 / 奖项台账 — Esc 逐级回焦）
+      // =======================================================================
+      function renderPreviewSVG(type) {
+        if (type === 'case') {
+          return `
+            <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="480" height="270" fill="#EFF5FF"/>
+              <rect x="44" y="32" width="392" height="170" rx="14" fill="#0F172A"/>
+              <rect x="60" y="48" width="230" height="138" rx="10" fill="#0066FF"/>
+              <circle cx="145" cy="116" r="32" fill="#38BDF8" fill-opacity="0.45"/>
+              <rect x="304" y="48" width="116" height="64" rx="8" fill="#1E293B"/>
+              <rect x="304" y="122" width="116" height="64" rx="8" fill="#0EA5E9"/>
+              <rect x="96" y="216" width="288" height="16" rx="8" fill="#CBD5E1"/>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="480" height="270" fill="#EBF3FF"/>
+            <rect x="44" y="26" width="392" height="218" rx="14" fill="#FFFFFF" stroke="#D1DEEE" stroke-width="2"/>
+            <rect x="66" y="48" width="180" height="22" rx="6" fill="#0066FF"/>
+            <rect x="66" y="84" width="348" height="12" rx="6" fill="#CBD5E1"/>
+            <rect x="66" y="106" width="310" height="12" rx="6" fill="#E2E8F0"/>
+            <rect x="66" y="138" width="164" height="82" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+            <rect x="250" y="138" width="164" height="82" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+          </svg>
+        `;
+      }
+
+      function openPreviewModal(kind, item, triggerEl) {
+        const sample=window.AotoProductReadingSample;
+        if(managed&&managed.x.id===sample?.id){
+          const target=sample.read(managed.x.id,kind,item?.id);
+          if(!target||!managed.ticket.current(document)||!triggerEl?.isConnected||
+            triggerEl.dataset[kind==='doc'?'previewDoc':'previewCase']!==target.id)return;
+          closeAllGlassSelects(false);
+          state.modalReturnFocusEl=triggerEl;
+          $('detail-modal-title').textContent=target.title+' · 只读';
+          $('detail-modal-badge').textContent='示例';
+          if(sample.show($('detail-modal-body'),target))showLocalLayer();
+          return;
+        }
+        const check=kind==='doc'?plannedSources([{docId:item.id}],DOC_POOL).items[0]:null;
+        if(check && (singleSource(DOC_POOL,check.id)!==item || !triggerEl?.isConnected ||
+          triggerEl.dataset.previewDoc!==check.id || !productPair(getProduct())))return;
+        closeAllGlassSelects(false);
+        state.modalReturnFocusEl = triggerEl || document.activeElement;
+        $('detail-modal-title').textContent = kind === 'doc' ? '资料信息 · 只读' : '关联案例只读预览';
+        $('detail-modal-badge').textContent = item.id;
+
+        $('detail-modal-body').innerHTML = `
+          ${check?`<p class="doc-evidence-note" data-source-check="${escapeHtml(check.id)}">${escapeHtml(check.problem||'仅核对资料信息，未验证预览文件或下载权限。')}</p>`:`<div class="preview-svg-box">${renderPreviewSVG(kind)}</div>`}
+          <div class="meta-grid-2">
+            <div class="meta-cell span-2">
+              <span class="meta-k">标题</span>
+              <span class="meta-v">${escapeHtml(item.title)}</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-k">分类</span>
+              <span class="meta-v">${escapeHtml(item.category)}</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-k">${kind === 'doc' ? '语言与预览许可' : '城市与年份'}</span>
+              <span class="meta-v">${kind === 'doc'
+                ? `${escapeHtml(item.lang)} · ${permissionText(check.permission)}`
+                : `${escapeHtml(item.city)} · ${escapeHtml(item.year)}`}</span>
+            </div>
+            <div class="meta-cell span-2">
+              <span class="meta-k">内容摘要</span>
+              <span class="meta-v">${escapeHtml(item.summary)}</span>
+            </div>
+          </div>
+        `;
+
+        showLocalLayer();
+      }
+
+      function openNavEntryModal(entryType, triggerEl) {
+        closeAllGlassSelects(false);
+        const prod = getProduct();
+        const exactRow=productPair(prod);
+        if(!exactRow)return;
+        const b = entryType==='detail' ? exactRow.applied.basic : prod.basic;
+        state.modalReturnFocusEl = triggerEl || document.activeElement;
+        $('detail-modal-badge').textContent = prod.id;
+
+        if (entryType === 'frontend') {
+          $('detail-modal-title').textContent = '产品预览 · 仅本页';
+          $('detail-modal-body').innerHTML = `
+            <div class="meta-grid-2">
+              <div class="meta-cell">
+                <span class="meta-k">前台展示标题</span>
+                <span class="meta-v">${escapeHtml(b.name)}</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-k">前台可见性</span>
+                <span class="meta-v">${b.frontendVisible && b.lifecycle !== '停产归档' && b.publishStatus==='已发布' ? '前台展示权限未核实' : '未满足展示条件'}</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-k">关联资料数</span>
+                <span class="meta-v tabular">${prod.selectedDocs.length} 项</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-k">关联案例数</span>
+                <span class="meta-v tabular">${prod.selectedCases.length} 项</span>
+              </div>
+              <div class="meta-cell span-2">
+                <span class="meta-k">关联项展示名</span>
+                <span class="meta-v">${escapeHtml(prod.selectedDocs.map((d) => d.displayName).concat(prod.selectedCases.map((c) => c.displayName)).join('；') || '暂无')}</span>
+              </div>
+              ${presentRelationCopy(b)}
+            </div>
+          `;
+        } else if (entryType === 'awards') {
+          $('detail-modal-title').textContent = '产品奖项台账（只读关联）';
+          $('detail-modal-body').innerHTML = prod.awards.length
+            ? prod.awards.map((aw) => `
+                <div class="meta-cell">
+                  <span class="meta-k mono">${escapeHtml(aw.code)} · ${escapeHtml(aw.year)} 年</span>
+                  <span class="meta-v">${escapeHtml(aw.title)}</span>
+                </div>
+              `).join('')
+            : `<div class="empty-box">当前产品暂无关联奖项记录</div>`;
+        } else {
+          $('detail-modal-title').textContent = '本页产品详情';
+          $('detail-modal-body').innerHTML = describeApplied(prod) + `
+            <div class="meta-grid-2">
+              <div class="meta-cell">
+                <span class="meta-k">目标产品编号</span>
+                <span class="meta-v mono">${escapeHtml(prod.id)}</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-k">产品大类（只读）</span>
+                <span class="meta-v">${escapeHtml(b.majorCategory)}</span>
+              </div>
+              <div class="meta-cell span-2">
+                <span class="meta-k">产品简介</span>
+                <span class="meta-v">${escapeHtml(b.intro)}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        showLocalLayer();
+      }
+
+      function closeModal() {
+        const backdrop = $('detail-modal-backdrop');
+        if (!backdrop.classList.contains('open')) return;
+        endLocalLayer();
+        if (state.modalReturnFocusEl && typeof state.modalReturnFocusEl.focus === 'function') {
+          state.modalReturnFocusEl.focus({ preventScroll: true });
+        }
+        state.modalReturnFocusEl = null;
+      }
+
+      // =======================================================================
+      // 9. 导出独立单文件 HTML（product-relations.html）
+      // =======================================================================
+      function exportHTML() {
+        closeAllGlassSelects(false);
+        closeModal();
+        try {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'product-relations.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('已下载 product-relations.html');
+        } catch (err) {
+          showToast('请通过浏览器「另存为」保存 product-relations.html');
+        }
+      }
+
+      // =======================================================================
+      // 10. 全局渲染与事件绑定（含 Esc 逐级回焦）
+      // =======================================================================
+      function renderManagedRecord(){
+        const {x,ticket,product}=managed;
+        if(!ticket.current(document)||getProduct()!==product)throw Error('record changed');
+        updateScopes(product);
+        for(const button of document.querySelectorAll('[id^=chk-perm-],[id^=btn-save-],#btn-export-html,#btn-award-ledger,#btn-view-frontend')){
+          button.disabled=true;
+          if(button.type==='checkbox')button.checked=false;
+        }
+        const esc=escapeHtml;
+        $('page-title').innerHTML='<span id="managed-name">'+esc(x.name)+'</span> · 关联核对';
+        if($('crumb-prod-name'))$('crumb-prod-name').textContent=x.name;
+        $('product-summary-meta').innerHTML=`<span class="badge badge-blue mono" id="managed-id" ${x.id===window.AotoProductReadingSample?.id?'hidden':''}>${esc(x.id)}</span>
+          <span>${esc(x.code||'未填写编号')}</span><span>资料 ${x.docs.length} 份 · 案例 ${x.cases.length} 个</span>
+          <span id="managed-stamp">${esc(x.updatedAt)}</span>`;
+        $('projection-check-grid').innerHTML=`
+          <div class="proj-cell"><div class="proj-head"><span class="proj-label">当前记录</span></div>
+            <div class="proj-val">${x.created?'本页新建，尚未提交':x.applied?'已应用到本页，尚未提交':'产品管理当前内容'}</div></div>
+          <div class="proj-cell"><div class="proj-head"><span class="proj-label">产品状态</span></div>
+            <div class="proj-val">画板记录：${esc(x.publishStatus)} · ${esc(x.frontStatus)}。实际前台可见性未核实。</div></div>
+          <div class="proj-cell"><div class="proj-head"><span class="proj-label">资料权限</span>
+            ${x.docs.length?'<button id="doc-evidence-open" type="button" class="btn btn-secondary btn-sm">查看依据</button>':''}</div>
+            <div class="proj-val">${x.docs.length?'读取与下载权限未核实。':'此记录未列出关联资料。'}</div></div>`;
+        $('doc-evidence-open')?.addEventListener('click',event=>{
+          if(ticket.current(document))showSourceEvidence(product,event.currentTarget);
+        });
+        const fields=[['产品型号',x.model],['产品系列',x.series],['分类',x.categories],['标签',x.tags],
+          ['摘要',x.summary],['核心卖点',x.points],['应用场景',x.scenes]];
+        $('basic-fields-grid').innerHTML=fields.map(([label,value])=>`<div class="field-box">
+          <span class="field-label">${label}</span><div class="managed-value">${esc(value||'—')}</div></div>`).join('');
+        $('badge-basic-perm').textContent='只读';
+        for(const [key,label] of [['docs','资料'],['cases','案例']]){
+          const list=$(key+'-pool-list'),section=list.closest('section'),pane=list.closest('.rel-pane');
+          $('sec-'+key+'-title').textContent='关联'+label;
+          const title='本产品的'+label;
+          pane.querySelector('.pane-title').textContent=title;
+          pane.setAttribute('aria-label',title);
+          const badge=section.querySelector('.section-head .badge-warn:not([id])');
+          if(badge)badge.hidden=true;
+        }
+      }
+
+      function renderAll() {
+        if(managed)renderManagedRecord();
+        else{renderHeaderAndProjection(); renderBasicInfo();}
+        renderDocsSection();
+        renderCasesSection();
+      }
+
+      $('chk-perm-basic').addEventListener('change', (e) => {
+        state.permBasic = !managed && textReady && e.target.checked;
+        renderAll();
+      });
+
+      if(!managed)bindSampleScopes();
+      for(const part of ['rel',...relParts])
+        $('chk-perm-'+part).addEventListener('change',e=>changeScope(part,e.currentTarget));
+
+      // 保存按钮（本地演练提示，不做真实写入）
+      for(const part of Object.keys(sectionNames)){
+        $('btn-save-'+part).addEventListener('click',()=>applySection(part));
+        $('btn-undo-'+part).addEventListener('click',()=>askUndo(part));
+      }
+      $('btn-confirm-undo').addEventListener('click',restoreSection);
+      $('basic-fields-grid').addEventListener('input',()=>syncSection('basic'));
+      $('basic-fields-grid').addEventListener('change',()=>syncSection('basic'));
+      for(const group of ['docs','cases']){
+        $(group+'-selected-list').addEventListener('input',()=>syncSection(group));
+      }
+
+      // 资料池搜索、分页与批量加入
+      $('docs-search-input').addEventListener('input', (e) => {
+        state.docsFilter.kw = e.target.value;
+        state.docsFilter.page = 1;
+        renderDocsSection();
+      });
+      function moveDocsPage(event,step,oppositeId) {
+        const trigger=event.currentTarget;
+        const focused=trigger===document.activeElement;
+        state.docsFilter.page+=step;
+        renderDocsSection();
+        const opposite=$(oppositeId);
+        if(focused&&trigger.disabled&&opposite&&!opposite.disabled) {
+          const r=opposite.getBoundingClientRect();
+          if(!opposite.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+            opposite.scrollIntoView({block:'center',behavior:'instant'});
+          opposite.focus({preventScroll:true});
+        }
+      }
+      $('btn-docs-prev').addEventListener('click', e=>moveDocsPage(e,-1,'btn-docs-next'));
+      $('btn-docs-next').addEventListener('click', e=>moveDocsPage(e, 1,'btn-docs-prev'));
+      $('btn-add-docs').addEventListener('click',()=>addSelection('docs'));
+      bindClear('docs');
+
+      // 案例池搜索、分页与批量加入
+      $('cases-search-input').addEventListener('input', (e) => {
+        state.casesFilter.kw = e.target.value;
+        state.casesFilter.page = 1;
+        renderCasesSection();
+      });
+      $('btn-cases-prev').addEventListener('click', () => {
+        state.casesFilter.page--;
+        renderCasesSection();
+      });
+      $('btn-cases-next').addEventListener('click', () => {
+        state.casesFilter.page++;
+        renderCasesSection();
+      });
+      $('btn-add-cases').addEventListener('click',()=>addSelection('cases'));
+      bindClear('cases');
+
+      // 顶部快捷入口
+      for (const control of document.querySelectorAll('#relation-section-jump > button[data-relation-goto]')) {
+      control.addEventListener('click', () => {
+        const heading=document.getElementById(control.dataset.relationGoto);
+        const sticky=document.querySelector('.top-nav');
+        const section=heading?.closest('section');
+        if(!heading?.hasAttribute('data-relation-destination')||!section||!heading.getClientRects().length)return;
+        heading.focus({preventScroll:true});
+        const inset=Math.max(0,sticky?.getBoundingClientRect().height||0)+12;
+        window.scrollBy({top:heading.getBoundingClientRect().top-inset,behavior:'instant'});
+      });
+    }
+    $('btn-back-detail').addEventListener('click', (e) => managed ? managed.ticket.back(document) : openNavEntryModal('detail', e.currentTarget));
+      $('btn-view-frontend').addEventListener('click', (e) => openNavEntryModal('frontend', e.currentTarget));
+      $('btn-award-ledger').addEventListener('click', (e) => openNavEntryModal('awards', e.currentTarget));
+      $('btn-export-html').addEventListener('click', exportHTML);
+
+      // 弹窗关闭与 Esc 逐级回焦
+      $('btn-close-modal').addEventListener('click', closeModal);
+      $('btn-confirm-modal').addEventListener('click', closeModal);
+      $('detail-modal-backdrop').addEventListener('click', (e) => {
+        if (e.target === $('detail-modal-backdrop')) closeModal();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.glass-select')) {
+          closeAllGlassSelects(false);
+        }
+      });
+
+      document.addEventListener('pointerdown', e=>{
+       if(state.openSelectId&&!e.target.closest('.glass-select'))closeAllGlassSelects(false);
+      },true);
+      window.addEventListener('keydown', (e) => {
+        const modalOpen = $('detail-modal-backdrop').classList.contains('open');
+        if(e.defaultPrevented||e.isComposing)return;
+        if(modalOpen&&e.key==='Tab'){
+         const first=$('btn-close-modal'),last=$('btn-confirm-modal');
+         if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+         if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+         return;
+        }
+        if (e.key === 'Escape') {
+          if (state.openSelectId) {
+            e.preventDefault();
+            closeAllGlassSelects(true);
+            return;
+          }
+          if (modalOpen) {
+            e.preventDefault();
+            closeModal();
+            return;
+          }
+          if(clearTicket){
+            e.preventDefault();
+            hideClear(clearTicket.group,true);
+          }else if(managed){e.preventDefault();if(!e.repeat)managed.ticket.back(document);return}
+        }
+      });
+
+      renderAll();
+      if(managed&&managed.ticket.current(document))managed.ticket.ready(document);
+    })();
+  </script>
+<script>
+document.documentElement.dataset.v63='gemini';
+if(document.getElementById('btn-vp-mobile')){
+  const resizeView = () => {
+    const mode=innerWidth<760?'mobile':innerWidth<1000?'tablet':'desktop';
+    if(document.body.dataset.viewport!==mode)document.getElementById('btn-vp-'+mode)?.click();
+  };
+  resizeView();
+  window.addEventListener('resize',resizeView);
+}
+</script><script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

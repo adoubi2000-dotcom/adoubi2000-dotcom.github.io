@@ -1,0 +1,81 @@
+/* Shared single-choice controls. The browser retains keyboard navigation,
+   validation, form binding and viewport-aware top-layer positioning. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  body select:not([multiple]):not([size]),
+  body select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+  body select:not([multiple]):not([size]) {
+    align-items: center;
+    justify-content: space-between;
+    min-inline-size: 0;
+    font-family: inherit;
+    cursor: pointer;
+    background-image: none;
+    padding-inline: 12px;
+    transition: border-color .16s, box-shadow .16s, background-color .16s;
+  }
+  body select.filter-select {padding-inline-end: 32px!important}
+  body select.filter-select::picker-icon {display:none}
+  body select:not(.filter-select)::picker-icon {
+    content:"";
+    width:6px;
+    height:6px;
+    flex:none;
+    margin: -3px 2px 0 auto;
+    border:solid #66758c;
+    border-width:0 1.5px 1.5px 0;
+    transform:rotate(45deg);
+    transition: transform .16s;
+  }
+  body select:open:not(.filter-select)::picker-icon {
+    transform:translateY(3px) rotate(225deg);
+    border-color:#06f;
+  }
+  body select:enabled:not([aria-invalid="true"]):hover {border-color:#abc7f3}
+  body select:enabled:not([aria-invalid="true"]):is(:focus-visible,:open) {
+    border-color:#438cff;
+    box-shadow:0 0 0 3px #0066ff1c;
+    outline:0;
+  }
+  body select:disabled {opacity:.58;cursor:not-allowed}
+  body select::picker(select) {
+    font:inherit;
+    color:#182338;
+    border:1px solid #dce3ee;
+    border-radius:14px;
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 12px 36px #1a37651c,0 2px 6px #18375f0c;
+    padding:5px;
+    margin-block:5px;
+    box-sizing:border-box;
+    max-height:min(312px,44dvh);
+    max-width:calc(100vw - 20px);
+    overflow:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
+  body select:not([multiple]):not([size]) option {
+    display:flex;
+    align-items:center;
+    min-height:34px;
+    padding:7px 10px;
+    gap:8px;
+    line-height:1.45;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    border-radius:9px;
+    background:transparent;
+    color:#28374d;
+    font:500 13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  body select option::checkmark {order:1;margin-inline-start:auto;color:#0066ff;content:"✓"}
+  body select:not([multiple]):not([size]) option:enabled:hover {background:#f0f5fc}
+  body select:not([multiple]):not([size]) option:checked {background:#e6f0ff;color:#005de0;font-weight:600}
+  body select option:focus-visible {outline:2px solid #75aaff;outline-offset:-2px}
+  body select:not([multiple]):not([size]) option:disabled {color:#929db0;cursor:not-allowed}
+  @media (pointer:coarse) {
+    body select:not([multiple]):not([size]) option {min-height:44px}
+  }
+}

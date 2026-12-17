@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="zh-CN" data-v63="gemini"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>资料审核队列 · AOTO Glass</title><style>
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #065F46;
+      --ok-border: rgba(16, 185, 129, 0.28);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-padding-top: 76px;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .main-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 24px 116px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .main-shell * { min-width: 0; }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-subcard {
+      background: var(--glass-bg-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), 0 0 0 1px var(--border-hairline), var(--glass-rim);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.46; cursor: not-allowed; }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 0 12px;
+      border: 1px solid transparent;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .badge-neutral {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    .control-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 34px 0 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+      background: #FFFFFF;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .field-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .field-clear-btn:hover {
+      background: rgba(15, 23, 42, 0.07);
+      color: var(--text-primary);
+    }
+
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-trigger.has-value {
+      border-color: rgba(0, 102, 255, 0.28);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-value.is-placeholder {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 210px);
+      max-width: 280px;
+      max-height: 248px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu {
+      display: flex;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .glass-select-check {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .visible-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .visible-count-pill strong {
+      color: var(--brand-blue);
+      font-weight: 700;
+    }
+
+    .dataset-switch-box {
+      width: 224px;
+      max-width: 100%;
+    }
+
+    .filter-workbench {
+      position: relative;
+      z-index: 40;
+      padding: 14px 16px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(190px, 230px) minmax(240px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-actions .btn {
+      height: 40px;
+    }
+
+    .queue-shell {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .queue-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .queue-table-head {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(130px, 0.95fr) minmax(90px, 0.65fr) minmax(150px, 1fr) auto;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.035);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-row {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg-strong);
+      box-shadow: var(--shadow-glass);
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(130px, 0.95fr) minmax(90px, 0.65fr) minmax(150px, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), background 0.18s ease;
+    }
+
+    .queue-row:hover {
+      transform: translateY(-1px);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .queue-row.is-active-row {
+      background: #FFFFFF;
+      box-shadow:
+        0 6px 18px rgba(0, 102, 255, 0.08),
+        0 0 0 1.5px rgba(0, 102, 255, 0.34),
+        var(--glass-rim-bright);
+    }
+
+    .row-doc-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row-doc-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .row-doc-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .row-version {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .row-time {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    mark.hl {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .pager-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .state-panel {
+      padding: 40px 20px;
+      text-align: center;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .state-panel.is-error {
+      background: var(--danger-bg);
+      border-style: solid;
+      border-color: var(--danger-border);
+    }
+
+    .state-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .state-icon.is-error {
+      background: #FFFFFF;
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .state-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .state-panel.is-error .state-title {
+      color: var(--danger-text);
+    }
+
+    .state-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 440px;
+    }
+
+    /* =========================================================================
+       Same-Task-ID Read-Only Detail Shell (沿用《审核详情》页面外壳)
+       ========================================================================= */
+    .detail-shell {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .detail-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .detail-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detail-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .detail-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .section-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meta-cell.is-span-2 { grid-column: 1 / -1; }
+    .meta-k { font-size: 11.5px; color: var(--text-muted); }
+    .meta-v { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+
+    .reader-visual {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #EDF2FA;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .reader-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =========================================================================
+       Bottom Apple Glass Spotlight Dock (复用 apple_glass (2).html 底部搜索栏)
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(720px, calc(100vw - 32px));
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(0, 102, 255, 0.05);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .sheet-footer:hover { background: rgba(0, 102, 255, 0.10); }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.16s var(--spring);
+    }
+
+    .dock-back-btn:hover:not(:disabled) {
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+      background: #FFFFFF;
+    }
+
+    .dock-back-btn:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
+
+    .dock-back-short { display: none; }
+
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       Responsive Rules: 1440 / 768 / 390
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .queue-table-head { display: none; }
+      .queue-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .detail-columns {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 8px 14px; }
+      .main-shell { padding: 14px 12px 96px; gap: 14px; }
+      .page-title { font-size: 21px; }
+      .dataset-switch-box { width: 100%; }
+      .filter-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-actions { width: 100%; }
+      .filter-actions .btn { flex: 1 1 auto; }
+      .queue-shell, .detail-shell { padding: 14px; border-radius: 14px; }
+      .queue-row .btn, .detail-top-bar .back-pill { width: 100%; justify-content: center; }
+      .meta-grid { grid-template-columns: minmax(0, 1fr); }
+      .glass-select-menu { width: 100%; max-width: 100%; }
+
+      .fixed-dock-shell { width: calc(100vw - 24px); bottom: 12px; }
+      .bottom-glass-dock { height: 50px; padding: 5px 6px; gap: 6px; }
+      .dock-nav-pill { padding: 0 10px; height: 36px; }
+      .dock-nav-pill span, .dock-kbd, .dock-back-full { display: none; }
+      .dock-back-short { display: inline; }
+      .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; }
+      .dock-back-btn { height: 36px; padding: 0 10px; font-size: 12px; gap: 3px; }
+      .bottom-glass-dock:focus-within .dock-nav-pill,
+      .bottom-glass-dock:focus-within .dock-back-btn { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+
+body.aoto-qa-058-body{margin:0;background:#f0f5fb;color:#111827;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+#aoto-qa-058{width:min(1120px,calc(100% - 42px));margin:0 auto;padding:25px 0 44px;display:grid;gap:12px}
+#aoto-qa-058 [hidden]{display:none!important}
+#aoto-qa-058 [data-preview-unapplied]{box-shadow:inset 0 -2px 0 #0066ff}
+#aoto-qa-058 .qa-mast{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 1px 4px;color:#26558e;font-size:13px;font-weight:650}
+#aoto-qa-058 .qa-mast strong{font-size:17px;letter-spacing:.035em;color:#111827}
+#aoto-qa-058 .page-header{margin:0}
+#aoto-qa-058 .qa-scope,#aoto-qa-058 .qa-tail{margin:7px 0 0;color:#455a75;font-size:12px;line-height:1.55}
+#aoto-qa-058 .qa-filter-form{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(160px,1.8fr) auto auto;align-items:end;gap:8px}
+#aoto-qa-058 label{display:grid;gap:4px;color:#394d68;font-size:13px;font-weight:600;min-width:0}
+#aoto-qa-058 :is(select,input,button,.qa-clear){min-height:44px;box-sizing:border-box;border-radius:10px;margin:0;font-family:inherit;font-size:14px}
+#aoto-qa-058 :is(input,select){width:100%;min-width:0;padding-inline:10px;color:#111827;border:1px solid #d2dfef;background:#fff}
+#aoto-qa-058 :is(button,.qa-clear){display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:0 12px;border:1px solid #d2dfef;color:#26578f;font-weight:650;background:#fff;text-decoration:none}
+#aoto-qa-058 button{color:#fff;background:#0066ff;border-color:#0066ff;cursor:pointer}
+#aoto-qa-058 :is(a,button,input,select):focus-visible{outline:2px solid #0059b8;outline-offset:2px}
+#aoto-qa-058 .qa-table-wrap{margin-top:8px;overflow:auto;border:1px solid #dfe7f1;border-radius:11px;max-width:100%}
+#aoto-qa-058 table{width:100%;min-width:302px;table-layout:fixed;border-collapse:collapse;text-align:left;color:#172843}
+#aoto-qa-058 th,#aoto-qa-058 td{padding:8px 10px;vertical-align:top;overflow-wrap:anywhere;font-size:13px;border-bottom:1px solid #eef2f7}
+#aoto-qa-058 th{color:#344f70;background:#f2f7ff;font-weight:680}
+#aoto-qa-058 col:nth-child(1){width:41%}
+#aoto-qa-058 col:nth-child(2){width:24%}
+#aoto-qa-058 col:nth-child(3){width:10%}
+#aoto-qa-058 col:nth-child(4){width:25%}
+#aoto-qa-058 td :is(a strong,small,.qa-row-title){display:block}
+#aoto-qa-058 td a{display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;color:#005bbd;text-decoration:none}
+#aoto-qa-058 td small{color:#526882;font-size:11px;line-height:1.45}
+#aoto-qa-058 [data-canvas-error]{border:1px solid #e0cb9e;border-radius:8px;background:#fff7e7;color:#6f4c02;padding:7px 10px;margin-top:8px;font-size:13px}
+@media(max-width:660px){
+ #aoto-qa-058{width:calc(100% - 24px);padding-top:14px;gap:9px}
+ #aoto-qa-058 .qa-filter-form{grid-template-columns:minmax(117px,.8fr) minmax(0,1.2fr);gap:6px}
+ #aoto-qa-058 th,#aoto-qa-058 td{padding:6px;font-size:12px}
+ #aoto-qa-058 td small{font-size:10px}
+}
+
+/* The published read-only record has an exact counterpart; keep its original link beside it. */
+#aoto-qa-058 #review-current-open {
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ min-width:0;max-width:100%;min-height:44px;padding:0;margin:0;border:none;
+ background:none;color:#005bbd;text-align:left;font:inherit;border-radius:6px;
+ white-space:normal;overflow-wrap:anywhere;
+}
+#aoto-qa-058 #review-current-open > *{max-width:100%;overflow-wrap:anywhere}
+#aoto-qa-058 #review-current-open:hover strong{text-decoration:underline;text-underline-offset:3px}
+#aoto-qa-058 #review-current-open + a[data-same-qa-row]{min-width:50px;font-size:12px;color:#496886}
+#review-detail-panel {
+ position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;box-sizing:border-box;
+ max-width:none;max-height:none;border:none;background:#f5f8ff;color:#111827;
+ overflow:hidden;overscroll-behavior:contain;
+}
+#review-detail-panel::backdrop{background:#f5f8ff}
+#review-detail-panel [hidden]{display:none!important}
+#review-detail-panel .review-load{display:flex;flex-wrap:wrap;gap:12px;max-width:440px;padding:20px;margin:12vh auto;color:#344f70}
+#review-detail-panel .review-load p{width:100%;margin:0;overflow-wrap:anywhere}
+#review-detail-panel .review-load button{min-height:44px;padding:0 16px;color:#005bbd;border:1px solid #d2dfef;background:white;border-radius:14px;cursor:pointer;font:inherit}
+#review-detail-panel .review-load button:focus-visible{outline:3px solid #0066ff;outline-offset:2px}
+#review-detail-panel #review-current-frame{position:absolute;inset:0;width:100%;height:100%;border:none;background:#f5f8ff}
+html:has(#review-detail-panel[open]){overflow:hidden!important}
+</style></head><body class="aoto-qa-058-body"><main id="aoto-qa-058" class="main-shell">
+<div class="qa-mast"><strong>AOTO Glass</strong><span>治理审核 · 画板对照</span></div>
+<section aria-labelledby="page-title" class="page-header">
+<div class="page-title-cluster">
+<h1 class="page-title" id="page-title" tabindex="-1">资料审核队列</h1>
+<span class="badge badge-blue">治理审核队列</span>
+<span class="visible-count-pill tabular" id="authorized-count-pill">合成记录 · 只读</span>
+</div>
+
+<p class="qa-scope">画板使用两条可公开的合成任务，不连接实际队列、不读取权限、不允许审批或保存。</p></section>
+<button type="button" hidden disabled data-ui49-review-record="final-list" style="color:#0057c2;background:rgba(246,250,255,.98);border:1px solid #c1dafe;border-radius:12px;font:500 14px/1.4 system-ui,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;align-self:flex-start;margin:6px 12px;max-width:calc(100% - 24px)">打开审核演练（非业务）</button>
+<script defer src="/__ui49_e03_lab__/record-entry.js"></script>
+<section aria-label="治理任务筛选" class="glass-panel filter-workbench"><form action="/gemini/route-058-admin-real-review.html" class="qa-filter-form" method="get"><label>状态<select name="status"><option value="">全部状态</option><option value="draft">草稿</option><option value="submitted">待审核</option><option value="in_review">审核中</option><option value="returned">已退回</option><option value="rejected">已拒绝</option><option value="approved">审核通过，待发布</option><option value="published">已发布</option><option value="withdrawn">已撤回</option><option value="archived">已归档</option></select></label><label>关键词<input autocomplete="off" maxlength="120" name="q" placeholder="搜索标题、任务 ID 或来源 ID" type="search"/></label><button type="submit">筛选</button><a class="qa-clear" href="/gemini/route-058-admin-real-review.html">清除</a></form><p class="qa-tail">此筛选仅作用于合成样本，不发起真实审核查询。</p><p data-canvas-error="" hidden="" role="alert">筛选参数无法核对，未读取样本。请清除后重试。</p></section>
+<section aria-label="治理审核任务列表" class="glass-panel queue-shell">
+<div class="queue-head">
+<div class="queue-head-left">
+<h2 class="section-title">当前有权查看的治理任务</h2>
+<span aria-live="polite" class="badge badge-neutral tabular" data-canvas-result="" id="page-count-badge">本页 2 条合成记录</span>
+
+</div>
+
+</div>
+
+<div id="queue-list-mount"><div class="qa-table-wrap"><table><colgroup><col/><col/><col/><col/></colgroup><thead><tr><th>资料</th><th>状态</th><th>版本</th><th>更新时间</th></tr></thead><tbody><tr data-canvas-task="qa-hifi-review-in-progress" data-status="in_review" data-title="合成审核任务 · 审核中"><td><a data-same-qa-row="" href="/admin/real-review/qa-hifi-review-in-progress?canvasPreviewReturn=/gemini/route-058-admin-real-review.html"><strong>合成审核任务 · 审核中</strong><small>qa-hifi-review-in-progress</small></a></td><td>审核中</td><td>v1</td><td>2026-12-15 18:07</td></tr><tr data-canvas-task="qa-hifi-review-approved" data-status="approved" data-title="合成审核任务 · 已通过"><td><div class="qa-row-title"><strong>合成审核任务 · 已通过</strong><small>qa-hifi-review-approved</small><small>画板暂无同记录详情</small></div></td><td>审核通过，待发布</td><td>v1</td><td>2026-12-15 18:07</td></tr></tbody></table></div><p class="qa-tail">合成样本未收到后续游标，故不显示分页。只有已有同一记录详情的条目可点；其它条目不借详情代替。</p></div>
+
+</section>
+</main><script data-aoto-qa-058-navigation>
+(() => {
+'use strict';
+const queue='/gemini/route-058-admin-real-review.html';
+const originalQueue='/admin/real-review';
+const detail='/admin/real-review/qa-hifi-review-in-progress';
+const field='canvasPreviewReturn';
+const states=new Set(['','draft','submitted','in_review','returned','rejected','approved','published','withdrawn','archived']);
+// Navigation hint only for an already-public synthetic comparison; never authentication or authorization.
+function checkedList(raw){
+ if(typeof raw!=='string'||raw.length>1500||!raw.startsWith(queue)||/[#\\\u0000-\u001f\u007f]|%(?![\da-f]{2})/i.test(raw))return null;
+ if(raw!==queue&&!raw.startsWith(queue+'?'))return null;
+ try{decodeURIComponent(raw.replaceAll('+',' '))}catch{return null}
+ let url;try{url=new URL(raw,location.origin)}catch{return null}
+ if(url.origin!==location.origin||url.pathname!==queue||url.hash)return null;
+ const seen=new Set();
+ for(const [key,value] of url.searchParams){
+  if(!['status','q'].includes(key)||seen.has(key)||/[\u0000-\u001f\u007f]/.test(value))return null;
+  seen.add(key);
+ }
+ const status=(url.searchParams.get('status')||'').trim(),q=(url.searchParams.get('q')||'').trim();
+ if(!states.has(status)||q.length>120)return null;
+ const ordered=new URLSearchParams();
+ if(status)ordered.set('status',status);
+ if(q)ordered.set('q',q);
+ return {status,q,href:queue+(ordered.size?'?'+ordered.toString():'')};
+}
+// One-shot, same-frame return for the captured governance task, not a write entitlement.
+// The existing checkedList and portal narrow URL guard remain authoritative.
+function wireQueueReturn(applied,atDetail){
+ if(!applied||!/^https?:$/.test(location.protocol)||location.hash)return;
+ const id='route-058-admin-real-review', task='qa-hifi-review-in-progress';
+ let f,body,host;
+ try{f=window.frameElement;body=parent.document.body;host=new URL(parent.location.href)}catch{return}
+ const key=Symbol.for('aoto.canvas.governance.058.origin.v1');
+ const entry=host.searchParams, eq=(k,v)=>entry.getAll(k).length===1&&entry.get(k)===v;
+ // Gallery's documented local switch is the only non-routing parameter accepted.
+ const namedHost=entry.size===4||(entry.size===5&&eq('components','1'));
+ if(!f||!body||!namedHost||host.hash||host.origin!==location.origin||!['/visual-editor/','/visual-editor'].includes(host.pathname)||
+    !eq('scope','single')||!eq('page',id)||!eq('family','review')||!eq('gemini','latest'))return;
+ function owned(){
+  try{return f.contentDocument===document&&f.isConnected&&f.ownerDocument===body.ownerDocument&&
+    parent.location.href===host.href&&f.closest('.frame[data-id]')?.dataset.id===id&&
+    body.dataset.mode==='browse'&&!f.closest('[hidden],[inert],[aria-hidden="true"]')&&
+    !document.documentElement.hasAttribute('data-ui-dirty')&&
+    // The original #059 snapshot mounts the layout library even in browse mode.
+    // Its marker is not permission to navigate. Require the live native browse flag
+    // on both the real click and the resulting pagehide below.
+    (atDetail||!document.documentElement.hasAttribute('data-layout-editor'))}catch{return false}
+ }
+ if(!owned())return;
+ const exactDetail=detail+'?'+new URLSearchParams({[field]:applied.href}).toString();
+ if(atDetail&&location.pathname+location.search!==exactDetail)return;
+ function onlySource(){
+  const nodes=atDetail
+    ? [...document.querySelectorAll('main .panel-head a.secondary-action.small-action[href]')].filter(a=>a.textContent.trim()==='返回队列')
+    : [...document.querySelectorAll('#aoto-qa-058 tr[data-canvas-task="qa-hifi-review-in-progress"] a[data-same-qa-row]')];
+  const link=nodes[0];
+  if(nodes.length!==1||!link.isConnected||link.closest('[hidden],[inert],[aria-hidden="true"]')||
+     link.hasAttribute('download')||(link.target&&link.target!=='_self')||
+     link.href!==location.origin+(atDetail?applied.href:exactDetail))return null;
+  return link;
+ }
+ const source=onlySource();
+ if(!source)return;
+ const find=sel=>document.querySelector(sel);
+ const statusField=find('#aoto-qa-058 select[name=status]'),queryField=find('#aoto-qa-058 input[name=q]');
+ const table=find('#aoto-qa-058 .qa-table-wrap');
+ if(!atDetail&&(!statusField||!queryField||!table))return;
+ const validDraft=(status,q)=>states.has(status)&&typeof q==='string'&&q.length<=120&&!/[\u0000-\u001f\u007f]/.test(q);
+ function take(next){
+  let obj;
+  try{const raw=f[key];delete f[key];if(typeof raw!=='string'||raw.length>5200)return;obj=JSON.parse(raw)}catch{return}
+  if(!obj||obj.phase!==next||obj.task!==task||obj.url!==applied.href||obj.host!==host.href||
+     !(obj.expires>Date.now()&&obj.expires<=Date.now()+12000)||!validDraft(obj.status,obj.q)||
+     ![obj.w,obj.h,obj.x,obj.y,obj.dx,obj.anchor].every(Number.isFinite)||
+     obj.w<=0||obj.h<=0||Math.min(obj.x,obj.y,obj.dx)<0||Math.max(obj.x,obj.y,obj.dx)>100000)return;
+  return obj;
+ }
+ let via=take(atDetail?'detail':'list'), pending=null, interrupted=false;
+ const live=()=>owned()&&onlySource()===source;
+ const cancel=()=>{interrupted=true;pending=null;via=null};
+ const observe=new MutationObserver(records=>{
+  if(!owned()||records.some(record=>record.target===body&&record.oldValue==='design'))cancel();
+ });
+ observe.observe(body,{attributes:true,attributeFilter:['data-mode'],attributeOldValue:true});
+ // A cancelled activation (including later listeners) cannot deposit a ticket.
+ window.addEventListener('click',e=>{
+   pending=null;
+   if(!e.isTrusted||e.button!==0||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||
+      e.target?.closest?.('a[href]')!==source||!live())return;
+   let record;
+   if(atDetail){
+     if(!via||!document.documentElement.hasAttribute('data-aoto-browse-mode'))return;
+     record=via;
+   }else{
+     if(!validDraft(statusField.value,queryField.value))return;
+     const current=checkedList(queue+location.search);
+     if(!current||current.href!==applied.href)return;
+     const rect=source.getBoundingClientRect();
+     if(!rect.width||!rect.height||rect.bottom<=0||rect.top>=innerHeight)return;
+     record={host:host.href,task,url:applied.href,w:innerWidth,h:innerHeight,
+       x:scrollX,y:scrollY,dx:table.scrollLeft,anchor:rect.top+scrollY,
+       status:statusField.value,q:queryField.value};
+   }
+   pending={e,record,until:Date.now()+3000};
+ });
+ window.addEventListener('pagehide',e=>{
+   observe.disconnect();
+   const job=pending;pending=null;
+   if(!e.isTrusted||!job||job.e.defaultPrevented||job.until<Date.now()||!live()||
+      (atDetail&&!document.documentElement.hasAttribute('data-aoto-browse-mode')))return;
+   try{f[key]=JSON.stringify({...job.record,expires:Date.now()+12000,phase:atDetail?'list':'detail'})}catch{}
+ },{once:true});
+ if(atDetail||!via||location.pathname+location.search!==via.url)return;
+ const ticket=via;
+ const changed=()=>queryField.value!==applied.q||statusField.value!==applied.status;
+ // Nothing later may overwrite a real gesture, typed values or an already focused control.
+ function stop(e){if(e.isTrusted)interrupted=true}
+ const gestures=['wheel','touchstart','pointerdown','keydown','input','focusin'];
+ for(const type of gestures)window.addEventListener(type,stop,true);
+ const release=()=>{for(const type of gestures)window.removeEventListener(type,stop,true)};
+ function ready(){
+   return !interrupted&&live()&&via===ticket&&Date.now()<ticket.expires&&location.pathname+location.search===ticket.url&&
+    queryField.isConnected&&statusField.isConnected&&table.isConnected&&
+    (!document.activeElement||document.activeElement===document.body||document.activeElement===document.documentElement)
+ }
+ // Re-applied component typography may change the anchor after pageshow.
+ // Wait briefly for *its own* saved position. Do not scroll to a stale offset
+ // if a different configuration wins or a user has already interacted.
+ let remaining=20,deadline=0;
+ function restore(){
+   if(!ready()||changed()){release();return;}
+   const rect=source.getBoundingClientRect();
+   const visible=rect.width&&rect.height&&getComputedStyle(source).visibility==='visible';
+   const size=innerWidth===ticket.w&&innerHeight===ticket.h;
+   const same=size&&Math.abs(rect.top+scrollY-ticket.anchor)<2;
+   if(size&&(!visible||!same)&&remaining-- > 0&&Date.now()<deadline){
+     requestAnimationFrame(restore);
+     return;
+   }
+   release();
+   if(!visible)return;
+   statusField.value=ticket.status;queryField.value=ticket.q;
+   if(changed()){
+     const paint=()=>{
+       for(const [control,val] of [[statusField,applied.status],[queryField,applied.q]]){
+         control.toggleAttribute('data-preview-unapplied',control.value!==val);
+         if(control.value!==val)control.title='未应用的筛选条件';else control.removeAttribute('title');
+       }
+     };
+     paint();statusField.addEventListener('change',paint);queryField.addEventListener('input',paint);
+   }
+   source.focus({preventScroll:true});
+   if(document.activeElement!==source)return;
+   if(same){table.scrollLeft=ticket.dx;window.scrollTo({left:ticket.x,top:ticket.y,behavior:'instant'});}
+   const shown=source.getBoundingClientRect();
+   if(shown.bottom<=0||shown.top>=innerHeight||shown.right<=0||shown.left>=innerWidth)
+      source.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ }
+ window.addEventListener('pageshow',()=>{
+   deadline=Date.now()+450;
+   requestAnimationFrame(()=>requestAnimationFrame(restore));
+ },{once:true});
+}
+if(location.pathname===detail){
+ // The supplied path is the only captured #059 detail with a matching #058 QA identity.
+ const source=new URLSearchParams(location.search);
+ if(!source.has(field))return; // Original standalone link and its existing helper are untouched.
+ const a=[...document.querySelectorAll('main .panel-head a.secondary-action[href]')].filter(n=>n.textContent.trim()==='返回队列');
+ if(a.length!==1)return;
+ const back=source.size===1?checkedList(source.get(field)):null;
+ a[0].href=back?.href||originalQueue;
+ return;
+}
+if(location.pathname!==queue)return;
+const page=document.getElementById('aoto-qa-058');
+if(!page)return;
+const form=page.querySelector('form'), status=form.querySelector('select[name=status]'), q=form.querySelector('input[name=q]');
+const summary=page.querySelector('[data-canvas-result]'), error=page.querySelector('[data-canvas-error]');
+const rows=[...page.querySelectorAll('tbody tr[data-canvas-task]')];
+const order=new URLSearchParams(location.search);
+const ctx=checkedList(queue+location.search);
+if(ctx){
+ status.value=ctx.status;q.value=ctx.q;
+ const key=ctx.q.toLocaleLowerCase('zh-CN');
+ let n=0;
+ for(const row of rows){
+  const searchable=[row.dataset.canvasTask,row.dataset.title,row.dataset.source].filter(Boolean).join(' ').toLocaleLowerCase('zh-CN');
+  const show=(!ctx.status||ctx.status===row.dataset.status)&&(!key||searchable.includes(key));
+  row.hidden=!show;if(show)n++;
+  const a=row.querySelector('a[data-same-qa-row]');
+  if(a&&row.dataset.canvasTask==='qa-hifi-review-in-progress'){
+   a.href=detail+'?'+new URLSearchParams({[field]:ctx.href}).toString();
+  }
+ }
+ summary.textContent=n?('本页匹配 '+n+' 条合成记录'):'当前筛选未匹配合成记录。';
+}else{
+ for(const row of rows)row.hidden=true;
+ error.hidden=false;summary.textContent='未应用筛选';
+}
+if(ctx)wireQueueReturn(ctx,false);
+// Only pair these two synthetic governance snapshots. The launch grants no login or read/write rights.
+function mountGovernanceVisit(applied){
+ if(window===parent || !/^https?:$/.test(location.protocol) || !window.HTMLDialogElement)return;
+ const id='route-058-admin-real-review',target='route-059-admin-real-review-id';
+ const task='qa-hifi-review-in-progress', title='合成审核任务 · 审核中',stamp='2026-12-15 18:07';
+ const entry='/gemini/'+target+'.html',queueAddress=location.href;
+ let outer,host,frame;
+ try{
+  outer=parent.document;host=new URL(parent.location.href);frame=window.frameElement;
+ }catch{return}
+ const params=host.searchParams,one=(key,value)=>params.getAll(key).length===1&&params.get(key)===value;
+ if(!frame || !outer.body || host.origin!==location.origin || host.hash || location.hash ||
+    !['/visual-editor/','/visual-editor'].includes(host.pathname) || location.pathname!==queue ||
+    !one('scope','single') || !one('page',id) || !one('family','review') || !one('gemini','latest') ||
+    !(params.size===4 || params.size===5&&(one('components','1')||one('components','0'))))return;
+ const count=(node,selector)=>node.querySelectorAll(selector).length;
+ const unique=(node,selector)=>count(node,selector)===1?node.querySelector(selector):null;
+ const rowSel='tr[data-canvas-task="'+task+'"]',oldSel='a[data-same-qa-row]';
+ const row=unique(page,rowSel),cell=row?.cells[0],link=cell&&unique(cell,oldSel);
+ const address=detail+'?'+new URLSearchParams({[field]:applied.href}).toString();
+ if(!link||row.hidden||!cell||link.getAttribute('href')!==address||link.hasAttribute('aria-label'))return;
+ const label=link.querySelector('strong'),identity=link.querySelector('small'),table=page.querySelector('.qa-table-wrap');
+ if(label?.textContent!==title||identity?.textContent!==task||link.children.length!==2||!table)return;
+ const button=document.createElement('button');
+ button.id='review-current-open';button.type='button';button.setAttribute('aria-haspopup','dialog');
+ let state=null,installed=false;
+ function available(){
+  try{
+   const parentFrame=unique(outer,'.frame[data-id="'+id+'"][data-contract="audit-review"] > iframe');
+   const current=unique(outer,'#pages button.page.active[aria-current="true"]');
+   const destination=unique(outer,'#pages button.page[data-id="'+target+'"]');
+   if(parent.document!==outer || parent.location.href!==host.href || location.href!==queueAddress ||
+     outer.body.dataset.scope!=='single'||outer.body.dataset.mode!=='browse' ||
+     parentFrame!==frame||!frame.isConnected||frame.contentDocument!==document||
+     !frame.parentElement.querySelector('.frame-head[data-latest="1"]') ||
+     frame.closest('[hidden],[inert],[aria-hidden="true"]') ||
+     current?.dataset.id!==id||!destination||destination.matches(':disabled,[aria-disabled="true"]')||
+     document.documentElement.matches('[data-layout-editor],[data-ui-dirty]'))return false;
+   const exact=checkedList(location.pathname+location.search);
+   return exact?.href===applied.href&&unique(document,'#aoto-qa-058')===page&&
+    page.querySelector('#authorized-count-pill')?.textContent.trim()==='合成记录 · 只读'&&
+    unique(page,rowSel)===row&&!row.closest('[hidden],[inert],[aria-hidden="true"]')&&
+    row.dataset.status==='in_review'&&row.dataset.title===title&&row.cells.length===4&&
+    row.cells[0]===cell&&row.cells[1].textContent.trim()==='审核中'&&
+    row.cells[2].textContent.trim()==='v1'&&row.cells[3].textContent.trim()===stamp&&
+    unique(page,oldSel)===link&&link.parentNode===cell&&link.href===location.origin+address&&
+    !link.hasAttribute('download')&&!link.target&&label.textContent===title&&identity.textContent===task&&
+    (installed?button.parentNode===cell&&button.contains(label)&&button.contains(identity):link.contains(label)&&link.contains(identity));
+  }catch{return false}
+ }
+ function foreground(){
+  if(!available())return false;
+  try{
+   return !outer.querySelector('dialog[open]') && !frame.closest('[aria-disabled="true"]') &&
+    frame.getClientRects().length===1&&getComputedStyle(frame).visibility==='visible';
+  }catch{return false}
+ }
+ function dispose(){
+  if(!state)return;
+  const s=state;state=null;
+  s.abort.abort();clearTimeout(s.timeout);s.watch?.disconnect();
+  if(s.panel.open)s.panel.close();
+  s.panel.remove();
+ }
+ function back(){
+  if(!state)return;
+  const s=state;dispose();
+  if(!available())return;
+  button.focus({preventScroll:true});
+  const same=s.width===innerWidth&&s.height===innerHeight;
+  if(same){
+   table.scrollLeft=s.left;
+   scrollTo({top:s.y,left:s.x,behavior:'instant'});
+  }
+  const r=button.getBoundingClientRect();
+  if(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth)
+   button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ }
+ function sync(){
+  const ok=available();
+  if(!ok)dispose();
+  if(ok===installed)return;
+  if(ok){
+   button.append(label,identity);
+   link.before(button);
+   link.textContent='查看原稿';link.setAttribute('aria-label','查看原稿：'+title);
+  }else{
+   button.remove();
+   link.replaceChildren(label,identity);link.removeAttribute('aria-label');
+  }
+  installed=ok;
+ }
+ function load(s){
+  if(s!==state||!s.panel.open||!foreground())return;
+  const f=document.createElement('iframe');
+  f.id='review-current-frame';f.title='治理审核详情（只读）';
+  f.hidden=true;f.inert=true;f.referrerPolicy='no-referrer';
+  const active=()=>s===state&&s.panel.open&&s.child===f&&f.isConnected;
+  function current(d){
+   try{
+    return active()&&available()&&f.contentDocument===d&&d.defaultView===f.contentWindow&&
+     d.location.href===location.origin+entry&&f.src===d.location.href&&
+     unique(s.panel,'iframe')===f&&unique(document,'#review-detail-panel')===s.panel;
+   }catch{return false}
+  }
+  function failure(){
+   if(!active())return;
+   s.child=null;s.watch?.disconnect();clearTimeout(s.timeout);
+   f.remove();s.cover.hidden=false;s.retry.hidden=false;
+   s.notice.textContent='暂时无法核对同一条审核任务。请重试或返回队列。';
+   s.retry.focus({preventScroll:true});
+  }
+  function reveal(d){
+   if(!active())return;
+   if(!current(d)||d.documentElement.hasAttribute('data-ui-dirty'))return failure();
+   if(!d.documentElement.hasAttribute('data-aoto-browse-mode')){
+    if(s.shown)failure();
+    return;
+   }
+   if(s.shown)return;
+   const root=unique(d,'#review-projection'),go=unique(d,'button#btn-back-queue');
+   if(!root||root.hidden||root.dataset.task!==task||root.dataset.state!=='in_review'||
+      root.querySelector('#detail-title')?.textContent.trim()!==title||
+      root.querySelector('#source-queue-badge')?.textContent.trim()!=='in_review · 第 1 版'||
+      root.querySelector('.detail-sub .mono')?.textContent.trim()!==task||
+      !root.querySelector('.detail-sub')?.textContent.includes(stamp)||!go||go.disabled||
+      !root.contains(go)||!d.querySelector('#review-unmatched')?.hidden||
+      root.querySelector('a[href],form,input,select,textarea,[download]')||count(root,'button')!==1)return failure();
+   clearTimeout(s.timeout);s.shown=true;
+   f.inert=false;f.hidden=false;s.cover.hidden=true;
+   go.focus({preventScroll:true});
+  }
+  let activated=null;
+  Object.defineProperty(f,'governanceVisit',{value:Object.freeze({
+   current,
+   ready(d){if(!current(d)||activated)return false;activated=d;return true},
+   back(d){if(s.shown&&current(d))back()}
+  })});
+  s.notice.textContent='正在核对审核任务…';s.retry.hidden=true;s.leave.focus();
+  s.child=f;s.shown=false;
+  f.addEventListener('load',()=>{
+   if(!active())return;
+   if(!activated||!current(activated)||s.shown)return failure();
+   s.watch=new MutationObserver(()=>reveal(activated));
+   s.watch.observe(activated.documentElement,{attributes:true,attributeFilter:['data-aoto-browse-mode','data-ui-dirty']});
+   f.contentWindow.postMessage({type:'aoto-mode',mode:'browse'},location.origin);
+   reveal(activated);
+  },{signal:s.abort.signal});
+  s.timeout=setTimeout(failure,8000);
+  f.src=entry;s.panel.append(f);
+ }
+ function open(e){
+  if(!e.isTrusted||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||
+    state||!installed||!foreground()||document.querySelector('dialog[open],#review-detail-panel')||
+    !states.has(status.value)||q.value.length>120||/[\u0000-\u001f\u007f]/.test(q.value))return;
+  const panel=document.createElement('dialog'),cover=document.createElement('div');
+  const notice=document.createElement('p'),leave=document.createElement('button'),retry=document.createElement('button');
+  leave.type=retry.type='button';leave.textContent='返回审核队列';retry.textContent='重试';retry.hidden=true;
+  notice.setAttribute('role','status');cover.className='review-load';cover.append(notice,leave,retry);
+  panel.id='review-detail-panel';panel.setAttribute('aria-label','治理审核详情（只读）');panel.append(cover);
+  const s=state={panel,cover,notice,leave,retry,abort:new AbortController(),
+   x:scrollX,y:scrollY,left:table.scrollLeft,width:innerWidth,height:innerHeight};
+  const signal=s.abort.signal;
+  panel.addEventListener('cancel',ev=>{ev.preventDefault();back()},{signal});
+  panel.addEventListener('close',()=>{if(s===state)back()},{signal});
+  leave.addEventListener('click',back,{signal});
+  retry.addEventListener('click',ev=>{if(ev.isTrusted&&!s.child)load(s)},{signal});
+  document.body.append(panel);panel.showModal();load(s);
+ }
+ button.addEventListener('click',open);
+ const observe=new MutationObserver(sync);
+ observe.observe(outer.body,{attributes:true,attributeFilter:['data-mode','data-scope']});
+ observe.observe(outer.querySelector('#pages')||outer.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current','disabled','aria-disabled']});
+ observe.observe(document.documentElement,{attributes:true,attributeFilter:['data-ui-dirty','data-layout-editor']});
+ observe.observe(row,{subtree:true,childList:true,characterData:true,attributes:true,
+  attributeFilter:['hidden','data-status','data-title','data-canvas-task','href']});
+ for(const n of ['pageshow','popstate','hashchange'])window.addEventListener(n,sync);
+ window.addEventListener('pagehide',dispose);
+ sync();
+}
+if(ctx)mountGovernanceVisit(ctx);
+
+form.addEventListener('submit',e=>{
+ e.preventDefault();const param=new URLSearchParams({status:status.value,q:q.value});
+ const next=checkedList(queue+'?'+param.toString());
+ if(!next){error.hidden=false;return;}
+ location.assign(next.href);
+});
+})();
+
+
+</script>
+</body></html>

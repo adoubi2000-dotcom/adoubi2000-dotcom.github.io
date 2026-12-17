@@ -1,0 +1,4284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>项目案例目录 · Apple Glass（精简筛选与玻璃菜单版）</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-backdrop);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Top Prototype Preview Control Bar
+       ========================================================================= */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      padding: 9px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .proto-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .proto-pill {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 7px 0 6px;
+      user-select: none;
+    }
+
+    .proto-btn {
+      color: #D1D5DB;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+      min-height: 28px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active { background: var(--brand-blue); color: #FFFFFF; }
+
+    .proto-export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 500;
+      min-height: 32px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-export-btn:hover {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       3. Viewport Stage & Container Query (.app-frame)
+       ========================================================================= */
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 50px);
+    }
+
+    .app-frame {
+      container-type: inline-size;
+      container-name: viewport;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 86px);
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.24s var(--spring), max-width 0.24s var(--spring), border-radius 0.24s var(--spring);
+    }
+
+    .app-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 8px auto;
+      height: min(820px, calc(100vh - 76px));
+      min-height: 540px;
+      border-radius: 32px;
+      border: 8px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
+
+    .app-frame[data-viewport="mobile"] .app-content {
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+    }
+
+    /* =========================================================================
+       4. Sticky Glass Top Navigation
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover { color: var(--text-primary); }
+    .lang-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================================
+       5. Main Container & Page Header
+       ========================================================================= */
+    .main-shell {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-cluster {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .visible-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .visible-count-pill strong {
+      color: var(--brand-blue);
+      font-weight: 700;
+    }
+
+    .missing-img-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. Buttons, Inputs & Custom Apple Glass Dropdown Popovers
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary.is-expanded {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .control-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    /* Custom Apple Glass Select Component (Replaces Native OS Black/White Menu) */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 11px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-trigger.has-value {
+      border-color: rgba(0, 102, 255, 0.28);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-value.is-placeholder {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 168px);
+      max-width: 260px;
+      max-height: 236px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top center;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu {
+      display: flex;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .glass-select-check {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       7. Module ②: Clean Single-Row Primary Filter + Collapsible Advanced Drawer
+       ========================================================================= */
+    .filter-workbench {
+      position: relative;
+      z-index: 40;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Compact Single-Row Desktop Bar: Keyword + App + Product + Primary Actions + More Toggle */
+    .filter-row-primary {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.85fr) minmax(136px, 1fr) minmax(136px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Collapsible Secondary Conditions (Hidden by default to reduce visual clutter) */
+    .filter-row-secondary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(196px, 1.2fr) auto;
+      gap: 10px;
+      align-items: end;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrap .control-input {
+      padding-left: 36px;
+      padding-right: 34px;
+    }
+
+    .field-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .field-clear-btn:hover {
+      background: rgba(15, 23, 42, 0.07);
+      color: var(--text-primary);
+    }
+
+    .year-range-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+    }
+
+    .year-sep {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .checkbox-pill:hover {
+      border-color: var(--border-strong);
+      background: #FFFFFF;
+    }
+
+    .checkbox-pill input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .filter-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .more-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F59E0B;
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    .draft-notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 102, 255, 0.06);
+      border: 1px solid rgba(0, 102, 255, 0.18);
+      font-size: 12.5px;
+      color: var(--brand-blue);
+      font-weight: 500;
+    }
+
+    .filter-validation-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Mobile 390 Compact Search + Filter Trigger Row */
+    .mobile-filter-bar {
+      display: none;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mobile-filter-trigger {
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .mobile-filter-trigger.has-active {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .filter-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Applied Active Filter Chips Row */
+    .applied-chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .applied-chips-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .applied-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 3px 6px 3px 11px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .applied-chip-remove {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-blue);
+      font-size: 11px;
+      transition: background 0.14s ease;
+    }
+
+    .applied-chip-remove:hover {
+      background: rgba(0, 102, 255, 0.16);
+    }
+
+    /* =========================================================================
+       8. Module ③: Category Directory
+       ========================================================================= */
+    .directory-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 1px;
+    }
+
+    .directory-bar::-webkit-scrollbar { display: none; }
+
+    .directory-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
+
+    .dir-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 0 0 1px var(--border-hairline), var(--glass-rim);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s var(--spring);
+    }
+
+    .dir-pill:hover {
+      color: var(--brand-blue);
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 102, 255, 0.10), 0 0 0 1px rgba(0, 102, 255, 0.22);
+    }
+
+    .dir-pill.active {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 102, 255, 0.24);
+    }
+
+    .dir-pill-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-muted);
+    }
+
+    .dir-pill.active .dir-pill-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       9. Module ④: Grouped Case Sections & Cards
+       ========================================================================= */
+    .groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .case-group {
+      scroll-margin-top: 84px;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .group-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .case-card {
+      position: relative;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s var(--spring), box-shadow 0.22s var(--spring), background 0.18s ease;
+    }
+
+    .case-card:hover {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .case-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #EDF2FA;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .case-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.42s var(--spring);
+    }
+
+    .case-card:hover .case-media svg {
+      transform: scale(1.03);
+    }
+
+    .case-media.is-missing {
+      background: linear-gradient(135deg, #F3F6FB 0%, #E9EFF8 100%);
+    }
+
+    .missing-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-muted);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .missing-placeholder-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--warn-text);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--warn-border);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+    }
+
+    .app-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand-blue);
+    }
+
+    .app-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+    }
+
+    .case-body {
+      padding: 14px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .case-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      line-height: 1.42;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-stretched-link {
+      color: inherit;
+      text-decoration: none;
+      text-align: left;
+      font: inherit;
+    }
+
+    .card-stretched-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: 1;
+    }
+
+    .card-stretched-link:focus-visible::after {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: -2px;
+    }
+
+    .case-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .short-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .short-tag.is-product {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .case-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .case-year {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .case-detail-cue {
+      color: var(--brand-blue);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    mark.hl {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .state-panel {
+      padding: 40px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .state-icon.is-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .state-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .state-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 420px;
+    }
+
+    .state-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       10. Existing Case Detail Minimal Entry View
+       ========================================================================= */
+    .detail-view {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .detail-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .detail-left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .detail-heading {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin: 10px 0 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .detail-meta-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .detail-meta-k {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .detail-meta-v {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    /* Case Detail Gallery, Summary & Related Sections */
+    .detail-gallery {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .detail-stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: #EDF2FA;
+      box-shadow: var(--shadow-glass);
+      min-height: 250px;
+    }
+
+    .detail-stage-wrap .case-media {
+      flex: 1 1 auto;
+      border-bottom: none;
+      aspect-ratio: 16 / 10;
+      min-height: 250px;
+    }
+
+    .detail-heading {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin: 10px 0 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .detail-meta-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .detail-meta-k {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .detail-meta-v {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    /* Case Detail Gallery, Summary & Related Sections */
+    .detail-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-stage-wrap {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: #EDF2FA;
+      box-shadow: var(--shadow-glass);
+      min-height: 290px;
+    }
+
+    .detail-stage-wrap .case-media {
+      border-bottom: none;
+      aspect-ratio: 16 / 10;
+      min-height: 290px;
+    }
+
+    .detail-gallery-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(17, 24, 39, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .detail-gallery-nav {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      transition: all 0.15s var(--spring);
+    }
+
+    .detail-nav-btn:hover {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      transform: scale(1.05);
+    }
+
+    .detail-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .detail-thumbs.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .detail-thumb-btn {
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.88);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      transition: all 0.16s var(--spring);
+    }
+
+    .detail-thumb-btn:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .detail-thumb-btn.is-active {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+      box-shadow: 0 2px 8px rgba(0, 102, 255, 0.12);
+    }
+
+    .detail-thumb-art {
+      width: 100%;
+      height: 62px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #EDF2FA;
+    }
+
+    .detail-thumb-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .detail-thumb-caption {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-thumb-btn.is-active .detail-thumb-caption {
+      color: var(--brand-blue);
+    }
+
+    .detail-desc-block {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .detail-desc-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .detail-desc-text {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-body);
+    }
+
+    .detail-relations {
+      margin-top: 6px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .rel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .rel-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .rel-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rel-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rel-grid-1 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .rel-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      transition: transform 0.18s var(--spring), border-color 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    .rel-card:hover {
+      transform: translateY(-1.5px);
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .rel-prod-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .rel-prod-card.is-horizontal {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .rel-prod-card.is-horizontal .rel-prod-visual {
+      width: 240px;
+      max-width: 42%;
+      aspect-ratio: 16 / 10;
+      border-bottom: none;
+      border-right: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .rel-prod-card.is-horizontal .rel-prod-body {
+      padding: 14px 18px;
+      justify-content: center;
+    }
+
+    .rel-prod-visual {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #EDF2FA;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .rel-prod-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .rel-prod-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .rel-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rel-card-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .rel-card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .rel-card-link {
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-blue);
+    }
+
+    .rel-doc-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    .rel-doc-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.16);
+      color: var(--brand-blue);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rel-empty {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.55);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       11. TRUE VIEWPORT-FIXED BOTTOM APPLE GLASS SPOTLIGHT DOCK
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(740px, calc(100vw - 40px));
+      transition: width 0.24s var(--spring);
+    }
+
+    body[data-viewport="mobile"] .fixed-dock-shell {
+      width: 358px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(0, 102, 255, 0.05);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .sheet-footer:hover { background: rgba(0, 102, 255, 0.10); }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.16s var(--spring);
+    }
+
+    .dock-back-btn:hover:not(:disabled) {
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+      background: #FFFFFF;
+    }
+
+    .dock-back-btn:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
+
+    .dock-back-short { display: none; }
+
+    body[data-viewport="mobile"] .bottom-glass-dock {
+      height: 50px;
+      padding: 5px 6px;
+      gap: 6px;
+    }
+
+    body[data-viewport="mobile"] .dock-nav-pill {
+      padding: 0 10px;
+      height: 36px;
+    }
+
+    body[data-viewport="mobile"] .dock-nav-pill span { display: none; }
+    body[data-viewport="mobile"] .dock-kbd { display: none; }
+    body[data-viewport="mobile"] .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; }
+    body[data-viewport="mobile"] .dock-back-btn { height: 36px; padding: 0 10px; font-size: 12px; gap: 3px; }
+    body[data-viewport="mobile"] .dock-back-full { display: none; }
+    body[data-viewport="mobile"] .dock-back-short { display: inline; }
+
+    body[data-viewport="mobile"] .bottom-glass-dock:focus-within .dock-nav-pill,
+    body[data-viewport="mobile"] .bottom-glass-dock:focus-within .dock-back-btn {
+      display: none;
+    }
+
+    /* =========================================================================
+       12. Mobile 390 Filter Drawer Sheet — Strictly Inside .app-frame Boundary
+       ========================================================================= */
+    .filter-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 960;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .filter-sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .filter-sheet-panel {
+      width: 100%;
+      max-width: 100%;
+      max-height: calc(100% - 16px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.20), inset 0 1px 0 #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(20px);
+      transition: transform 0.24s var(--spring);
+    }
+
+    .filter-sheet-backdrop.open .filter-sheet-panel {
+      transform: translateY(0);
+    }
+
+    .filter-sheet-head {
+      flex-shrink: 0;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .filter-sheet-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .filter-sheet-close {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .filter-sheet-close:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+    }
+
+    .filter-sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 14px 14px 24px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-sheet-body .glass-select-menu {
+      width: 100%;
+      max-width: 100%;
+      max-height: 184px;
+    }
+
+    .filter-sheet-body .checkbox-pill {
+      width: 100%;
+      white-space: normal;
+      line-height: 1.35;
+      padding: 8px 12px;
+    }
+
+    .filter-sheet-foot {
+      flex-shrink: 0;
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.98);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .filter-sheet-foot .btn {
+      width: 100%;
+      min-width: 0;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    .filter-sheet-foot .btn-apply-full {
+      grid-column: 1 / -1;
+      min-height: 42px;
+      font-size: 13.5px;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       13. Responsive Rules: 390px Container Query + Native Media Query
+       ========================================================================= */
+    @container viewport (max-width: 640px) {
+      .top-nav { height: 52px; padding: 0 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .lang-btn { padding: 0 8px; font-size: 11.5px; }
+
+      .main-shell { padding: 16px 14px 0; gap: 14px; }
+      .page-title { font-size: 22px; }
+
+      .filter-workbench { padding: 12px; gap: 10px; }
+      .filter-row-primary,
+      .filter-row-secondary { display: none; }
+      .mobile-filter-bar { display: flex; }
+
+      .cases-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .case-body { padding: 12px 14px 13px; gap: 8px; }
+      .case-title { font-size: 15px; }
+
+      .detail-view { padding: 16px; gap: 14px; }
+      .detail-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .detail-heading { font-size: 20px; }
+      .detail-meta-grid { grid-template-columns: minmax(0, 1fr); }
+      .rel-grid-3,
+      .rel-grid-2,
+      .rel-grid-1 { grid-template-columns: minmax(0, 1fr); }
+      .rel-prod-card.is-horizontal { flex-direction: column; }
+      .rel-prod-card.is-horizontal .rel-prod-visual {
+        width: 100%;
+        max-width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+    }
+  </style>
+<style>
+#exportHtmlBtn,.offline-pill,.nav-pill,body>.proto-bar,body>.preview-bar,body>.mr-preview-bar,.portal-header .template-nav{display:none!important}
+body>.proto-stage,body>.stage-wrap,body>.mr-preview-stage,body>.preview-stage{padding:0!important;margin:0!important;min-height:100vh!important}
+:is(.proto-stage,.stage-wrap,.mr-preview-stage)>:first-child{width:100%!important;max-width:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100vh!important}
+</style></head>
+<body data-viewport="desktop">
+
+  <!-- 1. Top Prototype Preview Control Bar -->
+  <div class="proto-bar" role="region" aria-label="原型评审与视口控制栏">
+    <div class="proto-title">
+      <span>项目案例目录 · Apple Glass（精简筛选与玻璃菜单版）</span>
+      <span class="proto-pill" id="vp-indicator">当前视口：1440px</span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-seg" role="group" aria-label="预览视口宽度">
+        <span class="proto-seg-label">视口</span>
+        <button type="button" class="proto-btn active" id="btn-vp-desktop" onclick="switchViewport('desktop')">桌面 1440px</button>
+        <button type="button" class="proto-btn" id="btn-vp-mobile" onclick="switchViewport('mobile')">手机 390px</button>
+      </div>
+      <div class="proto-seg" role="group" aria-label="目录状态演示">
+        <span class="proto-seg-label">状态</span>
+        <button type="button" class="proto-btn active" id="btn-state-normal" onclick="setSimState('normal')">正常数据</button>
+        <button type="button" class="proto-btn" id="btn-state-error" onclick="setSimState('error')">加载失败</button>
+      </div>
+      <button type="button" class="proto-export-btn" onclick="exportHTML()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>导出 HTML</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Viewport Preview Stage -->
+  <div class="stage-wrap">
+    <div class="app-frame" id="app-frame" data-viewport="desktop">
+
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+      </div>
+
+      <div class="app-content">
+
+        <!-- Sticky Glass Top Nav -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <button type="button" class="brand-group" onclick="returnToCatalogFromNav()" aria-label="返回项目案例目录顶部">
+              <span class="brand-wordmark">LUMEN</span>
+              <span class="brand-divider" aria-hidden="true"></span>
+              <span class="brand-sub" id="nav-sub-label">资料检索中心</span>
+            </button>
+
+            <div class="lang-switch" role="group" aria-label="语言切换">
+              <button type="button" class="lang-btn active" data-lang="zh" onclick="switchLang('zh')">中文</button>
+              <button type="button" class="lang-btn" data-lang="en" onclick="switchLang('en')">EN</button>
+              <button type="button" class="lang-btn" data-lang="ja" onclick="switchLang('ja')">日本語</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Page Shell -->
+        <main class="main-shell">
+
+          <!-- ===============================================================
+               VIEW A: CASE DIRECTORY
+               =============================================================== -->
+          <div id="view-catalog" style="display:flex;flex-direction:column;gap:16px;">
+
+            <!-- Module ①: Page Title + Visible Count + Conditional Missing-Cover Notice -->
+            <section class="page-header" aria-label="页面标题与当前结果统计">
+              <div class="page-title-cluster">
+                <h1 class="page-title" id="page-title">项目案例</h1>
+                <span class="visible-count-pill tabular" id="visible-count-pill"></span>
+              </div>
+              <div class="missing-img-notice hidden" id="missing-img-notice" role="status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span id="missing-img-text"></span>
+              </div>
+            </section>
+
+            <!-- Module ②: Compact Primary Filter Row + Collapsible Advanced Drawer -->
+            <section class="glass-panel filter-workbench" aria-label="案例筛选条件">
+
+              <form id="desktop-filter-form" onsubmit="event.preventDefault(); applyFilters();">
+                <!-- Single-Row Primary Controls -->
+                <div class="filter-row-primary">
+                  <div class="search-input-wrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="f-kw" class="control-input" placeholder="搜索项目标题、城市或产品系列..." aria-label="关键词" autocomplete="off" oninput="onDraftChange('kw', this.value)" />
+                    <button type="button" class="field-clear-btn hidden" id="f-kw-clear" onclick="onDraftChange('kw', '')" aria-label="清空关键词">✕</button>
+                  </div>
+
+                  <div id="gs-f-app" class="glass-select" data-key="app" data-placeholder="全部应用"></div>
+                  <div id="gs-f-product" class="glass-select" data-key="product" data-placeholder="全部产品系列"></div>
+
+                  <div class="filter-actions-row">
+                    <button type="submit" class="btn btn-primary" id="btn-apply">
+                      <span class="dirty-dot hidden" id="apply-dirty-dot" aria-hidden="true"></span>
+                      <span id="btn-apply-text">应用</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="btn-more-filters" onclick="toggleMoreFilters()" aria-expanded="false">
+                      <span id="btn-more-filters-text">更多筛选</span>
+                      <span class="more-badge hidden tabular" id="more-filters-badge">0</span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" id="more-filters-chevron" style="transition:transform 0.2s var(--spring);" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </button>
+                    <button type="button" class="btn btn-ghost hidden" id="btn-clear-all" onclick="clearAllFilters()">全部清除</button>
+                  </div>
+                </div>
+
+                <!-- Collapsible Secondary Conditions (Country, City, Sub-app, Year Range, Only No Year) -->
+                <div class="filter-row-secondary hidden" id="desktop-more-row" style="margin-top:12px;">
+                  <div class="field-group">
+                    <span class="field-label" id="lbl-country">国家／地区</span>
+                    <div id="gs-f-country" class="glass-select" data-key="country" data-placeholder="全部国家／地区"></div>
+                  </div>
+
+                  <div class="field-group">
+                    <span class="field-label" id="lbl-city">城市</span>
+                    <div id="gs-f-city" class="glass-select" data-key="city" data-placeholder="全部城市"></div>
+                  </div>
+
+                  <div class="field-group">
+                    <span class="field-label" id="lbl-sub">应用子类</span>
+                    <div id="gs-f-sub" class="glass-select" data-key="sub" data-placeholder="全部子类"></div>
+                  </div>
+
+                  <div class="field-group">
+                    <span class="field-label" id="lbl-year">起止年份</span>
+                    <div class="year-range-inputs">
+                      <div id="gs-f-yearFrom" class="glass-select" data-key="yearFrom" data-placeholder="起始年"></div>
+                      <span class="year-sep" aria-hidden="true">–</span>
+                      <div id="gs-f-yearTo" class="glass-select" data-key="yearTo" data-placeholder="结束年"></div>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="checkbox-pill">
+                      <input type="checkbox" id="f-only-no-year" onchange="onDraftChange('onlyNoYear', this.checked)" />
+                      <span id="lbl-only-no-year">仅未登记年份</span>
+                    </label>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Mobile 390 Priority Bar -->
+              <form class="mobile-filter-bar" onsubmit="event.preventDefault(); applyFilters();">
+                <div class="search-input-wrap" style="flex:1;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <input type="text" id="m-kw" class="control-input" style="min-height:44px;" placeholder="搜索案例标题、城市或产品..." autocomplete="off" oninput="onDraftChange('kw', this.value)" />
+                  <button type="button" class="field-clear-btn hidden" id="m-kw-clear" onclick="onDraftChange('kw', '')" aria-label="清空关键词">✕</button>
+                </div>
+                <button type="button" class="mobile-filter-trigger" id="btn-open-filter-sheet" onclick="openFilterSheet()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+                  </svg>
+                  <span id="btn-mobile-filter-text">筛选</span>
+                  <span class="filter-count-badge hidden tabular" id="mobile-filter-badge">0</span>
+                </button>
+              </form>
+
+              <!-- Unapplied Changes Banner (Only appears when draft differs from applied) -->
+              <div class="draft-notice-bar hidden" id="draft-notice-bar" role="status">
+                <span>有未应用的筛选修改</span>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-revert" onclick="revertDraft()">撤销未应用修改</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="applyFilters()">应用筛选</button>
+                </div>
+              </div>
+
+              <!-- Validation Error Banner (Only appears on year conflict or reverse range) -->
+              <div class="filter-validation-alert hidden" id="filter-validation-alert" role="alert">
+                <span id="filter-validation-text"></span>
+                <div style="display:flex;gap:8px;" id="filter-validation-actions"></div>
+              </div>
+
+              <!-- Applied Filter Chips -->
+              <div class="applied-chips-bar hidden" id="applied-chips-bar" aria-label="已应用筛选条件"></div>
+            </section>
+
+            <!-- Module ③: Category Directory -->
+            <nav class="directory-bar" id="directory-bar" aria-label="案例分类目录"></nav>
+
+            <!-- Module ④: Grouped Cases / Zero Results / Load Error -->
+            <section id="catalog-stage" aria-live="polite"></section>
+          </div>
+
+          <!-- ===============================================================
+               VIEW B: EXISTING CASE DETAIL ENTRY
+               =============================================================== -->
+          <section id="view-detail" class="glass-panel detail-view hidden" aria-labelledby="detail-heading">
+            <div class="detail-top-bar">
+              <button type="button" class="back-pill" onclick="returnToCatalog()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                <span id="detail-back-label">返回案例目录</span>
+              </button>
+            </div>
+
+            <div class="detail-grid" id="detail-body-mount"></div>
+            <div class="detail-relations" id="detail-relations-mount"></div>
+          </section>
+
+        </main>
+      </div>
+
+      <!-- 4. Mobile 390 Filter Drawer Sheet — Strictly Inside .app-frame Boundary -->
+      <div class="filter-sheet-backdrop" id="filter-sheet-backdrop" onclick="if(event.target===this) closeFilterSheet()" role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title">
+        <div class="filter-sheet-panel">
+          <div class="filter-sheet-head">
+            <h2 id="filter-sheet-title">筛选条件</h2>
+            <button type="button" class="filter-sheet-close" id="btn-close-filter-sheet" onclick="closeFilterSheet()" aria-label="关闭筛选面板">✕</button>
+          </div>
+
+          <div class="filter-sheet-body">
+            <div class="field-group">
+              <span class="field-label">应用</span>
+              <div id="gs-m-app" class="glass-select" data-key="app" data-placeholder="全部应用"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">应用子类</span>
+              <div id="gs-m-sub" class="glass-select" data-key="sub" data-placeholder="全部子类"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">国家／地区</span>
+              <div id="gs-m-country" class="glass-select" data-key="country" data-placeholder="全部国家／地区"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">城市</span>
+              <div id="gs-m-city" class="glass-select" data-key="city" data-placeholder="全部城市"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">相关产品系列</span>
+              <div id="gs-m-product" class="glass-select" data-key="product" data-placeholder="全部产品系列"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">起止年份</span>
+              <div class="year-range-inputs">
+                <div id="gs-m-yearFrom" class="glass-select" data-key="yearFrom" data-placeholder="起始年"></div>
+                <span class="year-sep" aria-hidden="true">–</span>
+                <div id="gs-m-yearTo" class="glass-select" data-key="yearTo" data-placeholder="结束年"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="checkbox-pill">
+                <input type="checkbox" id="m-only-no-year" onchange="onDraftChange('onlyNoYear', this.checked)" />
+                <span>仅未登记年份</span>
+              </label>
+            </div>
+
+            <!-- Sheet Inline Validation Alert -->
+            <div class="filter-validation-alert hidden" id="m-filter-validation-alert" role="alert">
+              <span id="m-filter-validation-text"></span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;" id="m-filter-validation-actions"></div>
+            </div>
+          </div>
+
+          <div class="filter-sheet-foot">
+            <button type="button" class="btn btn-secondary btn-sm" id="m-btn-revert" onclick="revertDraft()" disabled>撤销修改</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="clearAllFilters(); closeFilterSheet();">全部清除</button>
+            <button type="button" class="btn btn-primary btn-apply-full" onclick="applyFiltersFromSheet()">应用筛选</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. TRUE VIEWPORT-FIXED BOTTOM APPLE GLASS SPOTLIGHT DOCK -->
+  <div class="fixed-dock-shell" id="fixed-dock-shell">
+    <div class="spotlight-sheet" id="spotlight-sheet" role="listbox" aria-label="Spotlight 案例联想"></div>
+
+    <div class="bottom-glass-dock" role="region" aria-label="底部固定搜索与返回栏">
+      <button type="button" class="dock-nav-pill" onclick="returnToCatalogFromNav()" title="项目案例目录">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span id="dock-nav-label">案例目录</span>
+      </button>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="dock-search-input"
+          class="dock-search-input"
+          placeholder="Spotlight 检索案例..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockFocus()"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+          aria-label="底部固定案例检索"
+        />
+        <button type="button" class="dock-clear-btn hidden" id="dock-clear-btn" onclick="clearDockKeyword()" aria-label="清空底部检索">✕</button>
+        <kbd class="dock-kbd">⌘K</kbd>
+        <button type="button" class="dock-go-btn" onclick="applyDockKeyword()" aria-label="应用关键词筛选">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="handleDockBack()" disabled aria-label="返回上一级">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span class="dock-back-full" id="dock-back-full-text">返回上一级</span>
+        <span class="dock-back-short" id="dock-back-short-text">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Container -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. Completely Fictional Case Directory Dataset
+       ========================================================================= */
+    const APP_GROUPS = ['零售商业', '交通枢纽', '数字展陈', '演艺影视'];
+    const YEARS = Array.from({ length: 200 }, (_, i) => 1900 + i);
+
+    const CASES = [
+      {
+        id: 'case-yunwan',
+        title: '云湾数字展厅',
+        app: '零售商业',
+        appBadge: '零售',
+        sub: '体验店',
+        country: '中国',
+        city: '南城',
+        product: '晨星二型',
+        year: 2025,
+        cover: 'retail-showroom',
+        summary: '围绕旗舰零售体验店中庭打造双面主视觉幕墙与导览交互屏，在自然采光与室内射灯混合环境下保持高对比度与细腻色彩还原，支持分时段切换主题陈列画面。',
+        gallery: [
+          { label: '中庭主视角', art: 'retail-showroom' },
+          { label: '导览屏细节', art: 'exhibit-hall' },
+          { label: '整体空间结构', art: 'retail-atrium' }
+        ],
+        relatedProducts: [
+          { name: '晨星二型', series: '商业零售微间距系列', spec: 'P1.9 · 广色域低反光表面', art: 'retail-showroom' },
+          { name: '极光 S3', series: '数字标牌与立柱系列', spec: 'P2.5 · 超薄前维护箱体', art: 'retail-atrium' }
+        ],
+        relatedMaterials: [
+          { title: '商业零售微间距空间解决方案白皮书.pdf', format: 'PDF', meta: '方案手册 · 商业空间应用 · 18 页' },
+          { title: '晨星二型（P1.9）室内旗舰店规格参数表.pdf', format: 'PDF', meta: '产品规格书 · 中文版 · 4.2 MB' }
+        ],
+        relatedNews: [
+          { title: '南城云湾旗舰空间焕新启幕，多屏联动提升沉浸零售体验', date: '2025-11-18', source: '官方项目动态 · 虚构示例' },
+          { title: '晨星二型商业显示方案获年度空间视觉创新提名', date: '2025-12-04', source: '行业观察简报 · 虚构示例' }
+        ]
+      },
+      {
+        id: 'case-xinglan',
+        title: '星澜汇中庭双曲沉浸式主屏',
+        app: '零售商业',
+        appBadge: '零售',
+        sub: '商业中庭',
+        country: '中国',
+        city: '青港',
+        product: '极光 S3',
+        year: 2024,
+        cover: 'retail-atrium',
+        summary: '贴合商业综合体三层挑空弧形连廊轮廓构建连续双曲主屏，支持跨楼层联动播控与裸眼三维视效，成为商场核心视觉打卡地标。',
+        gallery: [
+          { label: '双曲主屏全景', art: 'retail-atrium' },
+          { label: '连廊近景效果', art: 'retail-showroom' },
+          { label: '箱体弧度结构', art: 'stage-vp' }
+        ],
+        relatedProducts: [
+          { name: '极光 S3', series: '柔性弧形商业显示系列', spec: 'P2.6 · 支持内外弧平滑拼接', art: 'retail-atrium' }
+        ],
+        relatedMaterials: [
+          { title: '极光 S3 弧形拼接结构安装指南.pdf', format: 'PDF', meta: '结构与安装手册 · 12 页' }
+        ],
+        relatedNews: [
+          { title: '青港星澜汇中庭双曲主屏正式点亮，打造滨海商业新地标', date: '2024-10-12', source: '官方项目动态 · 虚构示例' }
+        ]
+      },
+      {
+        id: 'case-harbor',
+        title: '海湾旗舰空间转角裸眼立面屏',
+        app: '零售商业',
+        appBadge: '零售',
+        sub: '户外地标',
+        country: '新加坡',
+        city: '星洲湾',
+        product: '晨星二型',
+        year: null,
+        cover: null,
+        summary: '结合街区转角建筑立面采用无缝折角模组排布，兼顾日间强光可视性与夜间自动调光节能控制（本条目用于演示待补图占位与关联联动）。',
+        gallery: [],
+        relatedProducts: [
+          { name: '晨星二型', series: '商业零售微间距系列', spec: 'P1.9 · 广色域低反光表面', art: 'retail-showroom' }
+        ],
+        relatedMaterials: [
+          { title: '商业街区转角屏选型与播控配置参考.pdf', format: 'PDF', meta: '技术参考资料 · 9 页' }
+        ],
+        relatedNews: []
+      },
+      {
+        id: 'case-donghai',
+        title: '东海国际航空港三号航站楼全景联播导视与出发大厅超宽信息屏示范项目',
+        app: '交通枢纽',
+        appBadge: '交通',
+        sub: '航站楼',
+        country: '中国',
+        city: '东海市',
+        product: '穹幕 P2',
+        year: 2026,
+        cover: 'transit-terminal',
+        summary: '覆盖三号航站楼值机岛上方及出发大厅主通道，构建 7×24 小时全天候高亮联播信息矩阵，实现航班动态、安检引导与商业视效的分屏协同调度。',
+        gallery: [
+          { label: '出发大厅全景', art: 'transit-terminal' },
+          { label: '值机岛导视区', art: 'transit-metro' },
+          { label: '中控调度视图', art: 'exhibit-hall' }
+        ],
+        relatedProducts: [
+          { name: '穹幕 P2', series: '交通枢纽高可靠显示系列', spec: 'P2.0 · 双电源冗余 · 7×24 运行', art: 'transit-terminal' },
+          { name: '凌影 M1', series: '超薄壁挂导视系列', spec: 'P1.8 · 前维护紧凑结构', art: 'transit-metro' }
+        ],
+        relatedMaterials: [
+          { title: '智慧航空港与轨交枢纽导视屏集群集锦.pdf', format: 'PDF', meta: '行业案例集 · 交通枢纽 · 24 页' },
+          { title: '穹幕 P2 双备份高可靠显示系统白皮书.pdf', format: 'PDF', meta: '产品彩页与参数 · 6.1 MB' }
+        ],
+        relatedNews: [
+          { title: '东海国际航空港三号航站楼智慧导视系统顺利通过联合验收', date: '2026-03-22', source: '官方项目动态 · 虚构示例' }
+        ]
+      },
+      {
+        id: 'case-mingchuan',
+        title: '明川中央轨交换乘长廊信息矩阵',
+        app: '交通枢纽',
+        appBadge: '交通',
+        sub: '轨交站点',
+        country: '日本',
+        city: '明川',
+        product: '凌影 M1',
+        year: 2023,
+        cover: 'transit-metro',
+        summary: '沿中央换乘通道两侧墙体嵌入式安装超薄信息联排屏，满足高峰期大客流远距离清晰识读与低功耗静音散热要求。',
+        gallery: [
+          { label: '换乘长廊视角', art: 'transit-metro' },
+          { label: '站厅联播节点', art: 'transit-terminal' }
+        ],
+        relatedProducts: [
+          { name: '凌影 M1', series: '超薄壁挂导视系列', spec: 'P1.8 · 前维护紧凑结构', art: 'transit-metro' }
+        ],
+        relatedMaterials: [
+          { title: '凌影 M1 超薄壁挂导视产品彩页.pdf', format: 'PDF', meta: '产品彩页 · 8 页' }
+        ],
+        relatedNews: []
+      },
+      {
+        id: 'case-beian',
+        title: '北岸光影艺术馆沉浸式交互空间',
+        app: '数字展陈',
+        appBadge: '展陈',
+        sub: '艺术场馆',
+        country: '德国',
+        city: '慕林',
+        product: '极光 S3',
+        year: 2025,
+        cover: 'exhibit-hall',
+        summary: '采用 L 型折面与地面投影联动构筑沉浸式数字艺术展厅，支持观众动作捕捉实时触发光影波纹与空间声场变化。',
+        gallery: [
+          { label: '折面主展厅', art: 'exhibit-hall' },
+          { label: '交互光影细节', art: 'retail-showroom' }
+        ],
+        relatedProducts: [
+          { name: '极光 S3', series: '创意展陈显示系列', spec: 'P2.6 · 高刷新低灰阶表现', art: 'exhibit-hall' }
+        ],
+        relatedMaterials: [
+          { title: '数字艺术馆与沉浸式空间多屏联动方案集.pdf', format: 'PDF', meta: '展陈专项资料 · 16 页' }
+        ],
+        relatedNews: [
+          { title: '慕林北岸光影艺术馆秋季数字艺术展正式向公众开放', date: '2025-09-15', source: '文化展陈简讯 · 虚构示例' }
+        ]
+      },
+      {
+        id: 'case-yunhai',
+        title: '云海智造产业园成果发布与协同演示厅',
+        app: '数字展陈',
+        appBadge: '展陈',
+        sub: '企业展厅',
+        country: '中国',
+        city: '云海市',
+        product: '穹幕 P2',
+        year: 2024,
+        cover: null,
+        summary: '服务于产业园综合指挥演示与贵宾接待发布场景，支持多路高清信号低延迟上屏与模块化快速维护（当前条目待补图）。',
+        gallery: [],
+        relatedProducts: [
+          { name: '穹幕 P2', series: '交通枢纽与展陈高可靠系列', spec: 'P2.0 · 双备份接收卡', art: 'transit-terminal' }
+        ],
+        relatedMaterials: [],
+        relatedNews: []
+      },
+      {
+        id: 'case-qinglan',
+        title: '青岚虚拟制片基地弧形演播影棚',
+        app: '演艺影视',
+        appBadge: '演艺',
+        sub: '虚拟影棚',
+        country: '英国',
+        city: '泰晤西港',
+        product: '星阵 R4',
+        year: 2026,
+        cover: 'stage-vp',
+        summary: '配备 7680Hz 超高刷新率与广色域光学表面，有效抑制摄影机扫描线与环境反光，实现实时引擎渲染背景与实景拍摄无缝融合。',
+        gallery: [
+          { label: '弧形主影棚', art: 'stage-vp' },
+          { label: '舞台侧翼阵列', art: 'stage-theater' },
+          { label: '广电演播联调', art: 'retail-atrium' }
+        ],
+        relatedProducts: [
+          { name: '星阵 R4', series: 'VP/XR 虚拟拍摄专用系列', spec: 'P1.9 · 7680Hz · 低反射光学面罩', art: 'stage-vp' }
+        ],
+        relatedMaterials: [
+          { title: 'VP/XR 虚拟拍摄与广电演播室精装案例集.pdf', format: 'PDF', meta: '影视制作专项 · 32 页' },
+          { title: '星阵 R4（7680Hz）虚拟影棚光学参数白皮书.pdf', format: 'PDF', meta: '产品规格书 · 中英双语' }
+        ],
+        relatedNews: [
+          { title: '青岚虚拟制片基地二期弧形影棚投入商业剧集拍摄', date: '2026-04-08', source: '影视制作动态 · 虚构示例' }
+        ]
+      },
+      {
+        id: 'case-shanhai',
+        title: '山海大剧院模块化透明舞美阵列',
+        app: '演艺影视',
+        appBadge: '演艺',
+        sub: '剧场舞台',
+        country: '中国',
+        city: '南城',
+        product: '星阵 R4',
+        year: null,
+        cover: 'stage-theater',
+        summary: '轻量化快速锁扣箱体支持吊装与轨道平移，配合多层次舞台灯光实现通透立体舞美视觉效果。',
+        gallery: [
+          { label: '舞台主阵列', art: 'stage-theater' },
+          { label: '演播棚同系参考', art: 'stage-vp' }
+        ],
+        relatedProducts: [
+          { name: '星阵 R4', series: '演艺舞美与虚拟拍摄系列', spec: 'P1.9 · 快速锁扣结构', art: 'stage-theater' }
+        ],
+        relatedMaterials: [
+          { title: '演艺舞台模块化快速吊装结构说明.pdf', format: 'PDF', meta: '结构图与安装指南 · 10 页' }
+        ],
+        relatedNews: []
+      }
+    ];
+
+    const I18N = {
+      zh: {
+        navSub: '资料检索中心',
+        pageTitle: '项目案例',
+        dockNav: '案例目录',
+        backFull: '返回上一级',
+        backShort: '返回',
+        detailBack: '返回案例目录',
+        apply: '应用',
+        more: '更多筛选',
+        clearAll: '全部清除',
+        mobileFilter: '筛选',
+        dirLabel: '分类目录'
+      },
+      en: {
+        navSub: 'Resource Hub',
+        pageTitle: 'Project Cases',
+        dockNav: 'Cases',
+        backFull: 'Back',
+        backShort: 'Back',
+        detailBack: 'Back to Cases',
+        apply: 'Apply',
+        more: 'More',
+        clearAll: 'Clear All',
+        mobileFilter: 'Filters',
+        dirLabel: 'Directory'
+      },
+      ja: {
+        navSub: '資料検索センター',
+        pageTitle: 'プロジェクト事例',
+        dockNav: '事例一覧',
+        backFull: '戻る',
+        backShort: '戻る',
+        detailBack: '事例一覧へ戻る',
+        apply: '適用',
+        more: '詳細条件',
+        clearAll: 'すべて解除',
+        mobileFilter: '絞り込み',
+        dirLabel: '分類目次'
+      }
+    };
+
+    /* =========================================================================
+       2. State Management
+       ========================================================================= */
+    function createEmptyFilters() {
+      return {
+        kw: '',
+        country: '',
+        city: '',
+        app: '',
+        sub: '',
+        product: '',
+        yearFrom: '',
+        yearTo: '',
+        onlyNoYear: false
+      };
+    }
+
+    const state = {
+      viewport: 'desktop',
+      lang: 'zh',
+      view: 'catalog',
+      simStatus: 'normal',
+      applied: createEmptyFilters(),
+      draft: createEmptyFilters(),
+      moreOpen: false,
+      openSelectId: null,
+      validationError: '',
+      validationCause: '',
+      activeGroupAnchor: '',
+      activeCaseId: null,
+      detailImageIdx: 0,
+      sheetOpen: false,
+      sheetItems: [],
+      sheetIdx: -1
+    };
+
+    /* =========================================================================
+       3. Inline High-Contrast Synthetic SVG Visuals
+       ========================================================================= */
+    function renderArtSVG(kind) {
+      const uid = kind + '-' + Math.random().toString(36).slice(2, 6);
+      const arts = {
+        'retail-showroom': `
+          <svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="bg-${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#EBF4FF"/><stop offset="100%" stop-color="#F7FAFF"/>
+              </linearGradient>
+              <linearGradient id="wall-${uid}" x1="0" y1="0" x2="1" y2="0.8">
+                <stop offset="0%" stop-color="#0066FF"/><stop offset="55%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="225" fill="url(#bg-${uid})"/>
+            <polygon points="28,186 332,186 356,225 4,225" fill="#E2EAF5"/>
+            <rect x="44" y="34" width="272" height="134" rx="12" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+            <rect x="54" y="44" width="166" height="114" rx="8" fill="url(#wall-${uid})"/>
+            <rect x="230" y="44" width="76" height="68" rx="8" fill="#1E293B"/>
+            <rect x="242" y="58" width="52" height="12" rx="6" fill="#38BDF8"/>
+            <rect x="242" y="78" width="36" height="8" rx="4" fill="#94A3B8"/>
+            <rect x="230" y="122" width="76" height="36" rx="8" fill="#0066FF"/>
+            <circle cx="116" cy="100" r="28" fill="#FFFFFF" fill-opacity="0.24"/>
+            <rect x="74" y="88" width="92" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.95"/>
+            <rect x="74" y="108" width="60" height="8" rx="4" fill="#DBEAFE"/>
+            <rect x="116" y="176" width="128" height="10" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/>
+          </svg>`,
+        'retail-atrium': `
+          <svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="225" fill="#EFF6FF"/>
+            <path d="M36 52 Q180 20 324 52 L308 164 Q180 138 52 164 Z" fill="#0066FF" stroke="#FFFFFF" stroke-width="2.5"/>
+            <path d="M36 52 Q180 20 324 52 L320 74 Q180 44 40 74 Z" fill="#0F172A" fill-opacity="0.9"/>
+            <circle cx="180" cy="106" r="26" fill="#38BDF8" fill-opacity="0.48"/>
+            <rect x="122" y="96" width="116" height="12" rx="6" fill="#FFFFFF"/>
+            <path d="M32 192 Q180 174 328 192" stroke="#CBD5E1" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>`,
+        'transit-terminal': `
+          <svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="225" fill="#EFF5FC"/>
+            <path d="M22 68 Q180 20 338 68 L338 196 L22 196 Z" fill="#FFFFFF" stroke="#D1DEEE" stroke-width="2"/>
+            <rect x="44" y="76" width="272" height="88" rx="10" fill="#0F172A"/>
+            <rect x="58" y="90" width="110" height="24" rx="6" fill="#0066FF"/>
+            <rect x="180" y="90" width="122" height="24" rx="6" fill="#1E293B"/>
+            <rect x="192" y="98" width="76" height="8" rx="4" fill="#38BDF8"/>
+            <rect x="58" y="124" width="244" height="26" rx="6" fill="#1E293B"/>
+            <rect x="70" y="133" width="64" height="8" rx="4" fill="#93C5FD"/>
+            <rect x="152" y="133" width="88" height="8" rx="4" fill="#64748B"/>
+          </svg>`,
+        'transit-metro': `
+          <svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="225" fill="#F0F8FF"/>
+            <rect x="30" y="42" width="300" height="140" rx="14" fill="#E2EAF4"/>
+            <rect x="46" y="58" width="124" height="84" rx="8" fill="#0066FF"/>
+            <rect x="184" y="58" width="130" height="84" rx="8" fill="#0EA5E9"/>
+            <rect x="60" y="74" width="70" height="10" rx="5" fill="#FFFFFF"/>
+            <rect x="198" y="74" width="84" height="10" rx="5" fill="#E0F2FE"/>
+            <rect x="46" y="154" width="268" height="12" rx="6" fill="#94A3B8"/>
+          </svg>`,
+        'exhibit-hall': `
+          <svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="225" fill="#EEF4FF"/>
+            <polygon points="86,44 198,28 198,186 86,170" fill="#0066FF"/>
+            <polygon points="198,28 274,52 274,166 198,186" fill="#0F172A"/>
+            <polygon points="104,64 182,52 182,114 104,122" fill="#38BDF8" fill-opacity="0.72"/>
+            <polygon points="214,62 258,76 258,144 214,154" fill="#0EA5E9"/>
+            <circle cx="144" cy="146" r="14" fill="#FFFFFF" fill-opacity="0.88"/>
+          </svg>`,
+        'stage-vp': `
+          <svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="225" fill="#EAF2FF"/>
+            <path d="M34 166 A146 112 0 0 1 326 166 Z" fill="#0F172A"/>
+            <path d="M54 160 A126 94 0 0 1 306 160 Z" fill="#0066FF" fill-opacity="0.76"/>
+            <ellipse cx="180" cy="170" rx="118" ry="18" fill="#334155"/>
+            <circle cx="180" cy="112" r="28" fill="#38BDF8" fill-opacity="0.58"/>
+          </svg>`,
+        'stage-theater': `
+          <svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="225" fill="#EDF3FF"/>
+            <rect x="44" y="34" width="272" height="142" rx="12" fill="#1E1B4B" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="64" y="50" width="144" height="110" rx="8" fill="#0066FF" fill-opacity="0.85"/>
+            <rect x="220" y="50" width="76" height="50" rx="7" fill="#38BDF8"/>
+            <rect x="220" y="110" width="76" height="50" rx="7" fill="#0EA5E9"/>
+            <path d="M38 190 H322" stroke="#0066FF" stroke-width="6" stroke-linecap="round"/>
+          </svg>`
+      };
+      return arts[kind] || arts['retail-showroom'];
+    }
+
+    /* =========================================================================
+       4. Utilities, Custom Apple Glass Select & Validation
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const tokens = (query || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return safe;
+      let out = safe;
+      tokens.forEach(tok => {
+        const re = new RegExp('(' + tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        out = out.replace(re, '<mark class="hl">$1</mark>');
+      });
+      return out;
+    }
+
+    function cloneFilters(f) {
+      return {
+        kw: f.kw,
+        country: f.country,
+        city: f.city,
+        app: f.app,
+        sub: f.sub,
+        product: f.product,
+        yearFrom: f.yearFrom,
+        yearTo: f.yearTo,
+        onlyNoYear: Boolean(f.onlyNoYear)
+      };
+    }
+
+    function isDraftDirty() {
+      const a = state.applied;
+      const d = state.draft;
+      return (
+        a.kw.trim() !== d.kw.trim() ||
+        a.country !== d.country ||
+        a.city !== d.city ||
+        a.app !== d.app ||
+        a.sub !== d.sub ||
+        a.product !== d.product ||
+        a.yearFrom !== d.yearFrom ||
+        a.yearTo !== d.yearTo ||
+        Boolean(a.onlyNoYear) !== Boolean(d.onlyNoYear)
+      );
+    }
+
+    function countActiveFilters(f) {
+      let n = 0;
+      if (f.kw.trim()) n++;
+      if (f.country) n++;
+      if (f.city) n++;
+      if (f.app) n++;
+      if (f.sub) n++;
+      if (f.product) n++;
+      if (f.yearFrom || f.yearTo) n++;
+      if (f.onlyNoYear) n++;
+      return n;
+    }
+
+    function countSecondaryFilters(f) {
+      let n = 0;
+      if (f.country) n++;
+      if (f.city) n++;
+      if (f.sub) n++;
+      if (f.yearFrom || f.yearTo) n++;
+      if (f.onlyNoYear) n++;
+      return n;
+    }
+
+    function toggleMoreFilters(forceState) {
+      state.moreOpen = typeof forceState === 'boolean' ? forceState : !state.moreOpen;
+      const row = document.getElementById('desktop-more-row');
+      const btn = document.getElementById('btn-more-filters');
+      const chev = document.getElementById('more-filters-chevron');
+      if (row) row.classList.toggle('hidden', !state.moreOpen);
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(state.moreOpen));
+        btn.classList.toggle('is-expanded', state.moreOpen || countSecondaryFilters(state.applied) > 0);
+      }
+      if (chev) chev.style.transform = state.moreOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (!state.moreOpen) closeAllGlassSelects();
+    }
+
+    /* Custom Apple Glass Select Renderer */
+    function renderGlassSelect(containerId, options, selectedVal) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const key = box.dataset.key;
+      const placeholder = box.dataset.placeholder || '全部';
+      const validVal = options.includes(selectedVal) ? selectedVal : '';
+      const isOpen = state.openSelectId === containerId;
+
+      const allItems = [{ value: '', label: placeholder }, ...options.map(v => ({ value: v, label: v }))];
+
+      box.classList.toggle('open', isOpen);
+      box.innerHTML = `
+        <button
+          type="button"
+          class="glass-select-trigger ${validVal ? 'has-value' : ''}"
+          aria-haspopup="listbox"
+          aria-expanded="${isOpen}"
+          onclick="toggleGlassSelect('${containerId}', event)"
+          onkeydown="onGlassSelectKeydown('${containerId}', event)"
+        >
+          <span class="glass-select-value ${validVal ? '' : 'is-placeholder'}">${escapeHtml(validVal || placeholder)}</span>
+          <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="glass-select-menu" role="listbox" aria-label="${escapeHtml(placeholder)}">
+          ${allItems.map(opt => {
+            const selected = opt.value === validVal;
+            return `
+              <button
+                type="button"
+                role="option"
+                aria-selected="${selected}"
+                class="glass-select-option ${selected ? 'is-selected' : ''}"
+                onclick="pickGlassSelectOption('${containerId}', '${escapeHtml(key)}', '${escapeHtml(opt.value)}', event)"
+              >
+                <span>${escapeHtml(opt.label)}</span>
+                ${selected ? `<svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      if (isOpen) {
+        const selectedEl = box.querySelector('.glass-select-option.is-selected');
+        if (selectedEl) selectedEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function toggleGlassSelect(containerId, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = state.openSelectId === containerId ? null : containerId;
+      syncFilterControls();
+    }
+
+    function closeAllGlassSelects() {
+      if (!state.openSelectId) return;
+      state.openSelectId = null;
+      document.querySelectorAll('.glass-select.open').forEach(el => {
+        el.classList.remove('open');
+        const btn = el.querySelector('.glass-select-trigger');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function pickGlassSelectOption(containerId, key, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      onDraftChange(key, val);
+      const trigger = document.querySelector(`#${containerId} .glass-select-trigger`);
+      if (trigger) trigger.focus({ preventScroll: true });
+    }
+
+    function onGlassSelectKeydown(containerId, e) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (e.key === 'Escape') {
+        if (state.openSelectId === containerId) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeAllGlassSelects();
+        }
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.openSelectId !== containerId) {
+          state.openSelectId = containerId;
+          syncFilterControls();
+          return;
+        }
+        const opts = Array.from(box.querySelectorAll('.glass-select-option'));
+        if (!opts.length) return;
+        const curIdx = opts.findIndex(o => o.classList.contains('is-highlighted') || o.classList.contains('is-selected'));
+        const nextIdx = e.key === 'ArrowDown'
+          ? (curIdx + 1) % opts.length
+          : (curIdx - 1 + opts.length) % opts.length;
+        opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === nextIdx));
+        opts[nextIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && state.openSelectId === containerId) {
+        const hi = box.querySelector('.glass-select-option.is-highlighted');
+        if (hi) {
+          e.preventDefault();
+          hi.click();
+        }
+      }
+    }
+
+    function validateYearFilters(f) {
+      const hasYear = Boolean(f.yearFrom || f.yearTo);
+      if (f.onlyNoYear && hasYear) {
+        return {
+          valid: false,
+          cause: 'conflict',
+          message: '「仅未登记年份」与「起止年份」互斥，请先清空起止年份后再启用（或取消勾选）。'
+        };
+      }
+
+      const yFrom = f.yearFrom ? Number(f.yearFrom) : null;
+      const yTo = f.yearTo ? Number(f.yearTo) : null;
+
+      if (yFrom !== null && (!Number.isInteger(yFrom) || yFrom < 1900 || yFrom > 2099)) {
+        return { valid: false, cause: 'range', message: '起始年份须在 1900–2099 范围内。' };
+      }
+      if (yTo !== null && (!Number.isInteger(yTo) || yTo < 1900 || yTo > 2099)) {
+        return { valid: false, cause: 'range', message: '结束年份须在 1900–2099 范围内。' };
+      }
+      if (yFrom !== null && yTo !== null && yFrom > yTo) {
+        return {
+          valid: false,
+          cause: 'range',
+          message: `年份范围倒序（起始年 ${yFrom} 大于结束年 ${yTo}），请调整起止年份。`
+        };
+      }
+
+      return { valid: true, cause: '', message: '' };
+    }
+
+    function syncValidationStateWithDraft() {
+      const check = validateYearFilters(state.draft);
+      state.validationError = check.valid ? '' : check.message;
+      state.validationCause = check.valid ? '' : check.cause;
+      renderValidationBanner();
+      return check.valid;
+    }
+
+    function renderValidationBanner() {
+      const targets = [
+        {
+          box: document.getElementById('filter-validation-alert'),
+          textEl: document.getElementById('filter-validation-text'),
+          actEl: document.getElementById('filter-validation-actions')
+        },
+        {
+          box: document.getElementById('m-filter-validation-alert'),
+          textEl: document.getElementById('m-filter-validation-text'),
+          actEl: document.getElementById('m-filter-validation-actions')
+        }
+      ];
+
+      targets.forEach(({ box, textEl, actEl }) => {
+        if (!box || !textEl || !actEl) return;
+
+        if (!state.validationError) {
+          box.classList.add('hidden');
+          textEl.textContent = '';
+          actEl.innerHTML = '';
+          return;
+        }
+
+        box.classList.remove('hidden');
+        textEl.textContent = state.validationError;
+
+        if (state.validationCause === 'conflict') {
+          actEl.innerHTML = `
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearYearRangeOnly()">清空起止年份</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="uncheckOnlyNoYear()">取消仅未登记年份</button>
+          `;
+        } else {
+          actEl.innerHTML = `
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearYearRangeOnly()">清空起止年份</button>
+          `;
+        }
+      });
+    }
+
+    function clearYearRangeOnly() {
+      state.draft.yearFrom = '';
+      state.draft.yearTo = '';
+      syncFilterControls();
+      syncValidationStateWithDraft();
+    }
+
+    function uncheckOnlyNoYear() {
+      state.draft.onlyNoYear = false;
+      syncFilterControls();
+      syncValidationStateWithDraft();
+    }
+
+    function filterCases(filters) {
+      const tokens = filters.kw.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const yFrom = filters.yearFrom ? Number(filters.yearFrom) : null;
+      const yTo = filters.yearTo ? Number(filters.yearTo) : null;
+      const hasYearFilter = yFrom !== null || yTo !== null;
+
+      return CASES.filter(c => {
+        if (tokens.length) {
+          const hay = `${c.title} ${c.app} ${c.appBadge} ${c.sub} ${c.country} ${c.city} ${c.product} ${c.year || ''}`.toLowerCase();
+          if (!tokens.every(t => hay.includes(t))) return false;
+        }
+        if (filters.country && c.country !== filters.country) return false;
+        if (filters.city && c.city !== filters.city) return false;
+        if (filters.app && c.app !== filters.app) return false;
+        if (filters.sub && c.sub !== filters.sub) return false;
+        if (filters.product && c.product !== filters.product) return false;
+
+        if (filters.onlyNoYear) {
+          return c.year === null;
+        }
+
+        if (hasYearFilter) {
+          if (c.year === null) return false;
+          if (yFrom !== null && c.year < yFrom) return false;
+          if (yTo !== null && c.year > yTo) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function buildRecognizedReturnQuery() {
+      const f = state.applied;
+      const params = new URLSearchParams();
+      params.set('lang', state.lang);
+      if (f.kw.trim()) params.set('kw', f.kw.trim());
+      if (f.country) params.set('country', f.country);
+      if (f.city) params.set('city', f.city);
+      if (f.app) params.set('app', f.app);
+      if (f.sub) params.set('sub', f.sub);
+      if (f.product) params.set('product', f.product);
+      if (f.yearFrom) params.set('yearFrom', f.yearFrom);
+      if (f.yearTo) params.set('yearTo', f.yearTo);
+      if (f.onlyNoYear) params.set('onlyNoYear', '1');
+      return '/cases?' + params.toString();
+    }
+
+    /* =========================================================================
+       5. Populate & Synchronize Filter Options
+       ========================================================================= */
+    function uniqueValues(arr) {
+      return Array.from(new Set(arr.filter(Boolean)));
+    }
+
+    function syncFilterControls() {
+      const d = state.draft;
+      const countries = uniqueValues(CASES.map(c => c.country));
+      const cities = uniqueValues(
+        CASES.filter(c => !d.country || c.country === d.country).map(c => c.city)
+      );
+      if (d.city && !cities.includes(d.city)) d.city = '';
+
+      const apps = APP_GROUPS;
+      const subs = uniqueValues(
+        CASES.filter(c => !d.app || c.app === d.app).map(c => c.sub)
+      );
+      if (d.sub && !subs.includes(d.sub)) d.sub = '';
+
+      const products = uniqueValues(CASES.map(c => c.product));
+      const yearStrings = YEARS.map(String);
+
+      // Sync Desktop Inputs & Custom Glass Selects
+      const fKw = document.getElementById('f-kw');
+      if (fKw && fKw.value !== d.kw) fKw.value = d.kw;
+      document.getElementById('f-kw-clear')?.classList.toggle('hidden', !d.kw.trim());
+
+      renderGlassSelect('gs-f-app', apps, d.app);
+      renderGlassSelect('gs-f-product', products, d.product);
+      renderGlassSelect('gs-f-country', countries, d.country);
+      renderGlassSelect('gs-f-city', cities, d.city);
+      renderGlassSelect('gs-f-sub', subs, d.sub);
+      renderGlassSelect('gs-f-yearFrom', yearStrings, d.yearFrom);
+      renderGlassSelect('gs-f-yearTo', yearStrings, d.yearTo);
+      const fOnlyNoYear = document.getElementById('f-only-no-year');
+      if (fOnlyNoYear) fOnlyNoYear.checked = Boolean(d.onlyNoYear);
+
+      // Sync Mobile Inputs & Custom Glass Selects
+      const mKw = document.getElementById('m-kw');
+      if (mKw && mKw.value !== d.kw) mKw.value = d.kw;
+      document.getElementById('m-kw-clear')?.classList.toggle('hidden', !d.kw.trim());
+
+      renderGlassSelect('gs-m-app', apps, d.app);
+      renderGlassSelect('gs-m-product', products, d.product);
+      renderGlassSelect('gs-m-country', countries, d.country);
+      renderGlassSelect('gs-m-city', cities, d.city);
+      renderGlassSelect('gs-m-sub', subs, d.sub);
+      renderGlassSelect('gs-m-yearFrom', yearStrings, d.yearFrom);
+      renderGlassSelect('gs-m-yearTo', yearStrings, d.yearTo);
+      const mOnlyNoYear = document.getElementById('m-only-no-year');
+      if (mOnlyNoYear) mOnlyNoYear.checked = Boolean(d.onlyNoYear);
+
+      // Sync Secondary Filter Badge & Expand State
+      const secCount = Math.max(countSecondaryFilters(state.applied), countSecondaryFilters(state.draft));
+      const moreBadge = document.getElementById('more-filters-badge');
+      const moreBtn = document.getElementById('btn-more-filters');
+      if (moreBadge && moreBtn) {
+        moreBadge.textContent = String(secCount);
+        moreBadge.classList.toggle('hidden', secCount === 0);
+        moreBtn.classList.toggle('is-expanded', state.moreOpen || secCount > 0);
+      }
+
+      // Sync Dirty State UI
+      const dirty = isDraftDirty();
+      document.getElementById('apply-dirty-dot')?.classList.toggle('hidden', !dirty);
+      const mBtnRevert = document.getElementById('m-btn-revert');
+      if (mBtnRevert) mBtnRevert.disabled = !dirty;
+      document.getElementById('draft-notice-bar')?.classList.toggle('hidden', !dirty);
+
+      // Sync Mobile Filter Trigger Badge
+      const activeCount = countActiveFilters(state.applied);
+      const badge = document.getElementById('mobile-filter-badge');
+      const trig = document.getElementById('btn-open-filter-sheet');
+      if (badge && trig) {
+        badge.textContent = String(activeCount);
+        badge.classList.toggle('hidden', activeCount === 0);
+        trig.classList.toggle('has-active', activeCount > 0 || dirty);
+      }
+
+      // Show "全部清除" only when filters exist
+      const hasAny = activeCount > 0 || countActiveFilters(state.draft) > 0;
+      const btnClear = document.getElementById('btn-clear-all');
+      if (btnClear) btnClear.classList.toggle('hidden', !hasAny);
+    }
+
+    function onDraftChange(key, value) {
+      state.draft[key] = value;
+      syncFilterControls();
+      syncValidationStateWithDraft();
+    }
+
+    function applyFilters() {
+      closeAllGlassSelects();
+      if (!syncValidationStateWithDraft()) {
+        syncFilterControls();
+        return;
+      }
+
+      state.applied = cloneFilters(state.draft);
+      state.activeGroupAnchor = '';
+      syncDockKeyword(state.applied.kw);
+      syncFilterControls();
+      renderCatalog();
+    }
+
+    function applyFiltersFromSheet() {
+      closeAllGlassSelects();
+      if (!syncValidationStateWithDraft()) {
+        syncFilterControls();
+        return;
+      }
+      applyFilters();
+      closeFilterSheet();
+    }
+
+    function revertDraft() {
+      closeAllGlassSelects();
+      state.draft = cloneFilters(state.applied);
+      syncFilterControls();
+      syncValidationStateWithDraft();
+      renderCatalog();
+      showToast('已撤销未应用的筛选修改');
+    }
+
+    function clearAllFilters() {
+      closeAllGlassSelects();
+      state.applied = createEmptyFilters();
+      state.draft = createEmptyFilters();
+      state.activeGroupAnchor = '';
+      syncDockKeyword('');
+      syncFilterControls();
+      syncValidationStateWithDraft();
+      renderCatalog();
+    }
+
+    function removeSingleAppliedFilter(key) {
+      closeAllGlassSelects();
+      if (key === 'year') {
+        state.applied.yearFrom = '';
+        state.applied.yearTo = '';
+        state.draft.yearFrom = '';
+        state.draft.yearTo = '';
+      } else if (key === 'onlyNoYear') {
+        state.applied.onlyNoYear = false;
+        state.draft.onlyNoYear = false;
+      } else if (key === 'country') {
+        state.applied.country = '';
+        state.applied.city = '';
+        state.draft.country = '';
+        state.draft.city = '';
+      } else if (key === 'app') {
+        state.applied.app = '';
+        state.applied.sub = '';
+        state.draft.app = '';
+        state.draft.sub = '';
+      } else {
+        state.applied[key] = '';
+        state.draft[key] = '';
+      }
+      if (key === 'kw') syncDockKeyword('');
+      syncFilterControls();
+      syncValidationStateWithDraft();
+      renderCatalog();
+    }
+
+    /* =========================================================================
+       6. Render Applied Filter Chips, Category Directory & Grouped Cards
+       ========================================================================= */
+    function renderAppliedChips() {
+      const bar = document.getElementById('applied-chips-bar');
+      const f = state.applied;
+      const chips = [];
+
+      if (f.kw.trim()) chips.push({ key: 'kw', label: `关键词：${f.kw.trim()}` });
+      if (f.app) chips.push({ key: 'app', label: `应用：${f.app}` });
+      if (f.sub) chips.push({ key: 'sub', label: `子类：${f.sub}` });
+      if (f.country) chips.push({ key: 'country', label: `国家／地区：${f.country}` });
+      if (f.city) chips.push({ key: 'city', label: `城市：${f.city}` });
+      if (f.product) chips.push({ key: 'product', label: `产品：${f.product}` });
+      if (f.yearFrom || f.yearTo) {
+        const yrText = f.yearFrom && f.yearTo
+          ? `${f.yearFrom}–${f.yearTo}`
+          : f.yearFrom ? `${f.yearFrom} 年起` : `截至 ${f.yearTo} 年`;
+        chips.push({ key: 'year', label: `年份：${yrText}` });
+      }
+      if (f.onlyNoYear) {
+        chips.push({ key: 'onlyNoYear', label: '仅未登记年份' });
+      }
+
+      if (!chips.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <span class="applied-chips-label">已应用：</span>
+        ${chips.map(c => `
+          <span class="applied-chip">
+            <span>${escapeHtml(c.label)}</span>
+            <button type="button" class="applied-chip-remove" onclick="removeSingleAppliedFilter('${c.key}')" aria-label="清除条件 ${escapeHtml(c.label)}">✕</button>
+          </span>
+        `).join('')}
+        <button type="button" class="btn btn-ghost btn-sm" onclick="clearAllFilters()">全部清除</button>
+      `;
+    }
+
+    function renderDirectory(visibleList) {
+      const bar = document.getElementById('directory-bar');
+      const t = I18N[state.lang] || I18N.zh;
+
+      if (state.simStatus !== 'normal' || !visibleList.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      const groupsWithItems = APP_GROUPS
+        .map(name => ({ name, count: visibleList.filter(c => c.app === name).length }))
+        .filter(g => g.count > 0);
+
+      bar.innerHTML = `
+        <span class="directory-label">${escapeHtml(t.dirLabel)}</span>
+        <button type="button" class="dir-pill ${state.activeGroupAnchor === '' ? 'active' : ''}" onclick="jumpToGroup('')">
+          <span>全部</span>
+          <span class="dir-pill-count tabular">${visibleList.length}</span>
+        </button>
+        ${groupsWithItems.map(g => `
+          <button type="button" class="dir-pill ${state.activeGroupAnchor === g.name ? 'active' : ''}" onclick="jumpToGroup('${escapeHtml(g.name)}')">
+            <span>${escapeHtml(g.name)}</span>
+            <span class="dir-pill-count tabular">${g.count}</span>
+          </button>
+        `).join('')}
+      `;
+    }
+
+    function jumpToGroup(groupName) {
+      state.activeGroupAnchor = groupName;
+      renderCatalog();
+      if (!groupName) {
+        scrollToViewportTop();
+        return;
+      }
+      const target = document.getElementById('group-' + encodeURIComponent(groupName));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderCaseCard(item, kw) {
+      const tags = [
+        { text: item.sub, isProduct: false },
+        { text: item.city, isProduct: false },
+        { text: item.product, isProduct: true }
+      ].filter(t => Boolean(t.text)).slice(0, 3);
+
+      const mediaHtml = item.cover
+        ? `
+          <div class="case-media">
+            <span class="app-badge"><span class="app-badge-dot" aria-hidden="true"></span>${escapeHtml(item.appBadge)}</span>
+            ${renderArtSVG(item.cover)}
+          </div>`
+        : `
+          <div class="case-media is-missing">
+            <span class="app-badge"><span class="app-badge-dot" aria-hidden="true"></span>${escapeHtml(item.appBadge)}</span>
+            <div class="missing-placeholder">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span class="missing-placeholder-badge">待补图占位</span>
+            </div>
+          </div>`;
+
+      return `
+        <article class="case-card" id="card-${escapeHtml(item.id)}">
+          ${mediaHtml}
+          <div class="case-body">
+            <h3 class="case-title" title="${escapeHtml(item.title)}">
+              <a href="#case-${escapeHtml(item.id)}" class="card-stretched-link" onclick="event.preventDefault(); openCaseDetail('${escapeHtml(item.id)}');">${highlightText(item.title, kw)}</a>
+            </h3>
+            <div class="case-tags">
+              ${tags.map(t => `<span class="short-tag ${t.isProduct ? 'is-product' : ''}">${highlightText(t.text, kw)}</span>`).join('')}
+            </div>
+            <div class="case-foot" aria-hidden="true">
+              <span class="case-year tabular">${item.year ? item.year + ' 年' : '年份未登记'}</span>
+              <span class="case-detail-cue">查看详情 ›</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      renderAppliedChips();
+
+      const countPill = document.getElementById('visible-count-pill');
+      const missingNotice = document.getElementById('missing-img-notice');
+      const missingText = document.getElementById('missing-img-text');
+      const stage = document.getElementById('catalog-stage');
+
+      if (state.simStatus === 'error') {
+        countPill.innerHTML = `可见 <strong>—</strong> 条`;
+        missingNotice.classList.add('hidden');
+        renderDirectory([]);
+        stage.innerHTML = `
+          <div class="glass-panel state-panel" role="alert">
+            <div class="state-icon is-error" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="state-title">案例目录加载失败</div>
+            <div class="state-desc">网络或服务暂时不可用，当前筛选条件已保留，请点击重试重新获取列表。</div>
+            <div class="state-actions">
+              <button type="button" class="btn btn-primary" onclick="retryLoadCatalog()">重试加载</button>
+            </div>
+          </div>
+        `;
+        updateDockBackButton();
+        return;
+      }
+
+      if (state.simStatus === 'loading') {
+        countPill.innerHTML = `正在加载…`;
+        missingNotice.classList.add('hidden');
+        renderDirectory([]);
+        stage.innerHTML = `
+          <div class="glass-panel state-panel">
+            <div class="state-title">正在重新加载项目案例…</div>
+          </div>
+        `;
+        return;
+      }
+
+      const visible = filterCases(state.applied);
+      countPill.innerHTML = `可见 <strong>${visible.length}</strong> / ${CASES.length} 条`;
+
+      const missingCount = visible.filter(c => !c.cover).length;
+      if (visible.length > 0 && missingCount > 0) {
+        missingNotice.classList.remove('hidden');
+        missingText.textContent = `当前含 ${missingCount} 条待补图案例`;
+      } else {
+        missingNotice.classList.add('hidden');
+      }
+
+      renderDirectory(visible);
+
+      if (!visible.length) {
+        stage.innerHTML = `
+          <div class="glass-panel state-panel">
+            <div class="state-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <div class="state-title">没有匹配的项目案例</div>
+            <div class="state-desc">请调整或清除已应用的筛选条件后再试。</div>
+            <div class="state-actions">
+              <button type="button" class="btn btn-primary" onclick="clearAllFilters()">全部清除</button>
+              ${state.applied.onlyNoYear ? `<button type="button" class="btn btn-secondary" onclick="removeSingleAppliedFilter('onlyNoYear')">取消仅未登记年份</button>` : ''}
+            </div>
+          </div>
+        `;
+        updateDockBackButton();
+        return;
+      }
+
+      const kw = state.applied.kw;
+      const groupsHtml = APP_GROUPS
+        .map(groupName => {
+          const items = visible.filter(c => c.app === groupName);
+          if (!items.length) return '';
+          return `
+            <section class="case-group" id="group-${encodeURIComponent(groupName)}" aria-label="${escapeHtml(groupName)}">
+              <div class="group-head">
+                <div class="group-title-wrap">
+                  <h2 class="group-title">${escapeHtml(groupName)}</h2>
+                  <span class="group-count tabular">${items.length} 项</span>
+                </div>
+              </div>
+              <div class="cases-grid">
+                ${items.map(item => renderCaseCard(item, kw)).join('')}
+              </div>
+            </section>
+          `;
+        })
+        .join('');
+
+      stage.innerHTML = `<div class="groups-stack">${groupsHtml}</div>`;
+      updateDockBackButton();
+    }
+
+    function scrollToViewportTop() {
+      const appContent = document.querySelector('.app-content');
+      if (state.viewport === 'mobile' && appContent) {
+        appContent.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       7. Existing Case Detail Minimal Entry & Return with Recognized Filters
+       ========================================================================= */
+    function selectDetailImage(idx) {
+      const item = CASES.find(c => c.id === state.activeCaseId);
+      if (!item || !item.gallery || !item.gallery.length) return;
+      state.detailImageIdx = (idx + item.gallery.length) % item.gallery.length;
+      renderDetailGallery(item);
+    }
+
+    function renderDetailGallery(item) {
+      const mount = document.getElementById('detail-gallery-mount');
+      if (!mount) return;
+
+      const gallery = item.gallery && item.gallery.length
+        ? item.gallery
+        : (item.cover ? [{ label: '案例主图', art: item.cover }] : []);
+
+      if (!gallery.length) {
+        mount.innerHTML = `
+          <div class="detail-stage-wrap">
+            <div class="case-media is-missing">
+              <div class="missing-placeholder">
+                <span class="missing-placeholder-badge">待补图占位</span>
+                <span style="font-size:12px;">当前案例暂未登记实拍或效果图片</span>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const activeIdx = Math.min(state.detailImageIdx, gallery.length - 1);
+      const activeSlide = gallery[activeIdx];
+      const thumbsColClass = gallery.length === 2 ? 'cols-2' : '';
+
+      const thumbsHtml = gallery.length > 1
+        ? `
+          <div class="detail-thumbs ${thumbsColClass}" role="group" aria-label="案例多图切换">
+            ${gallery.map((g, i) => `
+              <button type="button" class="detail-thumb-btn ${i === activeIdx ? 'is-active' : ''}" onclick="selectDetailImage(${i})" aria-pressed="${i === activeIdx}">
+                <div class="detail-thumb-art">${renderArtSVG(g.art)}</div>
+                <span class="detail-thumb-caption">${escapeHtml(g.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      const navHtml = gallery.length > 1
+        ? `
+          <div class="detail-gallery-nav">
+            <button type="button" class="detail-nav-btn" onclick="selectDetailImage(${activeIdx - 1})" aria-label="上一张案例图">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="detail-nav-btn" onclick="selectDetailImage(${activeIdx + 1})" aria-label="下一张案例图">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        `
+        : '';
+
+      mount.innerHTML = `
+        <div class="detail-gallery">
+          <div class="detail-stage-wrap">
+            <span class="detail-gallery-badge tabular">${activeIdx + 1} / ${gallery.length} · ${escapeHtml(activeSlide.label)}</span>
+            <div class="case-media">${renderArtSVG(activeSlide.art)}</div>
+            ${navHtml}
+          </div>
+          ${thumbsHtml}
+        </div>
+      `;
+    }
+
+    function filterByRelatedProduct(productName) {
+      state.view = 'catalog';
+      state.activeCaseId = null;
+      state.detailImageIdx = 0;
+      document.getElementById('view-detail').classList.add('hidden');
+      document.getElementById('view-catalog').classList.remove('hidden');
+
+      state.draft = createEmptyFilters();
+      state.draft.product = productName;
+      state.applied = cloneFilters(state.draft);
+      state.activeGroupAnchor = '';
+
+      syncDockKeyword('');
+      syncFilterControls();
+      syncValidationStateWithDraft();
+      renderCatalog();
+      updateDockBackButton();
+      scrollToViewportTop();
+      showToast(`已按关联产品「${productName}」筛选案例目录`);
+    }
+
+    function openCaseDetail(caseId) {
+      const item = CASES.find(c => c.id === caseId);
+      if (!item) return;
+
+      closeAllGlassSelects();
+      state.view = 'detail';
+      state.activeCaseId = caseId;
+      state.detailImageIdx = 0;
+      closeSpotlightSheet();
+
+      document.getElementById('view-catalog').classList.add('hidden');
+      document.getElementById('view-detail').classList.remove('hidden');
+
+      document.getElementById('detail-body-mount').innerHTML = `
+        <div class="detail-left-col">
+          <div>
+            <span class="short-tag is-product">${escapeHtml(item.appBadge)} · ${escapeHtml(item.app)}</span>
+            <h1 class="detail-heading" id="detail-heading" tabindex="-1">${escapeHtml(item.title)}</h1>
+            <div class="case-tags">
+              <span class="short-tag">${escapeHtml(item.sub)}</span>
+              <span class="short-tag">${escapeHtml(item.city)}</span>
+              <span class="short-tag is-product">${escapeHtml(item.product)}</span>
+            </div>
+
+            <div class="detail-desc-block">
+              <div class="detail-desc-title">案例背景与方案说明</div>
+              <p class="detail-desc-text">${escapeHtml(item.summary || '暂无补充说明。')}</p>
+            </div>
+          </div>
+
+          <div class="detail-meta-grid">
+            <div class="detail-meta-cell">
+              <div class="detail-meta-k">国家／地区与城市</div>
+              <div class="detail-meta-v">${escapeHtml(item.country)} · ${escapeHtml(item.city)}</div>
+            </div>
+            <div class="detail-meta-cell">
+              <div class="detail-meta-k">项目年份</div>
+              <div class="detail-meta-v tabular">${item.year ? item.year + ' 年' : '未登记'}</div>
+            </div>
+            <div class="detail-meta-cell">
+              <div class="detail-meta-k">应用及子类</div>
+              <div class="detail-meta-v">${escapeHtml(item.app)} / ${escapeHtml(item.sub)}</div>
+            </div>
+            <div class="detail-meta-cell">
+              <div class="detail-meta-k">相关产品系列</div>
+              <div class="detail-meta-v">${escapeHtml(item.product)}</div>
+            </div>
+          </div>
+        </div>
+        <div id="detail-gallery-mount" style="height:100%;"></div>
+      `;
+
+      renderDetailGallery(item);
+
+      // Render Related Products, Related Materials & Related News
+      const relProducts = item.relatedProducts || [];
+      const relMaterials = item.relatedMaterials || [];
+      const relNews = item.relatedNews || [];
+      const prodGridClass = relProducts.length === 1 ? 'rel-grid-1' : (relProducts.length === 2 ? 'rel-grid-2' : 'rel-grid-3');
+      const matGridClass = relMaterials.length === 1 ? 'rel-grid-1' : 'rel-grid-2';
+      const newsGridClass = relNews.length === 1 ? 'rel-grid-1' : 'rel-grid-2';
+
+      document.getElementById('detail-relations-mount').innerHTML = `
+        <section class="rel-section" aria-label="关联产品">
+          <div class="rel-head">
+            <h2 class="rel-title">关联产品 <span class="rel-count tabular">${relProducts.length}</span></h2>
+          </div>
+          ${relProducts.length ? `
+            <div class="${prodGridClass}">
+              ${relProducts.map(p => `
+                <button type="button" class="rel-card rel-prod-card ${relProducts.length === 1 ? 'is-horizontal' : ''}" onclick="filterByRelatedProduct('${escapeHtml(p.name)}')">
+                  <div class="rel-prod-visual">${renderArtSVG(p.art || item.cover || 'retail-showroom')}</div>
+                  <div class="rel-prod-body">
+                    <div class="rel-card-top">
+                      <span class="short-tag is-product">${escapeHtml(p.name)}</span>
+                    </div>
+                    <div class="rel-card-title">${escapeHtml(p.series)}</div>
+                    <div class="rel-card-meta">${escapeHtml(p.spec)}</div>
+                    <span class="rel-card-link">查看同系列案例 ›</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          ` : `<div class="rel-empty">暂无已关联产品记录。</div>`}
+        </section>
+
+        <section class="rel-section" aria-label="关联资料">
+          <div class="rel-head">
+            <h2 class="rel-title">关联资料 <span class="rel-count tabular">${relMaterials.length}</span></h2>
+          </div>
+          ${relMaterials.length ? `
+            <div class="${matGridClass}">
+              ${relMaterials.map(doc => `
+                <div class="rel-card rel-doc-card">
+                  <div class="rel-doc-badge" aria-hidden="true">${escapeHtml(doc.format || 'PDF')}</div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+                    <div class="rel-card-title">${escapeHtml(doc.title)}</div>
+                    <div class="rel-card-meta">${escapeHtml(doc.meta)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="rel-empty">暂无已关联资料记录。</div>`}
+        </section>
+
+        <section class="rel-section" aria-label="关联新闻">
+          <div class="rel-head">
+            <h2 class="rel-title">关联新闻 <span class="rel-count tabular">${relNews.length}</span></h2>
+          </div>
+          ${relNews.length ? `
+            <div class="${newsGridClass}">
+              ${relNews.map(n => `
+                <div class="rel-card" style="cursor:default;">
+                  <div class="rel-card-top">
+                    <span class="short-tag">${escapeHtml(n.source)}</span>
+                    <span class="rel-card-meta tabular">${escapeHtml(n.date)}</span>
+                  </div>
+                  <div class="rel-card-title">${escapeHtml(n.title)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="rel-empty">暂无已关联新闻动态。</div>`}
+        </section>
+      `;
+
+      updateDockBackButton();
+      scrollToViewportTop();
+      document.getElementById('detail-heading')?.focus({ preventScroll: true });
+    }
+
+    function returnToCatalog() {
+      if (state.view !== 'detail') return;
+      state.view = 'catalog';
+      state.activeCaseId = null;
+      state.detailImageIdx = 0;
+
+      document.getElementById('view-detail').classList.add('hidden');
+      document.getElementById('view-catalog').classList.remove('hidden');
+
+      state.draft = cloneFilters(state.applied);
+      syncFilterControls();
+      syncValidationStateWithDraft();
+      renderCatalog();
+      updateDockBackButton();
+      scrollToViewportTop();
+      showToast('已返回案例目录并保留当前认可筛选');
+    }
+
+    function returnToCatalogFromNav() {
+      if (state.view === 'detail') {
+        returnToCatalog();
+      } else {
+        scrollToViewportTop();
+      }
+    }
+
+    /* =========================================================================
+       8. Fixed Bottom Apple Glass Spotlight Dock & Live Suggestions
+       ========================================================================= */
+    function syncDockKeyword(val) {
+      const inp = document.getElementById('dock-search-input');
+      if (inp && inp.value !== val) inp.value = val;
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !val.trim());
+    }
+
+    function onDockInput(val) {
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !val.trim());
+      renderSpotlightSheet(val);
+    }
+
+    function onDockFocus() {
+      const val = document.getElementById('dock-search-input')?.value || '';
+      if (val.trim()) renderSpotlightSheet(val);
+    }
+
+    function renderSpotlightSheet(val) {
+      const sheet = document.getElementById('spotlight-sheet');
+      const q = (val || '').trim();
+      if (!q) {
+        closeSpotlightSheet();
+        return;
+      }
+
+      const tempFilters = createEmptyFilters();
+      tempFilters.kw = q;
+      const hits = filterCases(tempFilters).slice(0, 5);
+      state.sheetItems = hits;
+      state.sheetIdx = hits.length ? 0 : -1;
+      state.sheetOpen = true;
+
+      if (!hits.length) {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>Spotlight 案例匹配</span><span>0 条</span></div>
+          <button type="button" class="sheet-footer" onclick="applyDockKeyword()">以「${escapeHtml(q)}」应用目录筛选 →</button>
+        `;
+      } else {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>↑↓ 选择 · Enter 直达详情</span><span class="tabular">${hits.length} 条</span></div>
+          <div class="sheet-list">
+            ${hits.map((h, i) => `
+              <button type="button" class="sheet-item ${i === state.sheetIdx ? 'is-active' : ''}" onclick="selectSheetItem(${i})">
+                <span class="sheet-item-title">${highlightText(h.title, q)}</span>
+                <span class="short-tag is-product">${escapeHtml(h.appBadge)} · ${escapeHtml(h.city)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="sheet-footer" onclick="applyDockKeyword()">按「${escapeHtml(q)}」筛选目录列表 →</button>
+        `;
+      }
+      sheet.classList.add('open');
+    }
+
+    function closeSpotlightSheet() {
+      state.sheetOpen = false;
+      state.sheetIdx = -1;
+      document.getElementById('spotlight-sheet')?.classList.remove('open');
+    }
+
+    function selectSheetItem(idx) {
+      const item = state.sheetItems[idx];
+      if (!item) return;
+      closeSpotlightSheet();
+      openCaseDetail(item.id);
+    }
+
+    function applyDockKeyword() {
+      const val = (document.getElementById('dock-search-input')?.value || '').trim();
+      closeSpotlightSheet();
+      state.draft.kw = val;
+      if (state.view === 'detail') {
+        state.view = 'catalog';
+        state.activeCaseId = null;
+        document.getElementById('view-detail').classList.add('hidden');
+        document.getElementById('view-catalog').classList.remove('hidden');
+      }
+      if (!syncValidationStateWithDraft()) {
+        syncFilterControls();
+        return;
+      }
+      state.applied = cloneFilters(state.draft);
+      syncFilterControls();
+      renderCatalog();
+      scrollToViewportTop();
+    }
+
+    function clearDockKeyword() {
+      syncDockKeyword('');
+      closeSpotlightSheet();
+      if (state.applied.kw || state.draft.kw) {
+        state.applied.kw = '';
+        state.draft.kw = '';
+        syncFilterControls();
+        syncValidationStateWithDraft();
+        if (state.view === 'catalog') renderCatalog();
+      }
+    }
+
+    function onDockKeydown(e) {
+      if (e.key === 'ArrowDown' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx + 1) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'ArrowUp' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx - 1 + state.sheetItems.length) % state.sheetItems.length;
+        updateSheetActive();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.sheetOpen && state.sheetIdx >= 0 && state.sheetItems[state.sheetIdx]) {
+          selectSheetItem(state.sheetIdx);
+        } else {
+          applyDockKeyword();
+        }
+      } else if (e.key === 'Escape') {
+        closeSpotlightSheet();
+      }
+    }
+
+    function updateSheetActive() {
+      document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => {
+        el.classList.toggle('is-active', i === state.sheetIdx);
+      });
+    }
+
+    function updateDockBackButton() {
+      const btn = document.getElementById('dock-back-btn');
+      if (!btn) return;
+      const canReturn = state.view === 'detail' || countActiveFilters(state.applied) > 0;
+      btn.disabled = !canReturn;
+    }
+
+    function handleDockBack() {
+      if (state.view === 'detail') {
+        returnToCatalog();
+      } else if (countActiveFilters(state.applied) > 0) {
+        clearAllFilters();
+        showToast('已清空筛选并返回全部案例目录');
+      }
+    }
+
+    /* =========================================================================
+       9. Mobile 390 Filter Sheet (Bounded Inside .app-frame + Focus Restore)
+       ========================================================================= */
+    function isFilterSheetOpen() {
+      return document.getElementById('filter-sheet-backdrop')?.classList.contains('open');
+    }
+
+    function openFilterSheet() {
+      closeSpotlightSheet();
+      closeAllGlassSelects();
+      syncFilterControls();
+      syncValidationStateWithDraft();
+      const backdrop = document.getElementById('filter-sheet-backdrop');
+      const body = backdrop?.querySelector('.filter-sheet-body');
+      backdrop?.classList.add('open');
+      if (body) body.scrollTop = 0;
+      document.querySelector('#gs-m-app .glass-select-trigger')?.focus({ preventScroll: true });
+    }
+
+    function closeFilterSheet(restoreFocus = true) {
+      closeAllGlassSelects();
+      const backdrop = document.getElementById('filter-sheet-backdrop');
+      if (!backdrop) return;
+      const wasOpen = backdrop.classList.contains('open');
+      backdrop.classList.remove('open');
+      if (wasOpen && restoreFocus) {
+        const trigger = document.getElementById('btn-open-filter-sheet');
+        if (trigger && trigger.offsetParent !== null) {
+          trigger.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function switchLang(lang) {
+      state.lang = I18N[lang] ? lang : 'zh';
+      const t = I18N[state.lang];
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === state.lang);
+      });
+      document.getElementById('nav-sub-label').textContent = t.navSub;
+      document.getElementById('page-title').textContent = t.pageTitle;
+      document.getElementById('dock-nav-label').textContent = t.dockNav;
+      document.getElementById('dock-back-full-text').textContent = t.backFull;
+      document.getElementById('dock-back-short-text').textContent = t.backShort;
+      document.getElementById('detail-back-label').textContent = t.detailBack;
+      document.getElementById('btn-apply-text').textContent = t.apply;
+      document.getElementById('btn-more-filters-text').textContent = t.more;
+      document.getElementById('btn-clear-all').textContent = t.clearAll;
+      document.getElementById('btn-mobile-filter-text').textContent = t.mobileFilter;
+      renderCatalog();
+      if (state.view === 'detail' && state.activeCaseId) {
+        openCaseDetail(state.activeCaseId);
+      }
+    }
+
+    function switchViewport(vp) {
+      state.viewport = vp;
+      closeAllGlassSelects();
+      document.body.setAttribute('data-viewport', vp);
+      document.getElementById('app-frame').setAttribute('data-viewport', vp);
+      document.getElementById('btn-vp-desktop').classList.toggle('active', vp === 'desktop');
+      document.getElementById('btn-vp-mobile').classList.toggle('active', vp === 'mobile');
+      document.getElementById('vp-indicator').textContent = vp === 'mobile' ? '当前视口：390px' : '当前视口：1440px';
+      if (vp === 'desktop') closeFilterSheet(false);
+      syncFilterControls();
+      syncValidationStateWithDraft();
+    }
+
+    function setSimState(mode) {
+      state.simStatus = mode;
+      document.getElementById('btn-state-normal').classList.toggle('active', mode === 'normal');
+      document.getElementById('btn-state-error').classList.toggle('active', mode === 'error');
+      if (state.view === 'detail') {
+        state.view = 'catalog';
+        document.getElementById('view-detail').classList.add('hidden');
+        document.getElementById('view-catalog').classList.remove('hidden');
+      }
+      renderCatalog();
+    }
+
+    function retryLoadCatalog() {
+      state.simStatus = 'loading';
+      renderCatalog();
+      setTimeout(() => {
+        setSimState('normal');
+        showToast('项目案例目录已重新加载');
+      }, 220);
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function exportHTML() {
+      closeAllGlassSelects();
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'case-directory-apple-glass-v4.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已导出 case-directory-apple-glass-v4.html');
+    }
+
+    /* =========================================================================
+       10. Global Shortcuts & Initialization
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+      if (!e.target.closest('.glass-select')) closeAllGlassSelects();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        closeAllGlassSelects();
+        if (isFilterSheetOpen()) closeFilterSheet(false);
+        const inp = document.getElementById('dock-search-input');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape') {
+        if (state.openSelectId) {
+          closeAllGlassSelects();
+          return;
+        }
+        closeSpotlightSheet();
+        if (isFilterSheetOpen()) closeFilterSheet(true);
+      }
+    });
+
+    try {
+      syncFilterControls();
+      syncValidationStateWithDraft();
+      renderCatalog();
+    } catch (err) {
+      console.error('Case directory init error:', err);
+    }
+  </script>
+<script>document.documentElement.dataset.v63='gemini';document.addEventListener('DOMContentLoaded',()=>{const click=s=>document.querySelector(s)?.click();if(innerWidth<760)click('#btn-vp-mobile,#pbtn-mobile,#pbtn-vp-mobile,#btnWidth390');openCaseDetail('case-yunwan');});</script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

@@ -1,0 +1,1910 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script src="/visual-editor/preview-nav.js"></script><script src="/visual-editor/local-link-guard.js"></script>
+<link rel="stylesheet" href="/assets/runtime/public-portal-shell.css?v=3790f357b3c06ce7" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AOTO 奥拓内部门户 · 资料检索中心</title>
+  <style>
+    .reminder-list { padding:16px; display:grid; gap:12px; }
+    .reminder-card { min-height:118px; padding:16px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg,#ffffff,#f8fbff); display:grid; gap:10px; }
+    .reminder-card strong { font-size:15px; font-weight:650; color:var(--ink); }
+    .reminder-card p { margin:0; color:#667085; font-size:13px; line-height:1.65; }
+    .home-reminder-lifecycle-panel .reminder-card { position:relative; padding-right:60px; }
+    .home-reminder-head-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:0 0 auto; }
+    .home-reminder-lifecycle-panel .reminder-card[hidden],
+    .home-reminder-lifecycle-panel[hidden],
+    .home-reminder-lifecycle-panel [data-reminder-empty][hidden],
+    .home-reminder-lifecycle-panel [data-reminder-error][hidden] { display:none !important; }
+    .home-reminder-panel-dismiss,
+    .reminder-card-dismiss { position:absolute; top:10px; right:10px; width:44px; height:44px; border:1px solid #dbe7fb; border-radius:14px; color:var(--blue); background:#fff; display:grid; place-items:center; font:inherit; font-size:22px; line-height:1; cursor:pointer; }
+    .home-reminder-panel-dismiss { position:static; flex:0 0 44px; }
+    .home-reminder-panel-dismiss:hover,
+    .home-reminder-panel-dismiss:focus-visible,
+    .reminder-card-dismiss:hover,
+    .reminder-card-dismiss:focus-visible { border-color:#9dbaf0; background:#eff6ff; outline:3px solid rgba(37,99,235,.18); outline-offset:2px; }
+    .home-reminder-panel-dismiss:disabled,
+    .reminder-card-dismiss:disabled { opacity:.58; cursor:not-allowed; }
+    .reminder-error-inline { border:1px solid #fecaca; color:#b42318; background:#fff7f7; }
+    .reminder-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#8b95a5; font-size:12px; }
+    .reminder-meta a { min-height:30px; padding:0 12px; border:1px solid #d7e4f8; border-radius:999px; color:var(--blue); display:inline-flex; align-items:center; font-weight:650; background:#fff; }
+    .ai-helper-card { padding:16px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(145deg,#ffffff,#f8fbff); box-shadow:var(--shadow); display:grid; gap:12px; }
+    .ai-helper-head { display:grid; grid-template-columns:42px minmax(0,1fr); gap:12px; align-items:center; }
+    .ai-helper-avatar { width:42px; height:42px; border-radius:14px; color:#fff; background:linear-gradient(135deg,#2563eb,#4f8cff); display:grid; place-items:center; font-weight:700; box-shadow:0 12px 24px rgba(37,99,235,.18); }
+    .ai-helper-head strong { display:block; color:var(--ink); font-size:16px; font-weight:680; }
+    .ai-helper-head small { display:block; margin-top:3px; color:#7b8798; font-size:12px; }
+    .ai-helper-conversation { max-height:250px; padding:2px; display:grid; gap:8px; overflow:auto; scrollbar-width:thin; }
+    .ai-helper-bubble { margin:0; min-height:34px; padding:9px 12px; border-radius:12px 12px 12px 4px; color:#2563eb; background:#eef5ff; font-size:13px; line-height:1.5; }
+    .ai-helper-bubble.user { margin-left:24px; border-radius:12px 12px 4px 12px; color:#fff; background:#2563eb; }
+    .ai-helper-bubble.loading { color:#667085; background:#f4f6fa; animation:aiHelperPulse 1.15s ease-in-out infinite; }
+    .ai-helper-bubble.error { color:#b42318; background:#fef3f2; }
+    .ai-helper-status { min-height:18px; color:#7b8798; font-size:11px; line-height:1.4; }
+    .ai-helper-prompts { display:grid; gap:8px; }
+    .ai-helper-chip { width:100%; min-height:34px; padding:0 12px; border:1px solid #dbe7fb; border-radius:999px; color:#2563eb; background:#f6f9ff; display:flex; align-items:center; justify-content:flex-start; font:inherit; font-size:13px; font-weight:620; text-align:left; cursor:pointer; }
+    .ai-helper-chip:hover, .ai-helper-chip:focus-visible { border-color:#9dbaf0; background:#eef5ff; transform:translateY(-1px); outline:0; }
+    .ai-helper-chip.is-active { border-color:#2563eb; background:#eaf2ff; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+    .ai-helper-results { display:grid; gap:7px; }
+    .ai-helper-result { min-height:46px; padding:8px 10px; border:1px solid #dce7f7; border-radius:12px; background:#fff; display:grid; gap:3px; box-shadow:0 7px 18px rgba(37,99,235,.055); }
+    .ai-helper-result small { color:#2563eb; font-size:10px; }
+    .ai-helper-result strong { color:#172033; font-size:12px; line-height:1.35; font-weight:680; }
+    .ai-helper-result em { color:#667085; font-size:11px; font-style:normal; line-height:1.4; }
+    .ai-helper-form { height:40px; padding:4px; border:1px solid #dbe7fb; border-radius:999px; background:#fff; display:grid; grid-template-columns:minmax(0,1fr) 58px; gap:4px; }
+    .ai-helper-form input { min-width:0; border:0; outline:0; padding:0 10px; background:transparent; color:var(--ink); font:inherit; font-size:13px; }
+    .ai-helper-form button { border:0; border-radius:999px; color:#fff; background:var(--blue); font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+    .ai-helper-form button:disabled { opacity:.56; cursor:wait; }
+    .ai-helper-history-divider { margin:2px 0; color:#8b95a5; font-size:11px; text-align:center; display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center; }
+    .ai-helper-history-divider::before, .ai-helper-history-divider::after { content:""; height:1px; background:#e5ebf3; }
+    .ai-helper-bubble.history { opacity:.92; }
+    @keyframes aiHelperPulse { 0%,100%{opacity:.58} 50%{opacity:1} }
+    .home-ai-drawer { min-width: 0; }
+    .home-ai-drawer-panel { min-width: 0; }
+    .home-ai-launch,
+    .home-ai-close { display: none; }
+    .home-ai-drawer .ai-helper-head-close { display: grid; }
+    @media (min-width: 1081px) {
+      .home-ai-drawer.is-collapsed .home-ai-drawer-panel { display: none; }
+      .home-ai-drawer.is-collapsed .home-ai-launch {
+        width: 100%;
+        min-height: 54px;
+        padding: 8px 12px;
+        border: 1px solid rgba(37,99,235,.18);
+        border-radius: 18px;
+        color: #1d4ed8;
+        background: #f7faff;
+        box-shadow: 0 12px 32px rgba(37,99,235,.12);
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .home-ai-drawer.is-collapsed .home-ai-launch span {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        color: #fff;
+        background: linear-gradient(135deg,#2563eb,#4f8cff);
+        display: grid;
+        place-items: center;
+      }
+      .home-ai-drawer.is-collapsed .home-ai-launch strong {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+        clip-path: none;
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 1080px) {
+      .home-ai-drawer { min-height: 0; }
+      .home-ai-backdrop { position:fixed; inset:0; z-index:86; background:rgba(15,23,42,.28); backdrop-filter:blur(2px); }
+      .home-ai-backdrop[hidden] { display:none !important; }
+      .home-ai-launch {
+        position: fixed;
+        right: 18px;
+        bottom: calc(92px + env(safe-area-inset-bottom));
+        z-index: 86;
+        min-width: 52px;
+        min-height: 52px;
+        padding: 7px;
+        border: 1px solid rgba(37,99,235,.24);
+        border-radius: 999px;
+        color: #fff;
+        background: linear-gradient(135deg,#2563eb,#4f8cff);
+        box-shadow: 0 18px 38px rgba(37,99,235,.28);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 680;
+        cursor: pointer;
+      }
+      .home-ai-launch span { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+      .home-ai-launch strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+      .home-ai-drawer.is-open .home-ai-launch { display: none; }
+      .home-ai-drawer-panel { display: none; }
+      .home-ai-drawer.is-open .home-ai-drawer-panel {
+        position: fixed;
+        left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        z-index: 87;
+        width: auto;
+        height: min(80dvh, calc(100dvh - 16px));
+        max-height: min(80dvh, calc(100dvh - 16px));
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 24px 70px rgba(15,23,42,.24);
+        display: block;
+      }
+      .home-ai-drawer.is-open .home-ai-helper-card {
+        height: 100%;
+        max-height: none;
+        padding: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto minmax(0,1fr) auto auto;
+      }
+      .home-ai-drawer.is-open .ai-helper-conversation { max-height: none; min-height: 0; overflow: visible; }
+      .home-ai-drawer.is-open .ai-helper-messages { min-height: 0; overflow: auto; }
+      .home-ai-drawer.is-open .ai-helper-form { position: relative; bottom: auto; min-height: 52px; grid-template-columns: minmax(0,1fr) 64px; align-items: center; background: #fff; }
+      .home-ai-drawer.is-open .ai-helper-form input,
+      .home-ai-drawer.is-open .ai-helper-form button { min-height: 44px; }
+      .home-ai-drawer.is-open .ai-helper-chip { min-height: 44px; }
+    }
+
+    
+    :root { color-scheme:light; --blue:#2457d6; --ink:#172438; --muted:#58677a; --line:#dce3ed; --soft:#f3f6fa; --panel:#fff; --shadow:0 8px 28px #17243806; --font:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Segoe UI",Arial,sans-serif; }
+    * { box-sizing:border-box; }
+    body.home-v3-body { margin:0; min-height:100vh; padding:0 36px 36px; color:var(--ink); background:linear-gradient(145deg,#f7f9fd,#edf3fc 62%,#f7f9fd); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    [hidden] { display:none !important; }
+    .home-v3-body :is(a,button,input):focus-visible { outline:3px solid var(--blue); outline-offset:4px; }
+    .home-skip-link { position:fixed; z-index:100; top:12px; left:12px; padding:14px 18px; border-radius:8px; color:#fff; background:var(--blue); transform:translateY(-200%); }
+    .home-skip-link:focus { transform:translateY(0); }
+    .home-v3-body .line-icon { width:24px; height:24px; display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; line-height:0; vertical-align:middle; }
+    .home-v3-body .line-icon svg { display:block; width:100%; height:100%; flex:none; overflow:visible; }
+    .home-v3-shell { width:min(1440px,100%); margin:auto; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:28px 32px; align-items:start; }
+    .home-v3-left { position:relative; grid-column:1/-1; min-width:0; min-height:76px; padding:0; display:flex; flex-direction:row; align-items:center; border-bottom:1px solid #dce5f1; }
+    .home-wordmark { display:flex; align-items:center; width:104px; min-height:64px; margin:0 42px 0 0; }
+    .home-wordmark img { display:block; width:82px; height:auto; }
+    .home-v3-nav { display:flex; align-items:center; gap:30px; }
+    .home-v3-nav a { position:relative; min-height:64px; padding:0; display:flex; align-items:center; gap:8px; border-radius:0; color:var(--muted); font-size:13px; line-height:1.5; transition:color .18s,background .18s; }
+    .home-v3-nav a.active { color:var(--blue); background:transparent; font-weight:650; }
+    .home-v3-nav a.active::after { content:''; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--blue); }
+    .home-v3-nav-icon { width:24px; height:24px; display:grid; place-items:center; flex:0 0 auto; }
+    .home-v3-body .home-v3-nav-icon .line-icon { width:20px; height:20px; }
+    .home-v3-nav-label { margin:0 16px 0 30px; color:#8a96a8; font-size:10px; letter-spacing:.08em; }
+    .home-v3-profile { margin:0 0 0 auto; padding:0; }
+    .home-v3-avatar { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; overflow:hidden; background:#dfe8fa; color:var(--blue); font-weight:700; }
+    .home-v3-avatar img { display:block; width:100%; height:100%; object-fit:cover; }
+    .home-v3-left-spacer { display:none; }
+    .home-v3-main { min-width:0; display:flex; flex-direction:column; gap:28px; }
+    .home-v3-main > * { min-width:0; max-width:100%; }
+    .home-v3-main:focus { outline:none; }
+    #stage2-page-content { position:absolute; width:0; height:0; scroll-margin-top:24px; }
+    .home-v3-hero { position:relative; min-width:0; padding:clamp(28px,3vw,44px); overflow:hidden; border:1px solid #e3eaf4; border-radius:14px; color:var(--ink); background:linear-gradient(112deg,#fff 0%,#fff 64%,#edf4ff 100%); box-shadow:0 8px 30px #23436e08; }
+    .home-v3-hero-grid { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(200px,.43fr); gap:32px; align-items:center; }
+    .home-mobile-wordmark { display:none; }
+    .home-v3-hero h1 { margin:8px 0 24px; font-size:clamp(32px,3.3vw,46px); font-weight:650; line-height:1.2; letter-spacing:-.04em; }
+    .searchbar { position:relative; width:100%; min-height:60px; padding:6px; display:grid; grid-template-columns:40px minmax(0,1fr) 76px; align-items:center; background:#fff; color:var(--ink); border:1px solid #d7e0ed; border-radius:9px; box-shadow:0 5px 18px #2843730e; }
+    .searchbar:focus-within { box-shadow:0 0 0 3px #b7d7ff; }
+    .searchbar .line-icon { justify-self:center; color:#65768b; width:20px; height:20px; }
+    .searchbar input { width:100%; min-width:0; height:44px; padding:0 8px 0 0; border:0; outline:none; background:transparent; color:var(--ink); font-size:14px; }
+    .searchbar input::placeholder { color:#657186; opacity:1; }
+    .home-v3-body .searchbar input:focus-visible { outline:none; }
+    .searchbar button { height:46px; border:0; border-radius:6px; background:var(--blue); color:#fff; font-weight:650; font-size:14px; }
+    .hot { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; margin-top:14px; color:#76849a; font-size:11px; }
+    .hot strong { font-weight:600; color:#526179; }
+    .hot a { min-height:32px; display:inline-flex; align-items:center; color:#526784; text-underline-offset:5px; }
+    .home-v3-visual { min-width:0; }
+    .home-signature { width:100%; max-width:340px; margin:auto; color:#a4c9ff; }
+    .home-signature svg { display:block; width:100%; height:auto; }
+    .home-v3-push-title { margin-bottom:12px; color:#526179; font-size:12px; }
+    .home-v3-push-card { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; align-items:center; min-height:64px; padding:10px 0; border-top:1px solid #dce5f1; }
+    .home-v3-push-card strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; line-height:1.6; color:var(--ink); }
+    .home-v3-push-thumb { position:relative; width:52px; height:44px; overflow:hidden; border-radius:4px; display:grid; place-items:center; color:var(--blue); background:#edf3ff; font-size:11px; }
+    .home-v3-push-thumb img { width:100%; height:100%; display:block; object-fit:contain; background:#f1f5fc; }
+    .home-v3-push-badge { display:none; }
+    .home-v3-service-row { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(260px,.85fr); gap:14px; align-items:stretch; }
+    .home-v3-quick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .module-card { min-width:0; width:100%; height:112px; min-height:112px; padding:18px 14px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:14px; border:1px solid #e3eaf4; border-radius:10px; background:#ffffffc9; transition:background .18s,border-color .18s; }
+    .module-icon { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; color:var(--blue); background:#edf2fd; border-radius:8px; }
+    .module-icon .line-icon { width:22px; height:22px; }
+    .module-card strong { font-size:15px; font-weight:650; }
+    .module-card::after { content:'↗'; margin-left:auto; color:#7c8da4; font-size:18px; }
+    .panel { min-width:0; }
+    .panel-head { min-height:52px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .panel-head h2 { margin:0; font-size:22px; line-height:1.4; font-weight:700; letter-spacing:-.02em; }
+    .home-section-action { min-height:44px; padding:6px 0; display:inline-flex; align-items:center; color:var(--blue); border:0; background:transparent; font-size:13px; white-space:nowrap; }
+    .home-showcase-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.9fr); grid-template-rows:repeat(3,minmax(112px,1fr)); gap:14px 24px; }
+    .home-showcase-card { min-width:0; display:flex; flex-direction:column; gap:14px; }
+    .home-showcase-card:first-child { grid-row:span 3; }
+    .home-showcase-media { position:relative; display:grid; place-items:center; aspect-ratio:16/9; border-radius:5px; overflow:hidden; background:#e9eef5; }
+        .home-showcase-card:not(:first-child) { display:grid; grid-template-columns:minmax(120px,.8fr) minmax(0,1fr); gap:14px; align-items:center; }
+        .home-showcase-media img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .4s cubic-bezier(.2,.7,.2,1); }
+    .home-showcase-copy { display:flex; flex-direction:column; gap:8px; min-width:0; padding-bottom:12px; }
+    .home-showcase-copy strong { font-size:17px; line-height:1.55; font-weight:650; overflow-wrap:anywhere; }
+    .home-showcase-copy small { color:var(--muted); font-size:12px; }
+    .home-showcase-fallback { min-height:132px; color:var(--muted); display:grid; place-items:center; font-size:13px; }
+    .home-empty-state { padding:28px; border:1px dashed #b8c5d7; border-radius:12px; background:#fff; color:var(--muted); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:14px; line-height:1.6; }
+    .home-empty-state a { min-height:44px; display:inline-flex; align-items:center; color:var(--blue); }
+    .home-showcase-grid > .home-empty-state,.common-grid > .home-empty-state { grid-column:1 / -1; }
+    .common-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+    .common-card { min-width:0; display:grid; grid-template-rows:auto 1fr; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+    .common-card-media { position:relative; display:grid; place-items:center; aspect-ratio:16/10; min-width:0; overflow:hidden; background:#edf1f7; }
+    .common-card-media img { display:block; width:100%; height:100%; object-fit:contain; }
+    .common-card-content { display:grid; grid-template-rows: auto 1fr; gap:12px; min-width:0; padding:16px; }
+    .common-card-content strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:14px; line-height:1.6; }
+    .common-card-actions { align-self:end; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .common-card-tag { max-width:100%; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+    .common-card-links { display:flex; flex-wrap:wrap; gap:4px; }
+    .common-card-links a { min-height:44px; padding:0 8px; display:inline-flex; align-items:center; color:var(--blue); font-size:12px; }
+    .common-card-media > .thumb { width:100%; height:100%; border:0; border-radius:0; }
+    .thumb { width:52px; height:44px; border:1px solid var(--line); border-radius:6px; display:grid; place-items:center; overflow:hidden; background:#f0f4fa; color:var(--blue); font-size:11px; }
+    .thumb img { display:block; width:100%; height:100%; object-fit:contain; padding:3px; }
+    .thumb.has-image .line-icon { display:none; }
+    .home-v3-right { position:sticky; top:28px; min-width:0; display:grid; gap:28px; }
+    .home-panel-restore { min-height:48px; padding:12px 18px; color:var(--blue); border:1px solid var(--line); border-radius:10px; background:#fff; font-size:13px; }
+    .home-v3-right .panel { padding:18px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .home-v3-right .panel-head { margin-bottom:12px; min-height:44px; gap:8px; flex-wrap:wrap; }
+    .home-v3-right .panel-head h2 { font-size:17px; white-space:nowrap; }
+    .home-reminder-head-actions { margin-left:auto; gap:8px; }
+    .home-v3-right .home-section-action { font-size:12px; }
+    .home-v3-right .home-reminder-panel-dismiss { width:32px; height:44px; flex-basis:32px; border:0; background:transparent; color:var(--muted); font-size:20px; }
+    .update-table { display:grid; }
+    .update-row { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:16px 0; border-top:1px solid var(--line); }
+    .update-title { display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px; align-items:start; min-width:0; }
+    .update-title .thumb { width:44px; height:40px; }
+    .update-title > span { min-width:0; }
+    .update-title strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; white-space:normal; font-size:13px; line-height:1.6; font-weight:600; }
+    .update-meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; color:var(--muted); font-size:12px; line-height:1.5; }
+    .update-meta b { font-weight:400; }
+    .update-meta em { font-style:normal; }
+    .update-action { justify-self:end; min-height:24px; color:var(--blue); font-size:12px; }
+    .home-v3-side-reminders { display:grid; gap:12px; }
+    .home-v3-side-reminders .reminder-card { padding:12px 44px 12px 12px; min-height:0; border-radius:8px; background:#f6f8fc; }
+    .home-v3-side-reminders .reminder-card-dismiss { top:4px; right:0; border:0; background:transparent; }
+    .home-v3-side-reminders .reminder-card strong { font-size:13px; line-height:1.6; }
+    .home-v3-side-reminders .reminder-card p { font-size:12px; overflow-wrap:anywhere; }
+    .home-v3-side-reminders .reminder-meta { flex-wrap:wrap; }
+    .home-v3-service-row > .home-reminder-lifecycle-panel { min-width:0; margin:0; padding:16px; border:1px solid #dfe7f3; border-radius:10px; background:linear-gradient(110deg,#eef4ff,#fff 82%); }
+    .home-v3-service-row > .home-reminder-empty-panel { min-width:0; margin:0; padding:16px; border:1px solid #dfe7f3; border-radius:10px; background:linear-gradient(110deg,#eef4ff,#fff 82%); }
+    .home-v3-service-row > .home-reminder-empty-panel .panel-head { min-height:32px; margin-bottom:6px; }
+    .home-v3-service-row > .home-reminder-empty-panel .panel-head h2 { font-size:15px; }
+    .home-v3-service-row > .home-reminder-empty-panel p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+    .home-v3-service-row > .home-reminder-lifecycle-panel .panel-head { min-height:32px; margin-bottom:8px; }
+    .home-v3-service-row > .home-reminder-lifecycle-panel .panel-head h2 { font-size:15px; }
+    .home-v3-service-row > .home-reminder-lifecycle-panel .home-v3-side-reminders { gap:6px; }
+    .home-v3-service-row > .home-reminder-lifecycle-panel .reminder-card { padding:8px 38px 8px 0; border:0; border-top:1px solid #dfe7f3; border-radius:0; background:transparent; }
+    .home-v3-service-row > .home-reminder-lifecycle-panel .reminder-card p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .toast { position:fixed; z-index:90; left:50%; bottom:28px; max-width:calc(100% - 32px); transform:translateX(-50%); padding:12px 18px; border-radius:8px; background:#172438; color:#fff; opacity:0; pointer-events:none; transition:opacity .15s; }
+    .toast.show { opacity:1; }
+    @media (hover:hover) {
+      .home-v3-nav a:hover { color:var(--blue); background:#e7edfc; }
+      .module-card:hover { border-color:#9cb4e9; background:#f8faff; }
+      .home-showcase-card:hover .home-showcase-media img { transform:scale(1.025); }
+      .home-showcase-card:hover strong,.update-row:hover strong { color:var(--blue); }
+      .hot a:hover,.home-section-action:hover,.common-card-links a:hover { text-decoration:underline; }
+      .searchbar button:hover { background:#1b46b4; }
+    }
+    @media (max-width:1380px) {
+      body.home-v3-body { padding:24px; }
+      .home-v3-shell { grid-template-columns:minmax(0,1fr); gap:22px; max-width:1240px; }
+      .home-v3-left { grid-column:1; }
+      .home-v3-right { position:static; grid-column:1; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .home-v3-right .home-latest-panel { grid-column:1 / -1; }
+      .home-latest-panel .update-table { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:28px; }
+      .home-v3-hero-grid { grid-template-columns:minmax(0,1fr) minmax(180px,.4fr); }
+    }
+    @media (max-width:1000px) {
+      body.home-v3-body { padding:20px; }
+      .home-v3-shell { grid-template-columns:minmax(0,1fr); gap:20px; }
+      .home-wordmark { margin-right:26px; width:92px; }
+      .home-wordmark img { width:76px; }
+      .home-v3-nav a { font-size:12px; gap:7px; }
+      .home-v3-hero-grid { grid-template-columns:minmax(0,1fr); }
+      .home-v3-visual { display:none; }
+      .common-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .module-card { padding:14px; gap:10px; }
+      .module-card::after { display:none; }
+      .module-card strong { font-size:13px; }
+      .home-showcase-grid { grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr); grid-template-rows:repeat(3,minmax(108px,1fr)); gap:14px 18px; }
+      .home-v3-service-row { grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr); }
+    }
+    @media (max-width:760px) {
+      body.home-v3-body { padding:16px 16px calc(112px + env(safe-area-inset-bottom)); }
+      .home-v3-shell { display:flex; flex-direction:column; gap:28px; }
+      .home-v3-main,.home-v3-right { width:100%; }
+      .home-v3-main { gap:24px; }
+      .home-v3-left { position:fixed; z-index:30; top:auto; bottom:max(12px,env(safe-area-inset-bottom)); left:16px; right:16px; min-height:0; height:68px; padding:6px; border:1px solid var(--line); border-radius:16px; background:#fffffff5; box-shadow:0 4px 24px #17243814; backdrop-filter:blur(12px); }
+      .home-wordmark,.home-v3-nav-label,.home-v3-admin-nav,.home-v3-profile,.home-v3-left-spacer { display:none; }
+      .home-v3-nav { display:grid; height:100%; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+      .home-v3-nav a { min-width:0; min-height:52px; padding:4px 2px; flex-direction:column; justify-content:center; gap:4px; font-size:11px; }
+      .home-v3-nav-icon { height:20px; }
+      .home-v3-hero { padding:28px 24px; border-radius:16px; }
+      .home-v3-service-row { width:100%; min-width:0; grid-template-columns:minmax(0,1fr); }
+      .home-v3-quick { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .module-card { height:92px; min-height:92px; }
+      .home-mobile-wordmark { display:block; width:74px; height:auto; margin:0 0 20px; }
+      .home-v3-hero h1 { margin-bottom:24px; font-size:34px; }
+      .searchbar { grid-template-columns:28px minmax(0,1fr) 60px; }
+      .searchbar input { font-size:16px; }
+      .hot { gap:4px 12px; margin-top:14px; }
+      .hot a { min-height:44px; }
+      .home-v3-quick { gap:8px; }
+      .module-card { flex-direction:column; justify-content:center; gap:10px; padding:16px 6px; border-radius:10px; min-height:100px; }
+      .module-card strong { font-size:12px; }
+      .panel-head { margin-bottom:12px; }
+      .panel-head h2 { font-size:20px; }
+      .home-showcase-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; gap:18px 12px; }
+      .home-showcase-card:first-child { grid-column:1/-1; grid-row:auto; }
+      .home-showcase-card:first-child .home-showcase-media { aspect-ratio:16/9; }
+      .home-showcase-card:not(:first-child) { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+      .home-showcase-copy { gap:6px; }
+      .home-showcase-copy strong { font-size:16px; }
+      .common-grid { gap:12px; }
+      .common-card-content { padding:12px; }
+      .common-card-links { gap:0; }
+      .common-card-links a { padding-inline:6px; }
+      .home-v3-right { grid-template-columns:1fr; }
+      .home-latest-panel .update-table { grid-template-columns:1fr; }
+      .toast { bottom:calc(100px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width:380px) {
+      body.home-v3-body { padding-inline:12px; }
+      .home-v3-hero { padding:24px 16px; }
+      .home-v3-hero h1 { font-size:30px; }
+      .searchbar { grid-template-columns:28px minmax(0,1fr); gap:4px 0; }
+      .searchbar button { grid-column:1 / -1; }
+      .common-grid { grid-template-columns:1fr; }
+      .home-showcase-grid { grid-template-columns:1fr; }
+      .home-showcase-card:first-child { grid-column:auto; }
+      .home-showcase-card:not(:first-child) { display:grid; grid-template-columns:minmax(110px,.75fr) minmax(0,1fr); gap:10px; }
+      .home-showcase-card:not(:first-child) .home-showcase-media { aspect-ratio:16/9; }
+      .home-v3-quick { gap:6px; }
+      .module-card strong { font-size:11px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; }
+      .home-showcase-card:hover .home-showcase-media img { transform:none; }
+    }
+
+    /* Homepage editorial layout, mapped to the live portal data and routes. */
+    body.home-final-body { padding:0 36px 36px; background:linear-gradient(145deg,#f7f9fd,#edf3fc 62%,#f7f9fd); }
+    .home-final-layout { width:min(1600px,100%); margin:0 auto; display:grid; grid-template-columns:180px minmax(0,1fr); gap:clamp(16px,2vw,28px); align-items:start; padding-top:22px; }
+    .home-final-layout > .public-workbench-sidebar { position:sticky; top:22px; }
+    .home-final-layout > .home-final-shell { min-width:0; width:100%; }
+    .home-final-shell { display:block; width:min(1320px,100%); margin:0 auto; }
+    .home-final-header { min-height:76px; display:flex; align-items:center; gap:28px; border-bottom:1px solid rgba(184,199,222,.62); }
+    .home-final-header .home-wordmark { width:82px; min-height:64px; margin:0; flex:0 0 auto; }
+    .home-final-header .home-wordmark img { width:82px; }
+    .home-final-header > .public-share-control { position:static; inset:auto; z-index:auto; flex:0 0 auto; margin:0; }
+    .home-final-nav,.home-final-admin { min-width:0; display:flex; align-items:center; gap:26px; }
+    .home-final-nav a,.home-final-admin a { min-height:64px; position:relative; display:flex; align-items:center; color:#526179; font-size:12px; white-space:nowrap; }
+    .home-final-nav a:hover,.home-final-nav a.active,.home-final-admin a:hover { color:var(--blue); }
+    .home-final-nav a.active::after { content:""; position:absolute; right:0; bottom:0; left:0; height:2px; background:var(--blue); }
+    .home-final-admin { margin-left:auto; gap:14px; }
+    .home-final-admin a { min-height:44px; color:#7b8798; font-size:11px; }
+    .home-final-profile { margin-left:auto; flex:0 0 auto; }
+    .home-final-admin + .home-final-profile { margin-left:0; }
+    .home-final-main { min-width:0; display:flex; flex-direction:column; gap:0; }
+    .home-final-main > * { min-width:0; max-width:100%; }
+    .home-final-main:focus { outline:none; }
+    .home-final-hero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr); gap:36px; align-items:stretch; margin-top:28px; padding:28px; border:1px solid rgba(184,199,222,.62); border-radius:14px; background:linear-gradient(112deg,#fff 0%,#fff 64%,#edf4ff 100%); box-shadow:0 8px 30px rgba(35,67,110,.045); }
+    .home-final-search-panel { min-width:0; display:flex; flex-direction:column; justify-content:center; }
+    .home-final-kicker { color:#7183a1; font-size:9px; letter-spacing:.18em; }
+    .home-final-search-panel h1 { margin:15px 0 5px; font-size:clamp(32px,3.6vw,44px); font-weight:620; line-height:1.18; letter-spacing:-.045em; }
+    .home-final-search-panel > p { margin:0; color:var(--muted); font-size:13px; line-height:1.65; }
+    .home-final-search-panel .searchbar { width:min(100%,620px); min-height:54px; margin-top:20px; grid-template-columns:34px minmax(0,1fr) 72px; border-radius:8px; }
+    .home-final-search-panel .searchbar button { height:42px; font-size:12px; }
+    .home-final-search-panel .hot { margin-top:10px; gap:4px 14px; font-size:10px; }
+    .home-final-entry-panel { min-width:0; display:grid; grid-template-rows:auto 1fr; gap:10px; }
+    .home-final-quick { min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .home-final-quick a { min-width:0; min-height:72px; position:relative; padding:12px 34px 12px 13px; border:1px solid #e4eaf3; border-radius:8px; background:rgba(255,255,255,.82); display:flex; flex-direction:column; justify-content:center; gap:5px; transition:border-color .18s,background .18s,transform .18s; }
+    .home-final-quick a:hover { border-color:#b9cceb; background:#fff; transform:translateY(-1px); }
+    .home-final-quick a small { color:#8794a8; font-size:8px; letter-spacing:.06em; }
+    .home-final-quick a strong { font-size:12px; font-weight:620; }
+    .home-final-quick a > span { position:absolute; right:12px; bottom:10px; color:#7792c4; font-size:15px; }
+    .home-final-reminder { min-width:0; }
+    .home-final-reminder > .home-reminder-lifecycle-panel,.home-final-reminder > .home-reminder-empty-panel { height:100%; min-width:0; margin:0; padding:12px 14px; border:1px solid #dfe7f3; border-radius:8px; background:linear-gradient(105deg,#eef4ff,#fff 80%); }
+    .home-final-reminder .panel-head { min-height:28px; margin:0 0 5px; }
+    .home-final-reminder .panel-head h2 { font-size:13px; }
+    .home-final-reminder .home-reminder-head-actions { gap:5px; }
+    .home-final-reminder .home-reminder-panel-dismiss { width:44px; height:44px; flex-basis:44px; }
+    .home-final-reminder .home-v3-side-reminders { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    .home-final-reminder .reminder-card { min-height:0; padding:9px 54px 9px 10px; border-radius:6px; gap:5px; }
+    .home-final-reminder .reminder-card strong { font-size:11px; line-height:1.4; }
+    .home-final-reminder .reminder-card p { font-size:10px; line-height:1.45; }
+    .home-final-reminder .reminder-meta { font-size:9px; }
+    .home-final-reminder .home-reminder-empty-panel p { margin:0; color:#77859b; font-size:10px; line-height:1.5; }
+    .home-final-section { min-width:0; margin-top:34px; }
+    .home-final-section .panel-head { min-height:36px; margin-bottom:12px; }
+    .home-final-section .panel-head h2 { font-size:20px; font-weight:620; }
+    .home-final-section .home-section-action { min-height:36px; font-size:11px; }
+    .home-final-section .home-showcase-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:none; gap:14px; }
+    .home-final-section .home-showcase-card,.home-final-section .home-showcase-card:not(:first-child) { min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+    .home-final-section .home-showcase-card:first-child { grid-row:auto; }
+    .home-final-section .home-showcase-media,.home-final-section .home-showcase-card:first-child .home-showcase-media,.home-final-section .home-showcase-card:not(:first-child) .home-showcase-media { width:100%; aspect-ratio:16/9; border-radius:7px; }
+    .home-final-section .home-showcase-copy { min-width:0; gap:4px; padding:0; }
+    .home-final-section .home-showcase-copy strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; line-height:1.5; font-weight:580; }
+    .home-final-section .home-showcase-copy small { font-size:10px; }
+    .home-final-section .common-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+    .home-final-section .common-card { border-color:#e1e7f0; border-radius:8px; box-shadow:none; }
+    .home-final-section .common-card-media { aspect-ratio:1.8; background:#e9eef6; }
+    .home-final-section .common-card-media img { object-fit:cover; transition:transform .35s; }
+    /* Product cutouts must stay complete; case/document photos keep their fill. */
+    .home-final-section .common-card.is-type-product .common-card-media { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+    .home-final-section .common-card.is-type-product .common-card-media img { min-width:0; min-height:0; max-width:100%; max-height:100%; object-fit:contain; object-position:center; }
+    .home-final-section .common-card:not(.is-type-product):hover .common-card-media img { transform:scale(1.025); }
+    .home-final-section .common-card-content { gap:6px; padding:10px 11px; }
+    .home-final-section .common-card-content strong { font-size:11px; line-height:1.45; }
+    .home-final-section .common-card-actions { gap:4px; }
+    .home-final-section .common-card-tag { font-size:9px; }
+    .home-final-section .common-card-links a { min-height:44px; padding:0 4px; font-size:10px; }
+    .home-final-shell > .home-v3-right > .home-latest-panel { margin-top:34px; padding:20px 0 0; border:0; border-top:1px solid rgba(184,199,222,.62); border-radius:0; background:transparent; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .panel-head { margin-bottom:10px; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .panel-head h2 { font-size:20px; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .home-reminder-panel-dismiss { width:44px; height:44px; flex-basis:44px; border:0; background:transparent; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-table { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-row { min-width:0; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:11px 12px; border:1px solid rgba(222,230,241,.9); border-radius:8px; background:rgba(255,255,255,.66); }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-row:hover { background:#fff; border-color:#c8d6ec; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-title { grid-template-columns:40px minmax(0,1fr); gap:9px; align-items:center; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-title .thumb { width:40px; height:36px; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-title strong { font-size:10px; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-meta { gap:5px; margin-top:3px; font-size:9px; }
+    .home-final-shell > .home-v3-right > .home-latest-panel .update-action { min-height:30px; align-self:center; font-size:10px; }
+    .home-final-shell > .home-v3-right { display:contents; }
+    .home-final-shell > .home-v3-right > .home-ai-drawer { position:fixed; z-index:80; top:90px; right:max(18px,calc((100vw - 1320px)/2)); width:min(300px,calc(100vw - 36px)); }
+    .home-final-shell > .home-v3-right > .home-ai-drawer .home-ai-drawer-panel { max-height:calc(100dvh - 112px); overflow:auto; }
+    .home-final-shell > .home-panel-restore { margin:20px auto 0; }
+    .home-final-shell .home-stage2-preview-bar { margin-top:12px; }
+    @media (max-width:1000px) {
+      body.home-final-body { padding-inline:24px; }
+      .home-final-layout { grid-template-columns:168px minmax(0,1fr); gap:14px; }
+      .home-final-header { gap:18px; }
+      .home-final-nav,.home-final-admin { gap:15px; }
+      .home-final-hero { grid-template-columns:minmax(0,1fr) minmax(300px,.9fr); gap:18px; padding:20px; }
+      .home-final-section .home-showcase-grid,.home-final-section .common-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    /* The homepage has its own shell; match the portal's compact icon rail
+       only on medium desktops while leaving mobile and reminder panels alone. */
+    @media (min-width:761px) and (max-width:1280px) {
+      .home-final-layout { grid-template-columns:86px minmax(0,1fr); }
+      .home-final-layout > .public-workbench-sidebar { padding:12px 8px; gap:14px; }
+      .home-final-layout .public-workbench-brand img { width:42px; }
+      .home-final-layout .public-workbench-profile-mark { width:42px; height:42px; font-size:17px; }
+      .home-final-layout .public-workbench-profile strong,
+      .home-final-layout .public-workbench-profile small,
+      .home-final-layout .public-workbench-nav-label,
+      .home-final-layout .public-workbench-nav a > span:last-child,
+      .home-final-layout .public-workbench-feedback strong,
+      .home-final-layout .public-workbench-feedback small { display:none; }
+      .home-final-layout .public-workbench-nav a { justify-content:center; padding:0; }
+      .home-final-layout .public-workbench-nav a.active:before { display:none; }
+      .home-final-layout .public-workbench-nav-icon {
+        width:36px; height:36px; border:1px solid #e5ebf3; border-radius:12px; background:#fff;
+      }
+      .home-final-layout .public-workbench-feedback { min-height:48px; padding:0; place-items:center; }
+      .home-final-layout .public-workbench-feedback > span { width:36px; height:36px; }
+    }
+    @media (max-width:760px) {
+      .home-final-layout { grid-template-columns:minmax(0,1fr); }
+      .home-final-layout > .public-workbench-sidebar { position:static; }
+      .home-final-hero { grid-template-columns:minmax(0,1fr); }
+    }
+    @media (max-width:700px) {
+      body.home-final-body { padding:0 16px 24px; }
+      .home-final-layout { grid-template-columns:minmax(0,1fr); padding-top:12px; }
+      .home-final-layout > .public-workbench-sidebar { position:static; }
+      .home-final-header { min-height:64px; flex-wrap:wrap; gap:0 14px; padding-bottom:6px; }
+      .home-final-header .home-wordmark { width:68px; min-height:54px; }
+      .home-final-header .home-wordmark img { width:66px; }
+      .home-final-profile { margin-left:auto; }
+      .home-final-header > .public-share-control { order:2; }
+      .home-final-admin { order:3; width:100%; margin:0; gap:12px; }
+      .home-final-admin a { min-height:30px; }
+      .home-final-nav { order:4; width:100%; justify-content:space-between; gap:6px; }
+      .home-final-nav a { min-height:36px; font-size:10px; }
+      .home-final-hero { grid-template-columns:1fr; gap:18px; margin-top:16px; padding:18px 15px; }
+      .home-final-search-panel h1 { margin:10px 0 4px; font-size:30px; }
+      .home-final-search-panel > p { font-size:11px; }
+      .home-final-search-panel .searchbar { min-height:50px; margin-top:13px; grid-template-columns:30px minmax(0,1fr) 62px; }
+      .home-final-search-panel .searchbar button { height:38px; }
+      .home-final-entry-panel { gap:8px; }
+      .home-final-quick { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      .home-final-quick a { min-height:64px; padding:9px 28px 9px 10px; }
+      .home-final-quick a small { font-size:7px; }
+      .home-final-quick a strong { font-size:11px; }
+      .home-final-reminder .home-v3-side-reminders { grid-template-columns:1fr; }
+      .home-final-section { margin-top:25px; }
+      .home-final-section .panel-head { min-height:34px; margin-bottom:10px; }
+      .home-final-section .panel-head h2,.home-final-shell > .home-v3-right > .home-latest-panel .panel-head h2 { font-size:18px; }
+      .home-final-section .home-showcase-grid { gap:12px 9px; }
+      .home-final-section .home-showcase-media,.home-final-section .home-showcase-card:first-child .home-showcase-media,.home-final-section .home-showcase-card:not(:first-child) .home-showcase-media { aspect-ratio:16/9; }
+      .home-final-section .home-showcase-copy strong { font-size:10px; }
+      .home-final-section .home-showcase-copy small { font-size:9px; }
+      .home-final-section .common-grid { gap:11px 9px; }
+      .home-final-section .common-card-media { aspect-ratio:1.6; }
+      .home-final-section .common-card-content { padding:8px; }
+      .home-final-section .common-card-content strong { font-size:10px; }
+      .home-final-section .common-card-links { gap:0; }
+      .home-final-section .common-card-links a { min-height:44px; font-size:9px; }
+      .home-final-shell > .home-v3-right > .home-latest-panel { margin-top:26px; padding-top:16px; }
+      .home-final-shell > .home-v3-right > .home-latest-panel .update-table { grid-template-columns:1fr; gap:7px; }
+      .home-final-shell > .home-v3-right > .home-latest-panel .update-row { padding:9px; }
+      .home-final-shell > .home-v3-right > .home-ai-drawer { top:auto; right:12px; bottom:calc(92px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width:390px) {
+      body.home-final-body { padding-inline:12px; }
+      .home-final-header { gap:0 9px; }
+      .home-final-nav a { font-size:9px; }
+      .home-final-quick a { padding-inline:8px 24px; }
+      .home-final-section .home-showcase-grid,.home-final-section .common-grid { column-gap:7px; }
+      .home-final-section .common-card-content { padding:7px; }
+      .home-final-section .common-card-links a { padding-inline:3px; }
+    }
+  
+    
+    [data-stage2-edit-control][hidden] { display:none !important; }
+    html:not([data-stage2-edit-mode="visible"]) [data-stage2-edit-control] { display:none !important; }
+    html[data-stage2-edit-mode="hidden"] [data-stage2-edit-control] { display:none !important; }
+    .stage2-preview-bar { box-sizing:border-box; position:sticky; top:0; z-index:30; width:100%; max-width:100%; min-width:0; min-height:48px; margin:0 0 14px; padding:8px 12px; border:1px solid rgba(37,99,235,.18); border-radius:16px; background:rgba(255,255,255,.94); box-shadow:0 14px 34px rgba(37,99,235,.10); backdrop-filter:blur(14px) saturate(150%); display:flex; align-items:center; gap:12px; overflow:hidden; }
+    .stage2-preview-bar strong { flex:0 0 auto; color:#172033; font-size:13px; white-space:nowrap; }
+    .stage2-preview-actions { flex:1 1 auto; max-width:100%; min-width:0; display:flex; align-items:center; gap:8px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; overscroll-behavior-x:contain; }
+    .stage2-edit-link { box-sizing:border-box; flex:0 0 auto; min-width:0; min-height:44px; max-width:100%; padding:0 12px; border:1px dashed rgba(37,99,235,.42); border-radius:999px; color:#1d4ed8; background:#f8fbff; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:12px; font-weight:700; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .stage2-edit-link:hover, .stage2-edit-link:focus-visible { border-style:solid; background:#eff6ff; outline:3px solid rgba(37,99,235,.16); outline-offset:2px; }
+    .stage2-preview-skip { position:absolute; left:-999px; top:auto; width:1px; height:1px; overflow:hidden; }
+    .stage2-preview-skip:focus { left:12px; top:58px; width:auto; height:auto; padding:8px 10px; border-radius:10px; background:#172033; color:#fff; z-index:60; }
+    .stage2-edit-status { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 18px); z-index:90; max-width:min(90vw, 360px); padding:9px 14px; border-radius:999px; color:#fff; background:rgba(23,32,51,.92); box-shadow:0 10px 28px rgba(15,23,42,.2); font-size:13px; font-weight:700; line-height:1.4; opacity:0; pointer-events:none; transform:translate(-50%, 8px); transition:opacity .18s ease, transform .18s ease; }
+    .stage2-edit-status:empty { display:none; }
+    .stage2-edit-status:not(:empty) { opacity:1; transform:translate(-50%, 0); }
+    .stage2-module-head { max-width:100%; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .stage2-module-head > :first-child { min-width:0; }
+    @media (max-width:900px) {
+      .stage2-preview-bar { position:sticky; top:auto; bottom:calc(env(safe-area-inset-bottom, 0px) + 8px); min-height:56px; margin:12px 0; border-radius:18px; }
+      .stage2-preview-actions .stage2-edit-link { min-height:44px; padding:0 14px; }
+      .stage2-edit-link { min-height:44px; }
+      .stage2-module-head { flex-wrap:wrap; }
+      .stage2-module-head .stage2-edit-link { max-width:100%; }
+    }
+    @media (max-width:768px) {
+      .stage2-preview-bar { width:100%; max-width:100%; padding:8px; gap:8px; box-shadow:0 10px 24px rgba(37,99,235,.10); }
+      .stage2-preview-actions { -webkit-overflow-scrolling:touch; padding:2px 2px 5px; }
+      .stage2-preview-actions .stage2-edit-link { max-width:min(72vw, 240px); }
+    }
+    @media (max-width:520px) {
+      .stage2-preview-bar { align-items:stretch; flex-wrap:wrap; }
+      .stage2-preview-bar strong { width:100%; }
+      .stage2-preview-actions { flex:1 1 100%; width:100%; }
+      .stage2-preview-actions .stage2-edit-link { max-width:78vw; }
+    }
+    
+    .public-share-control {
+      position: static;
+      width: max-content;
+      max-width: 100%;
+      margin: 16px 18px 16px auto;
+      display: grid;
+      justify-items: end;
+      gap: 8px;
+    }
+    .public-share-control.with-companion {
+      margin-top: 8px;
+    }
+    .public-share-button {
+      min-height: 44px;
+      padding: 0 14px 0 9px;
+      border: 1px solid #d7e2f1;
+      border-radius: 999px;
+      color: #2563eb;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 12px 30px rgba(15,23,42,.13);
+      backdrop-filter: blur(14px) saturate(150%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .public-share-button .public-share-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #2563eb;
+      background: #eff6ff;
+      display: grid;
+      place-items: center;
+    }
+    .public-share-button .public-share-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+    .public-share-button strong {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .public-share-button:is(:hover,:focus-visible) {
+      border-color: #82a8ee;
+      outline: 3px solid rgba(37,99,235,.16);
+      outline-offset: 2px;
+    }
+    .public-share-button:disabled {
+      cursor: wait;
+      opacity: .72;
+    }
+    .public-share-status {
+      max-width: min(320px, calc(100vw - 32px));
+      min-height: 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(23,32,51,.94);
+      box-shadow: 0 12px 30px rgba(15,23,42,.18);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.45;
+    }
+    .public-share-status:empty {
+      display: none;
+    }
+    .public-share-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 118;
+      padding: 24px;
+      background: rgba(15,23,42,.42);
+      backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+    }
+    .public-share-dialog-backdrop[hidden] {
+      display: none;
+    }
+    .public-share-dialog {
+      width: min(520px, 100%);
+      max-height: min(720px, calc(100vh - 48px));
+      overflow: auto;
+      border: 1px solid rgba(215,226,241,.96);
+      border-radius: 24px;
+      color: #172033;
+      background: rgba(255,255,255,.98);
+      box-shadow: 0 28px 80px rgba(15,23,42,.26);
+    }
+    .public-share-dialog-head {
+      min-height: 76px;
+      padding: 18px 18px 16px 22px;
+      border-bottom: 1px solid #e7edf6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .public-share-dialog-head span {
+      display: block;
+      margin-bottom: 4px;
+      color: #7b8aa3;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .public-share-dialog-head h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+    .public-share-dialog-close {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid #dbe5f3;
+      border-radius: 14px;
+      color: #526277;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 25px;
+      line-height: 1;
+    }
+    .public-share-dialog-body {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+    .public-share-preview {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid #dfe8f5;
+      border-radius: 18px;
+      background: linear-gradient(145deg,#f8fbff,#eef5ff);
+      display: grid;
+      grid-template-columns: 46px minmax(0,1fr);
+      gap: 13px;
+      align-items: center;
+    }
+    .public-share-preview-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      color: #2563eb;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(37,99,235,.12);
+      display: grid;
+      place-items: center;
+    }
+    .public-share-preview-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+    .public-share-preview strong,
+    .public-share-preview small {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .public-share-preview strong {
+      font-size: 15px;
+    }
+    .public-share-preview small {
+      margin-top: 5px;
+      color: #667085;
+      font-size: 12px;
+    }
+    .public-share-url-row {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto;
+      gap: 10px;
+    }
+    .public-share-url {
+      min-width: 0;
+      height: 46px;
+      padding: 0 13px;
+      border: 1px solid #dbe5f3;
+      border-radius: 13px;
+      color: #526277;
+      background: #f8fafc;
+      font: inherit;
+      font-size: 12px;
+    }
+    .public-share-action {
+      min-height: 46px;
+      padding: 0 16px;
+      border: 1px solid #cfe0fb;
+      border-radius: 13px;
+      color: #2563eb;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 720;
+      cursor: pointer;
+    }
+    .public-share-action.primary {
+      color: #fff;
+      border-color: #2563eb;
+      background: linear-gradient(135deg,#2d68ff,#2563eb);
+      box-shadow: 0 10px 24px rgba(37,99,235,.2);
+    }
+    .public-share-action:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+    .public-share-dialog :is(button,input,a):focus-visible {
+      outline: 2px solid var(--blue,#2563eb);
+      outline-offset: 3px;
+      box-shadow: var(--aoto-focus-ring,0 0 0 3px rgba(37,99,235,.18));
+    }
+    .public-share-actions {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 10px;
+    }
+    .public-share-note {
+      margin: 0;
+      color: #667085;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .public-share-note.is-local {
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: #8a5a13;
+      background: #fff7e8;
+    }
+    body.public-share-open {
+      overflow: hidden;
+    }
+    @media (max-width: 760px) {
+      .public-share-button {
+        width: 48px;
+        height: 48px;
+        min-height: 48px;
+        padding: 0;
+        border-radius: 50%;
+      }
+      .public-share-button .public-share-icon {
+        width: 30px;
+        height: 30px;
+      }
+      .public-share-button strong {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+      .public-share-dialog-backdrop {
+        padding: 0;
+        align-items: end;
+      }
+      .public-share-dialog {
+        width: 100%;
+        max-height: calc(88vh - env(safe-area-inset-bottom));
+        border-radius: 24px 24px 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .public-share-dialog-body {
+        padding: 18px;
+      }
+      .public-share-url-row,
+      .public-share-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* Case detail controls stay in normal flow, outside the product-card grid. */
+    .public-case-page-actions {
+      width: min(2140px, calc(100% - 36px));
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+    }
+    .public-case-page-actions > .public-floating-back,
+    .public-case-page-actions > .portal-ai-floating,
+    .public-case-page-actions > .public-share-control {
+      position: static;
+      inset: auto;
+      width: auto;
+      max-width: 100%;
+      margin: 0;
+    }
+    .public-case-page-actions > .public-floating-back {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px 0 8px;
+    }
+    .public-case-page-actions .public-floating-back strong {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+    }
+    @media (max-width: 760px) {
+      .public-case-page-actions { margin-bottom: calc(94px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 900px) {
+      body.public-workbench-body > .public-floating-back {
+        position: static;
+        right: auto;
+        bottom: auto;
+        width: max-content;
+        min-width: 44px;
+        height: 44px;
+        margin: 14px 18px 0 auto;
+        padding: 0 14px;
+        justify-content: center;
+      }
+      body.public-workbench-body > .public-floating-back strong {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+      }
+      body.public-workbench-body > .public-share-control,
+      body.public-workbench-body > .public-share-control.with-companion {
+        position: static;
+        right: auto;
+        bottom: auto;
+        width: max-content;
+        margin: 8px 18px calc(18px + env(safe-area-inset-bottom)) auto;
+      }
+    }
+    
+  </style>
+</head>
+<body class="home-v3-body home-final-body">
+  <a class="home-skip-link" href="#home-main">跳到主要内容</a>
+  <div class="home-final-layout">
+        <aside class="public-workbench-sidebar" aria-label="AOTO 前台导航">
+      <div class="public-workbench-sidebar-head">
+        <a class="public-workbench-brand" href="/" title="AOTO 资料检索首页" aria-label="AOTO 资料检索首页"><img src="/assets/brand/aoto-logo-blue.png" alt="AOTO"></a>
+        <div class="public-workbench-profile" aria-label="门户身份">
+          <span class="public-workbench-profile-mark">Q</span>
+          <strong>QA Local Viewer</strong>
+          <small>编辑成员 · 账号密码</small>
+        </div>
+      </div>
+      <nav class="public-workbench-nav">
+        <a class="active" href="/" title="首页" aria-label="首页" data-tooltip="首页" aria-current="page"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M10 19v-5h4v5"/></svg></span><span>首页</span></a><a class="" href="/products?lang=zh" title="产品资料" aria-label="产品资料" data-tooltip="产品资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span><span>产品资料</span></a><a class="" href="/cases?lang=zh" title="案例资料" aria-label="案例资料" data-tooltip="案例资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/></svg></span><span>案例资料</span></a><a class="" href="/toolkit?tab=catalog" title="资料中心" aria-label="资料中心" data-tooltip="资料中心"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h6l4 4V20H7Z"/><path d="M13 3.8V8h4"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></span><span>资料中心</span></a><a class="" href="/admin/documents/my-records" title="我的资料" aria-label="我的资料" data-tooltip="我的资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg></span><span>我的资料</span></a><a class="" href="/admin/upload" title="提交资料" aria-label="提交资料" data-tooltip="提交资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="m8.5 13.5 3.5-3.5 3.5 3.5"/><path d="M5 5h14"/><path d="M5 20h14"/></svg></span><span>提交资料</span></a>
+      </nav>
+      
+      <a class="public-workbench-feedback" href="/search?source=all" title="资料检索" aria-label="资料检索：快速查产品、案例和工具包">
+        <span><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span></span>
+        <strong>资料检索</strong>
+        <small>快速查产品、案例和工具包</small>
+      </a>
+    </aside>
+  <div class="home-final-shell">
+    <div class="public-share-control" data-public-share>
+    <div class="public-share-status" data-public-share-status role="status" aria-live="polite"></div>
+    <button class="public-share-button" type="button" data-public-share-trigger aria-label="分享当前网页" title="分享当前网页">
+      <span class="public-share-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+      <strong>分享</strong>
+    </button>
+  </div>
+  <div class="public-share-dialog-backdrop" data-public-share-dialog hidden>
+    <section class="public-share-dialog" role="dialog" aria-modal="true" aria-labelledby="public-share-title">
+      <header class="public-share-dialog-head">
+        <div><span>AOTO Resource Share</span><h2 id="public-share-title">分享当前网页</h2></div>
+        <button class="public-share-dialog-close" type="button" data-public-share-close aria-label="关闭分享面板">×</button>
+      </header>
+      <div class="public-share-dialog-body">
+        <div class="public-share-preview">
+          <span class="public-share-preview-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+          <div><strong data-public-share-page-title>AOTO 营销资料</strong><small data-public-share-page-url></small></div>
+        </div>
+        <div class="public-share-url-row">
+          <input class="public-share-url" data-public-share-url aria-label="分享链接" readonly>
+          <button class="public-share-action" type="button" data-public-share-copy>复制链接</button>
+        </div>
+        <div class="public-share-actions">
+          <button class="public-share-action primary" type="button" data-public-share-native>打开系统分享</button>
+          <button class="public-share-action" type="button" data-public-share-cancel>取消</button>
+        </div>
+        <p class="public-share-note" data-public-share-note>分享链接不会包含预览版本、登录或跟踪参数。</p>
+      </div>
+    </section>
+  </div>
+
+
+    <main class="home-final-main" id="home-main" tabindex="-1">
+      
+      <span id="stage2-page-content"></span>
+      <section class="home-final-hero" aria-label="资料检索与常用入口">
+        <div class="home-final-search-panel">
+          <span class="home-final-kicker">AOTO RESOURCE LIBRARY</span>
+          <h1>资料检索中心</h1>
+          <p>搜索产品、案例或资料，快速找到所需内容。</p>
+          <form class="searchbar" id="homeSearch" action="/search" method="get">
+            <span class="line-icon" aria-hidden="true"><svg width="24" height="24" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span>
+            <input id="query" name="q" autocomplete="off" placeholder="搜索产品、案例或资料" aria-label="搜索资料">
+            <input type="hidden" name="source" value="all">
+            <button type="submit">搜索</button>
+          </form>
+          <div class="hot"><strong>热门搜索</strong><a data-search-tag="RM 系列" href="/search?q=RM%20%E7%B3%BB%E5%88%97&source=all">RM 系列</a><a data-search-tag="虚拟拍摄" href="/search?q=%E8%99%9A%E6%8B%9F%E6%8B%8D%E6%91%84&source=all">虚拟拍摄</a><a data-search-tag="Mini LED" href="/search?q=Mini%20LED&source=all">Mini LED</a><a data-search-tag="产品彩页" href="/search?q=%E4%BA%A7%E5%93%81%E5%BD%A9%E9%A1%B5&source=all">产品彩页</a><a href="/search?source=all">全部搜索</a></div>
+        </div>
+        <div class="home-final-entry-panel">
+          <nav class="home-final-quick" aria-label="常用入口"><a href="/products?lang=zh"><small>01 · PRODUCT</small><strong><span class="g5-quick-long">产品资料</span><span class="g5-quick-short" hidden><span class="g5-quick-icon" aria-hidden="true"><svg width="24" height="24" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span>产品</span></strong><span aria-hidden="true">↗</span></a><a href="/cases?lang=zh"><small>02 · CASES</small><strong><span class="g5-quick-long">案例资料</span><span class="g5-quick-short" hidden><span class="g5-quick-icon" aria-hidden="true"><svg width="24" height="24" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h6l4 4V20H7Z"/><path d="M13 3.8V8h4"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></span>案例</span></strong><span aria-hidden="true">↗</span></a><a href="/toolkit?tab=catalog"><small>03 · TOOLKIT</small><strong><span class="g5-quick-long">资料中心</span><span class="g5-quick-short" hidden><span class="g5-quick-icon" aria-hidden="true"><svg width="24" height="24" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="5" height="5" rx="1.4"/><rect x="14" y="5" width="5" height="5" rx="1.4"/><rect x="5" y="14" width="5" height="5" rx="1.4"/><rect x="14" y="14" width="5" height="5" rx="1.4"/></svg></span>资料</span></strong><span aria-hidden="true">↗</span></a></nav>
+          <div class="home-final-reminder"><div class="panel home-reminder-lifecycle-panel" data-reminder-lifecycle data-reminder-static-storage-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922" data-reminder-legacy-keys="[&quot;aoto337:public-reminder-state:v2:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-state:v2:user:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:user:0155e62e178e464a5922&quot;]" data-reminder-default-state="expanded" data-reminder-hide-when-empty="true" data-reminder-collection-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922:collection" data-reminder-collection-signature="79696ea9f27b02f43eaf">
+        <div class="panel-head"><div class="stage2-module-head"><div><h2>工作提醒</h2></div></div><div class="home-reminder-head-actions"><button class="home-reminder-panel-dismiss" type="button" data-reminder-panel-dismiss aria-label="关闭工作提醒"><span aria-hidden="true">×</span></button></div></div>
+        <div class="home-v3-side-reminders" data-reminder-expanded>
+          <article class="reminder-card" data-reminder-item data-reminder-id="static-2366cd02ca58de7b" data-reminder-source="static" data-reminder-content-version="c1f19f96a7227f1e6b5b" data-reminder-notification-id="">
+            <button class="reminder-card-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：RM 系列资料导入"><span aria-hidden="true">×</span></button>
+            <strong>RM 系列资料导入</strong><p>查看 RM 系列产品图、官网展示图和中文资料。</p>
+            <div class="reminder-meta"><span>静态运营提醒 · 资料</span><a href="/toolkit?tab=catalog" aria-label="查看提醒：RM 系列资料导入">查看</a></div>
+          </article><article class="reminder-card" data-reminder-item data-reminder-id="static-f806a1d02fee8769" data-reminder-source="static" data-reminder-content-version="53a22e6ecf8d6ae2019f" data-reminder-notification-id="">
+            <button class="reminder-card-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：图片下载功能"><span aria-hidden="true">×</span></button>
+            <strong>图片下载功能</strong><p>产品图、官网展示图和卖点图支持单张或按已选分组下载，保留原始文件格式。</p>
+            <div class="reminder-meta"><span>静态运营提醒 · 资料</span><a href="/toolkit?tab=catalog" aria-label="查看提醒：图片下载功能">查看</a></div>
+          </article><article class="reminder-card" data-reminder-item data-reminder-id="static-6543b81d2996a1ca" data-reminder-source="static" data-reminder-content-version="48d1d86be4334deb7614" data-reminder-notification-id="">
+            <button class="reminder-card-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：搜索结果收窄"><span aria-hidden="true">×</span></button>
+            <strong>搜索结果收窄</strong><p>产品资料入口只做路径指引，已减少泛词搜索时出现不相关目录链接的问题。</p>
+            <div class="reminder-meta"><span>静态运营提醒 · 资料</span><a href="/search?q=RM%E7%B3%BB%E5%88%97&amp;source=all" aria-label="查看提醒：搜索结果收窄">查看</a></div>
+          </article>
+          <div class="empty-inline" data-reminder-empty hidden>暂无工作提醒，新提醒会自动显示在这里。</div><div class="empty-inline reminder-error-inline" data-reminder-error role="status" hidden></div>
+        </div>
+      </div></div>
+        </div>
+      </section>
+
+      <section class="home-final-section" aria-labelledby="home-cases-title">
+        <div class="panel-head"><div class="stage2-module-head"><h2 id="home-cases-title">最新案例</h2></div><a class="home-section-action" href="/cases?lang=zh">查看全部 ›</a></div>
+        <div class="home-showcase-grid"><a class="home-showcase-card" href="/cases/qa-figma-case-3?lang=zh"><span class="home-showcase-media"><span class="home-showcase-fallback">案例封面待补</span></span><span class="home-showcase-copy"><strong>南岸零售展示</strong><small>新零售</small></span></a><a class="home-showcase-card" href="/cases/qa-figma-case-1?lang=zh"><span class="home-showcase-media"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png" alt="QA 案例 A" loading="lazy" decoding="async" width="16" height="9" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'home-showcase-fallback',textContent:'案例封面待补'}))"></span><span class="home-showcase-copy"><strong>QA 案例 A</strong><small>影视</small></span></a></div>
+      </section>
+
+      <section class="home-final-section" aria-labelledby="home-materials-title">
+        <div class="panel-head">
+          <div class="panel-head-copy">
+            <h2 id="home-materials-title">常用资料</h2>
+          </div>
+          <div class="stage2-module-head"><a class="home-section-action" href="/toolkit?tab=catalog">查看全部 ›</a></div>
+        </div>
+        <div class="common-grid">
+          <article class="common-card is-landscape is-type-product">
+            <a class="common-card-media" href="/products/qa-figma-product-1?lang=zh" title="预览 QA 产品 A" aria-label="预览 QA 产品 A" style="--common-image:url(&quot;/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-cover.png&quot;)">
+              <img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-cover.png" alt="QA 产品 A" loading="lazy" onerror="var media=this.closest('.common-card-media');media?.style.removeProperty('--common-image');this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb',textContent:'资料'}))">
+            </a>
+            <div class="common-card-content">
+              <strong>QA 产品 A</strong>
+              <div class="common-card-actions">
+                <span class="common-card-tag">产品</span>
+                <span class="common-card-links">
+                  <a href="/products/qa-figma-product-1?lang=zh">预览</a>
+                  
+                </span>
+              </div>
+            </div>
+          </article><article class="common-card is-landscape is-type-product">
+            <a class="common-card-media" href="/products/qa-figma-product-2?lang=zh" title="预览 QA 产品 B" aria-label="预览 QA 产品 B" style="--common-image:url(&quot;/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-b-cover.png&quot;)">
+              <img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-b-cover.png" alt="QA 产品 B" loading="lazy" onerror="var media=this.closest('.common-card-media');media?.style.removeProperty('--common-image');this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb',textContent:'资料'}))">
+            </a>
+            <div class="common-card-content">
+              <strong>QA 产品 B</strong>
+              <div class="common-card-actions">
+                <span class="common-card-tag">产品</span>
+                <span class="common-card-links">
+                  <a href="/products/qa-figma-product-2?lang=zh">预览</a>
+                  
+                </span>
+              </div>
+            </div>
+          </article><article class="common-card is-landscape is-type-product">
+            <a class="common-card-media" href="/products/qa-ui-rmxc-proof?lang=zh" title="预览 QA 合成产品 C" aria-label="预览 QA 合成产品 C" style="--common-image:url(&quot;/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-rmxc-cover.png&quot;)">
+              <img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-rmxc-cover.png" alt="QA 合成产品 C" loading="lazy" onerror="var media=this.closest('.common-card-media');media?.style.removeProperty('--common-image');this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb',textContent:'资料'}))">
+            </a>
+            <div class="common-card-content">
+              <strong>QA 合成产品 C</strong>
+              <div class="common-card-actions">
+                <span class="common-card-tag">产品</span>
+                <span class="common-card-links">
+                  <a href="/products/qa-ui-rmxc-proof?lang=zh">预览</a>
+                  
+                </span>
+              </div>
+            </div>
+          </article><article class="common-card is-landscape is-type-product">
+            <a class="common-card-media" href="/products/qa-f94-dam-usage-b?lang=zh" title="预览 QA DAM 同名橙图使用产品" aria-label="预览 QA DAM 同名橙图使用产品">
+              <span data-local-public-product-thumb-unavailable="b" aria-label="此处不可预览" class="thumb">暂无预览</span>
+            </a>
+            <div class="common-card-content">
+              <strong>QA DAM 同名橙图使用产品</strong>
+              <div class="common-card-actions">
+                <span class="common-card-tag">产品</span>
+                <span class="common-card-links">
+                  <a href="/products/qa-f94-dam-usage-b?lang=zh">预览</a>
+                  
+                </span>
+              </div>
+            </div>
+          </article><article class="common-card is-landscape is-type-product">
+            <a class="common-card-media" href="/products/qa-f94-dam-usage-a?lang=zh" title="预览 QA DAM 同名蓝图使用产品" aria-label="预览 QA DAM 同名蓝图使用产品">
+              <span data-local-public-product-thumb-unavailable="a" aria-label="此处不可预览" class="thumb">暂无预览</span>
+            </a>
+            <div class="common-card-content">
+              <strong>QA DAM 同名蓝图使用产品</strong>
+              <div class="common-card-actions">
+                <span class="common-card-tag">产品</span>
+                <span class="common-card-links">
+                  <a href="/products/qa-f94-dam-usage-a?lang=zh">预览</a>
+                  
+                </span>
+              </div>
+            </div>
+          </article><article class="common-card is-landscape is-type-case">
+            <a class="common-card-media" href="/cases/qa-figma-case-1?lang=zh" title="预览 QA 案例 A" aria-label="预览 QA 案例 A" style="--common-image:url(&quot;/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png&quot;)">
+              <img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png" alt="QA 案例 A" loading="lazy" onerror="var media=this.closest('.common-card-media');media?.style.removeProperty('--common-image');this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb',textContent:'资料'}))">
+            </a>
+            <div class="common-card-content">
+              <strong>QA 案例 A</strong>
+              <div class="common-card-actions">
+                <span class="common-card-tag">案例</span>
+                <span class="common-card-links">
+                  <a href="/cases/qa-figma-case-1?lang=zh">预览</a>
+                  
+                </span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <aside class="home-v3-right" aria-label="资料助手与最新更新">
+      
+      <div class="panel home-final-section home-latest-panel" data-home-panel-dismissible data-home-panel-key="latest-updates">
+        <div class="panel-head"><div class="stage2-module-head"><h2>最新更新</h2></div><div class="home-reminder-head-actions"><a class="home-section-action" href="/search?source=all">查看全部 ›</a><button class="home-reminder-panel-dismiss" type="button" data-home-panel-dismiss aria-label="关闭最新更新"><span aria-hidden="true">×</span></button></div></div>
+        <div class="update-table"><a class="update-row" title="QA 产品 A" href="/products/qa-figma-product-1?lang=zh"><span class="update-title"><i class="thumb has-image"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-a-cover.png" alt="QA 产品 A" loading="lazy" decoding="async" fetchpriority="low" onerror="this.parentElement?.classList.remove('has-image');this.remove()"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></i><span><strong>QA 产品 A</strong><small class="update-meta"><b>产品资料</b><em>演示系列</em><em>2026-12-15</em></small></span></span><span class="update-action">打开</span></a><a class="update-row" title="QA 产品 B" href="/products/qa-figma-product-2?lang=zh"><span class="update-title"><i class="thumb has-image"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-product-b-cover.png" alt="QA 产品 B" loading="lazy" decoding="async" fetchpriority="low" onerror="this.parentElement?.classList.remove('has-image');this.remove()"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></i><span><strong>QA 产品 B</strong><small class="update-meta"><b>产品资料</b><em>产品资料</em><em>2026-12-15</em></small></span></span><span class="update-action">打开</span></a><a class="update-row" title="QA 合成产品 C" href="/products/qa-ui-rmxc-proof?lang=zh"><span class="update-title"><i class="thumb has-image"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-ui-rmxc-cover.png" alt="QA 合成产品 C" loading="lazy" decoding="async" fetchpriority="low" onerror="this.parentElement?.classList.remove('has-image');this.remove()"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></i><span><strong>QA 合成产品 C</strong><small class="update-meta"><b>产品资料</b><em>演示系列</em><em>2026-12-15</em></small></span></span><span class="update-action">打开</span></a><a class="update-row" title="QA DAM 同名橙图使用产品" href="/products/qa-f94-dam-usage-b?lang=zh"><span class="update-title"><i class="thumb" data-local-public-product-thumb-unavailable="b" aria-label="此处不可预览"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></i><span><strong>QA DAM 同名橙图使用产品</strong><small class="update-meta"><b>产品资料</b><em>产品资料</em><em>2026-12-15</em></small></span></span><span class="update-action">打开</span></a><a class="update-row" title="QA DAM 同名蓝图使用产品" href="/products/qa-f94-dam-usage-a?lang=zh"><span class="update-title"><i class="thumb" data-local-public-product-thumb-unavailable="a" aria-label="此处不可预览"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></i><span><strong>QA DAM 同名蓝图使用产品</strong><small class="update-meta"><b>产品资料</b><em>产品资料</em><em>2026-12-15</em></small></span></span><span class="update-action">打开</span></a><a class="update-row" title="QA 案例 A" href="/cases/qa-figma-case-1?lang=zh"><span class="update-title"><i class="thumb has-image"><img src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png" alt="QA 案例 A" loading="lazy" decoding="async" fetchpriority="low" onerror="this.parentElement?.classList.remove('has-image');this.remove()"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/></svg></span></i><span><strong>QA 案例 A</strong><small class="update-meta"><b>案例资料</b><em>影视 / 中国</em><em>2025</em></small></span></span><span class="update-action">打开</span></a></div>
+      </div>
+      <button class="home-panel-restore" type="button" data-home-panel-restore="latest-updates" hidden>显示最新更新</button>
+    </aside>
+  </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">先输入一个关键词</div>
+  <script>
+    const form = document.querySelector('#homeSearch');
+    const query = document.querySelector('#query');
+    const toast = document.querySelector('#toast');
+    form?.addEventListener('submit', (event) => {
+      if (!query.value.trim()) {
+        event.preventDefault();
+        toast.classList.add('show');
+        window.clearTimeout(toast.timer);
+        toast.timer = window.setTimeout(() => toast.classList.remove('show'), 1600);
+      }
+    });
+    document.querySelectorAll('[data-search-tag]').forEach((item) => item.addEventListener('click', (event) => {
+      event.preventDefault();
+      query.value = item.dataset.searchTag || item.textContent.trim();
+      form.requestSubmit();
+    }));
+    (() => {
+      document.querySelectorAll('[data-home-panel-dismissible]').forEach((panel) => {
+        const key = panel.getAttribute('data-home-panel-key') || '';
+        const storageKey = key ? 'aoto337:home-panel-dismissed:' + key : '';
+        try {
+          if (storageKey && window.localStorage.getItem(storageKey) === '1') panel.hidden = true;
+        } catch {}
+        const restore = document.querySelector('[data-home-panel-restore="' + key + '"]');
+        if (restore) restore.hidden = !panel.hidden;
+        const button = panel.querySelector('[data-home-panel-dismiss]');
+        button?.addEventListener('click', () => {
+          panel.hidden = true;
+          if (restore) { restore.hidden = false; restore.focus(); }
+          try { if (storageKey) window.localStorage.setItem(storageKey, '1'); } catch {}
+        });
+        restore?.addEventListener('click', () => {
+          panel.hidden = false;
+          restore.hidden = true;
+          try { if (storageKey) window.localStorage.removeItem(storageKey); } catch {}
+          button?.focus();
+        });
+      });
+    })();
+    (() => {
+      const drawer = document.querySelector('[data-home-ai-drawer]');
+      if (!drawer || drawer.dataset.ready) return;
+      drawer.dataset.ready = '1';
+      const button = drawer.querySelector('[data-home-ai-toggle]');
+      const panel = drawer.querySelector('[data-home-ai-panel]');
+      const backdrop = drawer.querySelector('[data-home-ai-backdrop]');
+      const closeButton = panel?.querySelector('[data-ai-card-close]');
+      const media = window.matchMedia('(max-width: 1080px)');
+      const panelOriginalParent = panel?.parentNode || null;
+      const panelOriginalNext = panel?.nextSibling || null;
+      const backdropOriginalParent = backdrop?.parentNode || null;
+      const backdropOriginalNext = backdrop?.nextSibling || null;
+      const isMobile = () => media.matches;
+      let previousFocus = null;
+      let pageScrollLock = null;
+      const lockPageScroll = () => {
+        if (pageScrollLock || !isMobile()) return;
+        const body = document.body;
+        pageScrollLock = {
+          x: window.scrollX,
+          y: window.scrollY,
+          position: body.style.position,
+          top: body.style.top,
+          left: body.style.left,
+          right: body.style.right,
+          width: body.style.width,
+          overflow: body.style.overflow
+        };
+        body.style.position = 'fixed';
+        body.style.top = '-' + pageScrollLock.y + 'px';
+        body.style.left = '-' + pageScrollLock.x + 'px';
+        body.style.right = '0';
+        body.style.width = '100%';
+        body.style.overflow = 'hidden';
+      };
+      const unlockPageScroll = () => {
+        if (!pageScrollLock) return;
+        const saved = pageScrollLock;
+        pageScrollLock = null;
+        const body = document.body;
+        body.style.position = saved.position;
+        body.style.top = saved.top;
+        body.style.left = saved.left;
+        body.style.right = saved.right;
+        body.style.width = saved.width;
+        body.style.overflow = saved.overflow;
+        window.scrollTo({ top: saved.y, left: saved.x, behavior: 'auto' });
+      };
+      const restoreNode = (node, parent, nextSibling) => {
+        if (!node || !parent || node.parentNode === parent) return;
+        const anchor = nextSibling && nextSibling.parentNode === parent ? nextSibling : null;
+        parent.insertBefore(node, anchor);
+      };
+      const syncLayerPlacement = (open) => {
+        const useBodyLayer = Boolean(open && isMobile());
+        [panel, backdrop].forEach((node) => {
+          if (!node) return;
+          node.classList.toggle('is-ai-body-layer', useBodyLayer);
+          if (useBodyLayer && node.parentNode !== document.body) document.body.appendChild(node);
+        });
+        if (!useBodyLayer) {
+          restoreNode(backdrop, backdropOriginalParent, backdropOriginalNext);
+          restoreNode(panel, panelOriginalParent, panelOriginalNext);
+        }
+      };
+      const focusableInPanel = () => Array.from(panel?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])') || [])
+        .filter((node) => !node.hidden && node.getAttribute('aria-hidden') !== 'true' && node.offsetParent !== null);
+      const drawerIsOpen = () => isMobile() ? drawer.classList.contains('is-open') : !drawer.classList.contains('is-collapsed');
+      const setOpen = (open) => {
+        if (!isMobile()) {
+          const showPanel = open !== false;
+          unlockPageScroll();
+          syncLayerPlacement(false);
+          drawer.classList.remove('is-open');
+          drawer.classList.toggle('is-collapsed', !showPanel);
+          document.body.classList.remove('home-ai-open');
+          document.documentElement.classList.remove('home-ai-open');
+          button?.setAttribute('aria-expanded', showPanel ? 'true' : 'false');
+          panel?.setAttribute('aria-hidden', showPanel ? 'false' : 'true');
+          if (backdrop) backdrop.hidden = true;
+          if (panel) {
+            panel.setAttribute('role', 'region');
+            panel.removeAttribute('aria-modal');
+          }
+          if (!showPanel) button?.focus?.({ preventScroll: true });
+          return;
+        }
+        const shouldOpen = Boolean(open && isMobile());
+        const wasOpen = drawer.classList.contains('is-open');
+        if (shouldOpen && !wasOpen) previousFocus = document.activeElement;
+        syncLayerPlacement(shouldOpen);
+        drawer.classList.toggle('is-open', shouldOpen);
+        document.body.classList.toggle('home-ai-open', shouldOpen);
+        document.documentElement.classList.toggle('home-ai-open', shouldOpen);
+        if (shouldOpen) lockPageScroll();
+        button?.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+        panel?.setAttribute('aria-hidden', isMobile() && !shouldOpen ? 'true' : 'false');
+        if (backdrop) backdrop.hidden = !shouldOpen;
+        if (panel && shouldOpen) {
+          panel.setAttribute('role', 'dialog');
+          panel.setAttribute('aria-modal', 'true');
+        } else if (panel) {
+          panel.setAttribute('role', 'region');
+          panel.removeAttribute('aria-modal');
+        }
+        if (shouldOpen) {
+          window.requestAnimationFrame(() => panel?.querySelector('input[name="q"]')?.focus?.({ preventScroll: true }));
+        } else if (wasOpen) {
+          unlockPageScroll();
+          (previousFocus && document.contains(previousFocus) ? previousFocus : button)?.focus?.({ preventScroll: true });
+          previousFocus = null;
+          syncLayerPlacement(false);
+        }
+      };
+      const syncMode = () => setOpen(isMobile() ? drawer.classList.contains('is-open') : !drawer.classList.contains('is-collapsed'));
+      drawer.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const toggle = target.closest('[data-home-ai-toggle]');
+        if (toggle && drawer.contains(toggle)) {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(isMobile() ? !drawer.classList.contains('is-open') : drawer.classList.contains('is-collapsed'));
+          return;
+        }
+        const closeTarget = target.closest('[data-ai-card-close]');
+        if (closeTarget && drawer.contains(closeTarget)) {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false);
+        }
+      }, true);
+      button?.addEventListener('click', () => setOpen(isMobile() ? !drawer.classList.contains('is-open') : drawer.classList.contains('is-collapsed')));
+      closeButton?.addEventListener('click', () => setOpen(false));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && drawerIsOpen()
+          && (isMobile() || panel?.contains(document.activeElement) || document.activeElement === button)) {
+          event.preventDefault();
+          setOpen(false);
+          return;
+        }
+        if (event.key !== 'Tab' || !isMobile() || !drawer.classList.contains('is-open')) return;
+        const focusable = focusableInPanel();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+      if (typeof media.addEventListener === 'function') media.addEventListener('change', syncMode);
+      else if (typeof media.addListener === 'function') media.addListener(syncMode);
+      syncMode();
+    })();
+    
+    (() => {
+      const controls = Array.from(document.querySelectorAll('[data-stage2-edit-control]'));
+      if (!controls.length) return;
+      const status = document.querySelector('[data-stage2-edit-status]');
+      let visible = false;
+      let firstPlusAt = 0;
+      let statusTimer = 0;
+      const announce = (message) => {
+        if (!status) return;
+        window.clearTimeout(statusTimer);
+        status.textContent = '';
+        window.requestAnimationFrame(() => {
+          status.textContent = message;
+          statusTimer = window.setTimeout(() => { status.textContent = ''; }, 1800);
+        });
+      };
+      const setVisible = (nextVisible, shouldAnnounce = true) => {
+        visible = Boolean(nextVisible);
+        controls.forEach((control) => {
+          control.hidden = !visible;
+          control.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        });
+        document.documentElement.dataset.stage2EditMode = visible ? 'visible' : 'hidden';
+        if (shouldAnnounce) announce(visible ? '编辑工具已显示' : '编辑工具已隐藏');
+      };
+      const isTypingTarget = (target) => {
+        if (!(target instanceof Element)) return false;
+        return Boolean(target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'));
+      };
+      document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) {
+          firstPlusAt = 0;
+          return;
+        }
+        if (event.key !== '+') {
+          firstPlusAt = 0;
+          return;
+        }
+        const now = Date.now();
+        if (firstPlusAt && now - firstPlusAt <= 650) {
+          event.preventDefault();
+          firstPlusAt = 0;
+          setVisible(!visible);
+          return;
+        }
+        firstPlusAt = now;
+      });
+      setVisible(false, false);
+    })();
+    
+    (() => {
+      const modules = Array.from(document.querySelectorAll('[data-reminder-lifecycle]'));
+      if (!modules.length) return;
+      const sessionDismissals = window.__aotoReminderSessionDismissals || {};
+      window.__aotoReminderSessionDismissals = sessionDismissals;
+      const parseJson = (value, fallback) => {
+        try { return JSON.parse(value || ''); } catch { return fallback; }
+      };
+      const safeLocalStorage = {
+        get(key) {
+          try { return key ? window.localStorage.getItem(key) : null; } catch { return null; }
+        },
+        set(key, value) {
+          try { if (key) window.localStorage.setItem(key, value); return true; } catch { return false; }
+        },
+        remove(key) {
+          try { if (key) window.localStorage.removeItem(key); } catch {}
+        }
+      };
+      const readDismissalState = (module) => {
+        const key = module.dataset.reminderStaticStorageKey || '';
+        const saved = parseJson(safeLocalStorage.get(key), null);
+        const source = saved && typeof saved === 'object' ? (saved.dismissals || saved) : {};
+        return source && typeof source === 'object' ? source : {};
+      };
+      const collectionSignature = (module) => module.dataset.reminderCollectionSignature || '';
+      const collectionKey = (module) => module.dataset.reminderCollectionKey || '';
+      const isCollectionDismissed = (module) => {
+        const signature = collectionSignature(module);
+        const key = collectionKey(module);
+        if (!signature || !key) return false;
+        const saved = parseJson(safeLocalStorage.get(key), null);
+        if (saved && saved.signature === signature && saved.dismissedAt) return true;
+        return Boolean(sessionDismissals['collection:' + key + ':' + signature]);
+      };
+      const writeCollectionDismissal = (module) => {
+        const signature = collectionSignature(module);
+        const key = collectionKey(module);
+        if (!signature || !key) return false;
+        const payload = { signature, dismissedAt: new Date().toISOString() };
+        const persisted = safeLocalStorage.set(key, JSON.stringify(payload));
+        if (!persisted) sessionDismissals['collection:' + key + ':' + signature] = true;
+        return persisted;
+      };
+      const writeStaticDismissal = (module, item) => {
+        const key = module.dataset.reminderStaticStorageKey || '';
+        const reminderId = item.dataset.reminderId || '';
+        const contentVersion = item.dataset.reminderContentVersion || '';
+        const state = readDismissalState(module);
+        state[reminderId] = {
+          reminderId,
+          contentVersion,
+          source: 'static',
+          dismissedAt: new Date().toISOString()
+        };
+        const persisted = safeLocalStorage.set(key, JSON.stringify({ dismissals: state, updatedAt: new Date().toISOString() }));
+        if (!persisted) sessionDismissals['static:' + reminderId + ':' + contentVersion] = true;
+      };
+      const clearLegacyState = (module) => {
+        const keys = parseJson(module.dataset.reminderLegacyKeys || '[]', []);
+        if (Array.isArray(keys)) keys.forEach((key) => safeLocalStorage.remove(key));
+      };
+      const itemKey = (item) => {
+        const source = item.dataset.reminderSource || 'static';
+        if (source === 'workflow') return 'workflow:' + (item.dataset.reminderNotificationId || item.dataset.reminderId || '');
+        return 'static:' + (item.dataset.reminderId || '') + ':' + (item.dataset.reminderContentVersion || '');
+      };
+      const isDismissed = (module, item) => {
+        const key = itemKey(item);
+        if (sessionDismissals[key]) return true;
+        if ((item.dataset.reminderSource || 'static') === 'workflow') return item.dataset.reminderServerDismissed === '1';
+        const state = readDismissalState(module);
+        const entry = state[item.dataset.reminderId || ''];
+        return Boolean(entry && entry.dismissedAt && entry.contentVersion === (item.dataset.reminderContentVersion || ''));
+      };
+      const uniqueVisibleCount = (items) => {
+        const ids = new Set();
+        items.forEach((item) => {
+          if (!item.hidden) ids.add(item.dataset.reminderId || itemKey(item));
+        });
+        return ids.size;
+      };
+      const setModuleError = (module, message = '') => {
+        const error = module.querySelector('[data-reminder-error]');
+        if (!error) return;
+        error.textContent = message;
+        error.hidden = !message;
+      };
+      const updateModule = (module) => {
+        if (isCollectionDismissed(module)) {
+          module.hidden = true;
+          return;
+        }
+        const items = Array.from(module.querySelectorAll('[data-reminder-item]'));
+        items.forEach((item) => {
+          item.hidden = isDismissed(module, item);
+        });
+        const visibleCount = uniqueVisibleCount(items);
+        const empty = module.querySelector('[data-reminder-empty]');
+        const count = module.querySelector('[data-reminder-count]');
+        const toggle = module.querySelector('[data-reminder-toggle]');
+        const expandedPanel = module.querySelector('[data-reminder-expanded]');
+        module.dataset.reminderIsEmpty = visibleCount ? 'false' : 'true';
+        module.hidden = visibleCount === 0 && module.dataset.reminderHideWhenEmpty === 'true';
+        if (empty) empty.hidden = visibleCount > 0;
+        if (count) count.textContent = String(visibleCount);
+        if (module.hasAttribute('data-public-reminders')) module.setAttribute('aria-label', '提醒中心，' + visibleCount + ' 条待办');
+        if (toggle) {
+          toggle.disabled = visibleCount === 0;
+          const expanded = module.dataset.reminderState === 'expanded' && visibleCount > 0;
+          toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          toggle.textContent = expanded ? '折叠' : '展开';
+          toggle.setAttribute('aria-label', expanded ? '折叠提醒中心' : '展开提醒中心');
+          if (expandedPanel) expandedPanel.hidden = !expanded;
+        }
+      };
+      const syncAllModules = () => modules.forEach(updateModule);
+      const dismissWorkflowItem = async (module, item, button) => {
+        const notificationId = item.dataset.reminderNotificationId || '';
+        if (!notificationId) {
+          sessionDismissals[itemKey(item)] = true;
+          syncAllModules();
+          return;
+        }
+        button.disabled = true;
+        setModuleError(module, '');
+        try {
+          const response = await window.fetch('/api/admin/workflows/notifications/read', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ notificationIds: [notificationId], readAt: new Date().toISOString() })
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          modules.forEach((candidateModule) => {
+            candidateModule.querySelectorAll('[data-reminder-item]').forEach((candidateItem) => {
+              if (candidateItem.dataset.reminderNotificationId === notificationId) {
+                candidateItem.dataset.reminderServerDismissed = '1';
+              }
+            });
+          });
+          sessionDismissals[itemKey(item)] = true;
+          syncAllModules();
+        } catch {
+          setModuleError(module, '提醒关闭失败，请稍后重试。');
+        } finally {
+          button.disabled = false;
+        }
+      };
+      modules.forEach((module) => {
+        clearLegacyState(module);
+        module.dataset.reminderState = module.dataset.reminderDefaultState || 'collapsed';
+        module.addEventListener('click', (event) => {
+          const toggle = event.target.closest('[data-reminder-toggle]');
+          if (toggle && module.contains(toggle)) {
+            module.dataset.reminderState = module.dataset.reminderState === 'expanded' ? 'collapsed' : 'expanded';
+            updateModule(module);
+            toggle.focus?.();
+            return;
+          }
+          const button = event.target.closest('[data-reminder-item-dismiss]');
+          const panelButton = event.target.closest('[data-reminder-panel-dismiss]');
+          if (panelButton && module.contains(panelButton)) {
+            writeCollectionDismissal(module);
+            module.hidden = true;
+            return;
+          }
+          if (!button || !module.contains(button)) return;
+          const item = button.closest('[data-reminder-item]');
+          if (!item) return;
+          if ((item.dataset.reminderSource || 'static') === 'workflow') {
+            dismissWorkflowItem(module, item, button);
+            return;
+          }
+          writeStaticDismissal(module, item);
+          syncAllModules();
+          const next = module.querySelector('[data-reminder-item]:not([hidden]) [data-reminder-item-dismiss]');
+          next?.focus?.();
+        });
+        updateModule(module);
+      });
+    })();
+  
+    
+    (() => {
+      const body = document.body;
+      if (!window.__aotoSafeBack) {
+        window.__aotoSafeBack = (fallback = '/') => {
+          const unsafePath = (pathname = '') => {
+            const path = String(pathname || '').toLowerCase();
+            return !path || path === 'about:blank' || path.includes('/auth/') || path.includes('callback') || path.includes('login');
+          };
+          const fallbackForPath = () => {
+            const path = window.location.pathname || '/';
+            const search = window.location.search || '';
+            if (fallback && fallback !== '#') return fallback;
+            if (path === '/' || path === '/home') return '/';
+            if (path.startsWith('/products/') || path.startsWith('/product/')) return '/products?lang=zh';
+            if (path.startsWith('/cases/') || path.startsWith('/case/')) return '/cases?lang=zh';
+            if (path.startsWith('/toolkit/') || (path === '/toolkit' && search.includes('material='))) return '/toolkit';
+            if (path.startsWith('/materials/') || path.startsWith('/material/')) return '/toolkit';
+            if (path.startsWith('/search')) return '/';
+            if (path.startsWith('/admin/assets/')) return '/admin/assets';
+            if (path.startsWith('/admin/people/')) return '/admin/people';
+            if (path.startsWith('/admin/categories/')) return '/admin/categories';
+            if (path.startsWith('/admin/pages/')) return '/admin/pages/home';
+            if (path.startsWith('/admin/analytics')) return '/admin';
+            if (path.startsWith('/admin/workflows/')) return '/admin/workflows';
+            if (path.startsWith('/admin')) return '/admin';
+            return '/';
+          };
+          let useHistory = false;
+          const forceFallback = String(fallback || '').startsWith('/toolkit?tab=catalog')
+            && String(window.location.pathname || '').startsWith('/toolkit/material/');
+          try {
+            const referrerUrl = document.referrer ? new URL(document.referrer, window.location.href) : null;
+            useHistory = Boolean(referrerUrl && window.history.length > 1 && referrerUrl.origin === window.location.origin && !unsafePath(referrerUrl.pathname) && referrerUrl.href !== window.location.href);
+          } catch (error) {
+            useHistory = false;
+          }
+          if (useHistory && !forceFallback) {
+            window.history.back();
+            return;
+          }
+          const fallbackTarget = fallbackForPath();
+          window.location.assign(window.__aotoCandidateUrl ? window.__aotoCandidateUrl(fallbackTarget) : fallbackTarget);
+        };
+      }
+      if (!window.__aotoReturnTo) {
+        window.__aotoReturnTo = (returnTo = '', fallback = '/') => {
+          const unsafePath = (pathname = '') => {
+            const path = String(pathname || '').toLowerCase();
+            return !path || path === 'about:blank' || path.includes('/auth/') || path.includes('callback') || path.includes('login');
+          };
+          const resolveSafeTarget = (value) => {
+            const raw = String(value || '').trim();
+            if (!raw.startsWith('/') || raw.startsWith('//')
+              || raw.includes(String.fromCharCode(92))
+              || Array.from(raw).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return null;
+            try {
+              const target = new URL(raw, window.location.href);
+              if (target.origin !== window.location.origin || !/^https?:$/.test(target.protocol)
+                || unsafePath(target.pathname)) return null;
+              return target;
+            } catch {
+              return null;
+            }
+          };
+          const target = resolveSafeTarget(returnTo);
+          const destination = target || resolveSafeTarget(fallback) || resolveSafeTarget('/');
+          if (!destination) return;
+          const comparable = (value) => {
+            const url = new URL(value, window.location.href);
+            if (url.origin !== window.location.origin) return '';
+            url.searchParams.delete('aoto_candidate');
+            url.searchParams.sort();
+            // Referrers omit URL fragments; compare the page identity only.
+            return url.pathname + url.search;
+          };
+          let useHistory = false;
+          const forceFallback = String(fallback || '').startsWith('/toolkit?tab=catalog')
+            && String(window.location.pathname || '').startsWith('/toolkit/material/');
+          try {
+            const referrer = document.referrer ? new URL(document.referrer, window.location.href) : null;
+            useHistory = Boolean(target && referrer && window.history.length > 1
+              && referrer.origin === target.origin && !unsafePath(referrer.pathname)
+              && comparable(referrer.href) === comparable(target.href)
+              && comparable(target.href) !== comparable(window.location.href));
+          } catch {}
+          if (useHistory && !forceFallback) {
+            window.history.back();
+            return;
+          }
+          const href = destination.pathname + destination.search + destination.hash;
+          window.location.assign(window.__aotoCandidateUrl ? window.__aotoCandidateUrl(href) : href);
+        };
+      }
+      // If a native navigation stalls or is cancelled, recover clickability.
+      // The class is only a short-lived UI guard, not a navigation state source.
+      let navigationResetTimer = null;
+      const clear = () => {
+        if (navigationResetTimer !== null) window.clearTimeout(navigationResetTimer);
+        navigationResetTimer = null;
+        body.classList.remove('is-navigating');
+      };
+      const markNavigating = () => {
+        if (navigationResetTimer !== null) window.clearTimeout(navigationResetTimer);
+        body.classList.add('is-navigating');
+        navigationResetTimer = window.setTimeout(clear, 3000);
+      };
+      window.addEventListener('pageshow', clear);
+      document.addEventListener('click', (event) => {
+        const galleryThumb = event.target.closest('[data-case-gallery-thumb]')
+          || event.target.closest('[data-case-gallery-reset]');
+        if (galleryThumb) {
+          event.preventDefault();
+          const root = galleryThumb.closest('[data-case-gallery-root]');
+          const main = root?.querySelector('[data-case-gallery-main]');
+          if (root && main) {
+            const nextSrc = galleryThumb.dataset.caseGallerySrc || '';
+            const nextLabel = galleryThumb.dataset.caseGalleryLabel || '图库图片';
+            const nextDownload = galleryThumb.dataset.caseGalleryDownload || '';
+            const fallback = root.querySelector('[data-case-gallery-fallback]');
+            if (nextSrc) {
+              main.dataset.caseGalleryOriginalSrc = galleryThumb.dataset.caseGalleryOriginalSrc || nextSrc;
+              main.src = nextSrc;
+              main.hidden = false;
+              if (fallback) fallback.hidden = true;
+            } else {
+              main.removeAttribute('src');
+              // Clear the previous image identity so a later error cannot
+              // restore an image from a different gallery selection.
+              main.dataset.caseGalleryOriginalSrc = '';
+              main.hidden = true;
+              if (fallback) fallback.hidden = false;
+            }
+            main.alt = nextLabel;
+            main.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+            const caption = root.querySelector('[data-case-gallery-caption]');
+            if (caption) caption.textContent = nextLabel;
+            const download = root.querySelector('a[data-case-gallery-download]');
+            if (download) {
+              if (nextDownload) {
+                download.href = nextDownload;
+                download.textContent = '下载' + nextLabel;
+                download.hidden = false;
+                download.removeAttribute('aria-disabled');
+              } else {
+                download.removeAttribute('href');
+                download.hidden = true;
+                download.setAttribute('aria-disabled', 'true');
+              }
+            }
+            root.querySelectorAll('[data-case-gallery-thumb]').forEach((button) => {
+              const active = button === galleryThumb;
+              button.setAttribute('aria-pressed', active ? 'true' : 'false');
+              button.closest('.case-thumb')?.classList.toggle('is-active', active);
+            });
+            const reset = root.querySelector('[data-case-gallery-reset]');
+            if (reset) reset.setAttribute('aria-pressed', galleryThumb === reset ? 'true' : 'false');
+          }
+          return;
+        }
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href]');
+        if (!link || link.hasAttribute('download') || link.target === '_blank') return;
+        const href = link.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        try {
+          const destination = new URL(link.href, location.href);
+          if (destination.origin !== location.origin) return;
+          markNavigating();
+        } catch {}
+      });
+      document.addEventListener('submit', (event) => {
+        if (!event.defaultPrevented) markNavigating();
+      });
+    })();
+  
+    
+    (() => {
+      const control = document.querySelector('[data-public-share]');
+      const button = control?.querySelector('[data-public-share-trigger]');
+      const status = control?.querySelector('[data-public-share-status]');
+      const backdrop = document.querySelector('[data-public-share-dialog]');
+      const dialog = backdrop?.querySelector('[role="dialog"]');
+      const closeButton = backdrop?.querySelector('[data-public-share-close]');
+      const cancelButton = backdrop?.querySelector('[data-public-share-cancel]');
+      const copyButton = backdrop?.querySelector('[data-public-share-copy]');
+      const nativeButton = backdrop?.querySelector('[data-public-share-native]');
+      const urlInput = backdrop?.querySelector('[data-public-share-url]');
+      const pageTitle = backdrop?.querySelector('[data-public-share-page-title]');
+      const pageUrl = backdrop?.querySelector('[data-public-share-page-url]');
+      const note = backdrop?.querySelector('[data-public-share-note]');
+      if (!control || !button || !backdrop || !dialog || control.dataset.ready) return;
+      control.dataset.ready = '1';
+      let statusTimer = 0;
+      let lastFocused = null;
+      let currentShareTarget = null;
+      const showStatus = (message) => {
+        if (!status) return;
+        status.textContent = message || '';
+        window.clearTimeout(statusTimer);
+        if (message) statusTimer = window.setTimeout(() => { status.textContent = ''; }, 2800);
+      };
+      const cleanShareUrl = () => {
+        const url = new URL(window.location.href);
+        const local = /^(?:localhost|127\.0\.0\.1|\[::1\])$/i.test(url.hostname);
+        if (/^\/(?:admin|api|auth|healthz|__version)(?:\/|$)/i.test(url.pathname)) {
+          return { blocked: true, reason: '后台、登录和系统页面不能对外分享。' };
+        }
+        const blockedKeys = new Set([
+          'aoto_v12_preview', 'probe', 'token', 'access_token', 'id_token',
+          'secret', 'code', 'state', 'session', 'auth', 'next', 'saved'
+        ]);
+        Array.from(url.searchParams.keys()).forEach((key) => {
+          const normalized = String(key || '').toLowerCase();
+          if (blockedKeys.has(normalized) || normalized.startsWith('utm_')) url.searchParams.delete(key);
+        });
+        return { blocked: false, local, url: url.toString() };
+      };
+      const copyText = async (value) => {
+        if (navigator.clipboard?.writeText && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+        const input = document.createElement('textarea');
+        input.value = value;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.left = '-9999px';
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        input.remove();
+        return copied;
+      };
+      const shareData = () => ({
+        title: String(document.title || 'AOTO 资料').replace(/\s*·\s*AOTO\s*资料检索\s*$/i, ''),
+        text: 'AOTO 营销资料',
+        url: currentShareTarget?.url || window.location.href
+      });
+      const closeDialog = () => {
+        backdrop.hidden = true;
+        document.body.classList.remove('public-share-open');
+        if (lastFocused?.isConnected && lastFocused.focus) lastFocused.focus();
+        else button?.focus();
+      };
+      const openDialog = () => {
+        const shareTarget = cleanShareUrl();
+        if (shareTarget.blocked) {
+          showStatus(shareTarget.reason);
+          return;
+        }
+        currentShareTarget = shareTarget;
+        lastFocused = document.activeElement;
+        const data = shareData();
+        if (urlInput) urlInput.value = data.url;
+        if (pageTitle) pageTitle.textContent = data.title || 'AOTO 营销资料';
+        if (pageUrl) pageUrl.textContent = data.url;
+        if (note) {
+          note.classList.toggle('is-local', Boolean(shareTarget.local));
+          note.textContent = shareTarget.local
+            ? '当前是本地预览，链接只能在这台电脑访问；上线前不会发送到外部。'
+            : '分享链接不会包含预览版本、登录或跟踪参数。';
+        }
+        if (nativeButton) nativeButton.disabled = Boolean(shareTarget.local);
+        backdrop.hidden = false;
+        document.body.classList.add('public-share-open');
+        window.setTimeout(() => { if (!backdrop.hidden) closeButton?.focus(); }, 0);
+      };
+      button.addEventListener('click', openDialog);
+      closeButton?.addEventListener('click', closeDialog);
+      cancelButton?.addEventListener('click', closeDialog);
+      backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop) closeDialog();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (backdrop.hidden) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeDialog();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const controls = Array.from(dialog.querySelectorAll('button:not(:disabled):not([hidden]),input:not(:disabled):not([hidden]),a[href]:not([hidden])'))
+          .filter(control => control.getClientRects().length > 0);
+        const first = controls[0], last = controls.at(-1);
+        if (!first) { event.preventDefault(); closeButton?.focus(); return; }
+        const active = document.activeElement;
+        if (event.shiftKey && (active === first || !dialog.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+      copyButton?.addEventListener('click', async () => {
+        if (!currentShareTarget) return;
+        copyButton.disabled = true;
+        try {
+          showStatus(await copyText(currentShareTarget.url) ? '网页链接已复制' : '未能复制链接，请从地址栏复制。');
+        } catch (error) {
+          showStatus('未能复制链接，请从地址栏复制。');
+        } finally {
+          copyButton.disabled = false;
+        }
+      });
+      nativeButton?.addEventListener('click', async () => {
+        if (!currentShareTarget || currentShareTarget.local) return;
+        nativeButton.disabled = true;
+        try {
+          const data = shareData();
+          if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+            await navigator.share(data);
+            showStatus('系统分享已打开');
+          } else if (await copyText(data.url)) {
+            showStatus('当前浏览器不支持系统分享，链接已复制');
+          } else {
+            showStatus('当前浏览器不支持系统分享');
+          }
+        } catch (error) {
+          if (String(error?.name || '') !== 'AbortError') showStatus('分享未完成，请稍后再试。');
+        } finally {
+          nativeButton.disabled = false;
+        }
+      });
+    })();
+  </script>
+  
+<link id="canvas-gemini" href="/visual-editor/gemini.css" rel="stylesheet" media="not all"><link id="canvas-polish" href="/visual-editor/portal.css" rel="stylesheet" media="not all"><script src="/visual-editor/portal.js" data-synth-member-run="7156f2717f20dc20d5783ddc58c8e46b"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script><script defer src="/visual-editor/draft-view.js"></script></body>
+</html>

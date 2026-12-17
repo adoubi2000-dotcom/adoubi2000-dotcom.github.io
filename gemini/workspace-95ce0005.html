@@ -1,0 +1,3897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人员管理工作区 · 预览</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens (Aligned with apple_glass)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.11);
+      --ok-text: #047857;
+      --ok-border: rgba(16, 185, 129, 0.28);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --wecom-green: #07C160;
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-backdrop);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Top Preview Control Bar (Viewport / Permission / State / Export)
+       ========================================================================= */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .preview-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .preview-pill {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .preview-seg-label {
+      color: #9CA3AF;
+      padding: 0 6px;
+      user-select: none;
+    }
+
+    .preview-btn {
+      color: #D1D5DB;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 500;
+      min-height: 26px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .preview-btn:hover { color: #FFFFFF; }
+    .preview-btn.active { background: var(--brand-blue); color: #FFFFFF; }
+
+    .preview-export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 500;
+      min-height: 30px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .preview-export-btn:hover {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       3. Viewport Stage & Container Query (.app-frame)
+       ========================================================================= */
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 48px);
+    }
+
+    .app-frame {
+      container-type: inline-size;
+      container-name: viewport;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 84px);
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.24s var(--spring), max-width 0.24s var(--spring), border-radius 0.24s var(--spring);
+    }
+
+    .app-frame[data-viewport="tablet"] {
+      width: 768px;
+      max-width: 100%;
+      margin: 4px auto;
+      border-radius: 22px;
+      border: 6px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.20);
+    }
+
+    .app-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 8px auto;
+      height: min(820px, calc(100vh - 76px));
+      min-height: 540px;
+      border-radius: 32px;
+      border: 8px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 40px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
+
+    .app-frame[data-viewport="mobile"] .app-content {
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+    }
+
+    /* =========================================================================
+       4. Sticky Glass Top Navigation & 6-Tab Workspace Bar
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .nav-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .route-hash-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border-hairline);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .main-shell {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 6-Tab Workspace Bar */
+    .workspace-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 1px;
+    }
+
+    .workspace-tabs-bar::-webkit-scrollbar { display: none; }
+
+    .ws-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 0 0 1px var(--border-hairline), var(--glass-rim);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s var(--spring);
+    }
+
+    .ws-tab:hover {
+      color: var(--brand-blue);
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 102, 255, 0.10), 0 0 0 1px rgba(0, 102, 255, 0.22);
+    }
+
+    .ws-tab.active {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 102, 255, 0.24);
+    }
+
+    .ws-tab.is-locked {
+      opacity: 0.72;
+    }
+
+    .ws-tab-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-muted);
+    }
+
+    .ws-tab.active .ws-tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       5. Shared Glass Panels, Cards, Buttons, Inputs & Custom Glass Select
+       ========================================================================= */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-card {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), background 0.16s ease;
+    }
+
+    .glass-card.is-clickable:hover {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-cluster {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .count-pill strong { color: var(--brand-blue); font-weight: 700; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.46; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-danger-soft:hover:not(:disabled) { background: rgba(220, 38, 38, 0.14); }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .control-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .control-input:disabled {
+      opacity: 0.55;
+      background: rgba(15, 23, 42, 0.04);
+      cursor: not-allowed;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrap .control-input {
+      padding-left: 36px;
+      padding-right: 34px;
+    }
+
+    .field-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .field-clear-btn:hover {
+      background: rgba(15, 23, 42, 0.07);
+      color: var(--text-primary);
+    }
+
+    /* Custom Apple Glass Select */
+    .glass-select { position: relative; width: 100%; }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 11px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select-trigger:disabled {
+      opacity: 0.55;
+      background: rgba(15, 23, 42, 0.04);
+      cursor: not-allowed;
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-trigger.has-value {
+      border-color: rgba(0, 102, 255, 0.26);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-value.is-placeholder {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 168px);
+      max-width: 280px;
+      max-height: 236px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top center;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu { display: flex; }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .glass-select-check {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* Short Tags & Notices */
+    .short-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .short-tag.is-blue { background: var(--brand-blue-soft); color: var(--brand-blue); font-weight: 600; }
+    .short-tag.is-ok { background: var(--ok-bg); color: var(--ok-text); font-weight: 600; }
+    .short-tag.is-warn { background: var(--warn-bg); color: var(--warn-text); font-weight: 600; }
+    .short-tag.is-danger { background: var(--danger-bg); color: var(--danger-text); font-weight: 600; }
+
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .notice-bar.is-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .notice-bar.is-blue {
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .notice-bar.is-neutral {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       6. WeCom Avatar Component with Fallback
+       ========================================================================= */
+    .wecom-person {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .wecom-avatar {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #E8F0FE;
+      color: var(--brand-blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      overflow: visible;
+    }
+
+    .wecom-avatar.is-lg { width: 44px; height: 44px; font-size: 15px; }
+
+    .wecom-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wecom-avatar-inner svg { width: 100%; height: 100%; display: block; }
+
+    .wecom-avatar-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--wecom-green);
+      border: 1.8px solid #FFFFFF;
+    }
+
+    .wecom-avatar.is-fallback .wecom-avatar-dot {
+      background: #9CA3AF;
+    }
+
+    .wecom-person-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .wecom-person-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wecom-person-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       7. Tab 1: Overview, KPI Grid & Summary Cards
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .overview-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .panel-pad {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       8. Tab 2: Accounts Filter, Table/Cards, Pagination & Detail
+       ========================================================================= */
+    .filter-workbench {
+      position: relative;
+      z-index: 40;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-grid-accounts {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.8fr) repeat(3, minmax(120px, 1fr)) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .glass-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .glass-table th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.55);
+      white-space: nowrap;
+    }
+
+    .glass-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    .glass-table tbody tr:last-child td { border-bottom: none; }
+
+    .glass-table tbody tr.is-row-click {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .glass-table tbody tr.is-row-click:hover {
+      background: rgba(0, 102, 255, 0.045);
+    }
+
+    .pagination-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .page-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-num-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s var(--spring);
+    }
+
+    .page-num-btn:hover:not(:disabled) {
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .page-num-btn.active {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    .page-num-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Account Detail View */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .ro-cell {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ro-k { font-size: 11.5px; color: var(--text-muted); }
+    .ro-v { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+
+    /* =========================================================================
+       9. Tab 3: Organization Tree & Dept Permissions
+       ========================================================================= */
+    .org-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .tree-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree-node-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: var(--radius-md);
+      transition: background 0.14s ease;
+    }
+
+    .tree-node-row:hover { background: rgba(15, 23, 42, 0.045); }
+    .tree-node-row.active {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .tree-toggle-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tree-toggle-btn:hover { background: rgba(15, 23, 42, 0.08); }
+
+    .tree-select-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 30px;
+    }
+
+    .perm-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .perm-check-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .perm-check-card:hover:not(.is-disabled) {
+      border-color: var(--brand-blue-border);
+      background: #FFFFFF;
+    }
+
+    .perm-check-card.is-disabled { cursor: default; opacity: 0.82; }
+
+    .perm-check-card input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       10. Tab 4: Role Permissions (Read-only) & Tab 5: WeCom (Read-only)
+       ========================================================================= */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .role-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scope-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       11. Tab 6: Permission Logs (9 Columns, No Pagination, Max 120, Shanghai Day)
+       ========================================================================= */
+    .filter-grid-logs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(220px, 1.35fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .date-range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .logs-table {
+      min-width: 1040px;
+    }
+
+    .logs-table th,
+    .logs-table td {
+      padding: 10px 11px;
+      font-size: 12.5px;
+    }
+
+    /* =========================================================================
+       12. Empty / Error / No-Permission State Panels
+       ========================================================================= */
+    .state-panel {
+      padding: 44px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .state-icon.is-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .state-icon.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .state-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .state-desc { font-size: 13px; color: var(--text-muted); max-width: 440px; }
+
+    /* =========================================================================
+       13. TRUE VIEWPORT-FIXED BOTTOM APPLE GLASS SPOTLIGHT DOCK
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(740px, calc(100vw - 40px));
+      transition: width 0.24s var(--spring);
+    }
+
+    body[data-viewport="tablet"] .fixed-dock-shell {
+      width: min(680px, calc(100vw - 32px));
+    }
+
+    body[data-viewport="mobile"] .fixed-dock-shell {
+      width: 358px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list { max-height: 240px; overflow-y: auto; }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.16s var(--spring);
+    }
+
+    .dock-back-btn:hover:not(:disabled) {
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+      background: #FFFFFF;
+    }
+
+    .dock-back-btn:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
+
+    .dock-back-short { display: none; }
+
+    body[data-viewport="mobile"] .bottom-glass-dock { height: 50px; padding: 5px 6px; gap: 6px; }
+    body[data-viewport="mobile"] .dock-nav-pill { padding: 0 10px; height: 36px; }
+    body[data-viewport="mobile"] .dock-nav-pill span { display: none; }
+    body[data-viewport="mobile"] .dock-kbd { display: none; }
+    body[data-viewport="mobile"] .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; }
+    body[data-viewport="mobile"] .dock-back-btn { height: 36px; padding: 0 10px; font-size: 12px; gap: 3px; }
+    body[data-viewport="mobile"] .dock-back-full { display: none; }
+    body[data-viewport="mobile"] .dock-back-short { display: inline; }
+    /* The board resizes the iframe independently of this page's preview preset.
+       Keep Back in place from pointerdown through focus and click. */
+    .bottom-glass-dock .dock-search-wrap { min-width: 0; }
+    @media (max-width: 580px) {
+      .fixed-dock-shell { width: calc(100vw - 24px); }
+      .bottom-glass-dock { padding: 5px 6px; gap: 6px; }
+      .dock-nav-pill { height: 40px; padding: 0 12px; }
+      .dock-nav-pill span, .dock-kbd, .dock-back-full { display: none; }
+      .dock-search-wrap { padding: 0 5px 0 9px; gap: 5px; }
+      .dock-back-btn { height: 40px; padding: 0 10px; gap: 3px; }
+      .dock-back-short { display: inline; }
+    }
+
+    /* =========================================================================
+       14. Glass Modal (Unsaved Changes Reminder) & Toast
+       ========================================================================= */
+    .modal-backdrop:not([open]) { display: none; }
+    .modal-backdrop::backdrop { background: transparent; }
+    .modal-backdrop {
+      position: fixed;
+      border: 0;
+      margin: 0;
+      max-width: none;
+      max-height: none;
+      width: 100%;
+      height: 100%;
+      color: inherit;
+      inset: 0;
+      z-index: 980;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      border-radius: var(--radius-xl);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.2s var(--spring);
+    }
+
+    .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .modal-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+    .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       15. Responsive Rules (768px Tablet & 390px Mobile)
+       ========================================================================= */
+    @container viewport (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-split { grid-template-columns: minmax(0, 1fr); }
+      .filter-grid-accounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-grid-logs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .org-layout { grid-template-columns: minmax(0, 1fr); }
+      .roles-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @container viewport (max-width: 640px) {
+      .top-nav { height: 52px; padding: 0 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .route-hash-pill { display: none; }
+
+      .main-shell { padding: 14px 14px 0; gap: 14px; }
+      .page-title { font-size: 20px; }
+
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { padding: 13px 14px; }
+      .kpi-value { font-size: 22px; }
+
+      .filter-workbench { padding: 12px; }
+      .filter-grid-accounts,
+      .filter-grid-logs { grid-template-columns: minmax(0, 1fr); }
+      .detail-grid,
+      .perm-matrix-grid { grid-template-columns: minmax(0, 1fr); }
+      .panel-pad { padding: 14px; }
+    }
+  
+    .account-real-scope{border-top:1px solid var(--border-hairline);padding-top:6px}
+    .account-real-scope summary{cursor:pointer;color:var(--text-secondary);font-size:13px;font-weight:600;line-height:1.6;padding:10px 4px;min-height:44px;box-sizing:border-box;overflow-wrap:anywhere}
+    .account-real-scope summary:focus-visible{outline:2px solid #0066ff;outline-offset:2px;border-radius:10px}
+    .account-real-scope summary .short-tag{margin-left:6px}
+    .scope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+    .scope-grid>div{background:rgba(15,23,42,.035);padding:10px 12px;border-radius:12px;color:#475569;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+    .scope-grid dt{font-weight:650;color:#111827}
+    .scope-grid dd{margin:3px 0 0}
+    .log-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    #log-switch{min-height:34px;padding:4px 9px;color:#0053cc;font-size:12.5px;background:#edf4ff;border-radius:10px}
+    #day-bad{font-size:13px;line-height:1.5;color:#A71920}
+    #day-bad:empty{display:none}
+    .filter-grid-logs .field-group,.filter-grid-logs .control-input,.filter-grid-logs .date-range-row>*{min-width:0}
+    .filter-grid-logs input[type=date]{max-width:100%;min-width:0;width:100%;font-size:13px;box-sizing:border-box}
+    .filter-grid-logs .date-range-row input[type=date]{padding-inline:5px}
+    @container viewport (max-width:720px){
+      .scope-grid{grid-template-columns:minmax(0,1fr)}
+      #log-switch{min-height:44px}
+      .filter-grid-logs input[type=date]{min-height:44px}
+    }
+    @media(max-width:720px){
+      .scope-grid{grid-template-columns:minmax(0,1fr)}
+      #log-switch{min-height:44px}
+      .filter-grid-logs input[type=date]{min-height:44px}
+    }
+
+      .people-action-row {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+    .people-action-row > button { min-height:36px; white-space:normal; line-height:1.35; }
+    .people-compare { padding:12px 16px; min-width:0; max-width:100%; }
+    .people-compare summary { cursor:pointer; font-size:14px; font-weight:600; padding:5px 0; }
+    .people-compare summary span { margin-inline-start:6px; }
+    .people-compare-tools { display:flex; gap:10px; align-items:center; margin:10px 0; }
+    #cmp-query { max-width:360px; flex:1; }
+    .people-compare .table-wrap { max-height:360px; overflow:auto; }
+    .people-compare table { width:100%; min-width:680px; }
+    .people-compare thead th {position:sticky;top:0;z-index:1;}
+    .people-compare tbody th {position:sticky;left:0;background:#f7faff;font-size:13px;}
+    .people-compare [hidden]{display:none!important;}
+    .people-compare p {font-size:12px; color:var(--text-secondary); margin-top:8px}
+    #cmp-role summary:focus-visible, #cmp-track:focus-visible {outline:2px solid #0066FF;outline-offset:3px}
+    .people-action-row button, #cmp-query, #cmp-clear {scroll-margin:118px 6px;}
+    #workspace-stage .page-title:focus {outline:0}
+    #workspace-stage .page-title:focus-visible {outline:2px solid #0066ff;outline-offset:4px;border-radius:4px}
+
+      .department-local { padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid var(--border-hairline); min-width:0; }
+    .department-local .department-inline { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-bottom:9px; }
+    .department-local h3 { font-size:14px; font-weight:600; margin:0; }
+    .department-local p { font-size:12px; line-height:1.5; margin:8px 0 0; color:var(--text-secondary); }
+    .department-local .glass-table { width:100%; min-width:0; table-layout:fixed; }
+    .department-local .glass-table th,.department-local .glass-table td { white-space:normal; overflow-wrap:anywhere; font-size:13px; padding:8px; }
+    .tree-toggle-btn:focus-visible, .tree-select-btn:focus-visible, .department-local .table-wrap:focus-visible { outline:2px solid #0066ff;outline-offset:1px; }
+
+      @media (max-height: 400px) {
+      .preview-bar { position: relative; }
+    }
+</style>
+</head>
+<body data-viewport="desktop">
+
+  <!-- 1. Top Preview Control Bar -->
+  <div class="preview-bar" role="region" aria-label="预览控制栏">
+    <div class="preview-title">
+      <span>人员管理工作区</span>
+      <span class="preview-pill">本地虚构样例 · 预览</span>
+    </div>
+    <div class="preview-controls">
+      <div class="preview-seg" role="group" aria-label="视口宽度">
+        <span class="preview-seg-label">视口</span>
+        <button type="button" class="preview-btn active" id="btn-vp-desktop" onclick="switchViewport('desktop')">1440</button>
+        <button type="button" class="preview-btn" id="btn-vp-tablet" onclick="switchViewport('tablet')">768</button>
+        <button type="button" class="preview-btn" id="btn-vp-mobile" onclick="switchViewport('mobile')">390</button>
+      </div>
+      <div class="preview-seg" role="group" aria-label="权限预设">
+        <span class="preview-seg-label">权限</span>
+        <button type="button" class="preview-btn active" id="btn-perm-admin" onclick="switchPermPreset('admin')">全权</button>
+        <button type="button" class="preview-btn" id="btn-perm-readonly" onclick="switchPermPreset('readonly')">只读</button>
+        <button type="button" class="preview-btn" id="btn-perm-partial" onclick="switchPermPreset('partial')">部分</button>
+        <button type="button" class="preview-btn" id="btn-perm-none" onclick="switchPermPreset('none')">无权限</button>
+      </div>
+      <div class="preview-seg" role="group" aria-label="数据态">
+        <span class="preview-seg-label">状态</span>
+        <button type="button" class="preview-btn active" id="btn-sim-normal" onclick="switchSimState('normal')">正常</button>
+        <button type="button" class="preview-btn" id="btn-sim-empty" onclick="switchSimState('empty')">空态</button>
+        <button type="button" class="preview-btn" id="btn-sim-error" onclick="switchSimState('error')">失败</button>
+      </div>
+      <button type="button" class="preview-export-btn" onclick="exportHTML()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>下载 HTML</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Viewport Stage -->
+  <div class="stage-wrap">
+    <div class="app-frame" id="app-frame" data-viewport="desktop">
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+      </div>
+
+      <div class="app-content" id="app-content">
+        <!-- Sticky Glass Top Nav -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <button type="button" class="brand-group" onclick="navigateTo('/admin/people')">
+              <span class="brand-wordmark">LUMEN</span>
+              <span class="brand-divider" aria-hidden="true"></span>
+              <span class="brand-sub">人员管理工作区</span>
+            </button>
+            <div class="nav-meta-right">
+              <span class="route-hash-pill" id="nav-hash-pill">#/admin/people</span>
+              <span class="preview-badge">预览模式</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Workspace Shell -->
+        <main class="main-shell">
+          <!-- 6 Independent Hash-Mapped Tabs -->
+          <nav class="workspace-tabs-bar" id="workspace-tabs-bar" role="tablist" aria-label="人员管理工作区标签"></nav>
+
+          <!-- Unsaved Reminder Banner (when dirty) -->
+          <div id="unsaved-banner-mount"></div>
+
+          <!-- Active Tab Content Mount -->
+          <section id="workspace-stage" aria-live="polite"></section>
+        </main>
+      </div>
+
+      <!-- Inline Glass Confirm Modal (Unsaved Changes Reminder) -->
+      <dialog class="modal-backdrop" id="confirm-modal" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc" oncancel="event.preventDefault(); closeConfirmModal()" onclick="if(event.target===this) closeConfirmModal()">
+        <div class="modal-card">
+          <h3 class="modal-title" id="modal-title">存在未保存的本地草稿</h3>
+          <p class="modal-desc" id="modal-desc">离开当前页面将丢弃尚未提交的本地修改。预览模式下真实提交已禁用，确认放弃草稿并继续吗？</p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeConfirmModal()">留在本页</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmPendingNavigation()">放弃草稿并继续</button>
+          </div>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <!-- 3. TRUE VIEWPORT-FIXED BOTTOM APPLE GLASS SPOTLIGHT DOCK -->
+  <div class="fixed-dock-shell" id="fixed-dock-shell">
+    <div class="spotlight-sheet" id="spotlight-sheet" role="listbox" aria-label="工作区快捷检索"></div>
+
+    <div class="bottom-glass-dock" role="region" aria-label="底部固定检索与返回栏">
+      <button type="button" class="dock-nav-pill" onclick="navigateTo('/admin/people')" title="回到人员总览">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span id="dock-tab-label">人员总览</span>
+      </button>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="dock-search-input"
+          class="dock-search-input"
+          placeholder="检索成员、部门、角色或标签..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockFocus()"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+          aria-label="底部固定检索"
+        />
+        <button type="button" class="dock-clear-btn hidden" id="dock-clear-btn" onclick="clearDockSearch()" aria-label="清空检索">✕</button>
+        <kbd class="dock-kbd">⌘K</kbd>
+        <button type="button" class="dock-go-btn" onclick="triggerDockFirstHit()" aria-label="前往匹配项">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="handleDockBack()" disabled aria-label="返回上一级">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span class="dock-back-full">返回上一级</span>
+        <span class="dock-back-short">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. Route Tabs & Independent Permission Definitions
+       ========================================================================= */
+    const TABS = [
+      { path: '/admin/people', label: '人员总览', perm: 'people:overview' },
+      { path: '/admin/access/accounts', label: '用户列表', perm: 'access:accounts' },
+      { path: '/admin/access/organization', label: '部门与权限', perm: 'access:organization' },
+      { path: '/admin/access/permissions', label: '角色权限说明', perm: 'access:permissions' },
+      { path: '/admin/people/wecom', label: '企微同步', perm: 'people:wecom' },
+      { path: '/admin/people/logs', label: '权限日志', perm: 'people:logs' }
+    ];
+
+    const PERM_PRESETS = {
+      admin: {
+        writable: true,
+        perms: ['people:overview', 'access:accounts', 'access:organization', 'access:permissions', 'people:wecom', 'people:logs']
+      },
+      readonly: {
+        writable: false,
+        perms: ['people:overview', 'access:accounts', 'access:organization', 'access:permissions', 'people:wecom', 'people:logs']
+      },
+      partial: {
+        writable: false,
+        perms: ['people:overview', 'access:accounts', 'people:logs']
+      },
+      none: {
+        writable: false,
+        perms: []
+      }
+    };
+
+    /* =========================================================================
+       2. Fictional Local Datasets (Preview Only)
+       ========================================================================= */
+    const ACCOUNTS = [
+      {
+        id: 'U-1001', name: '林知夏', account: 'lin.zhixia', deptId: 'D-101', dept: '华东交付中心',
+        role: '人员管理员', status: '启用', email: 'lin.zhixia@lumen-demo.local', phone: '138****2104',
+        wecomBound: true, lastLogin: '2026-12-15 18:42',
+        maintainer: { name: '周明远', wecomId: 'zhou.my', avatarMode: 'svg', tone: '#0066FF' }
+      },
+      {
+        id: 'U-1002', name: '陈思齐', account: 'chen.siqi', deptId: 'D-102', dept: '华南方案部',
+        role: '部门主管', status: '启用', email: 'chen.siqi@lumen-demo.local', phone: '139****8812',
+        wecomBound: true, lastLogin: '2026-12-15 16:10',
+        maintainer: { name: '许嘉宁', wecomId: 'xu.jn', avatarMode: 'fallback', tone: '#0EA5E9' }
+      },
+      {
+        id: 'U-1003', name: '沈砚青', account: 'shen.yanqing', deptId: 'D-201', dept: '数字展陈产品线',
+        role: '普通成员', status: '启用', email: 'shen.yq@lumen-demo.local', phone: '137****4039',
+        wecomBound: true, lastLogin: '2026-12-15 11:25',
+        maintainer: { name: '林知夏', wecomId: 'lin.zhixia', avatarMode: 'svg', tone: '#047857' }
+      },
+      {
+        id: 'U-1004', name: '顾闻舟', account: 'gu.wenzhou', deptId: 'D-202', dept: '核心研发一组',
+        role: '超级管理员', status: '启用', email: 'gu.wz@lumen-demo.local', phone: '136****9051',
+        wecomBound: true, lastLogin: '2026-12-15 19:05',
+        maintainer: { name: '周明远', wecomId: 'zhou.my', avatarMode: 'svg', tone: '#0066FF' }
+      },
+      {
+        id: 'U-1005', name: '唐疏影', account: 'tang.shuying', deptId: 'D-301', dept: '信息安全与合规组',
+        role: '审计查看员', status: '启用', email: 'tang.sy@lumen-demo.local', phone: '135****7720',
+        wecomBound: true, lastLogin: '2026-12-14 20:14',
+        maintainer: { name: '韩景川', wecomId: 'han.jc', avatarMode: 'broken', tone: '#6366F1' }
+      },
+      {
+        id: 'U-1006', name: '陆景行', account: 'lu.jingxing', deptId: 'D-101', dept: '华东交付中心',
+        role: '普通成员', status: '待激活', email: 'lu.jx@lumen-demo.local', phone: '139****3318',
+        wecomBound: false, lastLogin: '—',
+        maintainer: { name: '林知夏', wecomId: 'lin.zhixia', avatarMode: 'svg', tone: '#047857' }
+      },
+      {
+        id: 'U-1007', name: '苏晚晴', account: 'su.wanqing', deptId: 'D-102', dept: '华南方案部',
+        role: '普通成员', status: '停用', email: 'su.wq@lumen-demo.local', phone: '138****6629',
+        wecomBound: false, lastLogin: '2026-11-28 09:30',
+        maintainer: { name: '许嘉宁', wecomId: 'xu.jn', avatarMode: 'fallback', tone: '#0EA5E9' }
+      },
+      {
+        id: 'U-1008', name: '江牧野', account: 'jiang.muye', deptId: 'D-202', dept: '核心研发一组',
+        role: '部门主管', status: '启用', email: 'jiang.my@lumen-demo.local', phone: '137****5182',
+        wecomBound: true, lastLogin: '2026-12-15 17:48',
+        maintainer: { name: '顾闻舟', wecomId: 'gu.wz', avatarMode: 'svg', tone: '#0284C7' }
+      },
+      {
+        id: 'U-1009', name: '白清晏', account: 'bai.qingyan', deptId: 'D-301', dept: '信息安全与合规组',
+        role: '审计查看员', status: '启用', email: 'bai.qy@lumen-demo.local', phone: '136****1490',
+        wecomBound: true, lastLogin: '2026-12-15 14:20',
+        maintainer: { name: '韩景川', wecomId: 'han.jc', avatarMode: 'broken', tone: '#6366F1' }
+      },
+      {
+        id: 'U-1010', name: '程砚书', account: 'cheng.yanshu', deptId: 'D-201', dept: '数字展陈产品线',
+        role: '普通成员', status: '启用', email: 'cheng.ys@lumen-demo.local', phone: '135****8042',
+        wecomBound: true, lastLogin: '2026-12-15 13:02',
+        maintainer: { name: '周明远', wecomId: 'zhou.my', avatarMode: 'svg', tone: '#0066FF' }
+      },
+      {
+        id: 'U-1011', name: '温叙言', account: 'wen.xuyan', deptId: 'D-101', dept: '华东交付中心',
+        role: '普通成员', status: '待激活', email: 'wen.xy@lumen-demo.local', phone: '138****9411',
+        wecomBound: true, lastLogin: '—',
+        maintainer: { name: '林知夏', wecomId: 'lin.zhixia', avatarMode: 'svg', tone: '#047857' }
+      },
+      {
+        id: 'U-1012', name: '秦望舒', account: 'qin.wangshu', deptId: 'D-102', dept: '华南方案部',
+        role: '人员管理员', status: '启用', email: 'qin.ws@lumen-demo.local', phone: '139****5523',
+        wecomBound: true, lastLogin: '2026-12-15 15:36',
+        maintainer: { name: '许嘉宁', wecomId: 'xu.jn', avatarMode: 'fallback', tone: '#0EA5E9' }
+      }
+    ];
+
+    const ORG_TREE = [
+      {
+        id: 'D-ROOT', name: '澄光科技总部', count: 12, manager: '周明远',
+        perms: ['case:view', 'product:view', 'doc:view', 'people:view'],
+        children: [
+          {
+            id: 'D-100', name: '区域交付与方案群', count: 6, manager: '陈思齐',
+            perms: ['case:view', 'case:edit', 'product:view', 'doc:view'],
+            children: [
+              { id: 'D-101', name: '华东交付中心', count: 3, manager: '林知夏', perms: ['case:view', 'case:edit', 'doc:view'] },
+              { id: 'D-102', name: '华南方案部', count: 3, manager: '陈思齐', perms: ['case:view', 'product:view', 'doc:view'] }
+            ]
+          },
+          {
+            id: 'D-200', name: '产品研发中心', count: 4, manager: '顾闻舟',
+            perms: ['case:view', 'product:view', 'product:edit', 'doc:view', 'doc:export'],
+            children: [
+              { id: 'D-201', name: '数字展陈产品线', count: 2, manager: '沈砚青', perms: ['case:view', 'product:view', 'product:edit'] },
+              { id: 'D-202', name: '核心研发一组', count: 2, manager: '江牧野', perms: ['product:view', 'product:edit', 'doc:view', 'doc:export'] }
+            ]
+          },
+          {
+            id: 'D-301', name: '信息安全与合规组', count: 2, manager: '唐疏影',
+            perms: ['people:view', 'log:view', 'doc:view']
+          }
+        ]
+      }
+    ];
+
+    const DEPT_PERM_CATALOG = [
+      { key: 'case:view', label: '案例目录查看', desc: '浏览项目案例与关联结构' },
+      { key: 'case:edit', label: '案例编辑维护', desc: '维护本部门负责的案例草稿与图库' },
+      { key: 'product:view', label: '产品资料查看', desc: '访问产品规格与系列参数' },
+      { key: 'product:edit', label: '产品资料维护', desc: '编辑产品关联与参数表' },
+      { key: 'doc:view', label: '文档资料查阅', desc: '在线查看方案书与白皮书' },
+      { key: 'doc:export', label: '资料批量导出', desc: '导出带水印的内部参考文档' },
+      { key: 'people:view', label: '组织成员只读', desc: '查看成员名单与部门归属' },
+      { key: 'log:view', label: '权限日志审计', desc: '检索近 120 条权限变更记录' }
+    ];
+
+    const ROLES_SPEC = [
+      {
+        name: '超级管理员', level: 'L4 · 全局', count: 1,
+        desc: '拥有工作区全部标签查看与配置能力，负责顶层角色与安全策略维护。',
+        scopes: ['人员总览', '用户列表管理', '部门树与权限配置', '角色权限说明', '企微同步查看', '权限日志审计']
+      },
+      {
+        name: '人员管理员', level: 'L3 · 运维', count: 2,
+        desc: '维护成员账号状态、部门归属与维护人指定，不可修改顶层角色定义。',
+        scopes: ['人员总览', '用户列表管理', '部门树与权限配置', '角色权限说明（只读）', '企微同步（只读）']
+      },
+      {
+        name: '部门主管', level: 'L2 · 部门', count: 2,
+        desc: '查看管辖部门成员与默认权限基线，变更需走上级审批流程。',
+        scopes: ['人员总览', '用户列表（本部门）', '部门树（只读）', '角色权限说明（只读）']
+      },
+      {
+        name: '审计查看员', level: 'L2 · 审计', count: 2,
+        desc: '只读访问人员总览、企微同步状态与权限变更日志，不可修改任何条目。',
+        scopes: ['人员总览（只读）', '角色权限说明（只读）', '企微同步（只读）', '权限日志（只读）']
+      },
+      {
+        name: '普通成员', level: 'L1 · 基础', count: 5,
+        desc: '仅具备基础业务资料查阅权限，默认不开放人员管理工作区后台标签。',
+        scopes: ['前台资料中心访问', '无后台管理标签权限']
+      }
+    ];
+
+    const WECOM_DATA = {
+      status: '已连接 · 定时增量同步',
+      lastSync: '2026-12-15 19:30:00（上海）',
+      nextSync: '2026-12-15 20:00:00（上海）',
+      corpName: '澄光科技（虚构企业微信主体）',
+      syncedUsers: 11,
+      syncedDepts: 6,
+      scopes: ['华东交付中心', '华南方案部', '数字展陈产品线', '核心研发一组', '信息安全与合规组'],
+      anomalies: [
+        { id: 'EX-01', user: '陆景行', wecomId: 'lu.jx', type: '未绑定企微账号', detail: '本地账号已创建但企业微信通讯录未匹配到对应手机号', time: '2026-12-15 19:30' },
+        { id: 'EX-02', user: '苏晚晴', wecomId: 'su.wq', type: '企微已离职待核验', detail: '企微端状态为已退出，本地状态已标记为停用，待人工确认归档', time: '2026-12-15 19:30' },
+        { id: 'EX-03', user: '韩景川', wecomId: 'han.jc', type: '头像资源超时', detail: '企微头像 CDN 拉取超时，前端已自动启用姓名首字回退组件', time: '2026-12-15 18:00' }
+      ]
+    };
+
+    // Generate 135 fictional logs across recent Shanghai natural days to verify 120-row cap
+    const LOG_ACTIONS = ['分配角色', '调整部门', '修改部门权限', '停用账号', '启用账号', '更新维护人'];
+    const ALL_LOGS = (() => {
+      const actors = ['顾闻舟', '林知夏', '秦望舒', '周明远'];
+      const targets = [
+        { name: '陈思齐', type: '用户' }, { name: '沈砚青', type: '用户' },
+        { name: '陆景行', type: '用户' }, { name: '华东交付中心', type: '部门' },
+        { name: '华南方案部', type: '部门' }, { name: '苏晚晴', type: '用户' },
+        { name: '核心研发一组', type: '部门' }, { name: '唐疏影', type: '用户' }
+      ];
+      const ips = ['10.24.18.102 · Web', '10.24.19.45 · Web', '10.24.12.88 · Web', '10.24.20.14 · 企微内置'];
+      const days = ['2026-12-15', '2026-12-14', '2026-12-13', '2026-12-12', '2026-12-11', '2026-12-10'];
+      const list = [];
+      for (let i = 0; i < 135; i++) {
+        const day = days[Math.floor(i / 23) % days.length];
+        const hour = String(20 - (i % 12)).padStart(2, '0');
+        const min = String(59 - ((i * 7) % 58)).padStart(2, '0');
+        const sec = String(55 - ((i * 11) % 50)).padStart(2, '0');
+        const action = LOG_ACTIONS[i % LOG_ACTIONS.length];
+        const tgt = targets[i % targets.length];
+        const beforeAfter = {
+          '分配角色': ['普通成员', '部门主管'],
+          '调整部门': ['华东交付中心', '华南方案部'],
+          '修改部门权限': ['case:view', 'case:view, case:edit'],
+          '停用账号': ['启用', '停用'],
+          '启用账号': ['待激活', '启用'],
+          '更新维护人': ['周明远', '林知夏']
+        }[action];
+        list.push({
+          id: `LOG-${String(10000 - i)}`,
+          shanghaiDate: day,
+          time: `${day} ${hour}:${min}:${sec}`,
+          actor: actors[i % actors.length],
+          action,
+          target: tgt.name,
+          targetType: tgt.type,
+          before: beforeAfter[0],
+          after: beforeAfter[1],
+          result: i % 17 === 0 ? '已拦截（只读）' : '成功',
+          source: ips[i % ips.length]
+        });
+      }
+      return list;
+    })();
+
+    /* =========================================================================
+       3. State Management
+       ========================================================================= */
+    const state = {
+      viewport: 'desktop',
+      permPreset: 'admin',
+      simState: 'normal', // 'normal' | 'empty' | 'error'
+      activePath: '/admin/people',
+      historyStack: [],
+      originStack: [], compareOpen:false, compareQ:"",
+      // Accounts state
+      accFilters: { kw: '', dept: '', role: '', status: '' },
+      accPage: 1,
+      accPageSize: 5,
+      selectedAccountId: null, accountReturn:null,
+      accountDraft: null,
+      // Organization state
+      expandedDepts: { 'D-ROOT': true, 'D-100': true, 'D-200': true },
+      selectedDeptId: 'D-101',
+      deptPermDraft: null,
+      // Logs state
+      logFilters: { actor: '', target: '', action: '', at:'', period:false, dateFrom: '', dateTo: '' },
+      // UI helpers
+      dirty: false,
+      dirtySource: '',
+      openSelectId: null,
+      pendingNav: null,
+      lastFocusedEl: null,
+      sheetOpen: false,
+      sheetHits: [],
+      sheetIdx: -1
+    };
+
+    /* =========================================================================
+       4. Utilities, Permissions & WeCom Avatar Component
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function hasTabPermission(path) {
+      const tab = TABS.find(t => t.path === path);
+      if (!tab) return false;
+      return PERM_PRESETS[state.permPreset].perms.includes(tab.perm);
+    }
+
+    function isWritable() {
+      return PERM_PRESETS[state.permPreset].writable;
+    }
+
+    function findDeptById(id, nodes = ORG_TREE) {
+      for (const n of nodes) {
+        if (n.id === id) return n;
+        if (n.children) {
+          const found = findDeptById(id, n.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function renderWeComAvatar(person, size = 'sm') {
+      const p = person || { name: '未指定', wecomId: '—', avatarMode: 'fallback', tone: '#6B7280' };
+      const initial = (p.name || '?').slice(-2);
+      const isFallback = p.avatarMode !== 'svg';
+      const inner = p.avatarMode === 'svg'
+        ? `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+             <rect width="40" height="40" fill="${p.tone || '#0066FF'}" fill-opacity="0.14"/>
+             <circle cx="20" cy="15" r="7" fill="${p.tone || '#0066FF'}" fill-opacity="0.72"/>
+             <path d="M8 36 C8 27 32 27 32 36 Z" fill="${p.tone || '#0066FF'}" fill-opacity="0.58"/>
+           </svg>`
+        : `<span>${escapeHtml(initial)}</span>`;
+
+      const fallbackHint = p.avatarMode === 'broken' ? '头像缺图已回退' : (p.avatarMode === 'fallback' ? '未设头像已回退' : '企微头像');
+      return `
+        <span class="wecom-person" title="${escapeHtml(p.name)}（${escapeHtml(p.wecomId)} · ${fallbackHint}）">
+          <span class="wecom-avatar ${size === 'lg' ? 'is-lg' : ''} ${isFallback ? 'is-fallback' : ''}" aria-label="${escapeHtml(p.name)} ${fallbackHint}">
+            <span class="wecom-avatar-inner">${inner}</span>
+            <span class="wecom-avatar-dot" aria-hidden="true"></span>
+          </span>
+          <span class="wecom-person-text">
+            <span class="wecom-person-name">${escapeHtml(p.name)}</span>
+            <span class="wecom-person-sub mono">${escapeHtml(p.wecomId)}${isFallback ? ' · 回退' : ''}</span>
+          </span>
+        </span>
+      `;
+    }
+
+    /* Custom Apple Glass Select Builder */
+    function buildGlassSelect(id, handler, options, selectedVal, placeholder, disabled = false) {
+      const validVal = options.includes(selectedVal) ? selectedVal : '';
+      const isOpen = state.openSelectId === id && !disabled;
+      const items = [{ value: '', label: placeholder }, ...options.map(v => ({ value: v, label: v }))];
+      return `
+        <div id="${id}" class="glass-select ${isOpen ? 'open' : ''}">
+          <button
+            type="button"
+            class="glass-select-trigger ${validVal ? 'has-value' : ''}"
+            aria-haspopup="listbox"
+            aria-expanded="${isOpen}"
+            ${disabled ? 'disabled' : ''}
+            onclick="toggleGlassSelect('${id}', event)"
+            onkeydown="onGlassSelectKeydown('${id}', event)"
+          >
+            <span class="glass-select-value ${validVal ? '' : 'is-placeholder'}">${escapeHtml(validVal || placeholder)}</span>
+            <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="glass-select-menu" role="listbox" aria-label="${escapeHtml(placeholder)}">
+            ${items.map(opt => {
+              const sel = opt.value === validVal;
+              return `
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="${sel}"
+                  class="glass-select-option ${sel ? 'is-selected' : ''}"
+                  onclick="${handler}('${escapeHtml(opt.value)}', '${id}', event)"
+                >
+                  <span>${escapeHtml(opt.label)}</span>
+                  ${sel ? `<svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleGlassSelect(id, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = state.openSelectId === id ? null : id;
+      renderWorkspace();
+    }
+
+    function closeAllGlassSelects() {
+      if (!state.openSelectId) return;
+      state.openSelectId = null;
+      document.querySelectorAll('.glass-select.open').forEach(el => {
+        el.classList.remove('open');
+        const btn = el.querySelector('.glass-select-trigger');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function onGlassSelectKeydown(id, e) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      if (e.key === 'Escape' && state.openSelectId === id) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeAllGlassSelects();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.openSelectId !== id) {
+          state.openSelectId = id;
+          renderWorkspace();
+          return;
+        }
+        const opts = Array.from(box.querySelectorAll('.glass-select-option'));
+        if (!opts.length) return;
+        const cur = opts.findIndex(o => o.classList.contains('is-highlighted') || o.classList.contains('is-selected'));
+        const next = e.key === 'ArrowDown' ? (cur + 1) % opts.length : (cur - 1 + opts.length) % opts.length;
+        opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === next));
+        opts[next].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && state.openSelectId === id) {
+        const hi = box.querySelector('.glass-select-option.is-highlighted');
+        if (hi) { e.preventDefault(); hi.click(); }
+      }
+    }
+
+    /* =========================================================================
+       5. Hash Routing, Unsaved Changes Guard & Modal Focus Restoration
+       ========================================================================= */
+    function parseHash() {
+      const raw = (window.location.hash || '').replace(/^#/, '');
+      const clean = raw.split('?')[0];
+      const matched = TABS.find(t => t.path === clean);
+      return matched ? matched.path : '/admin/people';
+    }
+
+    function updateHashSilent(path) {
+      const targetHash = '#' + path;
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, '', targetHash);
+      }
+      document.getElementById('nav-hash-pill').textContent = targetHash;
+    }
+
+    // The board replaces its iframe on page changes. Preserve this local draft until leave is confirmed.
+    document.addEventListener('aoto-native-before-discard', e => {
+      if(e.target!==document || e.defaultPrevented || !e.cancelable || window===parent || (!state.dirty && !state.pendingNav)) return;
+      if(state.pendingNav || document.getElementById('confirm-modal')?.classList.contains('open')){
+        e.preventDefault();return;
+      }
+      let leave=false;
+      try{
+        const frame=window.frameElement;
+        const id=frame?.closest('.frame')?.dataset.id;
+        const initial=/^entry-1[0-5]$/.test(id) ? TABS[Number(id.slice(6))-10]?.path : '';
+        const url=location.origin+'/gemini/workspace-95ce0005.html#';
+        const account=state.activePath==='/admin/access/accounts' && !!state.selectedAccountId && !!state.accountDraft;
+        const department=state.activePath==='/admin/access/organization' && !!state.deptPermDraft;
+        if(initial && frame.isConnected && frame.contentDocument===document && !frame.hasAttribute('srcdoc') &&
+           parent.location.pathname==='/visual-editor/' && frame.src===url+initial &&
+           (account||department) && location.href===url+state.activePath) {
+          leave=window.confirm((account?'用户信息':'部门权限')+'仅在本页试改，尚未提交。放弃这次修改并切换页面？');
+        }
+      }catch{}
+      if(!leave) e.preventDefault();
+    });
+
+    window.addEventListener('beforeunload', event => {
+      if (!state.dirty || !(state.accountDraft || state.deptPermDraft)) return;
+      event.preventDefault();
+      event.returnValue = true;
+    });
+
+    function requestGuardedAction(actionFn) {
+      if (state.pendingNav) return;
+      if (!state.dirty) {
+        actionFn();
+        return;
+      }
+      state.lastFocusedEl = document.activeElement;
+      state.pendingNav = actionFn;
+      const modal = document.getElementById('confirm-modal');
+      modal.showModal();
+      modal.classList.add('open');
+      modal.querySelector('.btn-secondary')?.focus({ preventScroll: true });
+    }
+
+    function closeConfirmModal() {
+      state.pendingNav = null;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('open');
+      if (modal.open) modal.close();
+      if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+        state.lastFocusedEl.focus({ preventScroll: true });
+      }
+      state.lastFocusedEl = null;
+    }
+
+    function confirmPendingNavigation() {
+      const fn = state.pendingNav;
+      if (!fn || !document.getElementById('confirm-modal').open) return;
+      state.dirty = false;
+      state.dirtySource = '';
+      state.accountDraft = null;
+      state.deptPermDraft = null;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    }
+
+    function navigateTo(path, opts = {}) {
+      closeAllGlassSelects();
+      closeSpotlightSheet();
+      const target = TABS.some(t => t.path === path) ? path : '/admin/people';
+      const deptHit = Object.hasOwn(opts, 'departmentId');
+      const department = opts.departmentId;
+      const canOpenDept = () => {
+        if (!deptHit) return true;
+        if (target !== '/admin/access/organization' || opts.forceDetailId ||
+            state.simState !== 'normal' || !hasTabPermission(target) || state.permPreset !== opts.preset ||
+            typeof department !== 'string' || !department.trim() || department.trim() !== department) return false;
+        const matches = localDepartments().filter(d => d.id === department);
+        return matches.length === 1 && matches[0] === opts.origin;
+      };
+      if (!canOpenDept()) { showToast('当前部门不可核对，请重新检索。'); return; }
+      if (deptHit && target === state.activePath && state.selectedDeptId === department) {
+        revealSelectedDept(department);
+        return;
+      }
+      if (target === state.activePath && !opts.forceDetailId && !deptHit && !state.selectedAccountId) {
+        scrollToTop();
+        return;
+      }
+
+      requestGuardedAction(() => {
+        // The search result must not change the owner of the current draft.
+        if (deptHit) {
+          closeSpotlightSheet();
+          if (!canOpenDept()) { renderAll(); showToast('部门或范围已变化，请重新检索。'); return; }
+          state.selectedDeptId = department;
+        }
+        if (state.activePath !== target) {
+          state.historyStack.push(state.activePath);
+          state.originStack.push(opts.localOrigin||null);
+          if (state.historyStack.length > 15) { state.historyStack.shift();state.originStack.shift(); }
+        }
+        state.activePath = target;
+        state.accountReturn=null;
+        state.selectedAccountId = opts.forceDetailId || null;
+        state.accountDraft = freshLocalDraft(exactSample(state.selectedAccountId));
+        state.deptPermDraft = null;
+        state.dirty = false;
+        state.dirtySource = '';
+        updateHashSilent(target);
+        if (deptHit) { revealSelectedDept(department); return; }
+        renderAll();
+        scrollToTop();
+      });
+      if (deptHit && state.pendingNav && state.lastFocusedEl?.closest('#spotlight-sheet')) {
+        state.lastFocusedEl = document.getElementById('dock-search-input') || state.lastFocusedEl;
+      }
+    }
+
+    function scrollToTop() {
+      const appContent = document.getElementById('app-content');
+      if (state.viewport === 'mobile' && appContent) appContent.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       6. Render Tabs, Unsaved Banner & Common States
+       ========================================================================= */
+    function renderTabsBar() {
+      const bar = document.getElementById('workspace-tabs-bar');
+      const currentTab = TABS.find(t => t.path === state.activePath) || TABS[0];
+      document.getElementById('dock-tab-label').textContent = currentTab.label;
+
+      const visible = TABS.filter(t=>hasTabPermission(t.path));
+      bar.style.display=visible.length?'':'none';
+      bar.innerHTML = visible.map(t => {
+        const active = t.path === state.activePath;
+          return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${active}"
+            class="ws-tab ${active ? 'active' : ''}"
+            onclick="navigateTo('${t.path}')"
+          >
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderUnsavedBanner() {
+      const mount = document.getElementById('unsaved-banner-mount');
+      if (!state.dirty) {
+        mount.innerHTML = '';
+        return;
+      }
+      mount.innerHTML = `
+        <div class="notice-bar is-warn" role="status">
+          <span>当前存在未保存的本地草稿（${escapeHtml(state.dirtySource)}），切换标签或返回前将提醒确认。</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetCurrentDraft()">重置草稿</button>
+            <button type="button" class="btn btn-primary btn-sm" disabled title="预览模式禁用真实提交">提交保存（预览禁用）</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetCurrentDraft() {
+      state.dirty = false;
+      state.dirtySource = '';
+      state.accountDraft = freshLocalDraft(exactSample(state.selectedAccountId));
+      state.deptPermDraft = null;
+      renderAll();
+      showToast('已重置本地草稿');
+    }
+
+    function renderNoPermissionState(tab) {
+      const fallbackTab = TABS.find(t => hasTabPermission(t.path));
+      return `
+        <div class="glass-panel state-panel" role="alert">
+          <div class="state-icon is-warn" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div class="state-title">无权访问「${escapeHtml(tab.label)}」</div>
+          <div class="state-desc">${fallbackTab?'当前为受限预览，请选择可访问的页面。':'此预览权限下没有可访问的人员页面。请切换预览权限。'}</div>
+          ${fallbackTab ? `<button type="button" class="btn btn-primary" onclick="navigateTo('${fallbackTab.path}')">前往有权限的「${escapeHtml(fallbackTab.label)}」</button>` : ''}
+        </div>
+      `;
+    }
+
+    function renderLoadErrorState() {
+      return `
+        <div class="glass-panel state-panel" role="alert">
+          <div class="state-icon is-error" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="state-title">数据加载失败（预览模拟）</div>
+          <div class="state-desc">当前视图处于失败态演示，请切换回正常状态或点击重试恢复本地样例。</div>
+          <button type="button" class="btn btn-primary" onclick="retryPeoplePreview(this)">重试加载</button>
+        </div>
+      `;
+    }
+
+    function renderEmptyState(title, desc, actionHtml = '') {
+      return `
+        <div class="glass-panel state-panel">
+          <div class="state-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <div class="state-title">${escapeHtml(title)}</div>
+          <div class="state-desc">${escapeHtml(desc)}</div>
+          ${actionHtml}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. Tab 1: /admin/people (Overview & Status)
+       ========================================================================= */
+    function renderOverview() {
+      if (state.simState === 'empty') {
+        return renderEmptyState('暂无人员总览数据', '当前处于空态预览，尚无组织成员与同步统计记录。');
+      }
+      const memberRead=hasTabPermission('/admin/access/accounts');
+      const orgRead=hasTabPermission('/admin/access/organization');
+      const syncRead=hasTabPermission('/admin/people/wecom');
+      const logRead=hasTabPermission('/admin/people/logs');
+      const roleRead=hasTabPermission('/admin/access/permissions');
+      const everyone=memberRead ? ACCOUNTS : [];
+      const activeCount=everyone.filter(a=>a.status==='启用').length;
+      const pendingCount=everyone.length-activeCount;
+      const nodes=orgRead ? localDepartments() : [];
+      const validShape=orgRead && memberRead && nodes.length>0 &&
+        nodes.every(n=>n.id && n.name && nodes.filter(m=>m.id===n.id).length===1) &&
+        everyone.every(a=>a.id && everyone.filter(b=>b.id===a.id).length===1 &&
+          nodes.filter(n=>n.id===a.deptId&&n.name===a.dept).length===1);
+      const deptSummary=validShape ? nodes.map(n=>{
+        const count=everyone.filter(a=>a.deptId===n.id).length;
+        return {name:n.name,count,pct:everyone.length?Math.round(count*1000/everyone.length)/10:0};
+      }).filter(d=>d.count>0) : [];
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="page-header">
+            <div class="page-title-cluster">
+              <h1 class="page-title">人员总览与状态</h1>
+              <span class="count-pill tabular">本机样例 · ${isWritable()?'可试改':'只读'}</span>
+            </div>
+            ${roleRead?'<button type="button" id="overview-open-roles" class="btn btn-secondary btn-sm" data-view="/admin/access/permissions" onclick="openPeopleAction(this)">角色权限 ›</button>':''}
+          </div>
+
+          <div class="kpi-grid">
+            <button type="button" class="glass-card is-clickable kpi-card" ${memberRead?'':'disabled'} id="overview-accounts" data-view="/admin/access/accounts" onclick="openPeopleAction(this)">
+              <span class="kpi-label"><span>成员总数</span><span class="short-tag is-blue">${memberRead?'直达':'无权'}</span></span>
+              <span class="kpi-value tabular">${memberRead?everyone.length:'—'}</span>
+              <span class="kpi-sub">${memberRead?'启用中 '+activeCount+' · 待激活/停用 '+pendingCount:'暂无查看权限'}</span>
+            </button>
+            <button type="button" class="glass-card is-clickable kpi-card" ${orgRead?'':'disabled'} id="overview-organization" data-view="/admin/access/organization" onclick="openPeopleAction(this)">
+              <span class="kpi-label"><span>组织树节点</span><span class="short-tag">${orgRead?'直达':'无权'}</span></span>
+              <span class="kpi-value tabular">${orgRead?nodes.length:'—'}</span>
+              <span class="kpi-sub">${!orgRead?'暂无查看权限':validShape?'其中 '+deptSummary.length+' 个有直属样例':'成员归属暂不可核'}</span>
+            </button>
+            <button type="button" class="glass-card is-clickable kpi-card" ${syncRead?'':'disabled'} id="overview-wecom" data-view="/admin/people/wecom" onclick="openPeopleAction(this)">
+              <span class="kpi-label"><span>企微同步异常</span><span class="short-tag is-warn">${syncRead?'只读':'无权'}</span></span>
+              <span class="kpi-value tabular">${syncRead?WECOM_DATA.anomalies.length:'—'}</span>
+              <span class="kpi-sub">${syncRead?'未连接通讯录':'暂无查看权限'}</span>
+            </button>
+            <button type="button" class="glass-card is-clickable kpi-card" ${logRead?'':'disabled'} id="overview-log-card" data-view="/admin/people/logs" onclick="openPeopleAction(this)">
+              <span class="kpi-label"><span>近期权限日志</span><span class="short-tag">${logRead?'直达':'无权'}</span></span>
+              <span class="kpi-value tabular">${logRead?Math.min(120,ALL_LOGS.length):'—'}</span>
+              <span class="kpi-sub">${logRead?'仅显示前 120 条样例':'暂无查看权限'}</span>
+            </button>
+          </div>
+
+          <div class="overview-split">
+            <div class="glass-panel panel-pad">
+              <div class="panel-head">
+                <h2 class="panel-title">部门人员分布</h2>
+                <button type="button" ${orgRead?'':'disabled'} class="btn btn-ghost btn-sm" onclick="navigateTo('/admin/access/organization')">查看部门树 ›</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                ${!orgRead||!memberRead?'暂无查看权限':!validShape?'成员归属暂不可核':!deptSummary.length?'本页暂无直属成员样例':deptSummary.map(d => `
+                  <div class="bar-row">
+                    <div class="bar-row-head">
+                      <span>${escapeHtml(d.name)}</span>
+                      <span class="tabular">${d.count} 人（${d.pct}%）</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${d.pct}%;"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass-panel panel-pad">
+              <div class="panel-head">
+                <h2 class="panel-title">最近权限动态</h2>
+                <button type="button" ${logRead?'':'disabled'} class="btn btn-ghost btn-sm" onclick="navigateTo('/admin/people/logs')">全部日志 ›</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${!logRead?'暂无查看权限':recentPermissionRows(ALL_LOGS,4).map(l => `
+                  <div class="ro-cell" style="padding:10px 12px;">
+                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                      <span style="font-size:13px;font-weight:600;">${escapeHtml(l.actor)} · ${escapeHtml(l.action)}</span>
+                      <span class="short-tag tabular">${escapeHtml(l.time.slice(5, 16))}</span>
+                    </div>
+                    <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(l.result)} · 目标：${escapeHtml(l.target)}（${escapeHtml(l.before)}${l.result==='成功'?' → ':'，'}${escapeHtml(permissionAfter(l))}）</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. Tab 2: /admin/access/accounts (List, Filter, Pagination & Detail)
+       ========================================================================= */
+    function accountMetadataFields() {
+      return `<details class="account-real-scope" ${state.scopeOpen?'open':''} ontoggle="if(this.isConnected)state.scopeOpen=this.open">
+        <summary>公司、权限与同步时间 <span class="short-tag">未接入</span></summary>
+        <dl class="scope-grid">
+          <div><dt>所属公司 / 子公司</dt><dd>部门不能代替公司。</dd></div>
+          <div><dt>权限状态</dt><dd>区别于账号的启用和停用。</dd></div>
+          <div><dt>最后同步时间</dt><dd>区别于最近登录和全局同步。</dd></div>
+        </dl>
+      </details>`;
+    }
+
+    function getFilteredAccounts() {
+      if (state.simState === 'empty') return [];
+      const f = state.accFilters;
+      const kw = f.kw.trim().toLowerCase();
+      return ACCOUNTS.filter(a => {
+        if (kw && !`${a.name} ${a.email||''} ${a.account} ${a.id} ${a.dept} ${a.role} ${a.maintainer.name}`.toLowerCase().includes(kw)) return false;
+        if (f.dept && a.dept !== f.dept) return false;
+        if (f.role && a.role !== f.role) return false;
+        if (f.status && a.status !== f.status) return false;
+        return true;
+      });
+    }
+
+    function renderAccounts() {
+      const visit=state.originStack.at(-1);
+      if(visit?.kind==='department-account'){
+        const member=validDepartmentAccount(visit);
+        if(!member)return renderEmptyState('样例账户暂不可核','请返回部门后重新选择。');
+        return '<section class="glass-panel panel-pad"><h1 class="page-title" id="dept-account-view-title" tabindex="-1">样例账户 · 只读</h1>'+
+          '<p><strong>'+escapeHtml(member.name)+'</strong> · '+escapeHtml(member.id)+'</p>'+
+          '<p>直属部门：'+escapeHtml(member.dept)+' · 预览角色：'+escapeHtml(member.role||'—')+
+          ' · 账号状态：'+escapeHtml(member.status||'—')+'</p>'+
+          '<p>只核对本机样例，不代表实际公司、角色授权或同步状态。</p>'+
+          '<button type="button" class="btn btn-secondary" onclick="handleDockBack()">返回原部门</button></section>';
+      }
+      // A confirmed empty preview is not a filtered result from the previous dataset.
+      if (state.simState === 'empty') return renderEmptyState('暂无用户', '当前为空态预览，尚无账号记录。');
+      if (state.selectedAccountId) {
+        return renderAccountDetail();
+      }
+
+      const filtered = getFilteredAccounts();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.accPageSize));
+      if (state.accPage > totalPages) state.accPage = totalPages;
+      const start = (state.accPage - 1) * state.accPageSize;
+      const pageItems = filtered.slice(start, start + state.accPageSize);
+
+      const depts = Array.from(new Set(ACCOUNTS.map(a => a.dept)));
+      const roles = Array.from(new Set(ACCOUNTS.map(a => a.role)));
+      const statuses = ['启用', '待激活', '停用'];
+      const hasFilter = Boolean(state.accFilters.kw.trim() || state.accFilters.dept || state.accFilters.role || state.accFilters.status);
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="page-header">
+            <div class="page-title-cluster">
+              <h1 class="page-title">用户列表</h1>
+              <span class="count-pill tabular">匹配 <strong>${filtered.length}</strong> / ${ACCOUNTS.length} 人</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" disabled title="预览模式禁用新增与审批">新增用户（预览禁用）</button>
+          </div>
+
+          <section class="glass-panel filter-workbench" aria-label="用户筛选">
+            <div class="filter-grid-accounts">
+              <div class="search-input-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  type="text"
+                  id="acc-kw-input"
+                  class="control-input"
+                  value="${escapeHtml(state.accFilters.kw)}"
+                  data-query-kind="kw" oninput="filterPeopleInput(this,event)" oncompositionstart="filterPeopleInput(this,event)" oncompositionend="filterPeopleInput(this,event)"
+                  placeholder="搜索姓名、账号、邮箱、部门或维护人"
+                  aria-label="用户关键词搜索"
+                />
+                <button type="button" class="field-clear-btn ${state.accFilters.kw ? '' : 'hidden'}" onclick="clearAccountQuery()" aria-label="清空搜索">✕</button>
+              </div>
+              ${buildGlassSelect('gs-acc-dept', 'pickAccDept', depts, state.accFilters.dept, '全部部门')}
+              ${buildGlassSelect('gs-acc-role', 'pickAccRole', roles, state.accFilters.role, '全部角色')}
+              ${buildGlassSelect('gs-acc-status', 'pickAccStatus', statuses, state.accFilters.status, '全部账号状态')}
+              <button type="button" class="btn btn-secondary" onclick="resetAccFilters()" ${hasFilter ? '' : 'disabled'}>重置</button>
+            </div>
+            ${accountMetadataFields()}
+          </section>
+
+          ${pageItems.length ? `
+            <div class="glass-panel" style="overflow:hidden;">
+              <div class="table-wrap">
+                <table class="glass-table">
+                  <thead>
+                    <tr>
+                      <th>成员</th>
+                      <th>部门</th>
+                      <th>角色</th>
+                      <th>账号状态</th>
+                      <th>维护人（企微头像）</th>
+                      <th>最近登录</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${pageItems.map(a => {
+                      const stCls = a.status === '启用' ? 'is-ok' : (a.status === '待激活' ? 'is-warn' : 'is-danger');
+                      return `
+                        <tr class="is-row-click" data-account-row="${escapeHtml(a.id)}" onclick="openAccountDetail('${a.id}',this)">
+                          <td>
+                            <div style="font-weight:650;color:var(--text-primary);">${escapeHtml(a.name)}</div>
+                            <div class="mono" style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(a.account)} · ${escapeHtml(a.id)}</div>
+                          </td>
+                          <td>${escapeHtml(a.dept)}</td>
+                          <td><span class="short-tag is-blue">${escapeHtml(a.role)}</span></td>
+                          <td><span class="short-tag ${stCls}">${escapeHtml(a.status)}</span></td>
+                          <td>${renderWeComAvatar(a.maintainer)}</td>
+                          <td class="tabular" style="font-size:12px;color:var(--text-muted);">${escapeHtml(a.lastLogin)}</td>
+                          <td>
+                            <button type="button" class="btn btn-ghost btn-sm" data-member-action onclick="event.stopPropagation(); openAccountDetail('${a.id}',this)">详情 ›</button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="pagination-bar">
+                <span class="tabular">第 ${state.accPage} / ${totalPages} 页 · 每页 ${state.accPageSize} 条</span>
+                <div class="page-btns">
+                  <button type="button" class="page-num-btn" onclick="setAccPage(${state.accPage - 1})" ${state.accPage <= 1 ? 'disabled' : ''}>上一页</button>
+                  ${Array.from({ length: totalPages }, (_, i) => i + 1).map(p => `
+                    <button type="button" class="page-num-btn ${p === state.accPage ? 'active' : ''}" onclick="setAccPage(${p})">${p}</button>
+                  `).join('')}
+                  <button type="button" class="page-num-btn" onclick="setAccPage(${state.accPage + 1})" ${state.accPage >= totalPages ? 'disabled' : ''}>下一页</button>
+                </div>
+              </div>
+            </div>
+          ` : renderEmptyState('未找到匹配的用户', '可调整筛选条件或点击重置恢复全部预览用户。', hasFilter ? `<button type="button" class="btn btn-primary" onclick="resetAccFilters()">重置筛选</button>` : '')}
+        </div>
+      `;
+    }
+
+    function renderAccountDetail() {
+      const origin = exactSample(state.selectedAccountId);
+      if (!origin) {
+        state.selectedAccountId = null;
+        return renderAccounts();
+      }
+      const data = state.accountDraft || origin;
+      const canEdit = isWritable();
+      const depts = Array.from(new Set(ACCOUNTS.map(a => a.dept)));
+      const roles = Array.from(new Set(ACCOUNTS.map(a => a.role)));
+      const statuses = ['启用', '待激活', '停用'];
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="page-header">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="closeAccountDetail()">‹ 返回用户列表</button>
+              <h1 class="page-title" style="font-size:21px;">${escapeHtml(origin.name)}</h1>
+              <span class="short-tag mono">${escapeHtml(origin.id)}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${canEdit ? `
+                <button type="button" class="btn btn-secondary btn-sm" onclick="resetCurrentDraft()" ${state.dirty ? '' : 'disabled'}>重置草稿</button>
+                <button type="button" class="btn btn-primary btn-sm" disabled title="预览模式禁用真实提交与审批">提交变更（预览禁用）</button>
+              ` : `<span class="short-tag">只读态 · 不可编辑</span>`}
+            </div>
+          </div>
+
+          <div class="glass-panel panel-pad">
+            <div class="panel-head">
+              <h2 class="panel-title">成员基础与权限配置</h2>
+              <span class="short-tag ${origin.wecomBound ? 'is-ok' : 'is-warn'}">${origin.wecomBound ? '已关联企业微信' : '未关联企微'}</span>
+            </div>
+
+            <div class="detail-grid">
+              <div class="ro-cell">
+                <span class="ro-k">账号与邮箱</span>
+                <span class="ro-v mono">${escapeHtml(origin.account)} · ${escapeHtml(origin.email)}</span>
+              </div>
+              <div class="ro-cell">
+                <span class="ro-k">当前维护人（企微头像组件）</span>
+                <div style="margin-top:4px;">${renderWeComAvatar(origin.maintainer, 'lg')}</div>
+              </div>
+
+              ${canEdit ? `
+                <div class="field-group">
+                  <span class="field-label">所属部门（本地草稿可试选）</span>
+                  ${buildGlassSelect('gs-det-dept', 'pickDetailDept', depts, data.dept, '选择部门')}
+                </div>
+                <div class="field-group">
+                  <span class="field-label">分配角色（本地草稿可试选）</span>
+                  ${buildGlassSelect('gs-det-role', 'pickDetailRole', roles, data.role, '选择角色')}
+                </div>
+                <div class="field-group">
+                  <span class="field-label">账号状态</span>
+                  ${buildGlassSelect('gs-det-status', 'pickDetailStatus', statuses, data.status, '选择状态')}
+                </div>
+                <div class="ro-cell">
+                  <span class="ro-k">最近登录时间</span>
+                  <span class="ro-v tabular">${escapeHtml(origin.lastLogin)}</span>
+                </div>
+              ` : `
+                <div class="ro-cell"><span class="ro-k">所属部门</span><span class="ro-v">${escapeHtml(origin.dept)}</span></div>
+                <div class="ro-cell"><span class="ro-k">当前角色</span><span class="ro-v">${escapeHtml(origin.role)}</span></div>
+                <div class="ro-cell"><span class="ro-k">账号状态</span><span class="ro-v">${escapeHtml(origin.status)}</span></div>
+                <div class="ro-cell"><span class="ro-k">最近登录时间</span><span class="ro-v tabular">${escapeHtml(origin.lastLogin)}</span></div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Keep the actual editing control mounted. Replacing it during an input
+    // event terminates IME composition and moves the next character to the end.
+    const pendingPeopleQueries = new WeakSet();
+    function filterPeopleInput(input,event){
+      const stage=document.getElementById('workspace-stage');
+      const kind=input?.dataset.queryKind;
+      if(!stage?.contains(input)||!['kw','actor','target'].includes(kind))return;
+      const accounts=kind==='kw', path=accounts?'/admin/access/accounts':'/admin/people/logs';
+      if(state.activePath!==path||!hasTabPermission(path)||state.simState==='error'||
+          (accounts&&state.selectedAccountId))return;
+      if(event?.type==='compositionstart'){pendingPeopleQueries.add(input);return;}
+      if(event?.type==='compositionend')pendingPeopleQueries.delete(input);
+      else if(event?.isComposing||pendingPeopleQueries.has(input))return;
+      const filters=accounts?state.accFilters:state.logFilters;
+      if(filters[kind]===input.value)return;
+      filters[kind]=input.value;
+      if(accounts)state.accPage=1;
+      if(state.openSelectId)closeAllGlassSelects();
+      const fresh=document.createElement('template');
+      fresh.innerHTML=accounts?renderAccounts():renderLogs();
+      const panel=input.closest('.filter-workbench');
+      const next=fresh.content.querySelector('.filter-workbench');
+      const reset=accounts?'button[onclick="resetAccFilters()"]':'button[onclick="resetLogFilters()"]';
+      if(!panel||!next||!panel.querySelector(reset)||!next.querySelector(reset)){
+        renderWorkspace();return;
+      }
+      panel.querySelector(reset).disabled=next.querySelector(reset).disabled;
+      if(accounts)panel.querySelector('.field-clear-btn')?.classList.toggle('hidden',!input.value);
+      const wrapper=panel.parentElement,updated=next.parentElement;
+      for(const selector of ['.page-header .count-pill',':scope > .notice-bar.is-neutral']){
+        const old=wrapper.querySelector(selector), replacement=updated.querySelector(selector);
+        if(old&&replacement)old.replaceWith(replacement);
+      }
+      while(panel.nextElementSibling)panel.nextElementSibling.remove();
+      while(next.nextElementSibling)wrapper.append(next.nextElementSibling);
+    }
+    function clearAccountQuery(){
+      const input=document.getElementById('acc-kw-input');
+      if(!input)return;
+      pendingPeopleQueries.delete(input);input.value='';filterPeopleInput(input);
+      input.focus({preventScroll:true});
+    }
+    function pickAccDept(val, id, e) { if (e) e.stopPropagation(); state.openSelectId = null; state.accFilters.dept = val; state.accPage = 1; renderWorkspace(); }
+    function pickAccRole(val, id, e) { if (e) e.stopPropagation(); state.openSelectId = null; state.accFilters.role = val; state.accPage = 1; renderWorkspace(); }
+    function pickAccStatus(val, id, e) { if (e) e.stopPropagation(); state.openSelectId = null; state.accFilters.status = val; state.accPage = 1; renderWorkspace(); }
+    function resetAccFilters() { state.accFilters = { kw: '', dept: '', role: '', status: '' }; state.accPage = 1; renderWorkspace(); document.getElementById('acc-kw-input')?.focus(); }
+    function setAccPage(p) { state.accPage = Math.max(1, p); renderWorkspace(); }
+
+    function freshLocalDraft(origin) {
+      return origin && isWritable() ? {dept:origin.dept,role:origin.role,status:origin.status} : null;
+    }
+    function exactSample(id){
+      if(!id || state.activePath!=='/admin/access/accounts' || state.simState!=='normal' || !hasTabPermission(state.activePath)) return null;
+      const hits=ACCOUNTS.filter(r=>r.id===id);
+      return hits.length===1 ? hits[0] : null;
+    }
+    function currentFilters(){
+      const f=state.accFilters;
+      return JSON.stringify([state.accPage,state.accPageSize,f.kw,f.dept,f.role,f.status]);
+    }
+    function captureMember(origin,opener){
+      const row=opener?.closest('tr[data-account-row]');
+      if (!row?.isConnected || row.dataset.accountRow!==origin.id || !row.closest('#workspace-stage')) return null;
+      const table=row.closest('.table-wrap'),content=document.getElementById('app-content');
+      const fromCell=opener===row;
+      return {origin,preset:state.permPreset,filters:currentFilters(),fromCell,
+        at:window.scrollY,nested:content?.scrollTop||0,inner:table.scrollTop,left:table.scrollLeft,
+        width:innerWidth,height:innerHeight,view:state.viewport};
+    }
+    function revealBelowPeoplePreviewBar(button){
+      const rect=button.getBoundingClientRect();
+      const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+      if(hit?.closest('.preview-bar')&&!button.contains(hit)){
+        const bottom=hit.closest('.preview-bar').getBoundingClientRect().bottom;
+        if(bottom+rect.height+4<=innerHeight)window.scrollBy({top:rect.top-bottom-4,behavior:'instant'});
+      }
+    }
+    function restoreMember(pin,selected){
+      if (!pin||pin.origin.id!==selected||exactSample(selected)!==pin.origin||pin.preset!==state.permPreset||pin.filters!==currentFilters()) return false;
+      const same=Array.from(document.querySelectorAll('#workspace-stage tr[data-account-row]')).filter(r=>r.dataset.accountRow===selected);
+      if (same.length!==1) return false;
+      const row=same[0], btn=pin.fromCell?row:row.querySelector('[data-member-action]');
+      if(!btn||!btn.getClientRects().length) return false;
+      const table=row.closest('.table-wrap'),content=document.getElementById('app-content');
+      if (pin.fromCell) row.tabIndex=-1;
+      btn.focus({preventScroll:true});
+      table.scrollTo({left:pin.left,top:pin.inner,behavior:'instant'});
+      content?.scrollTo({top:pin.nested,behavior:'instant'});
+      window.scrollTo({top:pin.at,behavior:'instant'});
+      const rect=btn.getBoundingClientRect(),box=table.getBoundingClientRect();
+      if (pin.width!==innerWidth||pin.height!==innerHeight||pin.view!==state.viewport||
+          (!pin.fromCell && (rect.right>box.right+1 || rect.left<box.left-1))||rect.bottom<36||rect.top>innerHeight-42)
+        btn.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      revealBelowPeoplePreviewBar(btn);
+      return true;
+    }
+    function openAccountDetail(id,opener) {
+      const origin=exactSample(id);
+      if (!origin || state.selectedAccountId) return;
+      state.accountReturn=captureMember(origin,opener);
+      state.selectedAccountId=id;
+      state.accountDraft = freshLocalDraft(origin);
+      state.dirty=false;
+      state.dirtySource='';
+      renderAll();
+      // A pending smooth entry scroll would otherwise displace an immediate return to the row.
+      document.getElementById('app-content')?.scrollTo({top:0,behavior:'instant'});
+      window.scrollTo({top:0,behavior:'instant'});
+      document.querySelector('#workspace-stage button[onclick="closeAccountDetail()"]')?.focus({preventScroll:true});
+    }
+    function closeAccountDetail() {
+      requestGuardedAction(() => {
+        const pin=state.accountReturn,selected=state.selectedAccountId;
+        state.accountReturn=null;
+        state.selectedAccountId=null;
+        state.accountDraft=null;
+        state.dirty=false;
+        state.dirtySource='';
+        renderAll();
+        if(!restoreMember(pin,selected)){
+          const title=document.querySelector('#workspace-stage .page-title');
+          if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+          scrollToTop();
+        }
+      });
+    }
+
+    function updateAccountDraftField(key, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      const origin = exactSample(state.selectedAccountId);
+      if (!origin || !isWritable() || !state.accountDraft) return;
+      state.accountDraft[key] = val;
+      state.dirty = (
+        state.accountDraft.dept !== origin.dept ||
+        state.accountDraft.role !== origin.role ||
+        state.accountDraft.status !== origin.status
+      );
+      state.dirtySource = state.dirty ? `用户详情 · ${origin.name}` : '';
+      renderAll();
+    }
+    function pickDetailDept(v, id, e) { updateAccountDraftField('dept', v, e); }
+    function pickDetailRole(v, id, e) { updateAccountDraftField('role', v, e); }
+    function pickDetailStatus(v, id, e) { updateAccountDraftField('status', v, e); }
+
+    /* =========================================================================
+       9. Tab 3: /admin/access/organization (Department Tree & Permissions)
+       ========================================================================= */
+    function localDepartments(nodes=ORG_TREE){
+      return nodes.flatMap(n=>[n,...localDepartments(n.children||[])]);
+    }
+    const orgPath='/admin/access/organization', accountPath='/admin/access/accounts';
+    function validDepartmentAccount(pin){
+      if(!pin||pin.role!==state.permPreset||state.simState!=='normal'||
+          !hasTabPermission(orgPath)||!hasTabPermission(accountPath)||state.selectedDeptId!==pin.department)return null;
+      const departments=localDepartments().filter(x=>x.id===pin.department);
+      const accounts=ACCOUNTS.filter(x=>x.id===pin.account);
+      const account=accounts.length===1?accounts[0]:null;
+      return departments.length===1&&account?.deptId===pin.department&&account.dept===departments[0].name?account:null;
+    }
+    function viewDepartmentAccount(button){
+      const account=button?.closest('tr[data-local-member]')?.dataset.localMember;
+      const pin={kind:'department-account',account,department:state.selectedDeptId,role:state.permPreset,
+        scroll:scrollY,nested:document.getElementById('app-content')?.scrollTop||0,ww:innerWidth,hh:innerHeight};
+      const valid=()=>state.activePath===orgPath&&button?.isConnected&&
+        document.getElementById('dept-account-'+account)===button&&validDepartmentAccount(pin);
+      if(!valid())return;
+      requestGuardedAction(()=>{
+        if(!valid())return;
+        navigateTo(accountPath,{localOrigin:pin});
+        if(state.activePath!==accountPath||state.originStack.at(-1)!==pin)return;
+        document.getElementById('app-content')?.scrollTo({top:0,behavior:'instant'});
+        window.scrollTo({top:0,behavior:'instant'});
+        document.getElementById('dept-account-view-title')?.focus({preventScroll:true});
+      });
+    }
+    function refocusDepartmentAccount(pin,left){
+      if(pin?.kind!=='department-account'||left!==accountPath||state.activePath!==orgPath||!validDepartmentAccount(pin))return false;
+      const button=document.getElementById('dept-account-'+pin.account);
+      if(!button||button.closest('tr')?.dataset.localMember!==pin.account)return false;
+      if(pin.ww===innerWidth&&pin.hh===innerHeight){
+        document.getElementById('app-content')?.scrollTo({top:pin.nested,behavior:'instant'});
+        window.scrollTo({top:pin.scroll,behavior:'instant'});
+      }
+      button.focus({preventScroll:true});button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      revealBelowPeoplePreviewBar(button);
+      return true;
+
+    }
+    function memberView(dept){
+      if (!dept || state.simState!=='normal'||state.activePath!=='/admin/access/organization'||
+          !hasTabPermission(state.activePath)||!hasTabPermission('/admin/access/accounts')) return '';
+      const render=(content)=>`<section class="department-local" aria-labelledby="dept-local-heading">
+        <div class="department-inline"><h3 id="dept-local-heading">直属成员</h3><span class="short-tag">本机样例 · 只读</span></div>
+        ${content}
+      </section>`;
+      const pending=()=>render('<p role="status">当前成员归属暂不可核。</p>');
+      const exactKey=t=>typeof t==='string' && t.trim().length>0 && t===t.trim();
+      if(!exactKey(state.selectedDeptId)||dept.id!==state.selectedDeptId||
+          !exactKey(dept.name)||localDepartments().filter(d=>d.id===dept.id).length!==1) return pending();
+      const rows=ACCOUNTS.filter(a=>a.deptId===dept.id);
+      if (rows.some(a=>!exactKey(a.id)||a.dept!==dept.name||ACCOUNTS.filter(b=>b.id===a.id).length!==1)) return pending();
+      if (!rows.length) return render('<p role="status">本节点暂无直属样例，未合并下级成员。</p>');
+      return render(`<div class="table-wrap" tabindex="0" aria-label="直属成员样例">
+        <table class="glass-table"><thead><tr>
+          <th scope="col">成员</th><th scope="col">预览角色</th><th scope="col">账号状态</th><th scope="col">操作</th>
+        </tr></thead>
+        <tbody>${rows.slice(0,12).map(r=>`<tr data-local-member="${escapeHtml(r.id)}">
+          <td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.role||'—')}</td><td>${escapeHtml(r.status||'—')}</td>
+          <td><button type="button" class="btn btn-secondary btn-sm" id="dept-account-${escapeHtml(r.id)}" onclick="viewDepartmentAccount(this)">查看样例账户</button></td>
+        </tr>`).join('')}</tbody></table>
+      </div>
+      <p>${rows.length>12?'仅展示前 12 条。':''}未核公司、实际权限和同步时间，不可批量分配。</p>`);
+    }
+    function refocusDepartment(key,cls){
+      const btn=Array.from(document.querySelectorAll('#workspace-stage .'+cls)).filter(el=>el.dataset.dept===key);
+      if (btn.length===1) btn[0].focus({preventScroll:true});
+    }
+
+    function renderTreeNodes(nodes, depth = 0) {
+      return nodes.map(n => {
+        const hasChildren = Array.isArray(n.children) && n.children.length > 0;
+        const expanded = Boolean(state.expandedDepts[n.id]);
+        const active = state.selectedDeptId === n.id;
+        return `
+          <div>
+            <div class="tree-node-row ${active ? 'active' : ''}" style="padding-left:${8 + depth * 16}px;">
+              ${hasChildren
+                ? `<button type="button" class="tree-toggle-btn" data-dept="${escapeHtml(n.id)}" aria-expanded="${expanded}" onclick="toggleDeptExpand('${n.id}')" aria-label="${expanded ? '折叠' : '展开'} ${escapeHtml(n.name)}">${expanded ? '▾' : '▸'}</button>`
+                : `<span style="width:24px;display:inline-block;"></span>`
+              }
+              <button type="button" class="tree-select-btn" data-dept="${escapeHtml(n.id)}" aria-pressed="${active}" onclick="selectDeptNode('${n.id}')">
+                <span>${escapeHtml(n.name)}</span>
+                <span class="short-tag tabular">${n.count}</span>
+              </button>
+            </div>
+            ${hasChildren && expanded ? renderTreeNodes(n.children, depth + 1) : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOrganization() {
+      if (state.simState === 'empty') {
+        return renderEmptyState('暂无组织架构数据', '当前处于空态预览，尚无部门树节点。');
+      }
+      const dept = findDeptById(state.selectedDeptId) || ORG_TREE[0];
+      const activePerms = state.deptPermDraft || dept.perms;
+      const canEdit = isWritable();
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="page-header">
+            <div class="page-title-cluster">
+              <h1 class="page-title">部门树与部门权限</h1>
+              <span class="count-pill tabular">当前节点：<strong>${escapeHtml(dept.name)}</strong></span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${canEdit ? `
+                <button type="button" class="btn btn-secondary btn-sm" onclick="resetCurrentDraft()" ${state.dirty ? '' : 'disabled'}>重置草稿</button>
+                <button type="button" class="btn btn-primary btn-sm" disabled title="预览模式禁用真实提交">提交部门权限（预览禁用）</button>
+              ` : `<span class="short-tag">只读态</span>`}
+            </div>
+          </div>
+
+          <div class="org-layout">
+            <aside class="glass-panel panel-pad" aria-label="组织部门树">
+              <div class="panel-head">
+                <h2 class="panel-title">组织架构树</h2>
+                <span class="short-tag tabular">${localDepartments().length} 节点</span>
+              </div>
+              <div class="tree-list">${renderTreeNodes(ORG_TREE)}</div>
+            </aside>
+
+            <div class="glass-panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">${escapeHtml(dept.name)}</h2>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">负责人：${escapeHtml(dept.manager)} · 成员 ${dept.count} 人 · 编号 ${escapeHtml(dept.id)}</div>
+                </div>
+                <span class="short-tag is-blue tabular">已勾选 ${activePerms.length} / ${DEPT_PERM_CATALOG.length}</span>
+              </div>
+
+              ${memberView(dept)}
+              <div class="perm-matrix-grid">
+                ${DEPT_PERM_CATALOG.map(p => {
+                  const checked = activePerms.includes(p.key);
+                  return `
+                    <label class="perm-check-card ${canEdit ? '' : 'is-disabled'}">
+                      <input type="checkbox" ${checked ? 'checked' : ''} ${canEdit ? '' : 'disabled'} onchange="toggleDeptPerm('${p.key}')" />
+                      <span style="display:flex;flex-direction:column;gap:2px;">
+                        <span style="font-size:13px;font-weight:650;color:var(--text-primary);">${escapeHtml(p.label)}</span>
+                        <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(p.desc)}</span>
+                      </span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleDeptExpand(id) {
+      state.expandedDepts[id] = !state.expandedDepts[id];
+      renderWorkspace();refocusDepartment(id,'tree-toggle-btn');
+    }
+
+    function revealSelectedDept(id) {
+      const expand = nodes => nodes.some(n => {
+        if (n.id===id) return true;
+        if (!n.children || !expand(n.children)) return false;
+        state.expandedDepts[n.id]=true;
+        return true;
+      });
+      if (!expand(ORG_TREE)) return;
+      renderAll();
+      refocusDepartment(id,'tree-select-btn');
+      document.querySelector('#workspace-stage .tree-select-btn[aria-pressed="true"]')?.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+    }
+    function selectDeptNode(id) {
+      if (id === state.selectedDeptId) return;
+      requestGuardedAction(() => {
+        state.selectedDeptId = id;
+        state.deptPermDraft = null;
+        state.dirty = false;
+        state.dirtySource = '';
+        renderAll();refocusDepartment(id,'tree-select-btn');
+      });
+    }
+
+    function toggleDeptPerm(permKey) {
+      if (!isWritable()) return;
+      const dept = findDeptById(state.selectedDeptId);
+      if (!dept) return;
+      if (!state.deptPermDraft) state.deptPermDraft = [...dept.perms];
+      const idx = state.deptPermDraft.indexOf(permKey);
+      if (idx >= 0) state.deptPermDraft.splice(idx, 1);
+      else state.deptPermDraft.push(permKey);
+
+      const a = [...dept.perms].sort().join(',');
+      const b = [...state.deptPermDraft].sort().join(',');
+      state.dirty = a !== b;
+      state.dirtySource = state.dirty ? `部门权限 · ${dept.name}` : '';
+      renderAll();
+    }
+
+    /* =========================================================================
+       10. Tab 4: /admin/access/permissions (Read-Only Role Permissions)
+       ========================================================================= */
+    // No record IDs are inferred from labels, department, assignee or WeCom bindings.
+    const publicActions = Object.freeze({
+      'overview-wecom': ['/admin/people','/admin/people/wecom'],
+      'overview-log-card': ['/admin/people','/admin/people/logs'],
+      'overview-accounts': ['/admin/people','/admin/access/accounts'],
+      'overview-organization': ['/admin/people','/admin/access/organization'],
+      'overview-open-roles': ['/admin/people','/admin/access/permissions'],
+      'role-users': ['/admin/access/permissions','/admin/access/accounts','分配用户角色','前往用户列表；仅查看或本地试填，不会分配权限。'],
+      'role-sync': ['/admin/access/permissions','/admin/people/wecom','打开同步页面','查看企微状态样例，未连接通讯录。'],
+      'sync-logs': ['/admin/people/wecom','/admin/people/logs','查看日志','打开权限日志，不读取实际同步结果。']
+    });
+    function canReadHandoff(key) {
+      if (!Object.prototype.hasOwnProperty.call(publicActions,key)) return false;
+      const [from,to] = publicActions[key];
+      return state.activePath===from && state.simState==='normal' && hasTabPermission(from) && hasTabPermission(to);
+    }
+    function peopleAction(key) {
+      if (!canReadHandoff(key)) return '';
+      const [from,to,label,help] = publicActions[key];
+      return '<button type="button" class="btn btn-secondary btn-sm" id="'+key+'" data-view="'+to+'" title="'+help+'" onclick="openPeopleAction(this)">'+label+'</button>';
+    }
+    function openPeopleAction(trigger) {
+      if (!trigger?.isConnected || !canReadHandoff(trigger.id) || state.selectedAccountId || state.dirty) return;
+      const key=trigger.id, [from,to]=publicActions[key];
+      if (document.getElementById(key)!==trigger || trigger.dataset.view!==to) return;
+      const sc=document.getElementById('app-content');
+      navigateTo(to, { localOrigin:{key,from,to,role:state.permPreset,sw:innerWidth,viewport:state.viewport,scroll:scrollY,nested:sc?.scrollTop||0} });
+      if (state.activePath!==to) return;
+      const title=document.querySelector('#workspace-stage .page-title');
+      if (title) { title.tabIndex=-1;title.focus({preventScroll:true}); }
+    }
+    function restorePeopleOrigin(p,from) {
+      if (!p || p.role!==state.permPreset || !canReadHandoff(p.key) || p.to!==from || p.from!==state.activePath) return;
+      const button=document.getElementById(p.key);
+      if (!button || button.disabled || button.dataset.view!==from) return;
+      const sc=document.getElementById('app-content');
+      button.focus({preventScroll:true});
+      window.scrollTo({top:p.scroll,behavior:'instant'});
+      sc?.scrollTo({top:p.nested,behavior:'instant'});
+      const {top,bottom}=button.getBoundingClientRect();
+      if (p.sw!==innerWidth || p.viewport!==state.viewport||top<65||bottom>innerHeight-86)
+        button.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      revealBelowPeoplePreviewBar(button);
+      return true;
+    }
+    function roleSampleBlock(){
+      const labels = Array.from(new Set(ROLES_SPEC.flatMap(r=>r.scopes)));
+      return `<details class="people-compare glass-panel" id="cmp-role" ${state.compareOpen?'open':''} ontoggle="if(this.isConnected)state.compareOpen=this.open">
+          <summary>对比角色说明 <span class="short-tag">本地样例</span></summary>
+          <div class="people-compare-tools">
+            <input type="search" class="control-input" id="cmp-query" aria-label="查找角色说明" placeholder="查找角色或范围" value="${escapeHtml(state.compareQ)}" oninput="filterRoleNotes(this.value)" />
+            <button type="button" class="btn btn-ghost btn-sm" id="cmp-clear" onclick="clearRoleNotes()">清空</button>
+          </div>
+          <div class="table-wrap" id="cmp-track" tabindex="0" aria-label="角色说明对比">
+           <table class="glass-table">
+            <thead><tr><th>角色说明</th>${ROLES_SPEC.map(r=>'<th scope="col">'+escapeHtml(r.name)+'</th>').join('')}</tr></thead>
+            <tbody>${labels.map(t=>`<tr><th scope="row">${escapeHtml(t)}</th>${ROLES_SPEC.map(r=>'<td>'+(r.scopes.includes(t)?'列明':'—')+'</td>').join('')}</tr>`).join('')}</tbody>
+           </table>
+          </div>
+          <p role="status" id="cmp-note"></p>
+        </details>`;
+    }
+    function filterRoleNotes(q) {
+      const box=document.getElementById('cmp-role');
+      if(!box||state.activePath!=='/admin/access/permissions'||!hasTabPermission(state.activePath)) return;
+      state.compareQ=String(q||'');
+      const term=state.compareQ.trim().toLocaleLowerCase();
+      const labels=Array.from(new Set(ROLES_SPEC.flatMap(r=>r.scopes)));
+      let shown=0;
+      box.querySelectorAll('tbody tr').forEach((tr,i)=>{
+        const label=labels[i];
+        const match=!term || label.toLocaleLowerCase().includes(term) || ROLES_SPEC.some(r=>r.name.toLocaleLowerCase().includes(term) && r.scopes.includes(label));
+        tr.hidden=!match;
+        if (match) shown++;
+      });
+      box.querySelector('#cmp-track').hidden=!shown;
+      box.querySelector('#cmp-note').textContent=shown?'— 表示说明中未列明，不代表实际权限。':'未找到匹配的角色或范围。';
+    }
+    function clearRoleNotes(){
+      const field=document.getElementById('cmp-query');
+      if(!field)return;
+      field.value='';filterRoleNotes('');field.focus();
+    }
+
+    function renderPermissions() {
+      if (state.simState === 'empty') {
+        return renderEmptyState('暂无角色权限说明', '当前处于空态预览。');
+      }
+      return `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="page-header">
+            <div class="page-title-cluster">
+              <h1 class="page-title">角色权限说明</h1>
+              <span class="count-pill tabular">共 <strong>${ROLES_SPEC.length}</strong> 类预置角色</span>
+            </div>
+            <div class="people-action-row">
+              <span class="short-tag">本地样例 · 不分配权限</span>
+              ${peopleAction('role-users')}
+              ${peopleAction('role-sync')}
+            </div>
+          </div>
+
+          ${roleSampleBlock()}
+          <div class="roles-grid">
+            ${ROLES_SPEC.map(r => `
+              <article class="glass-card role-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <h2 style="font-size:16px;font-weight:700;">${escapeHtml(r.name)}</h2>
+                  <span class="short-tag is-blue">${escapeHtml(r.level)}</span>
+                </div>
+                <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">${escapeHtml(r.desc)}</p>
+                <div class="scope-chips">
+                  ${r.scopes.map(s => `<span class="short-tag">${escapeHtml(s)}</span>`).join('')}
+                </div>
+                <div style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border-hairline);font-size:12px;color:var(--text-muted);" class="tabular">
+                  样例成员：${r.count} 人
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. Tab 5: /admin/people/wecom (Read-Only WeCom Sync Status & Anomalies)
+       ========================================================================= */
+    function renderWeCom() {
+      if (state.simState === 'empty') {
+        return renderEmptyState('暂无企微同步记录', '当前处于空态预览，尚未读取同步状态。');
+      }
+      return `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="page-header">
+            <div class="page-title-cluster">
+              <h1 class="page-title">企业微信同步</h1>
+              <span class="short-tag">本地样例 · 通讯录未接入</span>
+            </div>
+            <div class="people-action-row">
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="未连接企业微信，无法测试">测试连接</button>
+              <button type="button" class="btn btn-primary btn-sm" disabled title="未连接企业微信，无法同步">手动同步</button>
+              ${peopleAction('sync-logs')}
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">绑定主体</span>
+              <span class="kpi-value" style="font-size:16px;line-height:1.4;">${escapeHtml(WECOM_DATA.corpName)}</span>
+              <span class="kpi-sub tabular">样例时间：${escapeHtml(WECOM_DATA.lastSync)}</span>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">同步成员样例</span>
+              <span class="kpi-value tabular">${WECOM_DATA.syncedUsers}</span>
+              <span class="kpi-sub">覆盖部门 ${WECOM_DATA.syncedDepts} 个</span>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">待处理异常</span>
+              <span class="kpi-value tabular" style="color:var(--warn-text);">${WECOM_DATA.anomalies.length}</span>
+              <span class="kpi-sub">含未绑定与头像回退提示</span>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">计划时间样例</span>
+              <span class="kpi-value tabular" style="font-size:17px;line-height:1.4;">${escapeHtml(WECOM_DATA.nextSync)}</span>
+              <span class="kpi-sub">只读展示，不触发远端任务</span>
+            </div>
+          </div>
+
+          <div class="glass-panel panel-pad">
+            <div class="panel-head">
+              <h2 class="panel-title">同步范围</h2>
+              <span class="short-tag tabular">${WECOM_DATA.scopes.length} 个部门</span>
+            </div>
+            <div class="scope-chips">
+              ${WECOM_DATA.scopes.map(s => `<span class="short-tag is-blue">${escapeHtml(s)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="glass-panel" style="overflow:hidden;">
+            <div class="panel-pad" style="padding-bottom:10px;">
+              <div class="panel-head" style="border-bottom:none;padding-bottom:0;">
+                <h2 class="panel-title">同步异常清单（样例）</h2>
+                <span class="short-tag is-warn tabular">${WECOM_DATA.anomalies.length} 条</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="glass-table">
+                <thead>
+                  <tr>
+                    <th>异常编号</th>
+                    <th>涉及成员</th>
+                    <th>企微账号</th>
+                    <th>异常类型</th>
+                    <th>详细说明</th>
+                    <th>检测时间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${WECOM_DATA.anomalies.map(ex => `
+                    <tr>
+                      <td class="mono">${escapeHtml(ex.id)}</td>
+                      <td style="font-weight:600;">${escapeHtml(ex.user)}</td>
+                      <td class="mono" style="color:var(--text-muted);">${escapeHtml(ex.wecomId)}</td>
+                      <td><span class="short-tag is-warn">${escapeHtml(ex.type)}</span></td>
+                      <td>${escapeHtml(ex.detail)}</td>
+                      <td class="tabular" style="color:var(--text-muted);">${escapeHtml(ex.time)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       12. Tab 6: /admin/people/logs (Shanghai Natural Day, 9 Cols, No Pagination, Max 120)
+       ========================================================================= */
+    // The local fixture carries zero-padded Shanghai time. Rank the filtered
+    // copy first, without changing the underlying events or inferring a grant.
+    function recentPermissionRows(rows,cap) {
+      return rows.slice().sort((a,b)=>a.time===b.time?0:a.time>b.time?-1:1).slice(0,cap);
+    }
+    function permissionAfter(row) {
+      if (row.result === '成功') return row.after;
+      const label = row.result === '已拦截（只读）' ? '未生效' : '结果待核';
+      return label + '，拟改为' + row.after;
+    }
+    function getFilteredLogs() {
+      if (state.simState === 'empty') return { rows: [], totalMatched: 0, capped: false };
+      const f = state.logFilters;
+      const actor = f.actor.trim().toLowerCase();
+      const target = f.target.trim().toLowerCase();
+      const matched = ALL_LOGS.filter(l => {
+        if (actor && !l.actor.toLowerCase().includes(actor)) return false;
+        if (target && !l.target.toLowerCase().includes(target)) return false;
+        if (f.action && l.action !== f.action) return false;
+        if (!f.period && f.at && (!exactDay(f.at)||l.shanghaiDate!==f.at)) return false;
+        if (f.period && f.dateFrom && l.shanghaiDate < f.dateFrom) return false;
+        if (f.period && f.dateTo && l.shanghaiDate > f.dateTo) return false;
+        return true;
+      });
+      return {
+        rows: recentPermissionRows(matched,120),
+        totalMatched: matched.length,
+        capped: matched.length > 120
+      };
+    }
+
+    function renderLogs() {
+      const f = state.logFilters;
+      const dateInvalid = Boolean(f.period && f.dateFrom && f.dateTo && f.dateFrom > f.dateTo);
+      const { rows, totalMatched, capped } = dateInvalid ? { rows: [], totalMatched: 0, capped: false } : getFilteredLogs();
+      const hasFilter = Boolean(f.actor.trim() || f.target.trim() || f.action || f.at || f.period || f.dateFrom || f.dateTo);
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="page-header">
+            <div class="page-title-cluster">
+              <h1 class="page-title">权限日志</h1>
+              <span class="count-pill tabular">${dateInvalid?'日期待调整，未筛选':('本地样例 · 当前展示 '+rows.length+' 条')}</span>
+            </div>
+            <span class="short-tag">日期口径：上海自然日（UTC+8）</span>
+          </div>
+
+          <div class="notice-bar is-neutral" role="note">
+            <span>权限日志固定无分页，单次至多返回 120 条最近匹配记录，不可作为全量审计依据${capped ? `（当前筛选共命中 ${totalMatched} 条，已截断至前 120 条）` : ''}。</span>
+          </div>
+
+          <section class="glass-panel filter-workbench" aria-label="权限日志筛选">
+            <div class="filter-grid-logs">
+              <div class="field-group">
+                <label class="field-label" for="log-actor-input">操作人</label>
+                <input id="log-actor-input" type="text" class="control-input" value="${escapeHtml(f.actor)}" data-query-kind="actor" oninput="filterPeopleInput(this,event)" oncompositionstart="filterPeopleInput(this,event)" oncompositionend="filterPeopleInput(this,event)" placeholder="输入操作人姓名" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="log-target-input">目标对象</label>
+                <input id="log-target-input" type="text" class="control-input" value="${escapeHtml(f.target)}" data-query-kind="target" oninput="filterPeopleInput(this,event)" oncompositionstart="filterPeopleInput(this,event)" oncompositionend="filterPeopleInput(this,event)" placeholder="输入成员或部门" />
+              </div>
+              <div class="field-group">
+                <span class="field-label">动作类型</span>
+                ${buildGlassSelect('gs-log-action', 'pickLogAction', LOG_ACTIONS, f.action, '全部动作')}
+              </div>
+              <div class="field-group">
+                <div class="log-calendar-head">
+                  <label class="field-label" for="${f.period?'log-dateFrom':'log-at'}">${f.period?'日期范围':'操作日期'}（上海）</label>
+                  <button type="button" class="btn btn-ghost btn-sm" id="log-switch" onclick="switchLogDay()">${f.period?'按单日':'按范围'}</button>
+                </div>
+                ${f.period?`
+                <div class="date-range-row">
+                  <input id="log-dateFrom" type="date" class="control-input tabular" value="${escapeHtml(f.dateFrom)}" onchange="onLogDayChange('dateFrom',this)" aria-label="开始日期（上海自然日）" />
+                  <span style="color:var(--text-muted);font-size:12px;">至</span>
+                  <input id="log-dateTo" type="date" class="control-input tabular" value="${escapeHtml(f.dateTo)}" onchange="onLogDayChange('dateTo',this)" aria-label="结束日期（上海自然日）" />
+                </div>`:`
+                <input type="date" id="log-at" name="at" class="control-input tabular" value="${escapeHtml(f.at)}" onchange="onLogDayChange('at',this)" aria-label="操作日期（上海自然日）">`}
+                <div id="day-bad" role="alert"></div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="resetLogFilters()" ${hasFilter ? '' : 'disabled'}>重置清空</button>
+            </div>
+            ${dateInvalid ? `<div class="notice-bar is-warn" role="alert">开始日期晚于结束日期，请调整上海自然日范围。</div>` : ''}
+          </section>
+
+          ${dateInvalid ? '': rows.length ? `
+            <div class="glass-panel" style="overflow:hidden;">
+              <div class="table-wrap">
+                <table class="glass-table logs-table">
+                  <thead>
+                    <tr>
+                      <th>时间（上海）</th>
+                      <th>操作人</th>
+                      <th>动作</th>
+                      <th>目标对象</th>
+                      <th>目标类型</th>
+                      <th>变更前</th>
+                      <th>变更后</th>
+                      <th>结果</th>
+                      <th>来源 IP / 终端</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map(l => `
+                      <tr>
+                        <td class="tabular mono" style="white-space:nowrap;">${escapeHtml(l.time)}</td>
+                        <td style="font-weight:600;white-space:nowrap;">${escapeHtml(l.actor)}</td>
+                        <td><span class="short-tag is-blue">${escapeHtml(l.action)}</span></td>
+                        <td style="font-weight:600;">${escapeHtml(l.target)}</td>
+                        <td><span class="short-tag">${escapeHtml(l.targetType)}</span></td>
+                        <td style="color:var(--text-muted);">${escapeHtml(l.before)}</td>
+                        <td style="color:var(--text-primary);font-weight:500;">${escapeHtml(permissionAfter(l))}</td>
+                        <td><span class="short-tag ${l.result === '成功' ? 'is-ok' : 'is-warn'}">${escapeHtml(l.result)}</span></td>
+                        <td class="mono" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(l.source)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : renderEmptyState('暂无匹配的权限日志', '请调整过滤条件或点击「重置清空」查看默认记录。', hasFilter ? `<button type="button" class="btn btn-primary" onclick="resetLogFilters()">重置清空</button>` : '')}
+        </div>
+      `;
+    }
+
+    function pickLogAction(val, id, e) { if (e) e.stopPropagation(); state.openSelectId = null; state.logFilters.action = val; renderWorkspace(); }
+    function exactDay(s) {
+      if (!s) return true;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+      const day=new Date(s+'T00:00:00.000Z');
+      return Number.isFinite(day.getTime())&&day.toISOString().slice(0,10)===s;
+    }
+    function switchLogDay() {
+      if (state.activePath!=='/admin/people/logs'||!hasTabPermission(state.activePath)) return;
+      const f=state.logFilters;
+      if (f.period) {
+        f.at=f.dateFrom||f.dateTo;
+        f.period=false;f.dateFrom='';f.dateTo='';
+      } else {
+        f.dateFrom=f.dateTo=f.at; f.at=''; f.period=true;
+      }
+      f.invalid=null;state.openSelectId=null;
+      renderWorkspace();
+      document.getElementById(f.period?'log-dateFrom':'log-at')?.focus();
+    }
+    function onLogDayChange(id,field) {
+      if(state.activePath!=='/admin/people/logs'||!hasTabPermission(state.activePath))return;
+      const f=state.logFilters;
+      if (!(f.period?['dateFrom','dateTo']:['at']).includes(id)) return;
+      const msg=document.getElementById('day-bad');
+      if (!field.validity.valid||!exactDay(field.value)) {
+        field.setAttribute('aria-invalid','true');if(msg)msg.textContent='操作日期无效，请选择有效日期。原筛选未变。';field.focus();return;
+      }
+      f[id]=field.value;
+      renderWorkspace();
+      document.getElementById('log-'+id)?.focus();
+    }
+    function resetLogFilters() {
+      state.logFilters={actor:'',target:'',action:'',at:'',dateFrom:'',dateTo:'',period:false};
+      state.openSelectId=null;renderWorkspace();document.getElementById('log-actor-input')?.focus();
+    }
+
+    /* =========================================================================
+       13. Main Workspace Dispatcher & Dock Spotlight
+       ========================================================================= */
+    function renderWorkspace() {
+      const stage = document.getElementById('workspace-stage');
+      const tab = TABS.find(t => t.path === state.activePath) || TABS[0];
+
+      if (!hasTabPermission(tab.path)) {
+        stage.innerHTML = renderNoPermissionState(tab);
+        updateDockBackButton();
+        return;
+      }
+
+      if (state.simState === 'error') {
+        stage.innerHTML = renderLoadErrorState();
+        updateDockBackButton();
+        return;
+      }
+
+      if (tab.path === '/admin/people') stage.innerHTML = renderOverview();
+      else if (tab.path === '/admin/access/accounts') stage.innerHTML = renderAccounts();
+      else if (tab.path === '/admin/access/organization') stage.innerHTML = renderOrganization();
+      else if (tab.path === '/admin/access/permissions') {stage.innerHTML = renderPermissions();filterRoleNotes(state.compareQ);}
+      else if (tab.path === '/admin/people/wecom') stage.innerHTML = renderWeCom();
+      else if (tab.path === '/admin/people/logs') stage.innerHTML = renderLogs();
+
+      updateDockBackButton();
+    }
+
+    function renderAll() {
+      renderTabsBar();
+      renderUnsavedBanner();
+      renderWorkspace();
+    }
+
+    /* Bottom Dock Spotlight Search (Respects Tab Permissions) */
+    function buildSpotlightIndex() {
+      const items = [];
+      TABS.forEach(t => {
+        if (hasTabPermission(t.path)) {
+          items.push({ title: `${t.label}（#${t.path}）`, tag: '标签', action: () => navigateTo(t.path) });
+        }
+      });
+      // Navigation is static. Record matches require the same readable snapshot as the page.
+      if (state.simState !== 'normal') return items;
+      if (hasTabPermission('/admin/access/accounts')) {
+        ACCOUNTS.forEach(a => {
+          items.push({
+            title: `${a.name} · ${a.dept} · ${a.role}`,
+            tag: '用户',
+            action: () => navigateTo('/admin/access/accounts', { forceDetailId: a.id })
+          });
+        });
+      }
+      if (state.simState === 'normal' && hasTabPermission('/admin/access/organization')) {
+        const preset = state.permPreset;
+        const walk = (nodes) => nodes.forEach(n => {
+          const departmentId = n.id;
+          items.push({
+            title: `${n.name}（${n.manager}）`,
+            tag: '部门',
+            action: () => navigateTo('/admin/access/organization', { departmentId, origin:n, preset })
+          });
+          if (n.children) walk(n.children);
+        });
+        walk(ORG_TREE);
+      }
+      if (hasTabPermission('/admin/access/permissions')) {
+        ROLES_SPEC.forEach(r => {
+          items.push({
+            title: `${r.name} · ${r.level}`,
+            tag: '角色',
+            action: () => navigateTo('/admin/access/permissions')
+          });
+        });
+      }
+      return items;
+    }
+
+    function onDockInput(val) {
+      document.getElementById('dock-clear-btn').classList.toggle('hidden', !val.trim());
+      const q = val.trim().toLowerCase();
+      const sheet = document.getElementById('spotlight-sheet');
+      if (!q) { closeSpotlightSheet(); return; }
+      const hits = buildSpotlightIndex().filter(it => `${it.title} ${it.tag}`.toLowerCase().includes(q)).slice(0, 6);
+      const none = !TABS.some(t => hasTabPermission(t.path)) ? '暂无可访问的页面'
+        : state.simState === 'error' ? '数据加载失败，仅可检索页面'
+        : state.simState === 'empty' ? '暂无记录，仅可检索页面' : '无匹配项';
+      state.sheetHits = hits;
+      state.sheetIdx = hits.length ? 0 : -1;
+      state.sheetOpen = true;
+
+      sheet.innerHTML = hits.length
+        ? `<div class="sheet-head"><span>↑↓ 选择 · Enter 直达</span><span class="tabular">${hits.length} 项</span></div>
+           <div class="sheet-list">${hits.map((h, i) => `
+             <button type="button" class="sheet-item ${i === state.sheetIdx ? 'is-active' : ''}" onclick="execSpotlightHit(${i})">
+               <span class="sheet-item-title">${escapeHtml(h.title)}</span>
+               <span class="short-tag is-blue">${escapeHtml(h.tag)}</span>
+             </button>
+           `).join('')}</div>`
+        : `<div class="sheet-head"><span>工作区检索</span><span>${none}</span></div>`;
+      sheet.classList.add('open');
+    }
+
+    function onDockFocus() {
+      const val = document.getElementById('dock-search-input').value || '';
+      if (val.trim()) onDockInput(val);
+    }
+
+    function closeSpotlightSheet() {
+      state.sheetOpen = false;
+      state.sheetIdx = -1;
+      document.getElementById('spotlight-sheet').classList.remove('open');
+    }
+
+    function execSpotlightHit(idx) {
+      const hit = state.sheetHits[idx];
+      if (!state.sheetOpen || !hit) return;
+      closeSpotlightSheet();
+      hit.action();
+    }
+
+    function triggerDockFirstHit() {
+      if (state.sheetOpen && state.sheetHits.length) execSpotlightHit(Math.max(0, state.sheetIdx));
+      else onDockFocus();
+    }
+
+    function clearDockSearch() {
+      document.getElementById('dock-search-input').value = '';
+      document.getElementById('dock-clear-btn').classList.add('hidden');
+      closeSpotlightSheet();
+    }
+
+    function onDockKeydown(e) {
+      if (e.key === 'ArrowDown' && state.sheetOpen && state.sheetHits.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx + 1) % state.sheetHits.length;
+        document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => el.classList.toggle('is-active', i === state.sheetIdx));
+      } else if (e.key === 'ArrowUp' && state.sheetOpen && state.sheetHits.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx - 1 + state.sheetHits.length) % state.sheetHits.length;
+        document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => el.classList.toggle('is-active', i === state.sheetIdx));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        triggerDockFirstHit();
+      } else if (e.key === 'Escape') {
+        closeSpotlightSheet();
+      }
+    }
+
+    function updateDockBackButton() {
+      const btn = document.getElementById('dock-back-btn');
+      const canBack = Boolean(state.selectedAccountId || state.historyStack.length > 0);
+      btn.disabled = !canBack;
+    }
+
+    function handleDockBack() {
+      if (state.selectedAccountId) {
+        closeAccountDetail();
+        return;
+      }
+      if (state.historyStack.length > 0) {
+        const prev = state.historyStack[state.historyStack.length - 1];
+        requestGuardedAction(() => {
+          const left=state.activePath, origin=state.originStack.pop();
+          state.historyStack.pop();
+          state.activePath = prev;
+          state.selectedAccountId = null;
+          state.accountDraft = null;
+          state.deptPermDraft = null;
+          state.dirty = false;
+          state.dirtySource = '';
+          updateHashSilent(prev);
+          renderAll();
+          if (refocusDepartmentAccount(origin,left) || restorePeopleOrigin(origin,left)) return;
+          if (!state.historyStack.length && document.getElementById('dock-back-btn')?.disabled) {
+            document.querySelector('#workspace-tabs-bar [role="tab"][aria-selected="true"]')?.focus();
+          }
+          scrollToTop();
+        });
+      }
+    }
+
+    /* =========================================================================
+       14. Preview Controls, Export & Global Listeners
+       ========================================================================= */
+    function switchViewport(vp) {
+      state.viewport = vp;
+      closeAllGlassSelects();
+      document.body.setAttribute('data-viewport', vp);
+      document.getElementById('app-frame').setAttribute('data-viewport', vp);
+      ['desktop', 'tablet', 'mobile'].forEach(k => {
+        document.getElementById(`btn-vp-${k}`).classList.toggle('active', k === vp);
+      });
+    }
+
+    function switchPermPreset(preset) {
+      if(!Object.hasOwn(PERM_PRESETS,preset)||preset===state.permPreset)return;
+      requestGuardedAction(() => {
+        clearDockSearch();state.sheetHits=[];document.getElementById('spotlight-sheet').replaceChildren();
+        // Apply only after a confirmed change; no previous member, action or search follows the preview scope.
+        closeAllGlassSelects();
+        state.permPreset = preset;
+        state.historyStack.length=0;state.originStack.length=0;
+        state.accountReturn=null;state.selectedAccountId=null;state.accountDraft=null;
+        state.accFilters={kw:'',dept:'',role:'',status:''};state.accPage=1;
+        state.logFilters={actor:'',target:'',action:'',at:'',period:false,dateFrom:'',dateTo:''};
+        state.deptPermDraft=null;
+        state.selectedDeptId=hasTabPermission('/admin/access/organization') ? ORG_TREE[0]?.id||null : null;
+        state.expandedDepts=state.selectedDeptId ? {[state.selectedDeptId]:true} : {};
+        state.compareOpen=false;state.compareQ='';
+        document.getElementById('toast-wrap')?.replaceChildren();
+        ['admin', 'readonly', 'partial', 'none'].forEach(k => {
+          document.getElementById(`btn-perm-${k}`).classList.toggle('active', k === preset);
+        });
+        renderAll();
+      });
+    }
+
+    function retryPeoplePreview(button) {
+      const path=state.activePath;
+      const restore=path==='/admin/people/wecom' && state.simState==='error' &&
+        button?.isConnected && button===document.querySelector('#workspace-stage .state-panel button');
+      switchSimState('normal');
+      if(!restore||state.activePath!==path||state.simState!=='normal'||!hasTabPermission(path))return;
+      const heading=document.querySelector('#workspace-stage h1.page-title');
+      if(heading){heading.tabIndex=-1;heading.focus();}
+    }
+    function switchSimState(sim) {
+      if(!['normal','empty','error'].includes(sim)||sim===state.simState)return;
+      requestGuardedAction(()=>{
+        closeSpotlightSheet();
+        state.sheetHits = [];
+        document.getElementById('spotlight-sheet').replaceChildren();
+        state.simState=sim; state.accountReturn=null; state.originStack.fill(null);
+        state.compareOpen=false;state.compareQ='';
+        state.selectedAccountId=null;state.accountDraft=null;state.deptPermDraft=null;
+        ['normal', 'empty', 'error'].forEach(k => {
+          document.getElementById(`btn-sim-${k}`).classList.toggle('active', k === sim);
+        });
+        renderAll();
+      });
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function exportHTML() {
+      closeAllGlassSelects();
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'people-workspace.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已下载 people-workspace.html');
+    }
+
+    window.addEventListener('hashchange', () => {
+      const nextPath = parseHash();
+      if (nextPath !== state.activePath) {
+        if (state.dirty) {
+          updateHashSilent(state.activePath);
+          navigateTo(nextPath);
+        } else {
+          state.activePath = nextPath; state.accountReturn=null; state.originStack.fill(null);state.compareOpen=false;state.compareQ="";
+          state.selectedAccountId = null;
+          renderAll();
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+      if (!e.target.closest('.glass-select')) closeAllGlassSelects();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const dialog = document.getElementById('confirm-modal');
+      if (dialog.open) {
+        if (e.isComposing) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeConfirmModal();
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+        } else if (e.key === 'Tab' && !e.altKey && !e.metaKey && !e.ctrlKey) {
+          const actions = [...dialog.querySelectorAll('.modal-actions button:enabled')];
+          if (actions.length) {
+            e.preventDefault();
+            const index = actions.indexOf(document.activeElement);
+            const next = index < 0 ? 0 : (index + actions.length + (e.shiftKey ? -1 : 1)) % actions.length;
+            actions[next].focus();
+          }
+        }
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        closeAllGlassSelects();
+        const inp = document.getElementById('dock-search-input');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape') {
+        closeAllGlassSelects();
+        closeSpotlightSheet();
+      }
+    });
+
+    try {
+      state.activePath = parseHash();
+      updateHashSilent(state.activePath);
+      renderAll();
+    } catch (err) {
+      console.error('People workspace init error:', err);
+    }
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

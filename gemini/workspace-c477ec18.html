@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>协作审核队列 · AOTO Glass</title>
+  <style>
+    /* =========================================================================
+       1. AOTO Apple Liquid Glass Design Tokens (沿用既有成功原作玻璃卡与配色规范)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #065F46;
+      --ok-border: rgba(16, 185, 129, 0.28);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-padding-top: 76px;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    [hidden] { display: none !important; }
+
+    /* 明显键盘焦环 */
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Ambient Liquid Glass Background
+       ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(92px);
+    }
+
+    .orb-1 {
+      width: 580px;
+      height: 580px;
+      top: -220px;
+      left: 6%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      top: 40px;
+      right: 5%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    /* =========================================================================
+       3. Sticky Glass Top Navigation (AOTO Brand，避免固定栏遮挡)
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       4. Main Shell, Glass Panels, Buttons, Inputs & Badges
+       ========================================================================= */
+    .main-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .main-shell * { min-width: 0; }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .badge-neutral {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    .control-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+      background: #FFFFFF;
+    }
+
+    /* =========================================================================
+       5. Custom Apple Glass Select Component
+       ========================================================================= */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 216px);
+      max-width: 300px;
+      max-height: 248px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu {
+      display: flex;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 35px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. Header Card, Scope Notice & Summary Cards
+       ========================================================================= */
+    .header-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 60;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .scenario-box {
+      width: 280px;
+      max-width: 100%;
+    }
+
+    .scope-notice {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .info-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .kv-k {
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kv-v {
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================================================
+       7. Filter Workbench
+       ========================================================================= */
+    .filter-card {
+      padding: 16px 20px;
+      position: relative;
+      z-index: 40;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .filter-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       8. Queue + Source Upload Records Synthetic List
+       ========================================================================= */
+    .section-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item {
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), var(--glass-rim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: transform 0.18s var(--spring), border-color 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    .queue-item:hover {
+      transform: translateY(-1px);
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .queue-item.is-unmatched {
+      background: rgba(245, 158, 11, 0.035);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .queue-item.is-highlighted {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 6px 18px rgba(0, 102, 255, 0.12);
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 320px;
+    }
+
+    .item-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .unmatched-note {
+      font-size: 12px;
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    /* 四态显式容器：正常空 / 读取失败 / 无访问权限 */
+    .state-panel {
+      padding: 28px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .state-panel.is-error {
+      background: var(--danger-bg);
+      border-style: solid;
+      border-color: var(--danger-border);
+    }
+
+    .state-panel.is-no-access {
+      background: rgba(245, 158, 11, 0.05);
+      border-style: solid;
+      border-color: var(--warn-border);
+    }
+
+    .state-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .state-panel.is-error .state-title {
+      color: var(--danger-text);
+    }
+
+    .state-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 52ch;
+    }
+
+    /* =========================================================================
+       9. Same-Synthetic-Record Read-Only Detail View (不复制原治理审核详情稿)
+       ========================================================================= */
+    .detail-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meta-cell {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meta-cell.span-2 { grid-column: 1 / -1; }
+    .meta-k { font-size: 11.5px; color: var(--text-muted); }
+    .meta-v { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+
+    /* =========================================================================
+       10. Modal Layer (Esc 关弹层并回焦原触发器)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: min(500px, 100%);
+      max-height: calc(100vh - 36px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.985);
+      transition: transform 0.22s var(--spring);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .modal-close:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       11. Responsive Rules: 1440 / 768 / 390 (避免横向溢出与固定栏遮挡)
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 8px 14px; }
+      .main-shell { padding: 14px 12px 36px; gap: 14px; }
+      .header-card, .filter-card, .section-card, .detail-card { padding: 14px; border-radius: 14px; }
+      .page-title { font-size: 20px; }
+      .scenario-box { width: 100%; }
+      .glass-select-menu { width: 100%; max-width: 100%; }
+      .stats-grid,
+      .filter-grid,
+      .detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-btns { width: 100%; }
+      .filter-btns .btn { flex: 1 1 auto; }
+      .queue-item .btn,
+      .detail-top-bar .back-pill {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- Sticky Glass Top Navigation (AOTO Brand) -->
+  <header class="top-nav" aria-label="AOTO 协作审核队列导航">
+    <div class="top-nav-inner">
+      <div class="brand-group">
+        <span class="brand-wordmark">AOTO</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-sub">协作空间只读视图</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <span>资料协作</span>
+          <span aria-hidden="true">/</span>
+          <span id="crumb-list">协作审核队列</span>
+          <span id="crumb-sep" aria-hidden="true" hidden>/</span>
+          <strong class="mono" id="crumb-record-id" hidden></strong>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-html">导出 HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <main class="main-shell">
+<div style="padding:6px 0"><button type="button" class="btn btn-secondary" hidden disabled data-e03-static-review>打开协审联调样例（非业务）</button></div>
+<script defer src="/__ui49_e03_lab__/entry.js"></script>
+
+
+    <!-- =====================================================================
+         VIEW 1: 协作审核队列列表（含已匹配队列条目 + 未匹配审核队列的上传记录）
+         ===================================================================== -->
+    <div id="view-queue" style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- 1. 标题、边界标识、四态切换与统计卡片 -->
+      <section class="glass-panel header-card" aria-labelledby="page-title">
+        <div class="header-top-row">
+          <div class="title-row">
+            <h1 class="page-title" id="page-title" tabindex="-1">协作审核队列</h1>
+            <span class="badge badge-blue">协作合成视图 · 非正式治理审核队列</span>
+            <span class="badge badge-neutral" id="mode-status-badge">正常 · 含未匹配上传记录</span>
+          </div>
+
+          <div class="scenario-box">
+            <div class="glass-select" id="gs-view-mode"></div>
+          </div>
+        </div>
+
+        <div class="scope-notice" role="note">
+          <span><strong>口径边界：</strong>本列表按协作队列条目与来源上传记录合成展示（只读，无审批、保存或上传动作）；「未匹配审核队列」仅表示尚未挂接队列编号，不等于无资料或已经审批。</span>
+          <span class="badge badge-warn">未匹配 ≠ 无资料 / 已审批</span>
+        </div>
+
+        <div class="stats-grid" id="summary-stats-grid" aria-label="协作队列合成统计"></div>
+      </section>
+
+      <!-- 2. 筛选工具栏 -->
+      <section class="glass-panel filter-card" aria-label="协作队列筛选条件">
+        <form id="queue-filter-form" class="filter-grid">
+          <div class="field-box">
+            <label class="field-label" for="f-kw">关键词</label>
+            <input type="text" id="f-kw" class="control-input" placeholder="记录编号、资料标题或协作组..." autocomplete="off" />
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">队列匹配状态</span>
+            <div class="glass-select" id="gs-match"></div>
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">来源类型</span>
+            <div class="glass-select" id="gs-source"></div>
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">协作成员组</span>
+            <div class="glass-select" id="gs-group"></div>
+          </div>
+
+          <div class="filter-btns">
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-filter-apply">筛选</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-filter-reset">重置</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. 合成记录列表（已入队条目 + 未匹配审核队列的上传记录） -->
+      <section class="glass-panel section-card" aria-labelledby="sec-list-title">
+        <div class="section-head">
+          <div class="section-title-group">
+            <h2 class="section-title" id="sec-list-title">协作队列与来源上传记录</h2>
+            <span class="badge badge-blue tabular" id="list-count-badge">共 0 条</span>
+          </div>
+        </div>
+
+        <div id="queue-list-mount"></div>
+      </section>
+
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: 同一合成记录只读详情（协作合成对照视图，非正式治理审核详情稿）
+         ===================================================================== -->
+    <section class="glass-panel detail-card" id="view-detail" hidden aria-labelledby="detail-title">
+      <div class="detail-top-bar">
+        <button type="button" class="back-pill" id="btn-back-queue">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span>返回协作审核队列</span>
+        </button>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="detail-top-badges"></div>
+      </div>
+
+      <h1 class="page-title" id="detail-title" tabindex="-1"></h1>
+      <div class="detail-grid" id="detail-body-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       Modal Layer (保留弹层结构并确保 Esc 关闭且回焦不丢失)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <button type="button" class="modal-close" id="btn-modal-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-modal-ok">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      // =======================================================================
+      // 1. 虚构协作审核队列与来源上传记录合成数据（无业务连接、无网络、无真实账号）
+      //    明确区分：已匹配队列条目 vs 未匹配审核队列的上传记录（未匹配 ≠ 无资料或已审批）
+      // =======================================================================
+      const SYNTHETIC_RECORDS = [
+        {
+          syntheticId: 'SYN-COL-101',
+          queueEntryId: 'CQ-2026-081',
+          uploadRecordId: 'UPL-2026-4401',
+          title: 'CV-P1.2 展厅现场接线与调试协作底稿',
+          matchedToQueue: true,
+          matchLabel: '已匹配协作队列',
+          matchTone: 'badge-ok',
+          queueStage: '协作初核排期中',
+          sourceType: '协作端上传',
+          collabGroup: '华东数字展陈协作组',
+          submitter: '林知夏（虚构）',
+          uploadedAt: '2026-12-15 14:10',
+          attachedAssetNote: '已关联 2 份上传文件（说明书草稿与点位表）',
+          semanticBoundary: '已生成协作队列条目 CQ-2026-081，仅作协作排期只读观测，不代表正式治理审批通过。'
+        },
+        {
+          syntheticId: 'SYN-COL-102',
+          queueEntryId: null, // 未匹配审核队列的上传记录
+          uploadRecordId: 'UPL-2026-4408',
+          title: '南岸商业中庭弧形箱体安装补充说明',
+          matchedToQueue: false,
+          matchLabel: '未匹配审核队列',
+          matchTone: 'badge-warn',
+          queueStage: '尚未分配队列编号',
+          sourceType: '批次导入上传',
+          collabGroup: '华南商业显示协作组',
+          submitter: '周牧野（虚构）',
+          uploadedAt: '2026-12-15 15:02',
+          attachedAssetNote: '已登记 1 份完整 PDF 上传文件（资料已存在，非空提交）',
+          semanticBoundary: '该上传记录暂未匹配到任何协作审核队列条目；未匹配不等于无资料，也不等于已经审批。'
+        },
+        {
+          syntheticId: 'SYN-COL-103',
+          queueEntryId: 'CQ-2026-085',
+          uploadRecordId: 'UPL-2026-4412',
+          title: 'RM-XR4 影棚色彩校准参数协作修订稿',
+          matchedToQueue: true,
+          matchLabel: '已匹配协作队列',
+          matchTone: 'badge-ok',
+          queueStage: '协作组内复核中',
+          sourceType: '协作端上传',
+          collabGroup: '演艺虚拟制片协作组',
+          submitter: '沈清禾（虚构）',
+          uploadedAt: '2026-12-14 18:25',
+          attachedAssetNote: '已关联 3 份校准文件与色域测试记录',
+          semanticBoundary: '已生成协作队列条目 CQ-2026-085，保持只读展示，不提供审批操作。'
+        },
+        {
+          syntheticId: 'SYN-COL-104',
+          queueEntryId: null, // 未匹配审核队列的上传记录
+          uploadRecordId: 'UPL-2026-4419',
+          title: '东海航站楼 T3 导视屏巡检记录汇总表',
+          matchedToQueue: false,
+          matchLabel: '未匹配审核队列',
+          matchTone: 'badge-warn',
+          queueStage: '尚未分配队列编号',
+          sourceType: '协作端上传',
+          collabGroup: '华东数字展陈协作组',
+          submitter: '陈景明（虚构）',
+          uploadedAt: '2026-12-14 16:40',
+          attachedAssetNote: '已登记 2 份表格与现场照片包（资料完整在库，待队列挂接）',
+          semanticBoundary: '上传记录已成功落库并附带资料，仅因尚未归入协作审核队列而显示为「未匹配」，绝非已审批或无资料。'
+        }
+      ];
+
+      const VIEW_MODES = [
+        { value: 'normal', label: '① 正常 · 队列与未匹配记录' },
+        { value: 'empty', label: '② 正常空 · 暂无协作记录' },
+        { value: 'error', label: '③ 读取失败 · 异常非空态' },
+        { value: 'no_access', label: '④ 无访问权限 · 权限受限' }
+      ];
+
+      // =======================================================================
+      // 2. 应用状态（保留现有筛选条件、高亮合成条目、滚动位置与原焦点）
+      // =======================================================================
+      const state = {
+        mode: 'normal', // 'normal' | 'empty' | 'error' | 'no_access'
+        applied: {
+          kw: '',
+          match: '',   // '' | 'matched' | 'unmatched'
+          source: '',
+          group: ''
+        },
+        draft: {
+          kw: '',
+          match: '',
+          source: '',
+          group: ''
+        },
+        openSelectId: null,
+        highlightedSyntheticId: null,
+        savedScrollY: 0,
+        savedFocusSelector: null,
+        modalReturnFocusEl: null
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function showToast(msg) {
+        const wrap = $('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      // =======================================================================
+      // 3. 自定义 Apple Glass 下拉选择器（距触发按钮 6px、最大高 248px）
+      // =======================================================================
+      function renderGlassSelect(containerId, options, selectedVal, onPick) {
+        const box = $(containerId);
+        if (!box) return;
+        const isOpen = state.openSelectId === containerId;
+        const current = options.find((o) => o.value === selectedVal) || options[0];
+
+        box.classList.toggle('open', isOpen);
+        box.innerHTML = `
+          <button
+            type="button"
+            class="glass-select-trigger"
+            aria-haspopup="listbox"
+            aria-expanded="${isOpen}"
+          >
+            <span class="glass-select-value">${escapeHtml(current ? current.label : '')}</span>
+            <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="glass-select-menu" role="listbox">
+            ${options.map((opt) => {
+              const sel = opt.value === selectedVal;
+              return `
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="${sel}"
+                  class="glass-select-option ${sel ? 'is-selected' : ''}"
+                  data-opt-val="${escapeHtml(opt.value)}"
+                >
+                  <span>${escapeHtml(opt.label)}</span>
+                  ${sel ? '<span aria-hidden="true">✓</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const trigger = box.querySelector('.glass-select-trigger');
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.openSelectId = state.openSelectId === containerId ? null : containerId;
+          renderAll();
+        });
+
+        trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            state.openSelectId = containerId;
+            renderAll();
+            const firstOpt = $(containerId).querySelector('.glass-select-menu button');
+            if (firstOpt) firstOpt.focus();
+          }
+        });
+
+        box.querySelectorAll('[data-opt-val]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const val = btn.getAttribute('data-opt-val');
+            state.openSelectId = null;
+            onPick(val);
+            const nextTrigger = $(containerId)?.querySelector('.glass-select-trigger');
+            if (nextTrigger) nextTrigger.focus({ preventScroll: true });
+          });
+        });
+      }
+
+      function closeAllGlassSelects(restoreFocus) {
+        if (!state.openSelectId) return;
+        const prevId = state.openSelectId;
+        state.openSelectId = null;
+        renderAll();
+        if (restoreFocus) {
+          const btn = $(prevId)?.querySelector('.glass-select-trigger');
+          if (btn) btn.focus({ preventScroll: true });
+        }
+      }
+
+      // =======================================================================
+      // 4. 过滤合成记录与渲染头部统计卡片
+      // =======================================================================
+      function getFilteredRecords() {
+        if (state.mode !== 'normal') return [];
+        const a = state.applied;
+        const kw = a.kw.trim().toLowerCase();
+        return SYNTHETIC_RECORDS.filter((r) => {
+          if (kw) {
+            const hay = `${r.syntheticId} ${r.queueEntryId || ''} ${r.uploadRecordId} ${r.title} ${r.collabGroup} ${r.submitter}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          if (a.match === 'matched' && !r.matchedToQueue) return false;
+          if (a.match === 'unmatched' && r.matchedToQueue) return false;
+          if (a.source && r.sourceType !== a.source) return false;
+          if (a.group && r.collabGroup !== a.group) return false;
+          return true;
+        });
+      }
+
+      function renderHeaderAndStats() {
+        renderGlassSelect('gs-view-mode', VIEW_MODES, state.mode, (val) => {
+          state.mode = val;
+          renderAll();
+        });
+
+        const modeBadge = $('mode-status-badge');
+        modeBadge.className = 'badge';
+        if (state.mode === 'normal') {
+          modeBadge.classList.add('badge-ok');
+          modeBadge.textContent = '正常 · 含未匹配上传记录';
+        } else if (state.mode === 'empty') {
+          modeBadge.classList.add('badge-neutral');
+          modeBadge.textContent = '正常空 · 0 条';
+        } else if (state.mode === 'error') {
+          modeBadge.classList.add('badge-danger');
+          modeBadge.textContent = '读取失败 · 异常态';
+        } else {
+          modeBadge.classList.add('badge-warn');
+          modeBadge.textContent = '无访问权限';
+        }
+
+        const isNormal = state.mode === 'normal';
+        const isEmpty = state.mode === 'empty';
+        const matchedCount = isNormal ? SYNTHETIC_RECORDS.filter((r) => r.matchedToQueue).length : (isEmpty ? 0 : '—');
+        const unmatchedCount = isNormal ? SYNTHETIC_RECORDS.filter((r) => !r.matchedToQueue).length : (isEmpty ? 0 : '—');
+        const totalSynthetic = isNormal ? SYNTHETIC_RECORDS.length : (isEmpty ? 0 : '—');
+
+        $('summary-stats-grid').innerHTML = `
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">合成列表总条目</span>
+              <span class="badge badge-blue">队列 + 上传源</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">当前全量条数</span>
+                <span class="kv-v tabular">${totalSynthetic} 条</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">视图类型</span>
+                <span class="kv-v">协作只读合成</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">已匹配协作队列</span>
+              <span class="badge badge-ok">已分配队列号</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">已入队条目数</span>
+                <span class="kv-v tabular">${matchedCount} 条</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">治理审批状态</span>
+                <span class="kv-v">非正式治理队列</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">未匹配审核队列</span>
+              <span class="badge badge-warn">上传记录可见</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">未匹配上传数</span>
+                <span class="kv-v tabular">${unmatchedCount} 条</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">语义说明</span>
+                <span class="kv-v">不等于无资料/已审批</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">操作权限边界</span>
+              <span class="badge badge-neutral">只读限制</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">审批 / 保存 / 上传</span>
+                <span class="kv-v">均未开放</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">状态返回</span>
+                <span class="kv-v">保留筛选与焦点</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // =======================================================================
+      // 5. 渲染筛选器
+      // =======================================================================
+      function renderFilters() {
+        const kwInput = $('f-kw');
+        if (kwInput.value !== state.draft.kw) kwInput.value = state.draft.kw;
+
+        renderGlassSelect('gs-match', [
+          { value: '', label: '全部匹配状态（含未匹配）' },
+          { value: 'matched', label: '仅已匹配协作队列' },
+          { value: 'unmatched', label: '仅未匹配审核队列上传记录' }
+        ], state.draft.match, (val) => {
+          state.draft.match = val;
+          renderFilters();
+        });
+
+        renderGlassSelect('gs-source', [
+          { value: '', label: '全部来源类型' },
+          { value: '协作端上传', label: '协作端上传' },
+          { value: '批次导入上传', label: '批次导入上传' }
+        ], state.draft.source, (val) => {
+          state.draft.source = val;
+          renderFilters();
+        });
+
+        renderGlassSelect('gs-group', [
+          { value: '', label: '全部协作成员组' },
+          { value: '华东数字展陈协作组', label: '华东数字展陈协作组' },
+          { value: '华南商业显示协作组', label: '华南商业显示协作组' },
+          { value: '演艺虚拟制片协作组', label: '演艺虚拟制片协作组' }
+        ], state.draft.group, (val) => {
+          state.draft.group = val;
+          renderFilters();
+        });
+      }
+
+      // =======================================================================
+      // 6. 渲染协作队列与来源上传记录合成列表（区别正常空、读取失败与无访问权限）
+      // =======================================================================
+      function renderList() {
+        const countBadge = $('list-count-badge');
+        const mount = $('queue-list-mount');
+
+        // 态 4：无访问权限
+        if (state.mode === 'no_access') {
+          countBadge.className = 'badge badge-warn';
+          countBadge.textContent = '无访问权限';
+          mount.innerHTML = `
+            <div class="state-panel is-no-access" role="status">
+              <strong class="state-title">当前角色无权访问「协作审核队列」</strong>
+              <p class="state-desc">系统按实际权限边界展示受限提示，未补充审批、保存、上传或越权查看入口。</p>
+            </div>
+          `;
+          return;
+        }
+
+        // 态 3：读取失败（与正常空严格隔离）
+        if (state.mode === 'error') {
+          countBadge.className = 'badge badge-danger';
+          countBadge.textContent = '读取失败';
+          mount.innerHTML = `
+            <div class="state-panel is-error" role="alert">
+              <strong class="state-title">协作队列与来源上传记录读取失败（错误码：ERR_COLLAB_QUEUE_503）</strong>
+              <p class="state-desc">后台聚合服务暂不可达，已阻断空列表误判，未将异常渲染为「0 条记录」。</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-retry-fetch">重试拉取列表</button>
+            </div>
+          `;
+          $('btn-retry-fetch')?.addEventListener('click', () => {
+            showToast('本地演示：聚合服务仍模拟读取失败（已与正常空状态区分）');
+          });
+          return;
+        }
+
+        // 态 2：正常空
+        if (state.mode === 'empty') {
+          countBadge.className = 'badge badge-ok';
+          countBadge.textContent = '共 0 条';
+          mount.innerHTML = `
+            <div class="state-panel" role="status">
+              <strong class="state-title">当前正常无协作队列条目与未匹配上传记录（共 0 条）</strong>
+              <p class="state-desc">接口正常返回空集合，名下暂无待排期协作条目或未匹配上传记录。</p>
+            </div>
+          `;
+          return;
+        }
+
+        // 态 1：正常列表（同时呈现已入队条目与未匹配审核队列的上传记录）
+        const filtered = getFilteredRecords();
+        countBadge.className = 'badge badge-blue tabular';
+        countBadge.textContent = `命中 ${filtered.length} / ${SYNTHETIC_RECORDS.length} 条`;
+
+        if (!filtered.length) {
+          mount.innerHTML = `
+            <div class="state-panel" role="status">
+              <strong class="state-title">当前筛选条件下无匹配记录</strong>
+              <p class="state-desc">请调整关键词或队列匹配状态筛选条件，或点击重置恢复全部合成记录。</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-empty-reset">重置筛选条件</button>
+            </div>
+          `;
+          $('btn-empty-reset')?.addEventListener('click', resetFilters);
+          return;
+        }
+
+        mount.innerHTML = `
+          <div class="queue-list" role="list">
+            ${filtered.map((rec) => {
+              const isHi = state.highlightedSyntheticId === rec.syntheticId;
+              return `
+                <article class="queue-item ${!rec.matchedToQueue ? 'is-unmatched' : ''} ${isHi ? 'is-highlighted' : ''}" role="listitem">
+                  <div class="item-main">
+                    <div class="item-title-line">
+                      <span class="badge ${rec.matchTone}">${escapeHtml(rec.matchLabel)}</span>
+                      <span class="badge badge-neutral mono">${rec.queueEntryId ? '队列 ' + escapeHtml(rec.queueEntryId) : '未分配队列号'}</span>
+                      <span class="badge badge-blue mono">上传源 ${escapeHtml(rec.uploadRecordId)}</span>
+                      <h3 class="item-title">${escapeHtml(rec.title)}</h3>
+                    </div>
+
+                    <div class="item-meta">
+                      <span>协作组：${escapeHtml(rec.collabGroup)}</span>
+                      <span>上传人：${escapeHtml(rec.submitter)}</span>
+                      <span>来源：${escapeHtml(rec.sourceType)}</span>
+                      <span class="tabular">上传时间：${escapeHtml(rec.uploadedAt)}</span>
+                    </div>
+
+                    ${!rec.matchedToQueue
+                      ? `<div class="unmatched-note">● 未匹配审核队列的上传记录：${escapeHtml(rec.attachedAssetNote)}（未匹配不等于无资料或已经审批）</div>`
+                      : `<div style="font-size:12px;color:var(--text-secondary);">● ${escapeHtml(rec.attachedAssetNote)} · 阶段：${escapeHtml(rec.queueStage)}</div>`}
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    data-open-synthetic="${escapeHtml(rec.syntheticId)}"
+                  >查看合成只读详情</button>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        mount.querySelectorAll('[data-open-synthetic]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const synId = btn.getAttribute('data-open-synthetic');
+            openSyntheticDetail(synId);
+          });
+        });
+      }
+
+      // =======================================================================
+      // 7. 同一合成记录只读详情与原路返回（保留现有筛选、滚动位置与原按钮焦点）
+      //    明确区分协作合成记录详情，不复制正式治理审核详情稿
+      // =======================================================================
+      function openSyntheticDetail(syntheticId) {
+        const rec = SYNTHETIC_RECORDS.find((r) => r.syntheticId === syntheticId);
+        if (!rec) return;
+
+        closeAllGlassSelects(false);
+        state.savedScrollY = window.scrollY;
+        state.savedFocusSelector = `[data-open-synthetic="${syntheticId}"]`;
+        state.highlightedSyntheticId = rec.syntheticId;
+
+        $('view-queue').hidden = true;
+        $('view-detail').hidden = false;
+        $('crumb-sep').hidden = false;
+        $('crumb-record-id').hidden = false;
+        $('crumb-record-id').textContent = rec.syntheticId;
+
+        $('detail-top-badges').innerHTML = `
+          <span class="badge ${rec.matchTone}">${escapeHtml(rec.matchLabel)}</span>
+          <span class="badge badge-blue mono">${escapeHtml(rec.syntheticId)}</span>
+          <span class="badge badge-neutral">只读合成对照 · 无审批/保存/上传</span>
+        `;
+
+        $('detail-title').textContent = rec.title;
+        $('detail-body-grid').innerHTML = `
+          <div class="meta-cell">
+            <span class="meta-k">合成记录编号</span>
+            <span class="meta-v mono">${escapeHtml(rec.syntheticId)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">协作队列条目编号</span>
+            <span class="meta-v mono">${rec.queueEntryId ? escapeHtml(rec.queueEntryId) : '未匹配审核队列（暂无队列编号）'}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">来源上传记录编号</span>
+            <span class="meta-v mono">${escapeHtml(rec.uploadRecordId)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">来源方式与上传时间</span>
+            <span class="meta-v tabular">${escapeHtml(rec.sourceType)} · ${escapeHtml(rec.uploadedAt)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">协作成员组与上传人</span>
+            <span class="meta-v">${escapeHtml(rec.collabGroup)} · ${escapeHtml(rec.submitter)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">当前协作排期状态</span>
+            <span class="meta-v">${escapeHtml(rec.queueStage)}</span>
+          </div>
+          <div class="meta-cell span-2">
+            <span class="meta-k">关联上传资料现状</span>
+            <span class="meta-v">${escapeHtml(rec.attachedAssetNote)}</span>
+          </div>
+          <div class="meta-cell span-2">
+            <span class="meta-k">状态语义与权限边界（只读说明）</span>
+            <span class="meta-v">${escapeHtml(rec.semanticBoundary)}</span>
+          </div>
+        `;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        $('btn-back-queue').focus({ preventScroll: true });
+      }
+
+      function returnToQueueList() {
+        $('view-detail').hidden = true;
+        $('view-queue').hidden = false;
+        $('crumb-sep').hidden = true;
+        $('crumb-record-id').hidden = true;
+
+        renderAll();
+
+        window.scrollTo({ top: state.savedScrollY, behavior: 'auto' });
+        const targetTrigger = state.savedFocusSelector ? document.querySelector(state.savedFocusSelector) : null;
+        if (targetTrigger && targetTrigger.offsetParent !== null) {
+          targetTrigger.focus({ preventScroll: true });
+        } else {
+          $('page-title').focus({ preventScroll: true });
+        }
+        showToast('已原路返回协作审核队列，保留现有筛选条件与原按钮焦点');
+      }
+
+      // =======================================================================
+      // 8. 弹层关闭与导出独立单文件 HTML（collaboration-review-queue.html）
+      // =======================================================================
+      function closeModal() {
+        const backdrop = $('modal-backdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        if (state.modalReturnFocusEl && typeof state.modalReturnFocusEl.focus === 'function') {
+          state.modalReturnFocusEl.focus({ preventScroll: true });
+        }
+        state.modalReturnFocusEl = null;
+      }
+
+      function exportHTML() {
+        closeAllGlassSelects(false);
+        closeModal();
+        try {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'collaboration-review-queue.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('已下载 collaboration-review-queue.html');
+        } catch (err) {
+          showToast('请通过浏览器「另存为」保存 collaboration-review-queue.html');
+        }
+      }
+
+      // =======================================================================
+      // 9. 全局渲染与事件绑定
+      // =======================================================================
+      function resetFilters() {
+        closeAllGlassSelects(false);
+        state.draft = { kw: '', match: '', source: '', group: '' };
+        state.applied = { kw: '', match: '', source: '', group: '' };
+        renderAll();
+      }
+
+      function renderAll() {
+        renderHeaderAndStats();
+        renderFilters();
+        renderList();
+      }
+
+      $('f-kw').addEventListener('input', (e) => {
+        state.draft.kw = e.target.value;
+      });
+
+      $('queue-filter-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        closeAllGlassSelects(false);
+        state.applied = { ...state.draft };
+        renderAll();
+      });
+
+      $('btn-filter-reset').addEventListener('click', resetFilters);
+      $('btn-back-queue').addEventListener('click', returnToQueueList);
+      $('btn-export-html').addEventListener('click', exportHTML);
+
+      $('btn-modal-close').addEventListener('click', closeModal);
+      $('btn-modal-ok').addEventListener('click', closeModal);
+      $('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target === $('modal-backdrop')) closeModal();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.glass-select')) {
+          closeAllGlassSelects(false);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const modalOpen = $('modal-backdrop').classList.contains('open');
+        if (e.key === 'Escape') {
+          if (state.openSelectId) {
+            e.preventDefault();
+            closeAllGlassSelects(true);
+            return;
+          }
+          if (modalOpen) {
+            e.preventDefault();
+            closeModal();
+          }
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

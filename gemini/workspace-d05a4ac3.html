@@ -1,0 +1,3809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>产品管理子视图</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens (Unified with Reference)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #047857;
+      --ok-border: rgba(16, 185, 129, 0.24);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --purple-bg: rgba(99, 102, 241, 0.10);
+      --purple-text: #4338CA;
+      --purple-border: rgba(99, 102, 241, 0.24);
+
+      --teal-bg: rgba(13, 148, 136, 0.10);
+      --teal-text: #0F766E;
+      --teal-border: rgba(13, 148, 136, 0.24);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Ambient Backdrop & Layout Shell
+       ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
+
+    /* =========================================================================
+       3. Sticky Glass Top Navigation
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 38px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .preview-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.20);
+      color: var(--brand-blue);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .route-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+
+    .route-seg::-webkit-scrollbar { display: none; }
+
+    .route-btn {
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .route-btn:hover { color: var(--text-primary); }
+    .route-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-scenario-wrap {
+      width: 148px;
+    }
+
+    .nav-scenario-wrap .glass-select-trigger {
+      min-height: 34px;
+      font-size: 12px;
+      border-radius: var(--radius-full);
+      padding: 0 10px 0 12px;
+    }
+
+    .nav-scenario-wrap .glass-select-menu {
+      left: auto;
+      right: 0;
+    }
+
+    /* WeCom Operator Avatar with Safe Missing-Image Fallback */
+    .wecom-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px 3px 4px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .wecom-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0066FF 0%, #38BDF8 100%);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .wecom-avatar.is-fallback {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+    }
+
+    .wecom-avatar.sm {
+      width: 22px;
+      height: 22px;
+      font-size: 10px;
+    }
+
+    /* =========================================================================
+       4. Main Shell & Page Header
+       ========================================================================= */
+    .main-shell {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-cluster {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .route-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       5. Shared Glass Panels, Buttons, Badges, Inputs & Custom Glass Select
+       ========================================================================= */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.46; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .control-input,
+    .control-textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control-textarea {
+      min-height: 92px;
+      padding: 10px 12px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .control-input:focus,
+    .control-textarea:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .control-input:disabled,
+    .control-textarea:disabled {
+      background: rgba(15, 23, 42, 0.035);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .control-input.is-invalid {
+      border-color: var(--danger-text);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    /* Custom Apple Glass Select Component */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 11px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select-trigger:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-trigger.has-value {
+      border-color: rgba(0, 102, 255, 0.28);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-select-trigger.is-invalid {
+      border-color: var(--danger-text);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-value.is-placeholder {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 172px);
+      max-width: 280px;
+      max-height: 240px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top center;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu { display: flex; }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .glass-select-check {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* Tags & Banners */
+    .short-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .short-tag.is-blue { background: var(--brand-blue-soft); color: var(--brand-blue); }
+    .short-tag.is-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .short-tag.is-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .short-tag.is-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+    .short-tag.is-purple { background: var(--purple-bg); color: var(--purple-text); border: 1px solid var(--purple-border); }
+
+    #form-local-dirty[hidden], #form-local-checked[hidden] { display:none !important; }
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .notice-banner.is-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .notice-banner.is-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .notice-banner.is-blue {
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    mark.hl {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. Compact Product List Entry (5 Filters + Pagination + Same-Name Demo)
+       ========================================================================= */
+    .filter-workbench {
+      position: relative;
+      z-index: 40;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row-5 {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.45fr) repeat(4, minmax(118px, 1fr)) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrap .control-input {
+      padding-left: 36px;
+      padding-right: 32px;
+    }
+
+    .field-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .field-clear-btn:hover { background: rgba(15, 23, 42, 0.07); color: var(--text-primary); }
+
+    .mobile-filter-bar { display: none; gap: 8px; align-items: center; }
+
+    .mobile-filter-trigger {
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .mobile-filter-trigger.has-active {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .filter-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .applied-chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .applied-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 2px 6px 2px 10px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .applied-chip-remove {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-blue);
+      font-size: 10.5px;
+    }
+
+    .applied-chip-remove:hover { background: rgba(0, 102, 255, 0.16); }
+
+    /* Table Card */
+    .panel-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.86);
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      text-align: left;
+      background: rgba(15, 23, 42, 0.028);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr {
+      border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+      transition: background 0.14s ease;
+    }
+
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr:hover { background: rgba(0, 102, 255, 0.035); }
+    .data-table tbody tr.is-focused {
+      background: rgba(0, 102, 255, 0.09);
+      box-shadow: inset 3px 0 0 var(--brand-blue);
+    }
+
+    .data-table td {
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    .prod-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .prod-thumb {
+      width: 56px;
+      height: 36px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #EDF2FA;
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prod-thumb svg { width: 100%; height: 100%; display: block; }
+
+    .prod-thumb.is-missing {
+      background: linear-gradient(135deg, #F3F6FB 0%, #E9EFF8 100%);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .prod-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .prod-name-btn {
+      font-weight: 650;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .prod-name-btn:hover { color: var(--brand-blue); }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .mobile-card-list {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-prod-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .mobile-prod-card.is-focused {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .page-btns { display: inline-flex; align-items: center; gap: 6px; }
+
+    .page-num-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s var(--spring);
+    }
+
+    .page-num-btn:hover:not(:disabled) { background: #FFFFFF; border-color: var(--border-strong); color: var(--text-primary); }
+    .page-num-btn.active { background: var(--brand-blue); border-color: var(--brand-blue); color: #FFFFFF; }
+    .page-num-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    /* =========================================================================
+       7. Subview 1: Create / Edit Form (/admin/products/new & :id/edit)
+       ========================================================================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group.span-2 { grid-column: 1 / -1; }
+    .field-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .req-star { color: var(--danger-text); margin-left: 2px; }
+    .field-err { font-size: 12px; color: var(--danger-text); font-weight: 600; }
+
+    .cover-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cover-opt {
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.88);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      transition: all 0.16s var(--spring);
+    }
+
+    .cover-opt:hover:not(:disabled) { background: #FFFFFF; border-color: var(--border-strong); }
+    .cover-opt.is-selected {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+      box-shadow: 0 2px 8px rgba(0, 102, 255, 0.12);
+    }
+    .cover-opt:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .cover-opt-art {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #EDF2FA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cover-opt-art svg { width: 100%; height: 100%; display: block; }
+    .cover-opt-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+
+    .action-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    /* =========================================================================
+       8. Subview 2: Categories & Series (/admin/products/categories)
+       ========================================================================= */
+    .cat-layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .cat-list { display: flex; flex-direction: column; gap: 7px; }
+
+    .cat-item {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.15s var(--spring);
+    }
+
+    .cat-item:hover { background: #FFFFFF; border-color: var(--brand-blue-border); }
+    .cat-item.is-active {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 4px 14px rgba(0, 102, 255, 0.10), inset 3px 0 0 var(--brand-blue);
+    }
+
+    .series-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .series-row {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-add-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       9. Subview 3: Edit Versions & Diff (/admin/products/versions)
+       ========================================================================= */
+    .ver-filters {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ver-layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .ver-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .ver-item {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      transition: all 0.15s var(--spring);
+    }
+
+    .ver-item:hover { background: #FFFFFF; border-color: var(--brand-blue-border); }
+    .ver-item.is-active {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 4px 14px rgba(0, 102, 255, 0.10), inset 3px 0 0 var(--brand-blue);
+    }
+
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.90);
+    }
+
+    .diff-table th {
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.03);
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+    }
+
+    .diff-table td {
+      padding: 10px 12px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+      vertical-align: top;
+    }
+
+    .diff-table tr:last-child td { border-bottom: none; }
+    .diff-old { color: var(--danger-text); background: rgba(220, 38, 38, 0.04); text-decoration: line-through; }
+    .diff-new { color: var(--ok-text); background: rgba(16, 185, 129, 0.05); font-weight: 600; }
+
+    /* =========================================================================
+       10. Subview 4: Full Admin Product Detail (/admin/products/:id)
+       ========================================================================= */
+    .detail-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .detail-visual-box {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: #EDF2FA;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-visual-box svg { width: 100%; height: 100%; display: block; }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .meta-k { font-size: 11.5px; color: var(--text-muted); }
+    .meta-v { font-size: 13.5px; font-weight: 650; color: var(--text-primary); margin-top: 2px; }
+
+    .rel-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rel-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), var(--glass-rim);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rel-doc-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.16);
+      color: var(--brand-blue);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* State Panels */
+    .state-panel {
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .state-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .state-icon.is-error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+    .state-icon.is-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .state-title { font-size: 15.5px; font-weight: 700; color: var(--text-primary); }
+    .state-desc { font-size: 13px; color: var(--text-muted); max-width: 440px; }
+
+    /* =========================================================================
+       11. Bottom Viewport-Fixed Apple Glass Spotlight Dock
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(740px, calc(100vw - 32px));
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list { max-height: 240px; overflow-y: auto; }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(0, 102, 255, 0.05);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within { box-shadow: var(--shadow-dock-focus); transform: translateY(-1px); }
+
+    .dock-nav-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.16s var(--spring);
+    }
+
+    .dock-back-btn:hover:not(:disabled) { color: var(--brand-blue); border-color: var(--brand-blue-border); background: #FFFFFF; }
+    .dock-back-btn:disabled { background: rgba(15, 23, 42, 0.04); border-color: transparent; box-shadow: none; color: var(--text-faint); cursor: not-allowed; }
+    .dock-back-short { display: none; }
+
+    /* =========================================================================
+       12. Modals, Mobile Filter Sheet & Toast
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(15, 23, 42, 0.40);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-dialog {
+      width: min(440px, 100%);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-popover);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s var(--spring);
+    }
+
+    .modal-backdrop.open .modal-dialog { transform: translateY(0) scale(1); }
+    .modal-title { font-size: 16.5px; font-weight: 700; color: var(--text-primary); }
+    .modal-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; }
+    .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+    .filter-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .filter-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .filter-sheet-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 84vh;
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.20), inset 0 1px 0 #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(20px);
+      transition: transform 0.24s var(--spring);
+    }
+
+    .filter-sheet-backdrop.open .filter-sheet-panel { transform: translateY(0); }
+    .filter-sheet-head { padding: 13px 16px; border-bottom: 1px solid var(--border-hairline); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.96); }
+    .filter-sheet-body { padding: 14px 16px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .filter-sheet-body .glass-select-menu { width: 100%; max-width: 100%; max-height: 184px; }
+    .filter-sheet-foot { padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border-hairline); background: rgba(255, 255, 255, 0.98); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       13. Responsive Breakpoints: 1440px / 768px / 390px
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .filter-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cat-layout,
+      .ver-layout,
+      .detail-hero-grid { grid-template-columns: minmax(0, 1fr); }
+      .ver-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 8px 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .wecom-chip { display: none; }
+      .nav-scenario-wrap { width: 132px; }
+
+      .main-shell { padding: 16px 14px 0; gap: 12px; }
+      .page-title { font-size: 21px; }
+
+      .filter-workbench { padding: 12px; }
+      .filter-row-5 { display: none; }
+      .mobile-filter-bar { display: flex; }
+
+      .panel-card { padding: 14px; }
+      .table-wrap { display: none; }
+      .mobile-card-list { display: flex; }
+
+      .form-grid,
+      .ver-filters,
+      .detail-meta-grid,
+      .rel-sub-grid { grid-template-columns: minmax(0, 1fr); }
+      .cover-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      .bottom-glass-dock { height: 50px; padding: 5px 6px; gap: 6px; }
+      .dock-nav-pill { padding: 0 10px; height: 36px; }
+      .dock-nav-pill span { display: none; }
+      .dock-kbd { display: none; }
+      .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; }
+      .dock-back-btn { height: 36px; padding: 0 10px; font-size: 12px; gap: 3px; }
+      .dock-back-full { display: none; }
+      .dock-back-short { display: inline; }
+      .bottom-glass-dock:focus-within .dock-nav-pill,
+      .bottom-glass-dock:focus-within .dock-back-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <div class="app-content">
+
+    <!-- Sticky Glass Top Navigation -->
+    <header class="top-nav">
+      <div class="top-nav-inner">
+        <button type="button" class="brand-group" onclick="navigateTo('#/admin/products')" aria-label="返回产品列表入口">
+          <span class="brand-wordmark">LUMEN</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-sub">产品管理子视图</span>
+          <span class="preview-tag">本地预览</span>
+        </button>
+
+        <nav class="route-seg" aria-label="子视图直达导航">
+          <button type="button" class="route-btn active" id="nav-list" onclick="navigateTo('#/admin/products')">列表入口</button>
+          <button type="button" class="route-btn" id="nav-new" onclick="openFormSubview('new')">新建表单</button>
+          <button type="button" class="route-btn" id="nav-categories" onclick="navigateTo('#/admin/products/categories')">分类维护</button>
+          <button type="button" class="route-btn" id="nav-versions" onclick="navigateTo('#/admin/products/versions')">编辑历史</button>
+          <button type="button" class="route-btn" id="nav-detail" onclick="openDetailSubview(state.detail.productId || 'PRD-2001')">产品详情</button>
+        </nav>
+
+        <div class="nav-right">
+          <div id="gs-scenario" class="glass-select nav-scenario-wrap" data-key="scenario" data-placeholder="正常样例"></div>
+          <!-- Enterprise WeChat Avatar (Missing-Image Safe Fallback, No Forward Button) -->
+          <div class="wecom-chip" title="企微账号（头像缺图已自动回退姓名首字）">
+            <span class="wecom-avatar is-fallback" aria-hidden="true">周</span>
+            <span>周衡</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-shell">
+
+      <!-- ===================================================================
+           ENTRY VIEW: COMPACT PRODUCT LIST (#/admin/products)
+           =================================================================== -->
+      <div id="view-list" style="display:flex;flex-direction:column;gap:14px;">
+
+        <section class="page-header" aria-label="产品列表入口页眉">
+          <div class="page-title-cluster">
+            <h1 class="page-title">产品列表入口</h1>
+            <span class="route-code-pill">#/admin/products</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-top-categories" onclick="navigateTo('#/admin/products/categories',{saveReturn:true,triggerBtnId:this.id})">分类与系列</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-top-versions" onclick="navigateTo('#/admin/products/versions',{saveReturn:true,triggerBtnId:this.id})">编辑历史</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-top-new" onclick="openFormSubview('new',null,this.id)">+ 新建产品</button>
+          </div>
+        </section>
+
+        <!-- Role / Permission Notice -->
+        <div class="notice-banner is-warn hidden" id="list-role-banner" role="status">
+          <span id="list-role-text"></span>
+        </div>
+
+        <!-- 5-Filter Workbench -->
+        <section class="glass-panel filter-workbench" id="list-filter-box" aria-label="5 项组合筛选">
+          <div class="filter-row-5">
+            <div class="search-input-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="f-kw" class="control-input" placeholder="搜索产品名、型号或 ID..." autocomplete="off" oninput="onListFilterChange('kw', this.value)" />
+              <button type="button" class="field-clear-btn hidden" id="f-kw-clear" onclick="onListFilterChange('kw', '')" aria-label="清空关键词">✕</button>
+            </div>
+            <div id="gs-f-category" class="glass-select" data-key="category" data-placeholder="全部产品分类"></div>
+            <div id="gs-f-series" class="glass-select" data-key="series" data-placeholder="全部产品系列"></div>
+            <div id="gs-f-status" class="glass-select" data-key="status" data-placeholder="全部状态"></div>
+            <div id="gs-f-hasImage" class="glass-select" data-key="hasImage" data-placeholder="全部展示图"></div>
+            <button type="button" class="btn btn-secondary" onclick="resetListFilters()">重置</button>
+          </div>
+
+          <div class="mobile-filter-bar">
+            <div class="search-input-wrap" style="flex:1;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="m-kw" class="control-input" style="min-height:42px;" placeholder="搜索产品名、型号或 ID..." autocomplete="off" oninput="onListFilterChange('kw', this.value)" />
+              <button type="button" class="field-clear-btn hidden" id="m-kw-clear" onclick="onListFilterChange('kw', '')" aria-label="清空关键词">✕</button>
+            </div>
+            <button type="button" class="mobile-filter-trigger" id="btn-open-filter-sheet" onclick="openFilterSheet()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+              </svg>
+              <span>筛选</span>
+              <span class="filter-count-badge hidden tabular" id="mobile-filter-badge">0</span>
+            </button>
+          </div>
+
+          <div class="applied-chips-bar hidden" id="list-chips-bar" aria-label="已应用筛选"></div>
+        </section>
+
+        <!-- Product List Panel -->
+        <section class="glass-panel panel-card" id="list-table-card" aria-label="产品列表">
+          <div class="card-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 class="card-title">产品目录</h2>
+              <span class="short-tag is-blue tabular" id="list-count-badge">0 项</span>
+              <span class="short-tag is-purple">含同名不同 ID 样例（晨星二型）</span>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="list-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:28%;">产品名称 / 唯一 ID</th>
+                  <th style="width:18%;">产品分类 / 系列</th>
+                  <th style="width:12%;">型号</th>
+                  <th style="width:10%;">状态</th>
+                  <th style="width:12%;">最近维护</th>
+                  <th style="width:20%;text-align:right;">子视图入口</th>
+                </tr>
+              </thead>
+              <tbody id="list-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="mobile-card-list" id="list-mobile-cards"></div>
+
+          <div class="state-panel hidden" id="list-empty-state">
+            <div class="state-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <div class="state-title" id="list-empty-title">暂无匹配产品</div>
+            <div class="state-desc" id="list-empty-desc">请调整筛选条件或重置查看全部本地样例。</div>
+            <button type="button" class="btn btn-primary btn-sm" id="list-empty-btn" onclick="resetListFilters()">重置筛选</button>
+          </div>
+
+          <div class="pagination-bar" id="list-pagination"></div>
+        </section>
+
+        <!-- Load Failure State -->
+        <section class="glass-panel state-panel hidden" id="list-error-stage" role="alert">
+          <div class="state-icon is-error" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="state-title">产品列表读取失败</div>
+          <div class="state-desc">未能读取本地样例列表，当前 5 项筛选与页码已保留。</div>
+          <button type="button" class="btn btn-primary" onclick="setScenario('normal')">重试读取</button>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           SUBVIEW 1: CREATE / EDIT FORM (#/admin/products/new | :id/edit)
+           =================================================================== -->
+      <div id="view-form" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="page-header">
+          <div class="page-title-cluster">
+            <h1 class="page-title" id="form-page-title">新建产品</h1>
+            <span class="route-code-pill" id="form-route-pill">#/admin/products/new</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="back-pill" onclick="requestReturnToList()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>返回产品列表</span>
+            </button>
+          </div>
+        </section>
+
+        <div id="form-stage-mount"></div>
+      </div>
+
+      <!-- ===================================================================
+           SUBVIEW 2: CATEGORIES & SERIES (#/admin/products/categories)
+           =================================================================== -->
+      <div id="view-categories" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="page-header">
+          <div class="page-title-cluster">
+            <h1 class="page-title">产品分类与系列维护</h1>
+            <span class="route-code-pill">#/admin/products/categories</span>
+            <span class="short-tag is-purple">独立于全局资料分类</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="back-pill" onclick="requestReturnToList()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>返回产品列表</span>
+            </button>
+          </div>
+        </section>
+
+        <div id="categories-stage-mount"></div>
+      </div>
+
+      <!-- ===================================================================
+           SUBVIEW 3: EDIT HISTORY & DIFF (#/admin/products/versions)
+           =================================================================== -->
+      <div id="view-versions" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="page-header">
+          <div class="page-title-cluster">
+            <h1 class="page-title">产品编辑历史</h1>
+            <span class="route-code-pill">#/admin/products/versions</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="back-pill" onclick="requestReturnToList()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>返回产品列表</span>
+            </button>
+          </div>
+        </section>
+
+        <div id="versions-stage-mount"></div>
+      </div>
+
+      <!-- ===================================================================
+           SUBVIEW 4: FULL ADMIN PRODUCT DETAIL (#/admin/products/:id)
+           =================================================================== -->
+      <div id="view-detail" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="page-header">
+          <div class="page-title-cluster">
+            <h1 class="page-title">后台产品详情</h1>
+            <span class="route-code-pill" id="detail-route-pill">#/admin/products/PRD-2001</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="back-pill" onclick="requestReturnToList()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>返回产品列表</span>
+            </button>
+          </div>
+        </section>
+
+        <div id="detail-stage-mount"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Bottom Viewport-Fixed Apple Glass Spotlight Dock -->
+  <div class="fixed-dock-shell" id="fixed-dock-shell">
+    <div class="spotlight-sheet" id="spotlight-sheet" role="listbox" aria-label="产品直达联想"></div>
+
+    <div class="bottom-glass-dock" role="region" aria-label="底部悬浮搜索与返回栏">
+      <button type="button" class="dock-nav-pill" onclick="requestReturnToList()" title="产品列表入口">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span id="dock-nav-label">产品列表</span>
+      </button>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="dock-search-input"
+          class="dock-search-input"
+          placeholder="搜索产品名称、型号或唯一 ID（支持同名区分）..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockFocus()"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+          aria-label="底部悬浮搜索"
+        />
+        <button type="button" class="dock-clear-btn hidden" id="dock-clear-btn" onclick="clearDockSearch()" aria-label="清空搜索">✕</button>
+        <kbd class="dock-kbd">⌘K</kbd>
+        <button type="button" class="dock-go-btn" onclick="applyDockSearch()" aria-label="执行筛选">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="handleDockBack()" disabled aria-label="返回上一级">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span class="dock-back-full">返回上一级</span>
+        <span class="dock-back-short">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile 390 Filter Sheet -->
+  <div class="filter-sheet-backdrop" id="filter-sheet-backdrop" onclick="if(event.target===this) closeFilterSheet()" role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title">
+    <div class="filter-sheet-panel">
+      <div class="filter-sheet-head">
+        <h2 id="filter-sheet-title" style="font-size:15px;font-weight:700;">产品筛选条件</h2>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeFilterSheet()" aria-label="关闭筛选面板">✕</button>
+      </div>
+      <div class="filter-sheet-body">
+        <div class="field-group">
+          <span class="field-label">产品分类</span>
+          <div id="gs-m-category" class="glass-select" data-key="category" data-placeholder="全部产品分类"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">产品系列</span>
+          <div id="gs-m-series" class="glass-select" data-key="series" data-placeholder="全部产品系列"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">上架状态</span>
+          <div id="gs-m-status" class="glass-select" data-key="status" data-placeholder="全部状态"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">展示图状态</span>
+          <div id="gs-m-hasImage" class="glass-select" data-key="hasImage" data-placeholder="全部展示图"></div>
+        </div>
+      </div>
+      <div class="filter-sheet-foot">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="resetListFilters(); closeFilterSheet();">重置筛选</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeFilterSheet()">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Modal -->
+  <div class="modal-backdrop" id="unsaved-modal" onclick="if(event.target===this) closeUnsavedModal()" role="dialog" aria-modal="true" aria-labelledby="unsaved-modal-title">
+    <div class="modal-dialog">
+      <h2 class="modal-title" id="unsaved-modal-title">存在未保存的本地修改</h2>
+      <p class="modal-desc">当前表单或分类维护草稿尚未重置或放弃。离开当前子视图将丢弃本次本地编辑，是否继续？</p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-unsaved-stay" onclick="closeUnsavedModal()">继续编辑</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="confirmDiscardAndProceed()">放弃修改并离开</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. Fictional Local Preview Dataset (Includes Same-Name Different-ID Demo)
+       ========================================================================= */
+    const SCENARIO_OPTIONS = [
+      { value: 'normal',     label: '正常样例' },
+      { value: 'createOnly', label: '仅新建无编辑' },
+      { value: 'editOnly',   label: '仅编辑无新建' },
+      { value: 'readonly',   label: '只读模式' },
+      { value: 'empty',      label: '空数据' },
+      { value: 'error',      label: '读取失败' }
+    ];
+
+    const STATUS_OPTIONS = ['已上架', '草稿', '已下架'];
+    const HAS_IMAGE_OPTIONS = ['已有展示图', '待补展示图'];
+    const TIME_RANGE_OPTIONS = [
+      { value: '',   label: '全部时间' },
+      { value: '7d', label: '近 7 天' },
+      { value: '30d', label: '近 30 天' }
+    ];
+
+    const PRODUCT_CATEGORIES_INIT = [
+      {
+        id: 'PCAT-01',
+        name: '室内微间距',
+        code: 'INDOOR-FINE',
+        desc: '适用于展厅、会议与商业零售近距离观看场景（独立于全局资料分类）',
+        series: [
+          { id: 'SER-01', name: '晨星微距系列', status: '启用' },
+          { id: 'SER-02', name: '穹幕高可靠系列', status: '启用' }
+        ]
+      },
+      {
+        id: 'PCAT-02',
+        name: '商业弧形显示',
+        code: 'CURVED-COM',
+        desc: '支持内外弧平滑拼接的中庭与展陈创意造型产品',
+        series: [
+          { id: 'SER-03', name: '晨星柔性系列', status: '启用' },
+          { id: 'SER-04', name: '极光弧面系列', status: '启用' }
+        ]
+      },
+      {
+        id: 'PCAT-03',
+        name: '演艺与户外立面',
+        code: 'STAGE-OUT',
+        desc: '高刷新虚拟影棚、舞台透明阵列及街区高亮立面产品',
+        series: [
+          { id: 'SER-05', name: '星阵影棚系列', status: '启用' },
+          { id: 'SER-06', name: '凌影轻薄系列', status: '停用' }
+        ]
+      }
+    ];
+
+    const PRODUCTS = [
+      {
+        id: 'PRD-2001',
+        name: '晨星二型',
+        category: '室内微间距',
+        series: '晨星微距系列',
+        model: 'CX2-P19-IN',
+        status: '已上架',
+        cover: 'art-indoor',
+        summary: '面向旗舰零售体验店与指挥展厅的 P1.9 室内微间距模组，采用低反光哑光表面与全前维护磁吸箱体，支持广色域校准。',
+        owner: { name: '周衡', avatarBroken: true },
+        updatedAt: '2026-12-14',
+        materials: [
+          { code: 'DOC-901', format: 'PDF', title: '晨星二型（CX2-P19-IN）室内规格参数表.pdf', meta: '产品规格书 · 中文 · 3.8 MB' },
+          { code: 'DOC-902', format: 'PDF', title: '室内微间距前维护结构安装说明.pdf', meta: '安装手册 · 16 页' }
+        ],
+        cases: [
+          { code: 'CAS-102', title: '云湾数字展厅', meta: '零售商业 · 南城 · 2025 年' }
+        ]
+      },
+      {
+        id: 'PRD-2002',
+        name: '极光 S3',
+        category: '商业弧形显示',
+        series: '极光弧面系列',
+        model: 'JG-S3-P26',
+        status: '已上架',
+        cover: 'art-curved',
+        summary: '柔性拼接箱体支持 ±15° 内外弧自由调节，适配商业中庭连廊与艺术场馆沉浸折面空间。',
+        owner: { name: '林青', avatarBroken: false },
+        updatedAt: '2026-12-13',
+        materials: [
+          { code: 'DOC-905', format: 'PDF', title: '极光 S3 弧形拼接结构白皮书.pdf', meta: '技术手册 · 14 页' }
+        ],
+        cases: [
+          { code: 'CAS-812', title: '星澜汇中庭双曲沉浸式主屏', meta: '零售商业 · 青港 · 2024 年' },
+          { code: 'CAS-620', title: '北岸光影艺术馆沉浸式交互空间', meta: '数字展陈 · 慕林 · 2025 年' }
+        ]
+      },
+      {
+        id: 'PRD-2003',
+        name: '穹幕 P2',
+        category: '室内微间距',
+        series: '穹幕高可靠系列',
+        model: 'QM-P20-DUAL',
+        status: '已上架',
+        cover: 'art-transit',
+        summary: '双电源与双接收卡冗余架构，专为航空港、轨交枢纽与产业园 7×24 小时连续运行场景打造。',
+        owner: { name: '陈默', avatarBroken: true },
+        updatedAt: '2026-12-12',
+        materials: [
+          { code: 'DOC-910', format: 'PDF', title: '穹幕 P2 双备份高可靠系统彩页.pdf', meta: '产品彩页 · 5.4 MB' }
+        ],
+        cases: [
+          { code: 'CAS-401', title: '东海国际航空港三号航站楼全景导视屏', meta: '交通枢纽 · 东海市 · 2026 年' },
+          { code: 'CAS-704', title: '云海智造产业园成果发布厅', meta: '数字展陈 · 云海市 · 2024 年' }
+        ]
+      },
+      {
+        id: 'PRD-2004',
+        name: '晨星二型',
+        category: '商业弧形显示',
+        series: '晨星柔性系列',
+        model: 'CX2-F26-ARC',
+        status: '草稿',
+        cover: 'art-curved',
+        summary: '同名不同 ID 示例条目：面向商业街区弧形转角的柔性衍生型号（P2.6），与室内刚性款 PRD-2001 独立维护参数与版本。',
+        owner: { name: '周衡', avatarBroken: true },
+        updatedAt: '2026-12-11',
+        materials: [
+          { code: 'DOC-914', format: 'PDF', title: '晨星二型柔性弧面版（CX2-F26-ARC）选型参考.pdf', meta: '内部预览稿 · 9 页' }
+        ],
+        cases: [
+          { code: 'CAS-318', title: '海湾旗舰空间转角裸眼立面屏', meta: '零售商业 · 星洲湾 · 年份未登记' }
+        ]
+      },
+      {
+        id: 'PRD-2005',
+        name: '星阵 R4',
+        category: '演艺与户外立面',
+        series: '星阵影棚系列',
+        model: 'XZ-R4-7680',
+        status: '已上架',
+        cover: 'art-stage',
+        summary: '7680Hz 超高刷新率与低反射光学面罩，面向虚拟制片弧形影棚与剧院快速吊装舞美。',
+        owner: { name: '林青', avatarBroken: false },
+        updatedAt: '2026-12-09',
+        materials: [
+          { code: 'DOC-918', format: 'PDF', title: '星阵 R4 虚拟影棚光学参数规格书.pdf', meta: '产品规格书 · 中英双语' }
+        ],
+        cases: [
+          { code: 'CAS-901', title: '青岚虚拟制片基地弧形影棚', meta: '演艺影视 · 泰晤西港 · 2026 年' },
+          { code: 'CAS-912', title: '山海大剧院模块化透明舞美阵列', meta: '演艺影视 · 南城 · 年份未登记' }
+        ]
+      },
+      {
+        id: 'PRD-2006',
+        name: '凌影 M1',
+        category: '演艺与户外立面',
+        series: '凌影轻薄系列',
+        model: 'LY-M1-SLIM',
+        status: '已下架',
+        cover: null,
+        summary: '超薄壁挂导视老款型号（当前样例无展示图，用于演示待补图筛选与详情页缺图回退占位）。',
+        owner: { name: '陈默', avatarBroken: true },
+        updatedAt: '2026-11-28',
+        materials: [],
+        cases: [
+          { code: 'CAS-405', title: '明川中央轨交换乘长廊信息矩阵', meta: '交通枢纽 · 明川 · 2023 年' }
+        ]
+      },
+      {
+        id: 'PRD-2007',
+        name: '微境 K6',
+        category: '室内微间距',
+        series: '晨星微距系列',
+        model: 'WJ-K6-P12',
+        status: '草稿',
+        cover: 'art-indoor',
+        summary: 'P1.2 超微间距会议一体模组草稿条目，待补充完整关联资料后发布。',
+        owner: { name: '周衡', avatarBroken: true },
+        updatedAt: '2026-11-22',
+        materials: [],
+        cases: []
+      }
+    ];
+
+    const VERSION_LOGS = [
+      {
+        id: 'VER-501',
+        productId: 'PRD-2001',
+        productName: '晨星二型',
+        versionTag: 'v2.4',
+        time: '2026-12-14 16:40',
+        bucket: '7d',
+        operator: { name: '周衡', avatarBroken: true },
+        summary: '更新型号命名与室内广色域简介',
+        diffs: [
+          { field: '产品型号', before: 'CX2-P19', after: 'CX2-P19-IN' },
+          { field: '产品简介', before: 'P1.9 室内微间距模组，前维护磁吸结构。', after: '面向旗舰零售体验店与指挥展厅的 P1.9 室内微间距模组，采用低反光哑光表面与全前维护磁吸箱体，支持广色域校准。' }
+        ]
+      },
+      {
+        id: 'VER-502',
+        productId: 'PRD-2004',
+        productName: '晨星二型',
+        versionTag: 'v1.1',
+        time: '2026-12-11 10:15',
+        bucket: '7d',
+        operator: { name: '周衡', avatarBroken: true },
+        summary: '区分同名产品所属分类与柔性系列',
+        diffs: [
+          { field: '产品分类', before: '室内微间距', after: '商业弧形显示' },
+          { field: '所属系列', before: '晨星微距系列', after: '晨星柔性系列' },
+          { field: '上架状态', before: '已上架', after: '草稿' }
+        ]
+      },
+      {
+        id: 'VER-503',
+        productId: 'PRD-2003',
+        productName: '穹幕 P2',
+        versionTag: 'v3.0',
+        time: '2026-12-12 14:22',
+        bucket: '7d',
+        operator: { name: '陈默', avatarBroken: true },
+        summary: '补充双接收卡冗余描述并确认上架',
+        diffs: [
+          { field: '产品简介', before: '双电源高可靠显示模组。', after: '双电源与双接收卡冗余架构，专为航空港、轨交枢纽与产业园 7×24 小时连续运行场景打造。' },
+          { field: '上架状态', before: '草稿', after: '已上架' }
+        ]
+      },
+      {
+        id: 'VER-504',
+        productId: 'PRD-2005',
+        productName: '星阵 R4',
+        versionTag: 'v1.8',
+        time: '2026-12-09 09:50',
+        bucket: '7d',
+        operator: { name: '林青', avatarBroken: false },
+        summary: '补充 7680Hz 光学参数说明',
+        diffs: [
+          { field: '产品型号', before: 'XZ-R4', after: 'XZ-R4-7680' },
+          { field: '展示图', before: '待补图占位', after: '演艺影棚主视觉' }
+        ]
+      },
+      {
+        id: 'VER-505',
+        productId: 'PRD-2006',
+        productName: '凌影 M1',
+        versionTag: 'v2.0',
+        time: '2026-11-28 18:05',
+        bucket: '30d',
+        operator: { name: '陈默', avatarBroken: true },
+        summary: '老款型号下架归档并移除旧展示图',
+        diffs: [
+          { field: '上架状态', before: '已上架', after: '已下架' },
+          { field: '展示图', before: '旧版壁挂实拍', after: '空（待补图）' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. Inline Synthetic Product SVG Visuals (No External URLs)
+       ========================================================================= */
+    const COVER_OPTIONS = [
+      { key: 'art-indoor', label: '室内微间距主视觉' },
+      { key: 'art-curved', label: '弧形商业连廊视觉' },
+      { key: 'art-transit', label: '枢纽双备份信息屏' },
+      { key: 'art-stage', label: '演艺虚拟影棚视觉' },
+      { key: '', label: '暂不设置（缺图占位）' }
+    ];
+
+    function renderProductSVG(kind) {
+      if (!kind) {
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-muted);font-size:12px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>待补展示图</span>
+        </div>`;
+      }
+      const map = {
+        'art-indoor': `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#EDF4FF"/>
+          <rect x="34" y="28" width="252" height="126" rx="10" fill="#0F172A" stroke="#FFFFFF" stroke-width="2"/>
+          <rect x="44" y="38" width="154" height="106" rx="7" fill="#0066FF"/>
+          <rect x="206" y="38" width="70" height="58" rx="7" fill="#1E293B"/>
+          <rect x="206" y="104" width="70" height="40" rx="7" fill="#0EA5E9"/>
+          <rect x="60" y="76" width="96" height="10" rx="5" fill="#FFFFFF"/>
+          <rect x="60" y="94" width="64" height="7" rx="3.5" fill="#BFDBFE"/>
+        </svg>`,
+        'art-curved': `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#EFF6FF"/>
+          <path d="M30 44 Q160 16 290 44 L276 148 Q160 124 44 148 Z" fill="#0066FF" stroke="#FFFFFF" stroke-width="2"/>
+          <circle cx="160" cy="92" r="24" fill="#38BDF8" fill-opacity="0.5"/>
+          <rect x="108" y="86" width="104" height="10" rx="5" fill="#FFFFFF"/>
+        </svg>`,
+        'art-transit': `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#EFF5FC"/>
+          <rect x="26" y="34" width="268" height="132" rx="12" fill="#0F172A"/>
+          <rect x="40" y="48" width="110" height="46" rx="6" fill="#0066FF"/>
+          <rect x="162" y="48" width="118" height="46" rx="6" fill="#1E293B"/>
+          <rect x="40" y="106" width="240" height="44" rx="6" fill="#1E293B"/>
+          <rect x="52" y="122" width="120" height="10" rx="5" fill="#38BDF8"/>
+        </svg>`,
+        'art-stage': `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#EAF2FF"/>
+          <path d="M28 150 A132 100 0 0 1 292 150 Z" fill="#0F172A"/>
+          <path d="M46 144 A114 84 0 0 1 274 144 Z" fill="#0066FF" fill-opacity="0.78"/>
+          <ellipse cx="160" cy="154" rx="104" ry="15" fill="#334155"/>
+        </svg>`
+      };
+      return map[kind] || map['art-indoor'];
+    }
+
+    function renderWeComAvatar(person, small = false) {
+      const initial = (person && person.name ? person.name.slice(0, 1) : '企');
+      const fallback = !person || person.avatarBroken;
+      return `<span class="wecom-avatar ${small ? 'sm' : ''} ${fallback ? 'is-fallback' : ''}" title="${escapeHtml(person ? person.name : '未知')}${fallback ? '（头像缺图已回退）' : ''}" aria-hidden="true">${escapeHtml(initial)}</span>`;
+    }
+
+    /* =========================================================================
+       3. Application State & Return Context Restoration
+       ========================================================================= */
+    const PAGE_SIZE = 4;
+
+    function cloneCategoryTree(tree) {
+      return tree.map(c => ({ ...c, series: c.series.map(s => ({ ...s })) }));
+    }
+
+    const state = {
+      route: 'list', // 'list' | 'form' | 'categories' | 'versions' | 'detail'
+      scenario: 'normal',
+      list: {
+        kw: '',
+        category: '',
+        series: '',
+        status: '',
+        hasImage: '',
+        page: 1,
+        focusedId: null
+      },
+      returnCtx: null,
+      form: {
+        mode: 'new', // 'new' | 'edit'
+        productId: null,
+        draft: null,
+        dirty: false,
+        errors: {},
+        previewChecked: false
+      },
+      categories: {
+        tree: cloneCategoryTree(PRODUCT_CATEGORIES_INIT),
+        selectedCatId: 'PCAT-01',
+        dirty: false,
+        newCatName: '',
+        newSeriesName: ''
+      },
+      versions: {
+        productId: '',
+        timeRange: '',
+        operator: '',
+        selectedVerId: 'VER-501'
+      },
+      detail: {
+        productId: 'PRD-2001'
+      },
+      openSelectId: null,
+      pendingAction: null,
+      lastFocusBeforeModal: null,
+      sheetOpen: false,
+      sheetItems: [],
+      sheetIdx: -1
+    };
+
+    /* =========================================================================
+       4. Utilities & Permissions
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = (query || '').trim();
+      if (!q) return safe;
+      const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      return safe.replace(re, '<mark class="hl">$1</mark>');
+    }
+
+    function canCreate() {
+      return state.scenario === 'normal' || state.scenario === 'createOnly';
+    }
+
+    function canEdit() {
+      return state.scenario === 'normal' || state.scenario === 'editOnly';
+    }
+
+    function isReadOnly() {
+      return state.scenario === 'readonly';
+    }
+
+    function getProducts() {
+      return state.scenario === 'empty' ? [] : PRODUCTS;
+    }
+
+    function getStatusTagClass(status) {
+      if (status === '已上架') return 'is-ok';
+      if (status === '草稿') return 'is-warn';
+      return 'is-danger';
+    }
+
+    function hasUnsavedChanges() {
+      if (state.route === 'form' && state.form.dirty) return true;
+      if (state.route === 'categories' && state.categories.dirty) return true;
+      return false;
+    }
+
+    function saveReturnContext(triggerBtnId, focusedId) {
+      if (state.route !== 'list') return;
+      state.returnCtx = {
+        list: { ...state.list },
+        scrollY: window.scrollY,
+        triggerBtnId: triggerBtnId || null,
+        focusedId: focusedId || state.list.focusedId
+      };
+    }
+
+    /* =========================================================================
+       5. Custom Apple Glass Select Component
+       ========================================================================= */
+    function renderGlassSelect(containerId, options, selectedVal, pickHandler, disabled = false, invalid = false) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const key = box.dataset.key;
+      const placeholder = box.dataset.placeholder || '全部';
+      const normalized = options.map(o => typeof o === 'string' ? { value: o, label: o } : o);
+      const matched = normalized.find(o => o.value === selectedVal);
+      const isOpen = state.openSelectId === containerId && !disabled;
+
+      const noEmptyAll = key === 'scenario' || key === 'formStatus' || key === 'formCategory';
+      const items = noEmptyAll ? normalized : [{ value: '', label: placeholder }, ...normalized];
+
+      box.classList.toggle('open', isOpen);
+      box.innerHTML = `
+        <button
+          type="button"
+          class="glass-select-trigger ${matched && key !== 'scenario' ? 'has-value' : ''} ${invalid ? 'is-invalid' : ''}"
+          aria-haspopup="listbox"
+          aria-expanded="${isOpen}"
+          ${disabled ? 'disabled' : ''}
+          onclick="toggleGlassSelect('${containerId}', event)"
+          onkeydown="onGlassSelectKeydown('${containerId}', event)"
+        >
+          <span class="glass-select-value ${matched ? '' : 'is-placeholder'}">${escapeHtml(matched ? matched.label : placeholder)}</span>
+          <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="glass-select-menu" role="listbox" aria-label="${escapeHtml(placeholder)}">
+          ${items.map(opt => {
+            const sel = opt.value === (matched ? matched.value : '');
+            return `
+              <button
+                type="button"
+                role="option"
+                aria-selected="${sel}"
+                class="glass-select-option ${sel ? 'is-selected' : ''}"
+                onclick="${pickHandler}('${containerId}', '${escapeHtml(key)}', '${escapeHtml(opt.value)}', event)"
+              >
+                <span>${escapeHtml(opt.label)}</span>
+                ${sel ? `<svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleGlassSelect(containerId, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = state.openSelectId === containerId ? null : containerId;
+      syncVisibleSelects();
+    }
+
+    function closeAllGlassSelects() {
+      if (!state.openSelectId) return;
+      state.openSelectId = null;
+      document.querySelectorAll('.glass-select.open').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.glass-select-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function onGlassSelectKeydown(containerId, e) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (e.key === 'Escape' && state.openSelectId === containerId) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeAllGlassSelects();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.openSelectId !== containerId) {
+          state.openSelectId = containerId;
+          syncVisibleSelects();
+          return;
+        }
+        const opts = Array.from(box.querySelectorAll('.glass-select-option'));
+        if (!opts.length) return;
+        const cur = opts.findIndex(o => o.classList.contains('is-highlighted') || o.classList.contains('is-selected'));
+        const next = e.key === 'ArrowDown' ? (cur + 1) % opts.length : (cur - 1 + opts.length) % opts.length;
+        opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === next));
+        opts[next].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && state.openSelectId === containerId) {
+        const hi = box.querySelector('.glass-select-option.is-highlighted');
+        if (hi) { e.preventDefault(); hi.click(); }
+      }
+    }
+
+    function pickScenario(cid, k, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      setScenario(val);
+    }
+
+    function pickListSelect(cid, k, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      onListFilterChange(k, val);
+    }
+
+    function pickFormSelect(cid, k, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      if (k === 'formCategory') onFormFieldChange('category', val);
+      if (k === 'formSeries') onFormFieldChange('series', val);
+      if (k === 'formStatus') onFormFieldChange('status', val);
+    }
+
+    function pickVersionSelect(cid, k, val, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = null;
+      state.versions[k] = val;
+      renderVersionsView();
+    }
+
+    function syncVisibleSelects() {
+      renderGlassSelect('gs-scenario', SCENARIO_OPTIONS, state.scenario, 'pickScenario');
+
+      const catNames = state.categories.tree.map(c => c.name);
+      const listSeries = state.list.category
+        ? (state.categories.tree.find(c => c.name === state.list.category)?.series.map(s => s.name) || [])
+        : state.categories.tree.flatMap(c => c.series.map(s => s.name));
+      if (state.list.series && !listSeries.includes(state.list.series)) state.list.series = '';
+
+      renderGlassSelect('gs-f-category', catNames, state.list.category, 'pickListSelect');
+      renderGlassSelect('gs-f-series', listSeries, state.list.series, 'pickListSelect');
+      renderGlassSelect('gs-f-status', STATUS_OPTIONS, state.list.status, 'pickListSelect');
+      renderGlassSelect('gs-f-hasImage', HAS_IMAGE_OPTIONS, state.list.hasImage, 'pickListSelect');
+
+      renderGlassSelect('gs-m-category', catNames, state.list.category, 'pickListSelect');
+      renderGlassSelect('gs-m-series', listSeries, state.list.series, 'pickListSelect');
+      renderGlassSelect('gs-m-status', STATUS_OPTIONS, state.list.status, 'pickListSelect');
+      renderGlassSelect('gs-m-hasImage', HAS_IMAGE_OPTIONS, state.list.hasImage, 'pickListSelect');
+
+      if (state.route === 'form' && state.form.draft) {
+        const formEditable = !isReadOnly() && (state.form.mode === 'new' ? canCreate() : canEdit());
+        const fSeries = state.form.draft.category
+          ? (state.categories.tree.find(c => c.name === state.form.draft.category)?.series.map(s => s.name) || [])
+          : [];
+        renderGlassSelect('gs-form-category', catNames, state.form.draft.category, 'pickFormSelect', !formEditable, Boolean(state.form.errors.category));
+        renderGlassSelect('gs-form-series', fSeries, state.form.draft.series, 'pickFormSelect', !formEditable || !fSeries.length);
+        renderGlassSelect('gs-form-status', STATUS_OPTIONS, state.form.draft.status, 'pickFormSelect', !formEditable);
+      }
+
+      if (state.route === 'versions') {
+        const prodOpts = getProducts().map(p => ({ value: p.id, label: `${p.name} (${p.id})` }));
+        const opOpts = Array.from(new Set(VERSION_LOGS.map(v => v.operator.name)));
+        renderGlassSelect('gs-v-product', prodOpts, state.versions.productId, 'pickVersionSelect');
+        renderGlassSelect('gs-v-time', TIME_RANGE_OPTIONS, state.versions.timeRange, 'pickVersionSelect');
+        renderGlassSelect('gs-v-operator', opOpts, state.versions.operator, 'pickVersionSelect');
+      }
+    }
+
+    /* =========================================================================
+       6. Hash Router & Navigation with Unsaved Guard
+       ========================================================================= */
+    function parseHashAndApply() {
+      const h = (location.hash || '#/admin/products').replace(/^#/, '');
+      if (h === '/admin/products/new') {
+        state.route = 'form';
+        initFormDraft('new', null);
+      } else if (/^\/admin\/products\/([^/]+)\/edit$/.test(h)) {
+        const id = decodeURIComponent(RegExp.$1);
+        state.route = 'form';
+        initFormDraft('edit', id);
+      } else if (h === '/admin/products/categories') {
+        state.route = 'categories';
+      } else if (h === '/admin/products/versions') {
+        state.route = 'versions';
+        state.versions = { productId:'', timeRange:'', operator:'', selectedVerId:'' };
+      } else if (/^\/admin\/products\/([^/]+)$/.test(h)) {
+        const id = decodeURIComponent(RegExp.$1);
+        state.route = 'detail';
+        state.detail.productId = id;
+      } else {
+        state.route = 'list';
+      }
+      renderApp();
+    }
+
+    function setHashSilent(targetHash) {
+      if (location.hash !== targetHash) {
+        history.replaceState(null, '', targetHash);
+      }
+    }
+
+    function navigateTo(targetHash, opts = {}) {
+      // Reselecting the same category view cannot abandon its draft.
+      if (state.route === 'categories' && targetHash === '#/admin/products/categories' && location.hash === targetHash) return;
+      const proceed = () => {
+        state.form.dirty = false;
+        state.categories.dirty = false;
+        if (opts.saveReturn) saveReturnContext(opts.triggerBtnId, opts.focusedId);
+    else if (state.route === 'list' || targetHash === '#/admin/products') state.returnCtx = null;
+        setHashSilent(targetHash);
+        parseHashAndApply();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      if (hasUnsavedChanges()) {
+        openUnsavedModal(proceed);
+      } else {
+        proceed();
+      }
+    }
+
+    function openFormSubview(mode, productId = null, triggerBtnId = null) {
+      const hash = mode === 'edit' && productId
+        ? `#/admin/products/${encodeURIComponent(productId)}/edit`
+        : '#/admin/products/new';
+      navigateTo(hash, { saveReturn: true, triggerBtnId, focusedId: productId });
+    }
+
+    function openDetailSubview(productId, triggerBtnId = null) {
+      navigateTo(`#/admin/products/${encodeURIComponent(productId)}`, { saveReturn: true, triggerBtnId, focusedId: productId });
+    }
+
+    function openPeerDetailSubview(productId, trigger) {
+      const focus=trigger===document.activeElement;
+      openDetailSubview(productId);
+      if(!focus||state.route!=='detail'||state.detail.productId!==productId)return;
+      const title=document.querySelector('#detail-stage-mount [data-peer-detail-heading]');
+      if(!title||title.dataset.peerDetailHeading!==productId||!title.getClientRects().length)return;
+      const r=title.getBoundingClientRect();
+      if(!title.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+        title.scrollIntoView({block:'center',behavior:'instant'});
+      title.focus({preventScroll:true});
+    }
+
+    function openVersionsForProduct(productId, triggerBtnId = null) {
+      const proceed = () => {
+        state.form.dirty = false;
+        state.categories.dirty = false;
+        saveReturnContext(triggerBtnId, productId);
+        state.versions = { productId:productId || '', timeRange:'', operator:'', selectedVerId:'' };
+        setHashSilent('#/admin/products/versions');
+        state.route = 'versions';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      if (hasUnsavedChanges()) openUnsavedModal(proceed);
+      else proceed();
+    }
+
+    function requestReturnToList() {
+      if (state.route === 'list') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const proceed = () => {
+        state.form.dirty = false;
+        state.categories.dirty = false;
+        state.route = 'list';
+        setHashSilent('#/admin/products');
+        const ctx = state.returnCtx;
+    state.returnCtx = null;
+        if (ctx) {
+          state.list = { ...ctx.list, focusedId: ctx.focusedId || ctx.list.focusedId };
+        }
+        renderApp();
+        if (ctx) {
+          requestAnimationFrame(() => {
+            if (state.route !== 'list' || state.returnCtx) return;
+        window.scrollTo({ top: ctx.scrollY || 0, behavior: 'instant' });
+        const trigger = ctx.triggerBtnId && document.getElementById(ctx.triggerBtnId);
+        if (trigger?.getClientRects().length && !trigger.disabled && !trigger.closest('[inert],[hidden]')) {
+          trigger.focus({ preventScroll: true });
+        }
+        showToast('已返回当前预览列表');
+      });
+        }
+      };
+      if (hasUnsavedChanges()) openUnsavedModal(proceed);
+      else proceed();
+    }
+
+    /* =========================================================================
+       7. VIEW 0: Compact Product List Entry (5 Filters + Pagination)
+       ========================================================================= */
+    function getFilteredProducts() {
+      const f = state.list;
+      const kw = f.kw.trim().toLowerCase();
+      return getProducts().filter(p => {
+        if (kw) {
+          const hay = `${p.id} ${p.name} ${p.category} ${p.series} ${p.model} ${p.status}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        if (f.category && p.category !== f.category) return false;
+        if (f.series && p.series !== f.series) return false;
+        if (f.status && p.status !== f.status) return false;
+        if (f.hasImage === '已有展示图' && !p.cover) return false;
+        if (f.hasImage === '待补展示图' && p.cover) return false;
+        return true;
+      });
+    }
+
+    function renderListView() {
+      const roleBanner = document.getElementById('list-role-banner');
+      const roleText = document.getElementById('list-role-text');
+      const topNewBtn = document.getElementById('btn-top-new');
+      const filterBox = document.getElementById('list-filter-box');
+      const tableCard = document.getElementById('list-table-card');
+      const errStage = document.getElementById('list-error-stage');
+
+      topNewBtn.disabled = !canCreate();
+      topNewBtn.title = canCreate() ? '打开新建产品表单' : '当前权限不可新建产品';
+
+      if (state.scenario === 'createOnly') {
+        roleBanner.classList.remove('hidden');
+        roleText.textContent = '当前权限「仅新建无编辑」：可打开新建表单，列表行内编辑入口已禁用。';
+      } else if (state.scenario === 'editOnly') {
+        roleBanner.classList.remove('hidden');
+        roleText.textContent = '当前权限「仅编辑无新建」：顶部新建入口已禁用，支持进入既有产品编辑表单。';
+      } else if (state.scenario === 'readonly') {
+        roleBanner.classList.remove('hidden');
+        roleText.textContent = '当前处于「只读模式」：可查看产品详情、分类与历史差异，所有编辑与新增操作禁用。';
+      } else {
+        roleBanner.classList.add('hidden');
+      }
+
+      if (state.scenario === 'error') {
+        filterBox.classList.add('hidden');
+        tableCard.classList.add('hidden');
+        errStage.classList.remove('hidden');
+        return;
+      }
+
+      errStage.classList.add('hidden');
+      filterBox.classList.remove('hidden');
+      tableCard.classList.remove('hidden');
+
+      const fKw = document.getElementById('f-kw');
+      const mKw = document.getElementById('m-kw');
+      if (fKw && fKw.value !== state.list.kw) fKw.value = state.list.kw;
+      if (mKw && mKw.value !== state.list.kw) mKw.value = state.list.kw;
+      document.getElementById('f-kw-clear')?.classList.toggle('hidden', !state.list.kw.trim());
+      document.getElementById('m-kw-clear')?.classList.toggle('hidden', !state.list.kw.trim());
+
+      renderListChips();
+
+      const all = getProducts();
+      const filtered = getFilteredProducts();
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (state.list.page > totalPages) state.list.page = totalPages;
+      const start = (state.list.page - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      document.getElementById('list-count-badge').textContent = `${total} / ${all.length} 项`;
+
+      const tableWrap = document.getElementById('list-table-wrap');
+      const mobCards = document.getElementById('list-mobile-cards');
+      const emptyState = document.getElementById('list-empty-state');
+      const pagBar = document.getElementById('list-pagination');
+
+      if (!pageItems.length) {
+        tableWrap.classList.add('hidden');
+        mobCards.classList.add('hidden');
+        pagBar.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        const isEmptyScen = state.scenario === 'empty';
+        document.getElementById('list-empty-title').textContent = isEmptyScen ? '暂无产品记录' : '没有匹配的产品';
+        document.getElementById('list-empty-desc').textContent = isEmptyScen
+          ? '空数据预览状态，可恢复正常样例继续演示。'
+          : '请调整 5 项筛选条件或点击重置。';
+        const btn = document.getElementById('list-empty-btn');
+        btn.textContent = isEmptyScen ? '恢复正常样例' : '重置筛选';
+        btn.onclick = isEmptyScen ? () => setScenario('normal') : resetListFilters;
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tableWrap.classList.remove('hidden');
+      mobCards.classList.remove('hidden');
+      pagBar.classList.remove('hidden');
+
+      const kw = state.list.kw;
+      const editAllowed = canEdit();
+
+      document.getElementById('list-table-body').innerHTML = pageItems.map(p => {
+        const isFoc = state.list.focusedId === p.id;
+        return `
+          <tr id="row-${p.id}" class="${isFoc ? 'is-focused' : ''}">
+            <td>
+              <div class="prod-cell">
+                <div class="prod-thumb ${p.cover ? '' : 'is-missing'}">${p.cover ? renderProductSVG(p.cover) : '缺图'}</div>
+                <div style="min-width:0;">
+                  <div class="prod-name-row">
+                    <button type="button" id="detail-btn-${p.id}" class="prod-name-btn" onclick="openDetailSubview('${p.id}', 'detail-btn-${p.id}')">${highlightText(p.name, kw)}</button>
+                    <span class="short-tag mono" style="font-size:11px;">${highlightText(p.id, kw)}</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:600;color:var(--text-primary);">${escapeHtml(p.category)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(p.series)}</div>
+            </td>
+            <td class="mono" style="font-size:12px;">${highlightText(p.model, kw)}</td>
+            <td><span class="short-tag ${getStatusTagClass(p.status)}">${escapeHtml(p.status)}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${renderWeComAvatar(p.owner, true)}
+                <span class="tabular" style="font-size:12px;color:var(--text-secondary);">${p.updatedAt}</span>
+              </div>
+            </td>
+            <td style="text-align:right;">
+              <div class="row-actions">
+                <button type="button" id="view-btn-${p.id}" class="btn btn-secondary btn-sm" onclick="openDetailSubview('${p.id}', 'view-btn-${p.id}')">详情</button>
+                <button type="button" id="edit-btn-${p.id}" class="btn btn-secondary btn-sm" ${editAllowed ? '' : 'disabled title="当前权限不可编辑"'} onclick="openFormSubview('edit', '${p.id}', 'edit-btn-${p.id}')">编辑</button>
+                <button type="button" id="ver-btn-${p.id}" class="btn btn-ghost btn-sm" onclick="openVersionsForProduct('${p.id}', 'ver-btn-${p.id}')">历史</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobCards.innerHTML = pageItems.map(p => {
+        const isFoc = state.list.focusedId === p.id;
+        return `
+          <article class="mobile-prod-card ${isFoc ? 'is-focused' : ''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div class="prod-cell">
+                <div class="prod-thumb ${p.cover ? '' : 'is-missing'}">${p.cover ? renderProductSVG(p.cover) : '缺图'}</div>
+                <div>
+                  <div style="font-weight:650;color:var(--text-primary);">${highlightText(p.name, kw)}</div>
+                  <div class="mono" style="font-size:11px;color:var(--text-muted);">${highlightText(p.id, kw)} · ${highlightText(p.model, kw)}</div>
+                </div>
+              </div>
+              <span class="short-tag ${getStatusTagClass(p.status)}">${escapeHtml(p.status)}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+              <span>${escapeHtml(p.category)} / ${escapeHtml(p.series)}</span>
+              <span class="tabular">${p.updatedAt}</span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:6px;">
+              <button type="button" id="m-view-btn-${p.id}" class="btn btn-secondary btn-sm" onclick="openDetailSubview('${p.id}', 'm-view-btn-${p.id}')">详情</button>
+              <button type="button" id="m-edit-btn-${p.id}" class="btn btn-secondary btn-sm" ${editAllowed ? '' : 'disabled'} onclick="openFormSubview('edit', '${p.id}', 'm-edit-btn-${p.id}')">编辑</button>
+              <button type="button" id="m-ver-btn-${p.id}" class="btn btn-ghost btn-sm" onclick="openVersionsForProduct('${p.id}', 'm-ver-btn-${p.id}')">历史</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      let btns = '';
+      for (let i = 1; i <= totalPages; i++) {
+        btns += `<button type="button" class="page-num-btn tabular ${i === state.list.page ? 'active' : ''}" onclick="setListPage(${i})">${i}</button>`;
+      }
+      pagBar.innerHTML = `
+        <span class="tabular">第 ${state.list.page} / ${totalPages} 页 · 共 ${total} 项</span>
+        <div class="page-btns">
+          <button type="button" class="page-num-btn" ${state.list.page <= 1 ? 'disabled' : ''} onclick="setListPage(${state.list.page - 1})">上一页</button>
+          ${btns}
+          <button type="button" class="page-num-btn" ${state.list.page >= totalPages ? 'disabled' : ''} onclick="setListPage(${state.list.page + 1})">下一页</button>
+        </div>
+      `;
+    }
+
+    function renderListChips() {
+      const bar = document.getElementById('list-chips-bar');
+      const f = state.list;
+      const chips = [];
+      if (f.kw.trim()) chips.push({ key: 'kw', label: `关键词：${f.kw.trim()}` });
+      if (f.category) chips.push({ key: 'category', label: `分类：${f.category}` });
+      if (f.series) chips.push({ key: 'series', label: `系列：${f.series}` });
+      if (f.status) chips.push({ key: 'status', label: `状态：${f.status}` });
+      if (f.hasImage) chips.push({ key: 'hasImage', label: `展示图：${f.hasImage}` });
+
+      const activeCnt = (f.category ? 1 : 0) + (f.series ? 1 : 0) + (f.status ? 1 : 0) + (f.hasImage ? 1 : 0);
+      const mobBadge = document.getElementById('mobile-filter-badge');
+      const mobTrig = document.getElementById('btn-open-filter-sheet');
+      if (mobBadge && mobTrig) {
+        mobBadge.textContent = String(activeCnt);
+        mobBadge.classList.toggle('hidden', activeCnt === 0);
+        mobTrig.classList.toggle('has-active', activeCnt > 0);
+      }
+
+      if (!chips.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <span style="font-size:12px;font-weight:600;color:var(--text-muted);">已选筛选：</span>
+        ${chips.map(c => `
+          <span class="applied-chip">
+            <span>${escapeHtml(c.label)}</span>
+            <button type="button" class="applied-chip-remove" onclick="onListFilterChange('${c.key}', '')" aria-label="清除 ${escapeHtml(c.label)}">✕</button>
+          </span>
+        `).join('')}
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetListFilters()">全部重置</button>
+      `;
+    }
+
+    function onListFilterChange(key, val) {
+      state.list[key] = val;
+      if (key === 'category') state.list.series = '';
+      state.list.page = 1;
+      state.list.focusedId = null;
+      syncDockInput();
+      renderApp();
+    }
+
+    function resetListFilters() {
+      state.list = { kw: '', category: '', series: '', status: '', hasImage: '', page: 1, focusedId: null };
+      syncDockInput();
+      renderApp();
+    }
+
+    function setListPage(p) {
+      state.list.page = p;
+      renderApp();
+    }
+
+    /* =========================================================================
+       8. SUBVIEW 1: Create / Edit Reused Form
+       ========================================================================= */
+    function initFormDraft(mode, productId) {
+      state.form.mode = mode;
+      state.form.productId = productId;
+      state.form.dirty = false;
+      state.form.errors = {};
+      state.form.previewChecked = false;
+
+      if (mode === 'edit' && productId) {
+        const p = PRODUCTS.find(x => x.id === productId);
+        if (p) {
+          state.form.draft = {
+            name: p.name,
+            category: p.category,
+            series: p.series,
+            model: p.model,
+            summary: p.summary,
+            cover: p.cover || '',
+            status: p.status
+          };
+          return;
+        }
+      }
+      state.form.draft = {
+        name: '',
+        category: '',
+        series: '',
+        model: '',
+        summary: '',
+        cover: 'art-indoor',
+        status: '草稿'
+      };
+    }
+
+    function onFormFieldChange(field, val, control = null) {
+      if (!state.form.draft || control?.disabled) return;
+      state.form.draft[field] = val;
+      if (field === 'category') state.form.draft.series = '';
+      state.form.dirty = true;
+      state.form.previewChecked = false;
+      if (state.form.errors[field]) delete state.form.errors[field];
+      if (control && ['name', 'model', 'summary'].includes(field) &&
+          control === document.getElementById('form-' + field) && control.isConnected) {
+        // Typing must retain the original field, caret and composition.
+        control.classList.remove('is-invalid');
+        control.closest('.field-group')?.querySelector('.field-err')?.remove();
+        document.getElementById('form-local-dirty').hidden = false;
+        document.getElementById('form-local-checked').hidden = true;
+        document.getElementById('form-local-reset').disabled = false;
+        return;
+      }
+      renderFormView();
+    }
+
+    function validateFormPreview() {
+      const d = state.form.draft;
+      const errs = {};
+      if (!d.name.trim()) errs.name = '产品名称为必填项，请填写后再校验。';
+      if (!d.category) errs.category = '产品分类为必填项，请先选择分类。';
+      state.form.errors = errs;
+      if (Object.keys(errs).length) {
+        state.form.previewChecked = false;
+        renderFormView();
+        document.querySelector(errs.name ? '#form-name' : '#gs-form-category .glass-select-trigger')?.focus();
+        showToast('请补齐必填项：产品名称与产品分类');
+        return;
+      }
+      state.form.previewChecked = true;
+      renderFormView();
+      document.querySelector('#form-preview-check')?.focus();
+      showToast('本地表单校验通过（真实提交已禁用）');
+    }
+
+    function resetFormDraft() {
+      initFormDraft(state.form.mode, state.form.productId);
+      renderFormView();
+      showToast('已重置表单本地修改');
+    }
+
+    function renderFormView() {
+      const isEdit = state.form.mode === 'edit';
+      document.getElementById('form-page-title').textContent = isEdit
+        ? `编辑产品（${state.form.productId}）`
+        : '新建产品';
+      document.getElementById('form-route-pill').textContent = isEdit
+        ? `#/admin/products/${state.form.productId}/edit`
+        : '#/admin/products/new';
+
+      const mount = document.getElementById('form-stage-mount');
+
+      if (state.scenario === 'error') {
+        mount.innerHTML = renderErrorCard('表单基础数据读取失败', '产品分类与基础元数据加载异常，暂不可编辑。');
+        return;
+      }
+
+      const permitted = isEdit ? canEdit() : canCreate();
+      if (!permitted && !isReadOnly()) {
+        mount.innerHTML = `
+          <section class="glass-panel state-panel" role="alert">
+            <div class="state-icon is-warn" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <div class="state-title">当前账号无${isEdit ? '编辑产品' : '新建产品'}权限</div>
+            <div class="state-desc">新建与编辑权限相互独立，可切换顶部样例状态或返回产品列表查看。</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="requestReturnToList()">返回产品列表</button>
+          </section>
+        `;
+        return;
+      }
+
+      const d = state.form.draft;
+      const disabled = isReadOnly();
+      const errs = state.form.errors;
+
+      mount.innerHTML = `
+        <div class="glass-panel panel-card">
+          ${disabled ? `<div class="notice-banner is-warn"><span>当前处于只读模式，表单项仅可预览，不可修改。</span></div>` : ''}
+          <div id="form-local-dirty" class="notice-banner is-blue" ${state.form.dirty ? '' : 'hidden'}><span>当前存在未保存的本地表单草稿，返回列表前将提醒确认。</span><button type="button" class="btn btn-secondary btn-sm" onclick="resetFormDraft()">撤销修改</button></div>
+          <div id="form-local-checked" class="notice-banner is-blue" ${state.form.previewChecked ? '' : 'hidden'} style="background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-text);"><span>本地必填项与字段格式校验通过。预览环境下真实提交与同步保持禁用。</span></div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="form-name">产品名称<span class="req-star">*</span></label>
+              <input id="form-name" type="text" class="control-input ${errs.name ? 'is-invalid' : ''}" value="${escapeHtml(d.name)}" placeholder="请输入产品名称（允许同名，系统以唯一 ID 区分）" ${disabled ? 'disabled' : ''} oninput="onFormFieldChange('name', this.value, this)" />
+              ${errs.name ? `<span class="field-err">${escapeHtml(errs.name)}</span>` : ''}
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">产品分类<span class="req-star">*</span></span>
+              <div id="gs-form-category" class="glass-select" data-key="formCategory" data-placeholder="请选择产品分类"></div>
+              ${errs.category ? `<span class="field-err">${escapeHtml(errs.category)}</span>` : ''}
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">所属系列</span>
+              <div id="gs-form-series" class="glass-select" data-key="formSeries" data-placeholder="请先选择产品分类"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="form-model">产品型号</label>
+              <input id="form-model" type="text" class="control-input mono" value="${escapeHtml(d.model)}" placeholder="例如 CX2-P19-IN" ${disabled ? 'disabled' : ''} oninput="onFormFieldChange('model', this.value, this)" />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">上架状态</span>
+              <div id="gs-form-status" class="glass-select" data-key="formStatus" data-placeholder="请选择状态"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">唯一对象标识</span>
+              <input type="text" class="control-input mono" value="${isEdit ? escapeHtml(state.form.productId) : '创建后由服务端生成（本地预览）'}" disabled />
+            </div>
+
+            <div class="field-group span-2">
+              <label class="field-label" for="form-summary">产品简介</label>
+              <textarea id="form-summary" class="control-textarea" placeholder="简要描述适用场景、核心规格与维护特点..." ${disabled ? 'disabled' : ''} oninput="onFormFieldChange('summary', this.value, this)">${escapeHtml(d.summary)}</textarea>
+            </div>
+
+            <div class="field-group span-2">
+              <span class="field-label">产品展示图（本地预览素材）</span>
+              <div class="cover-picker-grid">
+                ${COVER_OPTIONS.map(opt => `
+                  <button type="button" class="cover-opt ${d.cover === opt.key ? 'is-selected' : ''}" ${disabled ? 'disabled' : ''} onclick="onFormFieldChange('cover', '${opt.key}')">
+                    <div class="cover-opt-art">${renderProductSVG(opt.key)}</div>
+                    <span class="cover-opt-lbl">${escapeHtml(opt.label)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="action-footer-bar">
+            <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" ${disabled ? 'disabled' : ''} id="form-preview-check" onclick="validateFormPreview()">本地校验预览</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="form-local-reset" ${!state.form.dirty ? 'disabled' : ''} onclick="resetFormDraft()">重置草稿</button>
+            </div>
+            <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：真实保存已禁用">保存并提交（已禁用）</button>
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：审批发布已禁用">提交发布审批（已禁用）</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      syncVisibleSelects();
+    }
+
+    /* =========================================================================
+       9. SUBVIEW 2: Product Categories & Series Maintenance
+       ========================================================================= */
+    function selectCategoryItem(catId) {
+      state.categories.selectedCatId = catId;
+      renderCategoriesView();
+    }
+
+    function addLocalCategory() {
+      if (isReadOnly()) return;
+      const inp = document.getElementById('new-cat-input');
+      const name = (inp?.value || '').trim();
+      if (!name) { showToast('请输入新产品分类名称'); return; }
+      const id = 'PCAT-0' + (state.categories.tree.length + 1);
+      state.categories.tree.push({ id, name, code: 'CUSTOM-' + (state.categories.tree.length + 1), desc: '本地预演新增产品分类', series: [] });
+      state.categories.selectedCatId = id;
+      state.categories.dirty = true;
+      renderCategoriesView();
+      showToast(`已在本地草稿中新增分类「${name}」`);
+    }
+
+    function addLocalSeries() {
+      if (isReadOnly()) return;
+      const cat = state.categories.tree.find(c => c.id === state.categories.selectedCatId);
+      const inp = document.getElementById('new-series-input');
+      const name = (inp?.value || '').trim();
+      if (!cat || !name) { showToast('请输入新系列名称'); return; }
+      cat.series.push({ id: 'SER-' + Date.now().toString().slice(-3), name, status: '启用' });
+      state.categories.dirty = true;
+      renderCategoriesView();
+      showToast(`已在「${cat.name}」下本地新增系列「${name}」`);
+    }
+
+    function toggleLocalSeriesStatus(seriesId) {
+      if (isReadOnly()) return;
+      const cat = state.categories.tree.find(c => c.id === state.categories.selectedCatId);
+      const s = cat?.series.find(x => x.id === seriesId);
+      if (!s) return;
+      s.status = s.status === '启用' ? '停用' : '启用';
+      state.categories.dirty = true;
+      renderCategoriesView();
+    }
+
+    function discardCategoriesDraft() {
+      state.categories.tree = cloneCategoryTree(PRODUCT_CATEGORIES_INIT);
+      state.categories.selectedCatId = 'PCAT-01';
+      state.categories.dirty = false;
+    }
+
+    function resetCategoriesDraft() {
+      discardCategoriesDraft();
+      renderCategoriesView();
+      showToast('已还原分类与系列本地草稿');
+    }
+
+    function renderCategoriesView() {
+      const mount = document.getElementById('categories-stage-mount');
+      if (state.scenario === 'error') {
+        mount.innerHTML = renderErrorCard('产品分类树读取失败', '未能加载产品分类与系列结构，请重试。');
+        return;
+      }
+      if (state.scenario === 'empty') {
+        mount.innerHTML = `
+          <section class="glass-panel state-panel">
+            <div class="state-title">暂无产品分类数据</div>
+            <div class="state-desc">空数据预览状态下无产品分类与系列记录。</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('normal')">恢复正常样例</button>
+          </section>
+        `;
+        return;
+      }
+
+      const ro = isReadOnly();
+      const tree = state.categories.tree;
+      const activeCat = tree.find(c => c.id === state.categories.selectedCatId) || tree[0];
+
+      mount.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          ${ro ? `<div class="notice-banner is-warn"><span>当前处于只读模式，分类与系列仅可查看，不可新增或切换状态。</span></div>` : ''}
+          ${state.categories.dirty ? `<div class="notice-banner is-blue"><span>当前存在未保存的分类/系列本地草稿，离开将提示确认。</span><button type="button" class="btn btn-secondary btn-sm" onclick="resetCategoriesDraft()">撤销草稿</button></div>` : ''}
+
+          <div class="cat-layout">
+            <section class="glass-panel panel-card" aria-label="产品分类列表">
+              <div class="card-head">
+                <h2 class="card-title">产品分类</h2>
+                <span class="short-tag tabular">${tree.length} 类</span>
+              </div>
+              <div class="cat-list">
+                ${tree.map(c => `
+                  <button type="button" class="cat-item ${c.id === activeCat.id ? 'is-active' : ''}" onclick="selectCategoryItem('${c.id}')">
+                    <div style="min-width:0;">
+                      <div style="font-weight:650;color:var(--text-primary);">${escapeHtml(c.name)}</div>
+                      <div class="mono" style="font-size:11px;color:var(--text-muted);">${escapeHtml(c.code)}</div>
+                    </div>
+                    <span class="short-tag is-blue tabular">${c.series.length} 系列</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="inline-add-bar">
+                <input type="text" id="new-cat-input" class="control-input" style="flex:1;min-height:36px;" placeholder="新增产品分类名称..." ${ro ? 'disabled' : ''} />
+                <button type="button" class="btn btn-secondary btn-sm" ${ro ? 'disabled' : ''} onclick="addLocalCategory()">本地新增</button>
+              </div>
+            </section>
+
+            <section class="glass-panel panel-card" aria-label="所选分类下属系列">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">${escapeHtml(activeCat.name)} · 下属系列</h2>
+                  <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(activeCat.desc)}</p>
+                </div>
+                <span class="short-tag mono">${activeCat.id}</span>
+              </div>
+
+              <div class="series-list">
+                ${activeCat.series.length ? activeCat.series.map(s => `
+                  <div class="series-row">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span style="font-weight:650;color:var(--text-primary);">${escapeHtml(s.name)}</span>
+                      <span class="mono" style="font-size:11.5px;color:var(--text-muted);">${s.id}</span>
+                      <span class="short-tag ${s.status === '启用' ? 'is-ok' : 'is-danger'}">${s.status}</span>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" ${ro ? 'disabled' : ''} onclick="toggleLocalSeriesStatus('${s.id}')">
+                      ${s.status === '启用' ? '预演停用' : '预演启用'}
+                    </button>
+                  </div>
+                `).join('') : `<div style="padding:18px;text-align:center;color:var(--text-muted);border:1px dashed var(--border-strong);border-radius:var(--radius-md);">该分类下暂无系列</div>`}
+              </div>
+
+              <div class="inline-add-bar">
+                <input type="text" id="new-series-input" class="control-input" style="flex:1;min-height:36px;" placeholder="在「${escapeHtml(activeCat.name)}」下新增系列..." ${ro ? 'disabled' : ''} />
+                <button type="button" class="btn btn-primary btn-sm" ${ro ? 'disabled' : ''} onclick="addLocalSeries()">本地添加系列</button>
+              </div>
+
+              <div class="action-footer-bar">
+                <button type="button" class="btn btn-secondary btn-sm" ${!state.categories.dirty ? 'disabled' : ''} onclick="resetCategoriesDraft()">还原草稿</button>
+                <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：真实保存已禁用">保存分类树（已禁用）</button>
+                  <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：线上同步已禁用">同步目录（已禁用）</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       10. SUBVIEW 3: Edit Versions & Before/After Diff
+       ========================================================================= */
+    function selectVersionLog(verId, trigger) {
+      const restore=trigger===document.activeElement&&trigger?.dataset.versionChoice===verId;
+      state.versions.selectedVerId = verId;
+      renderVersionsView();
+      if(!restore||state.versions.selectedVerId!==verId)return;
+      const keys=[...document.querySelectorAll('#versions-stage-mount button[data-version-choice]')]
+        .filter(button=>button.dataset.versionChoice===verId&&button.getAttribute('aria-current')==='true');
+      if(keys.length!==1||!keys[0].getClientRects().length)return;
+      const key=keys[0], r=key.getBoundingClientRect();
+      if(!key.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+        key.scrollIntoView({block:'center',behavior:'instant'});
+      key.focus({preventScroll:true});
+    }
+
+    function resetVersionFilters() {
+      state.versions.productId = '';
+      state.versions.timeRange = '';
+      state.versions.operator = '';
+      renderVersionsView();
+    }
+
+    function renderVersionsView() {
+      const mount = document.getElementById('versions-stage-mount');
+      if (state.scenario === 'error') {
+        mount.innerHTML = renderErrorCard('编辑历史读取失败', '版本快照列表加载异常，请重试。');
+        return;
+      }
+      if (state.scenario === 'empty') {
+        mount.innerHTML = `
+          <section class="glass-panel state-panel">
+            <div class="state-title">暂无编辑历史记录</div>
+            <div class="state-desc">空数据预览状态下无产品版本快照。</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('normal')">恢复正常样例</button>
+          </section>
+        `;
+        return;
+      }
+
+      const vf = state.versions;
+      const filtered = VERSION_LOGS.filter(v => {
+        if (vf.productId && v.productId !== vf.productId) return false;
+        if (vf.timeRange === '7d' && v.bucket !== '7d') return false;
+        if (vf.operator && v.operator.name !== vf.operator) return false;
+        return true;
+      });
+
+      let activeVer = filtered.find(v => v.id === vf.selectedVerId) || filtered[0] || null;
+      if (activeVer) state.versions.selectedVerId = activeVer.id;
+
+      mount.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <section class="glass-panel filter-workbench" aria-label="版本历史筛选">
+            <div class="ver-filters">
+              <div id="gs-v-product" class="glass-select" data-key="productId" data-placeholder="全部产品（含 ID 区分）"></div>
+              <div id="gs-v-time" class="glass-select" data-key="timeRange" data-placeholder="全部时间"></div>
+              <div id="gs-v-operator" class="glass-select" data-key="operator" data-placeholder="全部操作人"></div>
+              <button type="button" class="btn btn-secondary" onclick="resetVersionFilters()">重置</button>
+            </div>
+          </section>
+
+          ${!filtered.length ? `
+            <section class="glass-panel state-panel">
+              <div class="state-title">当前筛选条件下无编辑历史</div>
+              <div class="state-desc">请切换产品、时间或操作人筛选后再试。</div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="resetVersionFilters()">重置筛选</button>
+            </section>
+          ` : `
+            <div class="ver-layout">
+              <aside class="glass-panel panel-card" aria-label="版本记录列表">
+                <div class="card-head">
+                  <h2 class="card-title">修订记录</h2>
+                  <span class="short-tag tabular">${filtered.length} 条</span>
+                </div>
+                <div class="ver-list">
+                  ${filtered.map(v => `
+                    <button type="button" class="ver-item ${activeVer && v.id === activeVer.id ? 'is-active' : ''}" data-version-choice="${escapeHtml(v.id)}" aria-current="${activeVer && v.id === activeVer.id ? 'true' : 'false'}" onclick="selectVersionLog('${v.id}',this)">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <span style="font-weight:650;color:var(--text-primary);">${escapeHtml(v.productName)} <span class="mono" style="font-size:11px;color:var(--text-muted);">${v.productId}</span></span>
+                        <span class="short-tag is-blue mono">${v.versionTag}</span>
+                      </div>
+                      <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(v.summary)}</div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--text-muted);">
+                        <span style="display:inline-flex;align-items:center;gap:5px;">${renderWeComAvatar(v.operator, true)}${escapeHtml(v.operator.name)}</span>
+                        <span class="tabular">${v.time}</span>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              </aside>
+
+              <section class="glass-panel panel-card" aria-label="版本前后差异对比">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">${escapeHtml(activeVer.productName)} · ${activeVer.versionTag} 字段差异</h2>
+                    <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">对象 ID：${activeVer.productId} · 操作时间：${activeVer.time}</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openDetailSubview('${activeVer.productId}')">查看该产品详情 ›</button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius-md);background:rgba(255,255,255,0.84);border:1px solid var(--border-hairline);">
+                  ${renderWeComAvatar(activeVer.operator)}
+                  <div style="font-size:12.5px;">
+                    <div style="font-weight:650;color:var(--text-primary);">${escapeHtml(activeVer.operator.name)}（企业微信账号）</div>
+                    <div style="color:var(--text-muted);">${escapeHtml(activeVer.summary)}</div>
+                  </div>
+                </div>
+
+                <table class="diff-table">
+                  <thead>
+                    <tr>
+                      <th style="width:20%;">变更字段</th>
+                      <th style="width:40%;">变更前</th>
+                      <th style="width:40%;">变更后</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${activeVer.diffs.map(df => `
+                      <tr>
+                        <td style="font-weight:650;color:var(--text-primary);">${escapeHtml(df.field)}</td>
+                        <td class="diff-old">${escapeHtml(df.before)}</td>
+                        <td class="diff-new">${escapeHtml(df.after)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+
+                <div class="action-footer-bar">
+                  <span style="font-size:12px;color:var(--text-muted);">历史版本仅支持核查比对</span>
+                  <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：真实回滚已禁用">回滚至此版本（已禁用）</button>
+                </div>
+              </section>
+            </div>
+          `}
+        </div>
+      `;
+
+      syncVisibleSelects();
+    }
+
+    /* =========================================================================
+       11. SUBVIEW 4: Full Admin Product Detail (/admin/products/:id)
+       ========================================================================= */
+    function renderDetailView() {
+      const pid = state.detail.productId || 'PRD-2001';
+      document.getElementById('detail-route-pill').textContent = `#/admin/products/${pid}`;
+      const mount = document.getElementById('detail-stage-mount');
+
+      if (state.scenario === 'error') {
+        mount.innerHTML = renderErrorCard('产品详情读取失败', '未能加载后台产品详情与关联子区，请重试。');
+        return;
+      }
+
+      const prod = getProducts().find(p => p.id === pid);
+      if (!prod) {
+        mount.innerHTML = `
+          <section class="glass-panel state-panel">
+            <div class="state-title">未找到产品（${escapeHtml(pid)}）</div>
+            <div class="state-desc">当前数据状态下不存在该唯一 ID 对应的产品记录。</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="requestReturnToList()">返回产品列表</button>
+          </section>
+        `;
+        return;
+      }
+
+      const sameNamePeers = getProducts().filter(p => p.name === prod.name && p.id !== prod.id);
+      const editAllowed = canEdit() && !isReadOnly();
+
+      mount.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          ${sameNamePeers.length ? `
+            <div class="notice-banner is-blue">
+              <span>存在同名不同 ID 产品：${sameNamePeers.map(x => `${escapeHtml(x.name)} (${x.id} · ${escapeHtml(x.series)})`).join('、')}</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openPeerDetailSubview('${sameNamePeers[0].id}',this)">切换查看 ${sameNamePeers[0].id}</button>
+            </div>
+          ` : ''}
+
+          <!-- Basic Information & Visual -->
+          <section class="glass-panel panel-card" aria-label="产品基础信息">
+            <div class="detail-hero-grid">
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="short-tag is-blue">${escapeHtml(prod.category)}</span>
+                  <span class="short-tag ${getStatusTagClass(prod.status)}">${escapeHtml(prod.status)}</span>
+                  <span class="short-tag mono" id="peer-detail-visible-code">${prod.id}</span>
+                </div>
+
+                <h2 tabindex="-1" data-peer-detail-heading="${escapeHtml(prod.id)}" aria-describedby="peer-detail-visible-code" style="font-size:24px;font-weight:750;letter-spacing:-0.02em;color:var(--text-primary);">${escapeHtml(prod.name)}</h2>
+                <p style="font-size:13.5px;line-height:1.65;color:var(--text-body);">${escapeHtml(prod.summary)}</p>
+
+                <div class="detail-meta-grid">
+                  <div class="meta-cell">
+                    <div class="meta-k">产品分类 / 系列</div>
+                    <div class="meta-v">${escapeHtml(prod.category)} · ${escapeHtml(prod.series)}</div>
+                  </div>
+                  <div class="meta-cell">
+                    <div class="meta-k">标准型号</div>
+                    <div class="meta-v mono">${escapeHtml(prod.model)}</div>
+                  </div>
+                  <div class="meta-cell">
+                    <div class="meta-k">维护责任人</div>
+                    <div class="meta-v" style="display:flex;align-items:center;gap:6px;">
+                      ${renderWeComAvatar(prod.owner, true)}
+                      <span>${escapeHtml(prod.owner.name)}</span>
+                    </div>
+                  </div>
+                  <div class="meta-cell">
+                    <div class="meta-k">最近更新时间</div>
+                    <div class="meta-v tabular">${prod.updatedAt}</div>
+                  </div>
+                </div>
+
+                <!-- No Forward/Share Button, No Fake Awards -->
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" ${editAllowed ? '' : 'disabled title="当前模式或权限不可编辑"'} onclick="openFormSubview('edit', '${prod.id}')">编辑此产品</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openVersionsForProduct('${prod.id}')">查看编辑历史</button>
+                  <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：真实上下架操作已禁用">切换上下架（已禁用）</button>
+                </div>
+              </div>
+
+              <div class="detail-visual-box">
+                ${renderProductSVG(prod.cover)}
+              </div>
+            </div>
+          </section>
+
+          <!-- Embedded Sub-section A: Related Materials (Inline, Not a Modal) -->
+          <section class="glass-panel panel-card" aria-label="关联产品资料子区">
+            <div class="card-head">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h3 class="card-title">关联产品资料</h3>
+                <span class="short-tag is-blue tabular">${prod.materials.length} 份</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：关联变更已禁用">管理关联资料（已禁用）</button>
+            </div>
+            ${prod.materials.length ? `
+              <div class="rel-sub-grid">
+                ${prod.materials.map(m => `
+                  <div class="rel-card">
+                    <div class="rel-doc-badge" aria-hidden="true">${escapeHtml(m.format)}</div>
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:13.5px;font-weight:650;color:var(--text-primary);">${escapeHtml(m.title)}</div>
+                      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(m.code)} · ${escapeHtml(m.meta)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div style="padding:14px;border-radius:var(--radius-md);border:1px dashed var(--border-strong);color:var(--text-muted);font-size:12.5px;">暂无关联产品资料记录。</div>`}
+          </section>
+
+          <!-- Embedded Sub-section B: Related Cases (Inline, Not a Modal) -->
+          <section class="glass-panel panel-card" aria-label="关联项目案例子区">
+            <div class="card-head">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h3 class="card-title">关联项目案例</h3>
+                <span class="short-tag is-blue tabular">${prod.cases.length} 项</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="本地预览模式：关联变更已禁用">管理关联案例（已禁用）</button>
+            </div>
+            ${prod.cases.length ? `
+              <div class="rel-sub-grid">
+                ${prod.cases.map(c => `
+                  <div class="rel-card">
+                    <div class="rel-doc-badge" style="background:var(--teal-bg);border-color:var(--teal-border);color:var(--teal-text);" aria-hidden="true">案例</div>
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:13.5px;font-weight:650;color:var(--text-primary);">${escapeHtml(c.title)}</div>
+                      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(c.code)} · ${escapeHtml(c.meta)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div style="padding:14px;border-radius:var(--radius-md);border:1px dashed var(--border-strong);color:var(--text-muted);font-size:12.5px;">暂无关联项目案例记录。</div>`}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderErrorCard(title, desc) {
+      return `
+        <section class="glass-panel state-panel" role="alert">
+          <div class="state-icon is-error" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="state-title">${escapeHtml(title)}</div>
+          <div class="state-desc">${escapeHtml(desc)}</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('normal')">重试读取</button>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       12. Bottom Fixed Spotlight Search & Back Navigation
+       ========================================================================= */
+    function syncDockInput() {
+      const inp = document.getElementById('dock-search-input');
+      if (inp && inp.value !== state.list.kw) inp.value = state.list.kw;
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !state.list.kw.trim());
+    }
+
+    function onDockInput(val) {
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !val.trim());
+      renderSpotlightSheet(val);
+    }
+
+    function onDockFocus() {
+      const val = document.getElementById('dock-search-input')?.value || '';
+      if (val.trim()) renderSpotlightSheet(val);
+    }
+
+    function renderSpotlightSheet(val) {
+      const sheet = document.getElementById('spotlight-sheet');
+      const q = (val || '').trim().toLowerCase();
+      if (!q) { closeSpotlightSheet(); return; }
+
+      const hits = getProducts().filter(p =>
+        `${p.id} ${p.name} ${p.model} ${p.category} ${p.series}`.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      state.sheetItems = hits;
+      state.sheetIdx = hits.length ? 0 : -1;
+      state.sheetOpen = true;
+
+      if (!hits.length) {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>产品检索</span><span>0 项</span></div>
+          <button type="button" class="sheet-footer" onclick="applyDockSearch()">按「${escapeHtml(val.trim())}」筛选产品列表 →</button>
+        `;
+      } else {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>↑↓ 选择 · Enter 直达详情（含同名 ID 区分）</span><span class="tabular">${hits.length} 项</span></div>
+          <div class="sheet-list">
+            ${hits.map((h, i) => `
+              <button type="button" class="sheet-item ${i === state.sheetIdx ? 'is-active' : ''}" onclick="pickSpotlightItem(${i})">
+                <span class="sheet-item-title">${highlightText(h.name + ' (' + h.id + ')', val.trim())}</span>
+                <span class="short-tag is-blue">${escapeHtml(h.series)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="sheet-footer" onclick="applyDockSearch()">按「${escapeHtml(val.trim())}」筛选列表 →</button>
+        `;
+      }
+      sheet.classList.add('open');
+    }
+
+    function closeSpotlightSheet() {
+      state.sheetOpen = false;
+      state.sheetIdx = -1;
+      document.getElementById('spotlight-sheet')?.classList.remove('open');
+    }
+
+    function pickSpotlightItem(idx) {
+      const item = state.sheetItems[idx];
+      if (!item) return;
+      closeSpotlightSheet();
+      openDetailSubview(item.id);
+    }
+
+    function applyDockSearch() {
+      const val = (document.getElementById('dock-search-input')?.value || '').trim();
+      closeSpotlightSheet();
+      const proceed = () => {
+        state.form.dirty = false;
+        state.categories.dirty = false;
+        state.route = 'list';
+        setHashSilent('#/admin/products');
+        state.list.kw = val;
+        state.list.page = 1;
+        renderApp();
+      };
+      if (hasUnsavedChanges()) openUnsavedModal(proceed);
+      else proceed();
+    }
+
+    function clearDockSearch() {
+      closeSpotlightSheet();
+      state.list.kw = '';
+      syncDockInput();
+      if (state.route === 'list') renderApp();
+    }
+
+    function onDockKeydown(e) {
+      if (e.key === 'ArrowDown' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx + 1) % state.sheetItems.length;
+        document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => el.classList.toggle('is-active', i === state.sheetIdx));
+      } else if (e.key === 'ArrowUp' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx - 1 + state.sheetItems.length) % state.sheetItems.length;
+        document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => el.classList.toggle('is-active', i === state.sheetIdx));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.sheetOpen && state.sheetIdx >= 0 && state.sheetItems[state.sheetIdx]) pickSpotlightItem(state.sheetIdx);
+        else applyDockSearch();
+      } else if (e.key === 'Escape') {
+        closeSpotlightSheet();
+      }
+    }
+
+    function updateDockBackButton() {
+      const btn = document.getElementById('dock-back-btn');
+      if (!btn) return;
+      const hasListFilters = Boolean(state.list.kw.trim() || state.list.category || state.list.series || state.list.status || state.list.hasImage);
+      btn.disabled = !(state.route !== 'list' || hasListFilters);
+    }
+
+    function handleDockBack() {
+      if (state.route !== 'list') requestReturnToList();
+      else { resetListFilters(); showToast('已重置列表筛选'); }
+    }
+
+    /* =========================================================================
+       13. Modals, Sheet, Scenario & Master Render
+       ========================================================================= */
+    function openUnsavedModal(fn) {
+      state.pendingAction = fn;
+      state.lastFocusBeforeModal = document.activeElement;
+      document.getElementById('unsaved-modal')?.classList.add('open');
+      document.getElementById('btn-unsaved-stay')?.focus({ preventScroll: true });
+    }
+
+    function closeUnsavedModal() {
+      state.pendingAction = null;
+      document.getElementById('unsaved-modal')?.classList.remove('open');
+      state.lastFocusBeforeModal?.focus?.({ preventScroll: true });
+    }
+
+    function confirmDiscardAndProceed() {
+      const fn = state.pendingAction;
+      state.pendingAction = null;
+      document.getElementById('unsaved-modal')?.classList.remove('open');
+      if (typeof fn !== 'function') return;
+      if (state.route === 'categories' && state.categories.dirty) discardCategoriesDraft();
+      fn();
+    }
+
+    function openFilterSheet() {
+      closeSpotlightSheet();
+      closeAllGlassSelects();
+      state.lastFocusBeforeModal = document.activeElement;
+      document.getElementById('filter-sheet-backdrop')?.classList.add('open');
+    }
+
+    function closeFilterSheet() {
+      closeAllGlassSelects();
+      const el = document.getElementById('filter-sheet-backdrop');
+      if (!el || !el.classList.contains('open')) return;
+      el.classList.remove('open');
+      state.lastFocusBeforeModal?.focus?.({ preventScroll: true });
+    }
+
+    function setScenario(val) {
+      state.scenario = val;
+      renderApp();
+    }
+
+    function renderApp() {
+      const routes = ['list', 'form', 'categories', 'versions', 'detail'];
+      routes.forEach(r => document.getElementById('view-' + r).classList.toggle('hidden', state.route !== r));
+
+      document.getElementById('nav-list').classList.toggle('active', state.route === 'list');
+      document.getElementById('nav-new').classList.toggle('active', state.route === 'form');
+      document.getElementById('nav-categories').classList.toggle('active', state.route === 'categories');
+      document.getElementById('nav-versions').classList.toggle('active', state.route === 'versions');
+      document.getElementById('nav-detail').classList.toggle('active', state.route === 'detail');
+
+      const labels = { list: '产品列表', form: '产品表单', categories: '分类维护', versions: '编辑历史', detail: '产品详情' };
+      document.getElementById('dock-nav-label').textContent = labels[state.route] || '产品列表';
+
+      if (state.route === 'list') renderListView();
+      else if (state.route === 'form') renderFormView();
+      else if (state.route === 'categories') renderCategoriesView();
+      else if (state.route === 'versions') renderVersionsView();
+      else if (state.route === 'detail') renderDetailView();
+
+      syncVisibleSelects();
+      updateDockBackButton();
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    /* =========================================================================
+       14. Global Events & Safe Init
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+      if (!e.target.closest('.glass-select')) closeAllGlassSelects();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        closeAllGlassSelects();
+        closeFilterSheet();
+        const inp = document.getElementById('dock-search-input');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape') {
+        if (document.getElementById('unsaved-modal')?.classList.contains('open')) { closeUnsavedModal(); return; }
+        if (state.openSelectId) { closeAllGlassSelects(); return; }
+        closeSpotlightSheet();
+        closeFilterSheet();
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      state.returnCtx = null;
+      parseHashAndApply();
+    });
+
+    window.addEventListener('load', () => {
+      try {
+        parseHashAndApply();
+      } catch (err) {
+        console.error('Product admin subviews init error:', err);
+      }
+    });
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

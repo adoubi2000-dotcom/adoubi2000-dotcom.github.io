@@ -1,0 +1,35 @@
+/* AOTO Apple Glass | shared public chrome; no routes, identity, or record/file actions. */
+.aoto-glass-header{
+  position: sticky;
+  top: 0;
+  z-index: var(--ag-header-z-index);
+  height: var(--ag-header-height);
+  background: var(--ag-header-background);
+  backdrop-filter: var(--ag-header-backdrop-filter);
+  -webkit-backdrop-filter: var(--ag-header-wk-backdrop-filter);
+  border-bottom: var(--ag-header-border-bottom);
+}
+.aoto-glass-header-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ag-header-row-gap);
+  max-width: var(--ag-header-row-max-width);
+}
+.aoto-glass-dock-frame{
+  position: fixed;
+  left: var(--ag-dock-frame-left);
+  bottom: var(--ag-dock-frame-bottom);
+  z-index: var(--ag-dock-frame-z-index);
+}
+.aoto-glass-dock-panel{
+  display: var(--ag-dock-panel-display);
+  align-items: center;
+  gap: var(--ag-dock-panel-gap);
+  padding: var(--ag-dock-panel-padding);
+  border-radius: var(--ag-dock-panel-border-radius);
+  background: var(--ag-dock-panel-background);
+  backdrop-filter: var(--ag-dock-panel-backdrop-filter);
+  -webkit-backdrop-filter: var(--ag-dock-panel-wk-backdrop-filter);
+  box-shadow: var(--ag-dock-panel-box-shadow);
+}

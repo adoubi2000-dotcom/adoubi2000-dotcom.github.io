@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+  const entry=new URL('public-home.html',location.href);
+  entry.search=location.search;
+  entry.searchParams.set('view','search');
+  const sources=entry.searchParams.getAll('source');
+  const terms=entry.searchParams.getAll('q');
+  if(sources.length===0 && terms.length===1 && terms[0].trim()){
+    entry.searchParams.delete('category');
+    entry.searchParams.set('source','all');
+  }else if(sources.length===1 && ['all','products','cases','toolkit'].includes(sources[0])) entry.searchParams.delete('category');
+  else {entry.searchParams.delete('source');entry.searchParams.set('category','materials');}
+  if(!entry.searchParams.has('id')) location.replace(entry.href);
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOTO 门户前台｜首页 · 搜索 · 普通资料详情（可移植原型）</title>
+
+  <!-- =========================================================
+       一、原型评审壳层样式（仅用于 1440/390 切换与三态演示，移植时无需复制）
+       ========================================================= -->
+  <style id="proto-shell-css">
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #EEF1F6;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", "Helvetica Neue", Arial, sans-serif;
+      color: #111827;
+      min-height: 100vh;
+    }
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #111827;
+      color: #F8FAFC;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #1F2937;
+      font-size: 12px;
+    }
+    .proto-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .proto-badge {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: #1F2937;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+    }
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 7px 0 5px;
+      user-select: none;
+    }
+    .proto-btn {
+      border: none;
+      background: transparent;
+      color: #D1D5DB;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active { background: #0066FF; color: #FFFFFF; }
+    .proto-export-btn {
+      border: 1px solid #4B5563;
+      background: #1F2937;
+      color: #F9FAFB;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .proto-export-btn:hover { background: #374151; }
+
+    .proto-stage {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 52px);
+    }
+    .proto-frame-host {
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 88px);
+      background: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.12);
+      overflow-x: clip;
+      transition: width 0.22s ease, max-width 0.22s ease, border-radius 0.22s ease;
+    }
+    .proto-frame-host[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 10px auto;
+      min-height: 780px;
+      border-radius: 28px;
+      border: 8px solid #1D2129;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+    }
+  </style>
+
+  <!-- =========================================================
+       二、可移植 Scoped CSS（全部限定在 .aoto-portal-scope 内，无第三方依赖）
+       ========================================================= -->
+  <style id="aoto-scoped-css">
+    .aoto-portal-scope {
+      --ap-bg-white: #FFFFFF;
+      --ap-bg-subtle: #F7F8FA;
+      --ap-bg-hover: #F3F4F6;
+      --ap-border-hairline: #EAECEF;
+      --ap-border-card: #E5E7EB;
+      --ap-border-strong: #D1D5DB;
+      --ap-text-primary: #111827;
+      --ap-text-secondary: #4B5563;
+      --ap-text-muted: #6B7280;
+      --ap-text-faint: #9CA3AF;
+      --ap-brand: #0066FF;
+      --ap-brand-hover: #0052CC;
+      --ap-brand-soft: #EEF5FF;
+      --ap-warn-bg: #FFFBEB;
+      --ap-warn-border: #FDE68A;
+      --ap-warn-text: #92400E;
+      --ap-radius-lg: 12px;
+      --ap-radius-md: 8px;
+      --ap-radius-full: 999px;
+      --ap-shadow-hover: 0 6px 20px -4px rgba(17, 24, 39, 0.06), 0 2px 6px -2px rgba(17, 24, 39, 0.03);
+      --ap-shadow-pop: 0 12px 32px -4px rgba(17, 24, 39, 0.12), 0 4px 12px -2px rgba(17, 24, 39, 0.05);
+
+      container-type: inline-size;
+      container-name: aoto-vp;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ap-text-primary);
+      background: var(--ap-bg-white);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .aoto-portal-scope *,
+    .aoto-portal-scope *::before,
+    .aoto-portal-scope *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    .aoto-portal-scope button,
+    .aoto-portal-scope input,
+    .aoto-portal-scope select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .aoto-portal-scope button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .aoto-portal-scope .ap-hidden { display: none !important; }
+    .aoto-portal-scope .ap-tabular { font-variant-numeric: tabular-nums; }
+
+    /* 顶部 64px 极简毛玻璃导航（沿用门户视觉，无左侧栏） */
+    .aoto-portal-scope .ap-topnav {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--ap-border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+    }
+
+    .aoto-portal-scope .ap-topnav-inner {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .aoto-portal-scope .ap-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ap-text-primary);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .aoto-portal-scope .ap-wordmark {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ap-brand);
+    }
+
+    .aoto-portal-scope .ap-brand-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--ap-border-strong);
+    }
+
+    .aoto-portal-scope .ap-brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .aoto-portal-scope .ap-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .aoto-portal-scope .ap-nav-link {
+      padding: 6px 11px;
+      border-radius: var(--ap-radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ap-text-secondary);
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .aoto-portal-scope .ap-nav-link:hover {
+      background: var(--ap-bg-hover);
+      color: var(--ap-text-primary);
+    }
+
+    .aoto-portal-scope .ap-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 5px;
+      border-radius: var(--ap-radius-full);
+      border: 1px solid var(--ap-border-card);
+      background: var(--ap-bg-white);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ap-text-primary);
+    }
+
+    .aoto-portal-scope .ap-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ap-bg-subtle);
+      border: 1px solid var(--ap-border-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .aoto-portal-scope .ap-avatar.is-admin {
+      background: #FFFBEB;
+      color: #B45309;
+      border-color: #FDE68A;
+    }
+
+    /* 按钮、标签与基础卡片 */
+    .aoto-portal-scope .ap-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--ap-radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .aoto-portal-scope .ap-btn-primary {
+      background: var(--ap-brand);
+      color: #FFFFFF;
+    }
+    .aoto-portal-scope .ap-btn-primary:hover { background: var(--ap-brand-hover); }
+
+    .aoto-portal-scope .ap-btn-secondary {
+      background: var(--ap-bg-white);
+      color: var(--ap-text-primary);
+      border: 1px solid var(--ap-border-strong);
+    }
+    .aoto-portal-scope .ap-btn-secondary:hover {
+      background: var(--ap-bg-subtle);
+      border-color: #9CA3AF;
+    }
+
+    .aoto-portal-scope .ap-btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .aoto-portal-scope .ap-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--ap-bg-subtle);
+      color: var(--ap-text-secondary);
+      border: 1px solid var(--ap-border-hairline);
+      white-space: nowrap;
+    }
+
+    .aoto-portal-scope .ap-tag-blue {
+      background: var(--ap-brand-soft);
+      color: var(--ap-brand);
+      border-color: #DBEAFE;
+    }
+
+    .aoto-portal-scope .ap-card {
+      background: var(--ap-bg-white);
+      border: 1px solid var(--ap-border-card);
+      border-radius: var(--ap-radius-lg);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .aoto-portal-scope .ap-card:hover {
+      border-color: var(--ap-border-strong);
+      box-shadow: var(--ap-shadow-hover);
+    }
+
+    /* 分段背景带 */
+    .aoto-portal-scope .ap-band {
+      width: 100%;
+      padding: 28px 24px;
+    }
+    .aoto-portal-scope .ap-band-white { background: var(--ap-bg-white); }
+    .aoto-portal-scope .ap-band-subtle {
+      background: var(--ap-bg-subtle);
+      border-top: 1px solid var(--ap-border-hairline);
+      border-bottom: 1px solid var(--ap-border-hairline);
+      flex: 1;
+    }
+    .aoto-portal-scope .ap-container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================
+       模块 1：首页（放大搜索 + 仅保留「产品、案例、资料」三入口与内容）
+       ========================================================= */
+    .aoto-portal-scope .ap-hero-band {
+      padding: 36px 24px 32px;
+    }
+
+    .aoto-portal-scope .ap-hero-center {
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .aoto-portal-scope .ap-hero-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .aoto-portal-scope .ap-hero-sub {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--ap-text-muted);
+    }
+
+    .aoto-portal-scope .ap-search-form {
+      margin-top: 24px;
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .aoto-portal-scope .ap-search-field {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .aoto-portal-scope .ap-search-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--ap-text-faint);
+      pointer-events: none;
+    }
+
+    .aoto-portal-scope .ap-search-input-lg {
+      width: 100%;
+      height: 56px;
+      padding: 0 42px 0 46px;
+      border-radius: 14px;
+      border: 1.5px solid var(--ap-border-strong);
+      background: var(--ap-bg-white);
+      color: var(--ap-text-primary);
+      font-size: 15px;
+      box-shadow: 0 4px 14px -4px rgba(17, 24, 39, 0.06);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .aoto-portal-scope .ap-search-input-lg:focus {
+      border-color: var(--ap-brand);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
+    }
+
+    .aoto-portal-scope .ap-search-submit-lg {
+      height: 56px;
+      padding: 0 28px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .aoto-portal-scope .ap-search-clear {
+      position: absolute;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ap-text-muted);
+      font-size: 12px;
+    }
+    .aoto-portal-scope .ap-search-clear:hover {
+      background: var(--ap-bg-hover);
+      color: var(--ap-text-primary);
+    }
+
+    /* 三个主入口：严格只叫「产品」「案例」「资料」 */
+    .aoto-portal-scope .ap-entry-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+
+    .aoto-portal-scope .ap-entry-card {
+      padding: 16px 18px;
+      border-radius: var(--ap-radius-lg);
+      border: 1px solid var(--ap-border-card);
+      background: var(--ap-bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ap-text-primary);
+      transition: all 0.16s ease;
+    }
+
+    .aoto-portal-scope .ap-entry-card:hover {
+      background: var(--ap-bg-white);
+      border-color: var(--ap-brand);
+      box-shadow: var(--ap-shadow-hover);
+    }
+
+    .aoto-portal-scope .ap-entry-card:focus-visible {
+      outline: 2px solid var(--ap-brand);
+      outline-offset: 2px;
+    }
+
+    .aoto-portal-scope .ap-entry-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .aoto-portal-scope .ap-entry-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ap-bg-white);
+      border: 1px solid var(--ap-border-card);
+      color: var(--ap-brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .aoto-portal-scope .ap-entry-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .aoto-portal-scope .ap-entry-count {
+      font-size: 12px;
+      color: var(--ap-text-muted);
+      margin-top: 2px;
+    }
+
+    .aoto-portal-scope .ap-entry-arrow {
+      font-size: 14px;
+      color: var(--ap-text-muted);
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    .aoto-portal-scope .ap-entry-card:hover .ap-entry-arrow {
+      color: var(--ap-brand);
+      transform: translateX(2px);
+    }
+
+    /* 首页内容区（直接展示产品 / 案例 / 资料，不加“精选内容”或工作提醒） */
+    .aoto-portal-scope .ap-group { margin-top: 30px; }
+    .aoto-portal-scope .ap-group:first-child { margin-top: 0; }
+
+    .aoto-portal-scope .ap-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .aoto-portal-scope .ap-group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .aoto-portal-scope .ap-group-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .aoto-portal-scope .ap-count-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ap-text-muted);
+      background: var(--ap-bg-white);
+      border: 1px solid var(--ap-border-card);
+      padding: 1px 8px;
+      border-radius: var(--ap-radius-full);
+    }
+
+    .aoto-portal-scope .ap-more-btn {
+      padding: 5px 10px;
+      border-radius: var(--ap-radius-md);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ap-text-secondary);
+    }
+    .aoto-portal-scope .ap-more-btn:hover {
+      color: var(--ap-brand);
+      background: var(--ap-brand-soft);
+    }
+
+    .aoto-portal-scope .ap-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .aoto-portal-scope .ap-doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 通用几何占位图 */
+    .aoto-portal-scope .ap-visual {
+      width: 100%;
+      height: 132px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--ap-border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    .aoto-portal-scope .ap-visual-cap {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ap-text-muted);
+      background: rgba(255, 255, 255, 0.94);
+      padding: 3px 9px;
+      border-radius: var(--ap-radius-full);
+      border: 1px solid var(--ap-border-hairline);
+      max-width: 94%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 卡片与单一原生无障碍主入口（支持焦点恢复高亮） */
+    .aoto-portal-scope .ap-media-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .aoto-portal-scope .ap-media-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 6px;
+    }
+
+    .aoto-portal-scope .ap-item-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ap-text-primary);
+    }
+
+    .aoto-portal-scope .ap-item-meta {
+      font-size: 12px;
+      color: var(--ap-text-muted);
+      line-height: 1.45;
+    }
+
+    .aoto-portal-scope .ap-card-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .aoto-portal-scope .ap-stretched-trigger {
+      display: inline;
+      color: inherit;
+      text-decoration: none;
+      text-align: left;
+      font: inherit;
+      padding: 0;
+    }
+
+    .aoto-portal-scope .ap-stretched-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: 1;
+    }
+
+    .aoto-portal-scope .ap-stretched-trigger:focus { outline: none; }
+    .aoto-portal-scope .ap-stretched-trigger:focus-visible::after {
+      outline: 2px solid var(--ap-brand);
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 2px var(--ap-brand);
+    }
+
+    /* 资料列表行 */
+    .aoto-portal-scope .ap-doc-row {
+      position: relative;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .aoto-portal-scope .ap-doc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .aoto-portal-scope .ap-file-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      background: var(--ap-brand-soft);
+      border: 1px solid #DBEAFE;
+      color: var(--ap-brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .aoto-portal-scope .ap-doc-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 从详情页返回时的焦点恢复高亮动画 */
+    .aoto-portal-scope .ap-focus-restored {
+      border-color: var(--ap-brand) !important;
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.22) !important;
+    }
+
+    .aoto-portal-scope mark.ap-hl {
+      background: #DBEAFE;
+      color: #1D4ED8;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       模块 2：搜索页（正常 / 无结果 / 部分来源失败三态）
+       ========================================================= */
+    .aoto-portal-scope .ap-search-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .aoto-portal-scope .ap-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      margin-left: -10px;
+      border-radius: var(--ap-radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ap-text-secondary);
+    }
+    .aoto-portal-scope .ap-back-btn:hover {
+      background: var(--ap-bg-hover);
+      color: var(--ap-text-primary);
+    }
+    .aoto-portal-scope .ap-back-btn:focus-visible {
+      outline: 2px solid var(--ap-brand);
+      outline-offset: 2px;
+    }
+
+    .aoto-portal-scope .ap-search-compact {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .aoto-portal-scope .ap-search-input-md {
+      width: 100%;
+      height: 46px;
+      padding: 0 38px 0 42px;
+      border-radius: 10px;
+      border: 1px solid var(--ap-border-strong);
+      background: var(--ap-bg-white);
+      color: var(--ap-text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+    .aoto-portal-scope .ap-search-input-md:focus {
+      border-color: var(--ap-brand);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    }
+
+    .aoto-portal-scope .ap-search-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .aoto-portal-scope .ap-seg-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--ap-bg-subtle);
+      border: 1px solid var(--ap-border-card);
+    }
+
+    .aoto-portal-scope .ap-seg-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ap-text-secondary);
+      white-space: nowrap;
+    }
+    .aoto-portal-scope .ap-seg-tab.active {
+      background: var(--ap-text-primary);
+      color: #FFFFFF;
+    }
+
+    .aoto-portal-scope .ap-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .aoto-portal-scope .ap-filter-pill {
+      padding: 4px 11px;
+      border-radius: var(--ap-radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ap-text-secondary);
+      background: var(--ap-bg-subtle);
+      border: 1px solid var(--ap-border-hairline);
+    }
+    .aoto-portal-scope .ap-filter-pill.active {
+      background: var(--ap-brand-soft);
+      color: var(--ap-brand);
+      border-color: #BFDBFE;
+      font-weight: 600;
+    }
+
+    /* 部分来源失败提示条（非阻塞） */
+    .aoto-portal-scope .ap-partial-banner {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: var(--ap-radius-lg);
+      background: var(--ap-warn-bg);
+      border: 1px solid var(--ap-warn-border);
+      color: var(--ap-warn-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .aoto-portal-scope .ap-partial-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .aoto-portal-scope .ap-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--ap-text-muted);
+      flex-wrap: wrap;
+    }
+
+    .aoto-portal-scope .ap-empty-state {
+      padding: 44px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       模块 3：普通资料详情页
+       ========================================================= */
+    .aoto-portal-scope .ap-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ap-text-muted);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .aoto-portal-scope .ap-doc-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .aoto-portal-scope .ap-doc-hero-main {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .aoto-portal-scope .ap-doc-h1 {
+      margin: 10px 0 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .aoto-portal-scope .ap-doc-meta-strip {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--ap-text-muted);
+    }
+
+    .aoto-portal-scope .ap-doc-cta-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .aoto-portal-scope .ap-doc-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .aoto-portal-scope .ap-preview-card {
+      overflow: hidden;
+    }
+
+    .aoto-portal-scope .ap-preview-toolbar {
+      padding: 12px 16px;
+      background: var(--ap-bg-subtle);
+      border-bottom: 1px solid var(--ap-border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .aoto-portal-scope .ap-preview-canvas {
+      padding: 28px 24px;
+      background: #F1F4F9;
+      display: flex;
+      justify-content: center;
+    }
+
+    .aoto-portal-scope .ap-preview-sheet {
+      width: 100%;
+      max-width: 560px;
+      min-height: 360px;
+      background: #FFFFFF;
+      border: 1px solid var(--ap-border-card);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .aoto-portal-scope .ap-skeleton-line {
+      height: 10px;
+      border-radius: 6px;
+      background: #EEF1F6;
+    }
+
+    .aoto-portal-scope .ap-side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .aoto-portal-scope .ap-info-box {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .aoto-portal-scope .ap-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .aoto-portal-scope .ap-kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ap-border-hairline);
+    }
+    .aoto-portal-scope .ap-kv-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .aoto-portal-scope .ap-attach-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--ap-bg-subtle);
+      font-size: 12px;
+    }
+
+    /* 轻提示与弹窗 */
+    .aoto-portal-scope .ap-toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .aoto-portal-scope .ap-toast {
+      background: #111827;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: var(--ap-shadow-pop);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       手机 390px 紧凑自适应（CSS Container Queries，零横向溢出）
+       ========================================================= */
+    @container aoto-vp (max-width: 640px) {
+      .aoto-portal-scope .ap-topnav { height: 52px; padding: 0 14px; }
+      .aoto-portal-scope .ap-wordmark { font-size: 16px; }
+      .aoto-portal-scope .ap-brand-sub { font-size: 13px; }
+      .aoto-portal-scope .ap-nav-desktop-only { display: none !important; }
+
+      .aoto-portal-scope .ap-band { padding: 18px 14px; }
+      .aoto-portal-scope .ap-hero-band { padding: 18px 14px 16px; }
+      .aoto-portal-scope .ap-hero-center { text-align: left; }
+      .aoto-portal-scope .ap-hero-title { font-size: 21px; }
+      .aoto-portal-scope .ap-hero-sub { font-size: 12px; margin-top: 4px; }
+
+      .aoto-portal-scope .ap-search-form { margin-top: 14px; gap: 8px; }
+      .aoto-portal-scope .ap-search-icon { left: 12px; }
+      .aoto-portal-scope .ap-search-input-lg {
+        height: 46px;
+        font-size: 14px;
+        padding: 0 34px 0 38px;
+        border-radius: 12px;
+      }
+      .aoto-portal-scope .ap-search-submit-lg {
+        height: 46px;
+        padding: 0 16px;
+        font-size: 14px;
+        border-radius: 12px;
+      }
+
+      /* 三个主入口在 390px 下等宽三列紧凑排布 */
+      .aoto-portal-scope .ap-entry-grid {
+        margin-top: 14px;
+        gap: 8px;
+      }
+      .aoto-portal-scope .ap-entry-card {
+        padding: 10px 8px;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 6px;
+      }
+      .aoto-portal-scope .ap-entry-left {
+        flex-direction: column;
+        gap: 6px;
+      }
+      .aoto-portal-scope .ap-entry-icon {
+        width: 32px;
+        height: 32px;
+      }
+      .aoto-portal-scope .ap-entry-name { font-size: 14px; }
+      .aoto-portal-scope .ap-entry-count { font-size: 11px; }
+      .aoto-portal-scope .ap-entry-arrow { display: none; }
+
+      /* 卡片切换为左图右文紧凑横卡 */
+      .aoto-portal-scope .ap-grid-3 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .aoto-portal-scope .ap-media-card {
+        flex-direction: row;
+        align-items: center;
+        padding: 10px 12px;
+        gap: 12px;
+      }
+      .aoto-portal-scope .ap-visual {
+        width: 84px;
+        height: 64px;
+        flex-shrink: 0;
+        border: 1px solid var(--ap-border-hairline);
+        border-radius: 8px;
+        padding: 6px;
+      }
+      .aoto-portal-scope .ap-visual-cap {
+        font-size: 10px;
+        padding: 2px 5px;
+      }
+      .aoto-portal-scope .ap-media-body {
+        padding: 0;
+        gap: 4px;
+      }
+      .aoto-portal-scope .ap-item-title {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .aoto-portal-scope .ap-item-meta {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .aoto-portal-scope .ap-card-foot { padding-top: 2px; }
+
+      /* 资料行移动端紧凑 */
+      .aoto-portal-scope .ap-doc-row {
+        padding: 12px;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .aoto-portal-scope .ap-file-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 10px;
+      }
+      .aoto-portal-scope .ap-doc-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 6px;
+        border-top: 1px solid var(--ap-border-hairline);
+      }
+
+      /* 搜索页工具栏 */
+      .aoto-portal-scope .ap-search-compact { gap: 8px; }
+      .aoto-portal-scope .ap-search-input-md { height: 42px; }
+      .aoto-portal-scope .ap-seg-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .aoto-portal-scope .ap-seg-tab {
+        padding: 6px 4px;
+        text-align: center;
+      }
+
+      /* 普通资料详情页单栏 */
+      .aoto-portal-scope .ap-doc-h1 { font-size: 19px; }
+      .aoto-portal-scope .ap-doc-cta-bar { width: 100%; }
+      .aoto-portal-scope .ap-doc-cta-bar .ap-btn { flex: 1; }
+      .aoto-portal-scope .ap-doc-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .aoto-portal-scope .ap-preview-canvas { padding: 14px; }
+      .aoto-portal-scope .ap-preview-sheet { padding: 16px; min-height: 240px; }
+    }
+
+    /* 导出代码弹窗样式（评审辅助） */
+    .proto-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 2500;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .proto-modal-backdrop.open { display: flex; }
+    .proto-modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 82vh;
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+    }
+    .proto-modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #EAECEF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .proto-modal-body {
+      padding: 14px 18px;
+      overflow: auto;
+      flex: 1;
+      background: #F8FAFC;
+    }
+    .proto-code-area {
+      width: 100%;
+      height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #D1D5DB;
+      background: #111827;
+      color: #E5E7EB;
+      resize: vertical;
+    }
+  </style>
+<style>
+#exportHtmlBtn,.offline-pill,.nav-pill,body>.proto-bar,body>.preview-bar,body>.mr-preview-bar,.portal-header .template-nav{display:none!important}
+body>.proto-stage,body>.stage-wrap,body>.mr-preview-stage,body>.preview-stage{padding:0!important;margin:0!important;min-height:100vh!important}
+:is(.proto-stage,.stage-wrap,.mr-preview-stage)>:first-child{width:100%!important;max-width:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100vh!important}
+</style></head>
+<body>
+
+  <!-- =========================================================
+       原型评审控制栏（1440/390 视口 · 页面 · 搜索三态 · 权限挂载态 · 导出片段）
+       ========================================================= -->
+  <div class="proto-bar" role="region" aria-label="原型评审控制栏">
+    <div class="proto-title">
+      <span>AOTO 前台补齐原型（首页 · 搜索 · 普通资料详情）</span>
+      <span class="proto-badge" id="proto-vp-label">1440px</span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-seg">
+        <span class="proto-seg-label">页面</span>
+        <button class="proto-btn active" id="pbtn-home" onclick="PortalApp.go('home')">首页</button>
+        <button class="proto-btn" id="pbtn-search" onclick="PortalApp.go('search')">搜索</button>
+        <button class="proto-btn" id="pbtn-doc" onclick="PortalApp.openDoc('doc-s1')">普通资料详情</button>
+      </div>
+      <div class="proto-seg">
+        <span class="proto-seg-label">搜索态</span>
+        <button class="proto-btn active" id="pbtn-st-normal" onclick="PortalApp.setSearchStatus('normal')">正常</button>
+        <button class="proto-btn" id="pbtn-st-empty" onclick="PortalApp.setSearchStatus('empty')">无结果</button>
+        <button class="proto-btn" id="pbtn-st-partial" onclick="PortalApp.setSearchStatus('partial')">部分来源失败</button>
+      </div>
+      <div class="proto-seg">
+        <span class="proto-seg-label">视口</span>
+        <button class="proto-btn active" id="pbtn-vp-desktop" onclick="PortalApp.setViewport('desktop')">1440px</button>
+        <button class="proto-btn" id="pbtn-vp-mobile" onclick="PortalApp.setViewport('mobile')">390px</button>
+      </div>
+      <div class="proto-seg">
+        <span class="proto-seg-label">权限挂载</span>
+        <button class="proto-btn active" id="pbtn-role-staff" onclick="PortalApp.setPermission('staff')">普通员工</button>
+        <button class="proto-btn" id="pbtn-role-admin" onclick="PortalApp.setPermission('admin')">管理态</button>
+      </div>
+      <button class="proto-export-btn" onclick="PortalApp.openExportModal()">可移植 HTML / Scoped CSS</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       视口容器与可移植门户根节点 (.aoto-portal-scope)
+       ========================================================= -->
+  <div class="proto-stage">
+    <div class="proto-frame-host" id="proto-frame-host" data-viewport="desktop">
+
+      <!-- ▼▼▼ 可移植根容器开始：移植到宿主系统时可直接提取此节点与 #aoto-scoped-css ▼▼▼ -->
+      <div class="aoto-portal-scope" id="aoto-portal-root" data-mount="portal-root" data-permission-mode="staff">
+
+        <!-- 顶栏挂载点（沿用门户极简视觉，不硬编码真实账号或管理入口） -->
+        <header class="ap-topnav" data-mount="portal-header">
+          <div class="ap-topnav-inner">
+            <a href="javascript:void(0)" class="ap-brand" data-route-key="portal-home" onclick="PortalApp.go('home')" aria-label="返回资料检索中心首页">
+              <span class="ap-wordmark">AOTO</span>
+              <span class="ap-brand-sep" aria-hidden="true"></span>
+              <span class="ap-brand-sub">资料检索中心</span>
+            </a>
+
+            <div class="ap-nav-actions" data-mount="header-actions">
+              <button type="button" class="ap-nav-link ap-nav-desktop-only" data-action="open-favorites" onclick="PortalApp.toast('已触发收藏夹挂载点（共 ' + PortalApp.state.favorites.length + ' 项）')">
+                我的收藏 <span class="ap-tabular" id="ap-fav-count">(1)</span>
+              </button>
+              <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm ap-nav-desktop-only ap-hidden" data-permission="admin" data-route-key="admin-console" onclick="PortalApp.toast('权限挂载点：管理后台入口（仅管理员态可见）')">
+                管理后台
+              </button>
+              <div class="ap-user-pill" data-mount="user-identity">
+                <span class="ap-avatar" id="ap-user-avatar">员</span>
+                <span id="ap-user-name">示例员工</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- =====================================================
+             PORTABLE FRAGMENT 1: 首页（放大搜索 + 仅「产品、案例、资料」三入口）
+             ===================================================== -->
+        <main id="ap-view-home" data-fragment="home" data-mount="view-home">
+          <section class="ap-band ap-band-white ap-hero-band" aria-label="资料检索">
+            <div class="ap-container">
+              <div class="ap-hero-center">
+                <h1 class="ap-hero-title">资料检索中心</h1>
+                <p class="ap-hero-sub">统一检索产品、案例与普通文档资料</p>
+
+                <!-- 保留原表单接入挂载点：data-mount="search-form" -->
+                <form class="ap-search-form" data-mount="search-form" data-action-endpoint="" onsubmit="PortalApp.submitHomeSearch(event)">
+                  <div class="ap-search-field">
+                    <svg class="ap-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input
+                      type="search"
+                      id="ap-home-q"
+                      name="q"
+                      class="ap-search-input-lg"
+                      placeholder="输入关键词检索产品、案例或 PDF / PPT 资料..."
+                      oninput="PortalApp.onHomeInput(this.value)"
+                      autocomplete="off"
+                    />
+                    <button type="button" id="ap-home-clear" class="ap-search-clear ap-hidden" onclick="PortalApp.clearHomeInput()" aria-label="清空输入">✕</button>
+                  </div>
+                  <button type="submit" class="ap-btn ap-btn-primary ap-search-submit-lg">搜索</button>
+                </form>
+
+                <!-- 三个主入口：严格只叫「产品」「案例」「资料」 -->
+                <nav class="ap-entry-grid" aria-label="三大主入口" data-mount="primary-entries">
+                  <a href="javascript:void(0)" class="ap-entry-card" data-route-key="search-category" data-category="产品" onclick="PortalApp.openSearch('', '产品')">
+                    <div class="ap-entry-left">
+                      <span class="ap-entry-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                      </span>
+                      <div>
+                        <div class="ap-entry-name">产品</div>
+                        <div class="ap-entry-count ap-tabular" data-mount="count-products">3 项</div>
+                      </div>
+                    </div>
+                    <span class="ap-entry-arrow" aria-hidden="true">→</span>
+                  </a>
+
+                  <a href="javascript:void(0)" class="ap-entry-card" data-route-key="search-category" data-category="案例" onclick="PortalApp.openSearch('', '案例')">
+                    <div class="ap-entry-left">
+                      <span class="ap-entry-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 15l5-5 4 4 5-5 6 6"/></svg>
+                      </span>
+                      <div>
+                        <div class="ap-entry-name">案例</div>
+                        <div class="ap-entry-count ap-tabular" data-mount="count-cases">3 项</div>
+                      </div>
+                    </div>
+                    <span class="ap-entry-arrow" aria-hidden="true">→</span>
+                  </a>
+
+                  <a href="javascript:void(0)" class="ap-entry-card" data-route-key="search-category" data-category="资料" onclick="PortalApp.openSearch('', '资料')">
+                    <div class="ap-entry-left">
+                      <span class="ap-entry-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                      </span>
+                      <div>
+                        <div class="ap-entry-name">资料</div>
+                        <div class="ap-entry-count ap-tabular" data-mount="count-materials">4 项</div>
+                      </div>
+                    </div>
+                    <span class="ap-entry-arrow" aria-hidden="true">→</span>
+                  </a>
+                </nav>
+              </div>
+            </div>
+          </section>
+
+          <!-- 搜索下方直接呈现「产品」「案例」「资料」，不放工作提醒与“精选内容” -->
+          <section class="ap-band ap-band-subtle" aria-label="产品、案例与资料列表">
+            <div class="ap-container" id="ap-home-feed" data-mount="home-feed"></div>
+          </section>
+        </main>
+
+        <!-- =====================================================
+             PORTABLE FRAGMENT 2: 搜索页（含正常 / 无结果 / 部分来源失败三态）
+             ===================================================== -->
+        <main id="ap-view-search" class="ap-hidden" data-fragment="search" data-mount="view-search" data-state-mount="search-status">
+          <section class="ap-band ap-band-white" style="padding-bottom:20px;">
+            <div class="ap-container">
+              <div class="ap-search-top">
+                <button type="button" class="ap-back-btn" data-route-key="portal-home" onclick="PortalApp.go('home')">← 返回首页</button>
+                <span class="ap-item-meta" id="ap-search-state-badge">当前来源状态：全部正常</span>
+              </div>
+
+              <form class="ap-search-compact" data-mount="search-page-form" data-action-endpoint="" onsubmit="PortalApp.submitSearchPage(event)">
+                <div class="ap-search-field">
+                  <svg class="ap-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input
+                    type="search"
+                    id="ap-search-q"
+                    name="q"
+                    class="ap-search-input-md"
+                    placeholder="输入关键词筛选产品、案例或资料..."
+                    oninput="PortalApp.onSearchPageInput(this.value)"
+                    autocomplete="off"
+                  />
+                  <button type="button" id="ap-search-clear" class="ap-search-clear ap-hidden" onclick="PortalApp.clearSearchPageInput()" aria-label="清空搜索关键词">✕</button>
+                </div>
+                <button type="submit" class="ap-btn ap-btn-primary">搜索</button>
+              </form>
+
+              <div class="ap-search-toolbar">
+                <div class="ap-seg-tabs" id="ap-search-tabs" role="tablist" aria-label="分类筛选" data-mount="search-category-tabs"></div>
+                <div style="display:flex;align-items:center;gap:6px;" data-mount="search-sort">
+                  <button type="button" class="ap-filter-pill active" id="ap-sort-rel" onclick="PortalApp.setSort('relevance')">按相关度</button>
+                  <button type="button" class="ap-filter-pill" id="ap-sort-latest" onclick="PortalApp.setSort('latest')">按更新时间</button>
+                </div>
+              </div>
+
+              <div class="ap-pill-row ap-hidden" id="ap-search-subfilters" data-mount="search-subfilters"></div>
+            </div>
+          </section>
+
+          <section class="ap-band ap-band-subtle">
+            <div class="ap-container">
+              <!-- 部分来源失败状态条（仅 partial 态可见） -->
+              <div class="ap-partial-banner ap-hidden" id="ap-partial-banner" role="status" aria-live="polite" data-mount="partial-error-slot">
+                <div class="ap-partial-left">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  <div>
+                    <div style="font-weight:600;font-size:13px;">部分来源暂不可用：案例库接口响应超时</div>
+                    <div style="font-size:12px;margin-top:2px;opacity:0.9;">当前已为您保留「产品」与「资料」来源的可用结果，可直接查阅或重试失败来源。</div>
+                  </div>
+                </div>
+                <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" data-action="retry-failed-sources" onclick="PortalApp.retryFailedSource()">重试失败来源</button>
+              </div>
+
+              <div class="ap-summary-bar">
+                <span id="ap-search-summary"></span>
+                <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm ap-hidden" id="ap-search-reset" onclick="PortalApp.resetSearch()">重置筛选</button>
+              </div>
+
+              <div id="ap-search-results" data-mount="search-results"></div>
+            </div>
+          </section>
+        </main>
+
+        <!-- =====================================================
+             PORTABLE FRAGMENT 3: 普通资料详情页（返回保关键词、筛选与原结果焦点）
+             ===================================================== -->
+        <main id="ap-view-doc" class="ap-hidden" data-fragment="material-detail" data-mount="material-detail-root"></main>
+
+        <!-- 轻提示挂载点 -->
+        <div class="ap-toast-wrap" id="ap-toast-wrap" aria-live="polite"></div>
+      </div>
+      <!-- ▲▲▲ 可移植根容器结束 ▲▲▲ -->
+
+    </div>
+  </div>
+
+  <!-- 可移植片段 / Scoped CSS 导出查看弹窗 -->
+  <div class="proto-modal-backdrop" id="proto-export-modal" onclick="if(event.target===this) PortalApp.closeExportModal()">
+    <div class="proto-modal" role="dialog" aria-modal="true" aria-label="可移植代码片段导出">
+      <div class="proto-modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14px;">可移植代码提取</strong>
+          <button type="button" class="proto-btn active" id="exp-tab-html" style="background:#111827;" onclick="PortalApp.switchExportTab('html')">可移植 HTML 片段</button>
+          <button type="button" class="proto-btn" id="exp-tab-css" style="color:#4B5563;" onclick="PortalApp.switchExportTab('css')">Scoped CSS</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="proto-export-btn" style="background:#0066FF;border-color:#0066FF;" onclick="PortalApp.copyExportCode()">一键复制</button>
+          <button type="button" class="proto-export-btn" style="background:#FFFFFF;color:#111827;border-color:#D1D5DB;" onclick="PortalApp.closeExportModal()">关闭</button>
+        </div>
+      </div>
+      <div class="proto-modal-body">
+        <textarea class="proto-code-area" id="proto-export-textarea" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       门户前台交互逻辑（纯合成数据，无硬编码真实路由，完整保留挂载点）
+       ========================================================= */
+    const PortalApp = (() => {
+      // 合成数据（仅作前台结构与交互验证，正式环境通过 data-mount 注入真实数据）
+      const SYNTHETIC_DATA = {
+        products: [
+          { id: 'prod-s1', type: '产品', sub: '室内显示', title: 'A-Series 通用显示模组（合成示例）', meta: '模块化箱体 · 适用于常规会议与指挥场景', cap: '[合成占位图 · 产品 A]', date: '2026-10-18', kw: 'A-Series 室内 模组 会议 显示' },
+          { id: 'prod-s2', type: '产品', sub: '舞台租赁', title: 'B-Series 轻量化租赁箱体（合成示例）', meta: '快速锁扣结构 · 适用于活动与巡演搭建', cap: '[合成占位图 · 产品 B]', date: '2026-10-14', kw: 'B-Series 租赁 舞台 轻量化' },
+          { id: 'prod-s3', type: '产品', sub: '户外商显', title: 'C-Series 户外高亮模组（合成示例）', meta: '高防护等级 · 适用于商圈与交通导视', cap: '[合成占位图 · 产品 C]', date: '2026-10-09', kw: 'C-Series 户外 高亮 商显' }
+        ],
+        cases: [
+          { id: 'case-s1', type: '案例', sub: '广电演播', title: '华东某广电演播厅改造项目（合成示例）', meta: '室内主屏与侧屏一体化部署', cap: '[合成占位图 · 案例 1]', date: '2026-10-20', kw: '广电 演播厅 改造 华东' },
+          { id: 'case-s2', type: '案例', sub: '公共交通', title: '某大型交通枢纽信息发布屏（合成示例）', meta: '多区联动信息导视显示方案', cap: '[合成占位图 · 案例 2]', date: '2026-10-15', kw: '交通 枢纽 导视 发布屏' },
+          { id: 'case-s3', type: '案例', sub: '商业显示', title: '某商业综合体中庭创意屏（合成示例）', meta: '异形拼接与低功耗运行方案', cap: '[合成占位图 · 案例 3]', date: '2026-10-11', kw: '商业 综合体 创意 拼接' }
+        ],
+        materials: [
+          {
+            id: 'doc-s1',
+            type: '资料',
+            sub: '选型手册',
+            format: 'PDF',
+            size: '4.8 MB',
+            pages: 28,
+            version: 'v2.4',
+            scope: '全员可查阅',
+            title: '2026 室内显示通用选型手册（合成示例）.pdf',
+            meta: 'PDF · 选型手册 · 4.8 MB · 2026-10-22 更新',
+            date: '2026-10-22',
+            kw: '室内 显示 选型 手册 PDF 规格',
+            summary: '涵盖常规室内小间距产品的点间距选型逻辑、视距测算表与配电基础参考，供售前与项目经理日常查阅（合成示例）。',
+            attachments: [
+              { name: '点间距与视距速查表（示例）.xlsx', size: '420 KB' },
+              { name: '安装环境自检清单（示例）.pdf', size: '1.1 MB' }
+            ]
+          },
+          {
+            id: 'doc-s2',
+            type: '资料',
+            sub: '交付规范',
+            format: 'PPTX',
+            size: '12.6 MB',
+            pages: 36,
+            version: 'v1.8',
+            scope: '全员可查阅',
+            title: '大型活动租赁屏交付与运维规范（合成示例）.pptx',
+            meta: 'PPTX · 交付规范 · 12.6 MB · 2026-10-19 更新',
+            date: '2026-10-19',
+            kw: '租赁 交付 运维 规范 PPTX 活动',
+            summary: '面向项目交付与现场技术支持团队的标准化装箱、吊装核验、信号冗余测试与备件巡检流程（合成示例）。',
+            attachments: [
+              { name: '现场验收签字单模板（示例）.docx', size: '210 KB' }
+            ]
+          },
+          {
+            id: 'doc-s3',
+            type: '资料',
+            sub: '方案模板',
+            format: 'DOCX',
+            size: '3.2 MB',
+            pages: 18,
+            version: 'v3.0',
+            scope: '全员可查阅',
+            title: '商显行业标准方案框架模板（合成示例）.docx',
+            meta: 'DOCX · 方案模板 · 3.2 MB · 2026-10-16 更新',
+            date: '2026-10-16',
+            kw: '商显 方案 模板 DOCX 售前 报价',
+            summary: '提供售前方案撰写通用章节结构、预算表格式及常见问答话术框架，便于快速整理客户提案（合成示例）。',
+            attachments: [
+              { name: '报价明细框架表（示例）.xlsx', size: '310 KB' }
+            ]
+          },
+          {
+            id: 'doc-s4',
+            type: '资料',
+            sub: '运维速查',
+            format: 'PDF',
+            size: '2.1 MB',
+            pages: 12,
+            version: 'v1.5',
+            scope: '全员可查阅',
+            title: '常见显示故障排查速查卡（合成示例）.pdf',
+            meta: 'PDF · 运维速查 · 2.1 MB · 2026-10-10 更新',
+            date: '2026-10-10',
+            kw: '故障 排查 运维 速查 PDF 接收卡',
+            summary: '汇总黑屏、花屏、接收卡状态灯异常等常见现场问题的分层排查路径与应急处理建议（合成示例）。',
+            attachments: [
+              { name: '接收卡状态灯对照图（示例）.pdf', size: '680 KB' }
+            ]
+          }
+        ]
+      };
+
+      const state = {
+        page: 'home',            // 'home' | 'search' | 'doc'
+        viewport: 'desktop',     // 'desktop' | 'mobile'
+        permission: 'staff',     // 'staff' | 'admin'
+        query: '',
+        searchCat: '全部',        // '全部' | '产品' | '案例' | '资料'
+        searchSub: '全部',
+        sort: 'relevance',       // 'relevance' | 'latest'
+        searchStatus: 'normal',  // 'normal' | 'empty' | 'partial'
+        activeDocId: 'doc-s1',
+        docPreviewPage: 1,
+        favorites: ['doc-s1'],
+        returnContext: null,     // { fromPage, query, cat, sub, sort, searchStatus, focusId, scrollY }
+        exportTab: 'html'
+      };
+
+      const esc = (s) => String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const hl = (text, q) => {
+        const safe = esc(text);
+        const tokens = (q || '').trim().split(/\s+/).filter(Boolean);
+        if (!tokens.length) return safe;
+        let out = safe;
+        tokens.forEach(tok => {
+          const re = new RegExp('(' + tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+          out = out.replace(re, '<mark class="ap-hl">$1</mark>');
+        });
+        return out;
+      };
+
+      const matchQuery = (item, q) => {
+        const tokens = (q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+        if (!tokens.length) return true;
+        const hay = `${item.title} ${item.meta} ${item.type} ${item.sub} ${item.kw || ''}`.toLowerCase();
+        return tokens.every(t => hay.includes(t));
+      };
+
+      function getAvailableItems() {
+        if (state.searchStatus === 'empty') return [];
+        if (state.searchStatus === 'partial') {
+          // 模拟案例库失败，仅返回产品与资料
+          return [...SYNTHETIC_DATA.products, ...SYNTHETIC_DATA.materials];
+        }
+        return [...SYNTHETIC_DATA.products, ...SYNTHETIC_DATA.cases, ...SYNTHETIC_DATA.materials];
+      }
+
+      /* =========================================================
+         视图、视口、权限与搜索态控制
+         ========================================================= */
+      function syncProtoBar() {
+        document.getElementById('pbtn-home').classList.toggle('active', state.page === 'home');
+        document.getElementById('pbtn-search').classList.toggle('active', state.page === 'search');
+        document.getElementById('pbtn-doc').classList.toggle('active', state.page === 'doc');
+
+        document.getElementById('pbtn-st-normal').classList.toggle('active', state.searchStatus === 'normal');
+        document.getElementById('pbtn-st-empty').classList.toggle('active', state.searchStatus === 'empty');
+        document.getElementById('pbtn-st-partial').classList.toggle('active', state.searchStatus === 'partial');
+
+        document.getElementById('pbtn-vp-desktop').classList.toggle('active', state.viewport === 'desktop');
+        document.getElementById('pbtn-vp-mobile').classList.toggle('active', state.viewport === 'mobile');
+        document.getElementById('proto-vp-label').textContent = state.viewport === 'mobile' ? '390px' : '1440px';
+
+        document.getElementById('pbtn-role-staff').classList.toggle('active', state.permission === 'staff');
+        document.getElementById('pbtn-role-admin').classList.toggle('active', state.permission === 'admin');
+      }
+
+      function go(page) {
+        state.page = page;
+        document.getElementById('ap-view-home').classList.toggle('ap-hidden', page !== 'home');
+        document.getElementById('ap-view-search').classList.toggle('ap-hidden', page !== 'search');
+        document.getElementById('ap-view-doc').classList.toggle('ap-hidden', page !== 'doc');
+
+        if (page === 'home') renderHome();
+        if (page === 'search') renderSearch();
+        if (page === 'doc') renderDocDetail();
+        syncProtoBar();
+      }
+
+      function setViewport(vp) {
+        state.viewport = vp;
+        document.getElementById('proto-frame-host').setAttribute('data-viewport', vp);
+        syncProtoBar();
+      }
+
+      function setPermission(role) {
+        state.permission = role;
+        const root = document.getElementById('aoto-portal-root');
+        root.setAttribute('data-permission-mode', role);
+        const isAdmin = role === 'admin';
+        root.querySelectorAll('[data-permission="admin"]').forEach(el => {
+          el.classList.toggle('ap-hidden', !isAdmin);
+        });
+        const avatar = document.getElementById('ap-user-avatar');
+        const name = document.getElementById('ap-user-name');
+        avatar.textContent = isAdmin ? '管' : '员';
+        avatar.classList.toggle('is-admin', isAdmin);
+        name.textContent = isAdmin ? '管理态验证' : '示例员工';
+        if (state.page === 'doc') renderDocDetail();
+        syncProtoBar();
+      }
+
+      function setSearchStatus(status) {
+        state.searchStatus = status;
+        if (state.page !== 'search') {
+          go('search');
+        } else {
+          renderSearch();
+          syncProtoBar();
+        }
+      }
+
+      /* =========================================================
+         卡片渲染（每卡单一原生主入口，带 data-result-id 以支持焦点恢复）
+         ========================================================= */
+      function renderMediaCard(item, q) {
+        const isProduct = item.type === '产品';
+        const routeKey = isProduct ? 'product-detail' : 'case-detail';
+        return `
+          <article class="ap-card ap-media-card" data-card-id="${esc(item.id)}" data-entity-type="${esc(item.type)}">
+            <div class="ap-visual"><span class="ap-visual-cap">${esc(item.cap)}</span></div>
+            <div class="ap-media-body">
+              <div class="ap-item-title">
+                <a
+                  href="javascript:void(0)"
+                  class="ap-stretched-trigger"
+                  id="result-trigger-${esc(item.id)}"
+                  data-result-id="${esc(item.id)}"
+                  data-route-key="${routeKey}"
+                  data-entity-id="${esc(item.id)}"
+                  onclick="PortalApp.handleExternalEntry('${esc(item.type)}', '${esc(item.id)}', '${esc(item.title)}')"
+                >${hl(item.title, q)}</a>
+              </div>
+              <div class="ap-item-meta">${hl(item.meta, q)}</div>
+              <div class="ap-card-foot" aria-hidden="true">
+                <span class="ap-tag ${isProduct ? 'ap-tag-blue' : ''}">${esc(item.sub)}</span>
+                <span class="ap-item-meta ap-tabular">${esc(item.date)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderDocRow(doc, q) {
+        const isFav = state.favorites.includes(doc.id);
+        return `
+          <article class="ap-card ap-doc-row" data-card-id="${esc(doc.id)}" data-entity-type="资料">
+            <div class="ap-doc-left">
+              <div class="ap-file-badge" aria-hidden="true">${esc(doc.format)}</div>
+              <div style="flex:1;">
+                <div class="ap-item-title">
+                  <a
+                    href="javascript:void(0)"
+                    class="ap-stretched-trigger"
+                    id="result-trigger-${esc(doc.id)}"
+                    data-result-id="${esc(doc.id)}"
+                    data-route-key="material-detail"
+                    data-entity-id="${esc(doc.id)}"
+                    onclick="PortalApp.openDocFromCurrent('${esc(doc.id)}')"
+                  >${hl(doc.title, q)}</a>
+                </div>
+                <div class="ap-item-meta">${hl(doc.meta, q)}</div>
+              </div>
+            </div>
+            <div class="ap-doc-actions">
+              <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" data-action="download-doc" onclick="PortalApp.toast('触发下载挂载点：${esc(doc.title)}')">下载</button>
+              <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" data-action="toggle-fav" onclick="PortalApp.toggleFav('${esc(doc.id)}')">${isFav ? '已收藏' : '收藏'}</button>
+            </div>
+          </article>
+        `;
+      }
+
+      /* =========================================================
+         页面 1：首页渲染与搜索提交
+         ========================================================= */
+      function renderHome() {
+        const mount = document.getElementById('ap-home-feed');
+        if (!mount) return;
+        const q = (document.getElementById('ap-home-q')?.value || '').trim();
+        const prods = SYNTHETIC_DATA.products.filter(i => matchQuery(i, q));
+        const cases = SYNTHETIC_DATA.cases.filter(i => matchQuery(i, q));
+        const docs = SYNTHETIC_DATA.materials.filter(i => matchQuery(i, q));
+
+        if (!prods.length && !cases.length && !docs.length) {
+          mount.innerHTML = `
+            <div class="ap-card ap-empty-state">
+              <div class="ap-item-title">未匹配到「${esc(q)}」相关内容</div>
+              <div class="ap-item-meta">可按回车进入搜索页查看更多状态，或清空当前输入。</div>
+              <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" onclick="PortalApp.clearHomeInput()">清空输入</button>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '';
+        if (prods.length) {
+          html += `
+            <div class="ap-group" data-mount="home-products">
+              <div class="ap-group-head">
+                <div class="ap-group-title-wrap"><h2 class="ap-group-title">产品</h2><span class="ap-count-pill ap-tabular">${prods.length}</span></div>
+                <button type="button" class="ap-more-btn" data-route-key="search-category" data-category="产品" onclick="PortalApp.openSearch('${esc(q)}', '产品')">全部产品 →</button>
+              </div>
+              <div class="ap-grid-3">${prods.map(p => renderMediaCard(p, q)).join('')}</div>
+            </div>
+          `;
+        }
+        if (cases.length) {
+          html += `
+            <div class="ap-group" data-mount="home-cases">
+              <div class="ap-group-head">
+                <div class="ap-group-title-wrap"><h2 class="ap-group-title">案例</h2><span class="ap-count-pill ap-tabular">${cases.length}</span></div>
+                <button type="button" class="ap-more-btn" data-route-key="search-category" data-category="案例" onclick="PortalApp.openSearch('${esc(q)}', '案例')">全部案例 →</button>
+              </div>
+              <div class="ap-grid-3">${cases.map(c => renderMediaCard(c, q)).join('')}</div>
+            </div>
+          `;
+        }
+        if (docs.length) {
+          html += `
+            <div class="ap-group" data-mount="home-materials">
+              <div class="ap-group-head">
+                <div class="ap-group-title-wrap"><h2 class="ap-group-title">资料</h2><span class="ap-count-pill ap-tabular">${docs.length}</span></div>
+                <button type="button" class="ap-more-btn" data-route-key="search-category" data-category="资料" onclick="PortalApp.openSearch('${esc(q)}', '资料')">全部资料 →</button>
+              </div>
+              <div class="ap-doc-list">${docs.map(d => renderDocRow(d, q)).join('')}</div>
+            </div>
+          `;
+        }
+        mount.innerHTML = html;
+      }
+
+      function onHomeInput(val) {
+        document.getElementById('ap-home-clear').classList.toggle('ap-hidden', !val.trim());
+        renderHome();
+      }
+
+      function clearHomeInput() {
+        const inp = document.getElementById('ap-home-q');
+        if (inp) inp.value = '';
+        document.getElementById('ap-home-clear').classList.add('ap-hidden');
+        renderHome();
+      }
+
+      function submitHomeSearch(e) {
+        if (e) e.preventDefault();
+        const q = (document.getElementById('ap-home-q')?.value || '').trim();
+        openSearch(q, '全部');
+      }
+
+      function openSearch(q, cat) {
+        state.query = q || '';
+        state.searchCat = cat || '全部';
+        state.searchSub = '全部';
+        if (state.searchStatus === 'empty') state.searchStatus = 'normal';
+        go('search');
+      }
+
+      /* =========================================================
+         页面 2：搜索页（正常 / 无结果 / 部分来源失败）
+         ========================================================= */
+      function renderSearch() {
+        const inp = document.getElementById('ap-search-q');
+        if (inp && inp.value !== state.query) inp.value = state.query;
+        document.getElementById('ap-search-clear').classList.toggle('ap-hidden', !state.query.trim());
+
+        const viewSearch = document.getElementById('ap-view-search');
+        viewSearch.setAttribute('data-state-mount', state.searchStatus);
+
+        const partialBanner = document.getElementById('ap-partial-banner');
+        partialBanner.classList.toggle('ap-hidden', state.searchStatus !== 'partial');
+
+        const badge = document.getElementById('ap-search-state-badge');
+        badge.textContent = state.searchStatus === 'partial'
+          ? '当前来源状态：部分来源失败（案例库超时）'
+          : (state.searchStatus === 'empty' ? '当前来源状态：无结果态预览' : '当前来源状态：全部正常');
+
+        const q = state.query.trim();
+        const available = getAvailableItems().filter(i => matchQuery(i, q));
+
+        const counts = {
+          '全部': available.length,
+          '产品': available.filter(i => i.type === '产品').length,
+          '案例': available.filter(i => i.type === '案例').length,
+          '资料': available.filter(i => i.type === '资料').length
+        };
+
+        document.getElementById('ap-search-tabs').innerHTML = ['全部', '产品', '案例', '资料'].map(c => `
+          <button type="button" role="tab" aria-selected="${state.searchCat === c}" class="ap-seg-tab ${state.searchCat === c ? 'active' : ''}" onclick="PortalApp.setSearchCat('${c}')">${c} (${counts[c]})</button>
+        `).join('');
+
+        document.getElementById('ap-sort-rel').classList.toggle('active', state.sort === 'relevance');
+        document.getElementById('ap-sort-latest').classList.toggle('active', state.sort === 'latest');
+
+        let filtered = state.searchCat === '全部' ? available : available.filter(i => i.type === state.searchCat);
+
+        const subWrap = document.getElementById('ap-search-subfilters');
+        if (state.searchCat !== '全部' && filtered.length) {
+          const subs = ['全部', ...Array.from(new Set(filtered.map(i => i.sub)))];
+          subWrap.classList.remove('ap-hidden');
+          subWrap.innerHTML = subs.map(s => `
+            <button type="button" class="ap-filter-pill ${state.searchSub === s ? 'active' : ''}" onclick="PortalApp.setSearchSub('${esc(s)}')">${esc(s)}</button>
+          `).join('');
+        } else {
+          subWrap.classList.add('ap-hidden');
+        }
+
+        if (state.searchSub !== '全部') {
+          filtered = filtered.filter(i => i.sub === state.searchSub);
+        }
+
+        if (state.sort === 'latest') {
+          filtered = [...filtered].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+
+        const summary = document.getElementById('ap-search-summary');
+        summary.textContent = q
+          ? `关键词「${q}」在「${state.searchCat}${state.searchSub !== '全部' ? ' / ' + state.searchSub : ''}」下共 ${filtered.length} 条结果`
+          : `当前「${state.searchCat}${state.searchSub !== '全部' ? ' / ' + state.searchSub : ''}」共 ${filtered.length} 条结果`;
+
+        const hasActiveFilter = Boolean(q || state.searchCat !== '全部' || state.searchSub !== '全部' || state.searchStatus === 'empty');
+        document.getElementById('ap-search-reset').classList.toggle('ap-hidden', !hasActiveFilter);
+
+        const mount = document.getElementById('ap-search-results');
+        if (!filtered.length) {
+          const isCaseFailed = state.searchStatus === 'partial' && state.searchCat === '案例';
+          mount.innerHTML = `
+            <div class="ap-card ap-empty-state" data-mount="search-empty-state">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              <div class="ap-item-title">${isCaseFailed ? '案例库来源暂时不可用' : '未找到匹配的资料或内容'}</div>
+              <div class="ap-item-meta">${isCaseFailed ? '当前仅案例库同步超时，可点击重试或切换查看产品与资料。' : (q ? `未找到与「${esc(q)}」匹配的条目，请尝试缩短关键词或重置筛选。` : '当前筛选条件下暂无结果，可重置筛选查看全部合成数据。')}</div>
+              <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center;">
+                ${isCaseFailed
+                  ? `<button type="button" class="ap-btn ap-btn-primary ap-btn-sm" onclick="PortalApp.retryFailedSource()">重试失败来源</button>
+                     <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" onclick="PortalApp.setSearchCat('全部')">查看可用来源</button>`
+                  : `<button type="button" class="ap-btn ap-btn-primary ap-btn-sm" onclick="PortalApp.resetSearch()">清空关键词并重置</button>`
+                }
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const pList = filtered.filter(i => i.type === '产品');
+        const cList = filtered.filter(i => i.type === '案例');
+        const dList = filtered.filter(i => i.type === '资料');
+
+        let html = '';
+        if (dList.length) {
+          html += `
+            <div class="ap-group">
+              <div class="ap-group-head"><div class="ap-group-title-wrap"><h2 class="ap-group-title">资料</h2><span class="ap-count-pill ap-tabular">${dList.length}</span></div></div>
+              <div class="ap-doc-list">${dList.map(d => renderDocRow(d, q)).join('')}</div>
+            </div>
+          `;
+        }
+        if (pList.length) {
+          html += `
+            <div class="ap-group">
+              <div class="ap-group-head"><div class="ap-group-title-wrap"><h2 class="ap-group-title">产品</h2><span class="ap-count-pill ap-tabular">${pList.length}</span></div></div>
+              <div class="ap-grid-3">${pList.map(p => renderMediaCard(p, q)).join('')}</div>
+            </div>
+          `;
+        }
+        if (cList.length) {
+          html += `
+            <div class="ap-group">
+              <div class="ap-group-head"><div class="ap-group-title-wrap"><h2 class="ap-group-title">案例</h2><span class="ap-count-pill ap-tabular">${cList.length}</span></div></div>
+              <div class="ap-grid-3">${cList.map(c => renderMediaCard(c, q)).join('')}</div>
+            </div>
+          `;
+        }
+        mount.innerHTML = html;
+      }
+
+      function onSearchPageInput(val) {
+        state.query = val;
+        if (state.searchStatus === 'empty' && val.trim()) state.searchStatus = 'normal';
+        renderSearch();
+        syncProtoBar();
+      }
+
+      function submitSearchPage(e) {
+        if (e) e.preventDefault();
+        state.query = (document.getElementById('ap-search-q')?.value || '').trim();
+        renderSearch();
+      }
+
+      function clearSearchPageInput() {
+        state.query = '';
+        if (state.searchStatus === 'empty') state.searchStatus = 'normal';
+        renderSearch();
+        syncProtoBar();
+      }
+
+      function setSearchCat(cat) {
+        state.searchCat = cat;
+        state.searchSub = '全部';
+        renderSearch();
+      }
+
+      function setSearchSub(sub) {
+        state.searchSub = sub;
+        renderSearch();
+      }
+
+      function setSort(sort) {
+        state.sort = sort;
+        renderSearch();
+      }
+
+      function resetSearch() {
+        state.query = '';
+        state.searchCat = '全部';
+        state.searchSub = '全部';
+        state.sort = 'relevance';
+        state.searchStatus = 'normal';
+        renderSearch();
+        syncProtoBar();
+      }
+
+      function retryFailedSource() {
+        toast('正在重试案例库来源...');
+        setTimeout(() => {
+          state.searchStatus = 'normal';
+          renderSearch();
+          syncProtoBar();
+          toast('案例库已恢复，结果已补全');
+        }, 420);
+      }
+
+      /* =========================================================
+         页面 3：普通资料详情（进入保存上下文，返回恢复关键词/筛选/焦点）
+         ========================================================= */
+      function openDocFromCurrent(docId) {
+        state.returnContext = {
+          fromPage: state.page,
+          query: state.page === 'search' ? state.query : (document.getElementById('ap-home-q')?.value || '').trim(),
+          cat: state.searchCat,
+          sub: state.searchSub,
+          sort: state.sort,
+          searchStatus: state.searchStatus,
+          focusId: docId,
+          scrollY: window.scrollY
+        };
+        openDoc(docId);
+      }
+
+      function openDoc(docId) {
+        state.activeDocId = docId;
+        state.docPreviewPage = 1;
+        go('doc');
+      }
+
+      function returnFromDoc() {
+        const ctx = state.returnContext;
+        if (!ctx) {
+          go('search');
+          return;
+        }
+        state.query = ctx.query;
+        state.searchCat = ctx.cat;
+        state.searchSub = ctx.sub;
+        state.sort = ctx.sort;
+        state.searchStatus = ctx.searchStatus;
+
+        go(ctx.fromPage);
+
+        // 恢复原结果条目焦点与滚动位置
+        requestAnimationFrame(() => {
+          const trigger = document.getElementById('result-trigger-' + ctx.focusId);
+          if (trigger) {
+            trigger.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            trigger.focus({ preventScroll: true });
+            const card = trigger.closest('[data-card-id]');
+            if (card) {
+              card.classList.add('ap-focus-restored');
+              setTimeout(() => card.classList.remove('ap-focus-restored'), 1800);
+            }
+            toast('已返回并恢复关键词、筛选与原结果焦点');
+          }
+        });
+      }
+
+      function changeDocPage(delta) {
+        const doc = SYNTHETIC_DATA.materials.find(d => d.id === state.activeDocId) || SYNTHETIC_DATA.materials[0];
+        state.docPreviewPage = Math.max(1, Math.min(doc.pages, state.docPreviewPage + delta));
+        renderDocDetail();
+      }
+
+      function renderDocDetail() {
+        const mount = document.getElementById('ap-view-doc');
+        if (!mount) return;
+        const doc = SYNTHETIC_DATA.materials.find(d => d.id === state.activeDocId) || SYNTHETIC_DATA.materials[0];
+        const isFav = state.favorites.includes(doc.id);
+        const isAdmin = state.permission === 'admin';
+        const hasSearchReturn = state.returnContext && state.returnContext.fromPage === 'search';
+        const backLabel = hasSearchReturn
+          ? `← 返回搜索结果${state.returnContext.query ? `（「${state.returnContext.query}」）` : ''}`
+          : (state.returnContext && state.returnContext.fromPage === 'home' ? '← 返回首页' : '← 返回搜索列表');
+
+        const related = SYNTHETIC_DATA.materials.filter(d => d.id !== doc.id).slice(0, 2);
+
+        mount.innerHTML = `
+          <section class="ap-band ap-band-white">
+            <div class="ap-container">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+                <button type="button" class="ap-back-btn" id="ap-doc-back-btn" data-action="return-preserve-focus" onclick="PortalApp.returnFromDoc()">${esc(backLabel)}</button>
+                <nav class="ap-breadcrumb" style="margin:0;" aria-label="面包屑">
+                  <button type="button" onclick="PortalApp.go('home')">首页</button>
+                  <span>/</span>
+                  <button type="button" onclick="PortalApp.openSearch('', '资料')">资料</button>
+                  <span>/</span>
+                  <span style="color:var(--ap-text-primary);font-weight:600;">${esc(doc.sub)}</span>
+                </nav>
+              </div>
+
+              <div class="ap-doc-hero">
+                <div class="ap-doc-hero-main">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="ap-tag ap-tag-blue">${esc(doc.format)}</span>
+                    <span class="ap-tag">${esc(doc.sub)}</span>
+                    <span class="ap-tag">${esc(doc.version)}</span>
+                  </div>
+                  <h1 class="ap-doc-h1">${esc(doc.title)}</h1>
+                  <div class="ap-doc-meta-strip ap-tabular">
+                    <span>文件大小：${esc(doc.size)}</span>
+                    <span>页数：${doc.pages} 页</span>
+                    <span>更新日期：${esc(doc.date)}</span>
+                    <span>查阅范围：${esc(doc.scope)}</span>
+                  </div>
+                </div>
+
+                <div class="ap-doc-cta-bar" data-mount="doc-primary-actions">
+                  <button type="button" class="ap-btn ap-btn-primary" data-action="download-doc" onclick="PortalApp.toast('触发原件下载：${esc(doc.title)}')">下载原件</button>
+                  <button type="button" class="ap-btn ap-btn-secondary" data-action="toggle-fav" onclick="PortalApp.toggleFav('${esc(doc.id)}')">${isFav ? '已收藏' : '收藏'}</button>
+                  <button type="button" class="ap-btn ap-btn-secondary" data-action="copy-doc-link" onclick="PortalApp.copyDocLink('${esc(doc.id)}')">复制链接</button>
+                  <button type="button" class="ap-btn ap-btn-secondary ${isAdmin ? '' : 'ap-hidden'}" data-permission="admin" data-action="edit-doc" onclick="PortalApp.toast('权限挂载点：编辑/替换文档版本（管理员态）')">编辑资料</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="ap-band ap-band-subtle">
+            <div class="ap-container">
+              <div class="ap-doc-layout">
+                <!-- 左侧：在线文档预览舞台（无第三方 viewer 依赖，预留挂载点） -->
+                <div class="ap-card ap-preview-card" data-mount="doc-preview-viewer">
+                  <div class="ap-preview-toolbar">
+                    <span style="font-size:13px;font-weight:600;">在线预览（文档渲染挂载区）</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" onclick="PortalApp.changeDocPage(-1)" ${state.docPreviewPage <= 1 ? 'disabled' : ''}>上一页</button>
+                      <span class="ap-item-meta ap-tabular" style="padding:0 6px;">${state.docPreviewPage} / ${doc.pages}</span>
+                      <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" onclick="PortalApp.changeDocPage(1)" ${state.docPreviewPage >= doc.pages ? 'disabled' : ''}>下一页</button>
+                    </div>
+                  </div>
+                  <div class="ap-preview-canvas">
+                    <div class="ap-preview-sheet">
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="ap-tag ap-tag-blue">第 ${state.docPreviewPage} 页 · 合成预览页</span>
+                        <span class="ap-item-meta">${esc(doc.format)} · ${esc(doc.version)}</span>
+                      </div>
+                      <div style="font-size:16px;font-weight:700;">${esc(doc.title)}</div>
+                      <p class="ap-item-meta" style="font-size:13px;color:var(--ap-text-secondary);margin:0;">${esc(doc.summary)}</p>
+                      <div class="ap-skeleton-line" style="width:92%;"></div>
+                      <div class="ap-skeleton-line" style="width:84%;"></div>
+                      <div class="ap-skeleton-line" style="width:76%;"></div>
+                      <div style="margin-top:auto;padding:12px;border-radius:8px;border:1px dashed var(--ap-border-strong);text-align:center;font-size:12px;color:var(--ap-text-muted);">
+                        [宿主 PDF / Office 预览组件挂载点：data-mount="doc-preview-viewer"]
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 右侧：摘要、元数据、随附文件与相关资料 -->
+                <aside class="ap-side-stack">
+                  <div class="ap-card ap-info-box" data-mount="doc-metadata">
+                    <div style="font-size:14px;font-weight:700;">资料信息</div>
+                    <p class="ap-item-meta" style="margin:0;font-size:13px;color:var(--ap-text-secondary);">${esc(doc.summary)}</p>
+                    <div class="ap-kv-list">
+                      <div class="ap-kv-row"><span class="ap-item-meta">资料分类</span><span>${esc(doc.sub)}</span></div>
+                      <div class="ap-kv-row"><span class="ap-item-meta">文档格式</span><span>${esc(doc.format)}</span></div>
+                      <div class="ap-kv-row"><span class="ap-item-meta">当前版本</span><span class="ap-tabular">${esc(doc.version)}</span></div>
+                      <div class="ap-kv-row"><span class="ap-item-meta">最近更新</span><span class="ap-tabular">${esc(doc.date)}</span></div>
+                    </div>
+                  </div>
+
+                  <div class="ap-card ap-info-box" data-mount="doc-attachments">
+                    <div style="font-size:14px;font-weight:700;">随附附件 (${doc.attachments.length})</div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                      ${doc.attachments.map(a => `
+                        <div class="ap-attach-row">
+                          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;">${esc(a.name)} <span class="ap-item-meta">(${esc(a.size)})</span></div>
+                          <button type="button" class="ap-btn ap-btn-secondary ap-btn-sm" onclick="PortalApp.toast('下载附件：${esc(a.name)}')">下载</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="ap-card ap-info-box" data-mount="doc-related">
+                    <div style="font-size:14px;font-weight:700;">同类资料</div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                      ${related.map(r => `
+                        <button type="button" class="ap-attach-row" style="width:100%;text-align:left;" onclick="PortalApp.openDoc('${esc(r.id)}')">
+                          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;">${esc(r.title)}</span>
+                          <span class="ap-tag">${esc(r.format)}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      /* =========================================================
+         交互挂载回调、收藏、复制与可移植代码导出
+         ========================================================= */
+      function handleExternalEntry(type, id, title) {
+        toast(`已触发宿主路由挂载点 [${type === '产品' ? 'product-detail' : 'case-detail'}]：${title}`);
+      }
+
+      function toggleFav(docId) {
+        const idx = state.favorites.indexOf(docId);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          toast('已取消收藏');
+        } else {
+          state.favorites.push(docId);
+          toast('已加入我的收藏');
+        }
+        document.getElementById('ap-fav-count').textContent = `(${state.favorites.length})`;
+        if (state.page === 'home') renderHome();
+        if (state.page === 'search') renderSearch();
+        if (state.page === 'doc') renderDocDetail();
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function copyDocLink(docId) {
+        copyText(`?route=material-detail&id=${docId}`);
+        toast('已复制相对参数链接（无硬编码域名）');
+      }
+
+      function toast(msg) {
+        const wrap = document.getElementById('ap-toast-wrap');
+        if (!wrap) return;
+        const el = document.createElement('div');
+        el.className = 'ap-toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+
+      function openExportModal() {
+        document.getElementById('proto-export-modal').classList.add('open');
+        switchExportTab(state.exportTab);
+      }
+
+      function closeExportModal() {
+        document.getElementById('proto-export-modal').classList.remove('open');
+      }
+
+      function switchExportTab(tab) {
+        state.exportTab = tab;
+        const btnHtml = document.getElementById('exp-tab-html');
+        const btnCss = document.getElementById('exp-tab-css');
+        btnHtml.style.background = tab === 'html' ? '#111827' : 'transparent';
+        btnHtml.style.color = tab === 'html' ? '#FFFFFF' : '#4B5563';
+        btnCss.style.background = tab === 'css' ? '#111827' : 'transparent';
+        btnCss.style.color = tab === 'css' ? '#FFFFFF' : '#4B5563';
+
+        const ta = document.getElementById('proto-export-textarea');
+        if (tab === 'css') {
+          ta.value = document.getElementById('aoto-scoped-css').textContent.trim();
+        } else {
+          const root = document.getElementById('aoto-portal-root');
+          ta.value = root ? root.outerHTML : '';
+        }
+      }
+
+      function copyExportCode() {
+        const ta = document.getElementById('proto-export-textarea');
+        if (!ta) return;
+        copyText(ta.value);
+        toast(state.exportTab === 'css' ? '已复制 Scoped CSS' : '已复制可移植 HTML 片段');
+      }
+
+      // 初始化
+      function init() {
+        renderHome();
+        syncProtoBar();
+      }
+
+      return {
+        state,
+        init,
+        go,
+        setViewport,
+        setPermission,
+        setSearchStatus,
+        onHomeInput,
+        clearHomeInput,
+        submitHomeSearch,
+        openSearch,
+        onSearchPageInput,
+        submitSearchPage,
+        clearSearchPageInput,
+        setSearchCat,
+        setSearchSub,
+        setSort,
+        resetSearch,
+        retryFailedSource,
+        openDocFromCurrent,
+        openDoc,
+        returnFromDoc,
+        changeDocPage,
+        handleExternalEntry,
+        toggleFav,
+        copyDocLink,
+        toast,
+        openExportModal,
+        closeExportModal,
+        switchExportTab,
+        copyExportCode
+      };
+    })();
+
+    try {
+      PortalApp.init();
+    } catch (err) {
+      console.error('PortalApp init error:', err);
+    }
+  </script>
+<script>document.documentElement.dataset.v63='gemini';document.addEventListener('DOMContentLoaded',()=>{const click=s=>document.querySelector(s)?.click();if(innerWidth<760)click('#btn-vp-mobile,#pbtn-mobile,#pbtn-vp-mobile,#btnWidth390');click('#pbtn-search');});</script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

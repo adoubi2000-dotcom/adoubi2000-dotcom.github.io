@@ -1,0 +1,51 @@
+/* Portal shell only. Never invert, recolor, or filter document pixels. */
+:root { color-scheme: dark; --aoto-pdf-header-height: 76px; }
+body.pdf-reader { background: #202124; }
+#aotoPdfHeader {
+  box-sizing: border-box; height: var(--aoto-pdf-header-height);
+  padding: 9px 16px; background: #202124; color: #f1f3f4;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
+  border-bottom: 1px solid #444746; font: 13px/1.5 "Microsoft YaHei", sans-serif;
+}
+#aotoPdfHeader h1 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+#aotoPdfHeader nav { display: flex; gap: 14px; }
+#aotoPdfHeader a { color: #a8c7fa; text-decoration: none; }
+#aotoPdfHeader a:focus-visible { outline: 2px solid #a8c7fa; outline-offset: 3px; }
+#aotoPdfHeader p { grid-column: 1 / -1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#aotoPdfStatus { color: #fdd663; }
+#outerContainer { height: calc(100% - var(--aoto-pdf-header-height)); position: relative; }
+#mainContainer { min-width: 0; }
+#viewerContainer { background: #282a2d; }
+.pdfViewer .page { background-color: #fff; }
+/* Editing, source replacement, and preview saving are not original downloads. */
+#editorModeButtons, #editorModeSeparator, #downloadButton, #secondaryDownload,
+#secondaryOpenFile, #attachmentsViewMenu { display: none !important; }
+@media (max-width: 600px) {
+  :root { --aoto-pdf-header-height: 96px; }
+  #aotoPdfHeader { padding: 7px 10px; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  #aotoPdfHeader p { font-size: 11px; }
+  #aotoPdfHeader a { display: inline-block; padding-block: 3px; }
+}
+@media print { #aotoPdfHeader { display: none; } }
+@media (forced-colors: active) {
+  #aotoPdfHeader { background: Canvas; color: CanvasText; }
+  #aotoPdfHeader a { color: LinkText; }
+  #aotoPdfStatus { color: CanvasText; }
+}
+
+/* In the Toolkit preview dialog the surrounding detail page already owns
+   title, return navigation and original download actions. Keep only PDF.js. */
+html.aoto-pdf-modal-embedded,
+html.aoto-pdf-modal-embedded body { height: 100%; overflow: hidden; }
+html.aoto-pdf-modal-embedded #aotoPdfHeader { display: none !important; }
+html.aoto-pdf-modal-embedded #outerContainer { height: 100%; }
+html.aoto-pdf-modal-embedded #aotoPdfModalStatus {
+  position: absolute; top: 8px; right: 12px; z-index: 90;
+  max-width: min(360px, calc(100vw - 24px)); padding: 5px 9px;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 7px;
+  color: #fdd663; background: rgba(32,33,36,.92);
+  font: 12px/1.4 "Microsoft YaHei", sans-serif;
+  pointer-events: none; overflow-wrap: anywhere;
+}
+html.aoto-pdf-modal-embedded #aotoPdfModalStatus:has(#aotoPdfStatus:empty) { display: none; }
+html.aoto-pdf-modal-embedded #aotoPdfStatus { color: inherit; white-space: normal; }

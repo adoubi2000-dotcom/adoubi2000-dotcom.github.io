@@ -1,0 +1,78 @@
+<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><title>产品联调样例（非业务）</title>
+<style>body{font:15px system-ui;color:#111827;margin:8px;background:#f6f9ff}main{padding:12px;border:1px solid #dbe4f1;background:white;border-radius:14px}h1{font-size:20px}button,input,textarea{font:inherit;max-width:100%;box-sizing:border-box}button{min-height:44px;border:1px solid #c8d4e3;border-radius:10px;background:white;color:#083f87;padding:8px 12px}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #0066ff;outline-offset:2px}label{display:grid;gap:4px;margin:6px 0}input,textarea{width:100%;border:1px solid #c9d6e0;border-radius:8px;padding:8px}p{overflow-wrap:anywhere}</style>
+<main><h1>产品联调样例（非业务）</h1><p>固定合成对象 <b id="practice-id">SYN-GYR-PRODUCT-01</b>。草稿只在当前框内；已发布示例仅同一画板标签可回读，不联网、不操作真实权限或产品。请勿输入真实内容。</p><div id="actions"></div><section id="details" aria-label="当前产品版本"></section><p id="result" role="status" aria-live="polite"></p></main>
+<script>
+(()=>{
+ const mode=location.hash==='#manage'?'manage':'visitor';
+ const $=id=>document.getElementById(id), key='SYN-GYR-PRODUCT-01';
+ const first={title:'合成光盒 · 已发布示例',model:'SYN-GYR-DEMO',description:'这是隔离联调的已发布内容。'};
+ let draft={version:1,...first},published={version:1,...first},publishedFrom=1,panel='visitor',pending=null;
+ const fromHost=location.origin;
+ window.addEventListener('message',e=>{
+  const x=e.data;if(e.source!==parent||e.origin!==fromHost||x?.id!==key)return;
+  if(x.type==='SYN-GYR-VISITOR-SNAPSHOT'&&mode==='visitor'&&Number.isSafeInteger(x.ticket)&&x.ticket>0){
+   published=x.published||{version:1,...first};show('visitor');
+   parent.postMessage({type:'SYN-GYR-VISITOR-READY',id:key,ticket:x.ticket},fromHost);return;
+  }
+  if(x.type==='SYN-GYR-START'&&x.published&&panel==='visitor'&&!pending){
+    published=x.published;draft={...published,version:1};publishedFrom=1;show('visitor');
+  }
+  if(x.type!=='SYN-GYR-RESULT'||!pending)return;
+  const {version,draftVersion}=pending;pending=null;
+  $('publish-synthetic').disabled=false;
+  if(!x.ok||x.published?.version!==version){$('result').textContent='会话不可共享或版本已变，本次未发布。';return;}
+  published=x.published;publishedFrom=draftVersion;
+  if(dirty()||draft.version!==draftVersion){notifyChange();$('result').textContent='上一个版本已发布；较新的草稿仍在，未发布。';return;}
+  show('visitor');
+  $('result').textContent='此画板会话的合成已发布快照已更新。';
+ });
+ const b=(text,id,fn)=>{const out=document.createElement('button');out.type='button';out.textContent=text;out.id=id;out.onclick=fn;return out;};
+ let lastChanged;
+ function notifyChange(){
+  if(mode!=='manage')return;
+  const changed=dirty()||publishedFrom!==draft.version;
+  if(changed===lastChanged)return;
+  lastChanged=changed;
+  parent.postMessage({type:'SYN-GYR-DRAFT-STATUS',id:key,changed},fromHost);
+ }
+ const dirty=()=>panel==='edit'&&['title','model','description'].some(k=>($('p-'+k)?.value.trim()??draft[k])!==draft[k]);
+ function show(next){
+  panel=next;$('details').replaceChildren();const d=$('details');
+  if(panel==='visitor'){
+   const h=document.createElement('h2');h.id='published-title';h.textContent=published.title;
+   const p=document.createElement('p');p.id='published-content';p.textContent='型号 '+published.model+'；已发布版本 '+published.version+'。'+published.description;
+   d.append(h,p);notifyChange();return;
+  }
+  const h=document.createElement('h2');h.textContent='合成草稿 '+draft.version+' · '+key;d.append(h);
+  const fields={};
+  for(const [k,label]of [['title','名称'],['model','型号'],['description','简介']]){
+   const l=document.createElement('label');l.textContent=label;
+   const i=document.createElement(k==='description'?'textarea':'input');i.id='p-'+k;i.value=draft[k];i.maxLength=k==='description'?240:100;
+   fields[k]=i;i.addEventListener('input',notifyChange);l.append(i);d.append(l);
+  }
+  const base=draft.version;
+  d.append(b('保存合成草稿','save-draft',()=>{
+   if(base!==draft.version){$('result').textContent='草稿已变，本次输入仍保留。';return;}
+   const values=Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value.trim()]));
+   if(!values.title){$('result').textContent='请输入合成产品名称。';fields.title.focus();return;}
+   if(Object.entries(values).every(([k,v])=>draft[k]===v)){$('result').textContent='没有改动，未创建版本。';return;}
+   draft={version:base+1,...values};show('edit');$('result').textContent='仅保存到合成草稿；已发布版本不变。';$('save-draft').focus();
+  }));
+  d.append(b('放弃未应用输入','discard-draft',()=>{show('edit');$('result').textContent='未保存或发布。';$('p-title').focus();}));
+  notifyChange();
+ }
+ if(mode==='manage'){
+  $('actions').append(b('打开唯一编辑器','show-editor',()=>{if(panel!=='edit')show('edit')}),
+   b('查看已发布版','show-published',()=>{if(dirty()){$('result').textContent='请先保存草稿或明确放弃未应用输入。';return;}show('visitor')}),
+   b('发布已保存的合成草稿','publish-synthetic',()=>{
+    if(dirty()){$('result').textContent='未应用的输入不会随发布保存。请先处理草稿。';return;}
+    if(publishedFrom===draft.version){$('result').textContent='没有待发布的新合成草稿。';return;}
+    pending={version:published.version+1,draftVersion:draft.version};$('publish-synthetic').disabled=true;
+    const next={title:draft.title,model:draft.model,description:draft.description,version:pending.version};
+    parent.postMessage({type:'SYN-GYR-PUBLISH',id:key,base:published.version,published:next},fromHost);
+    $('result').textContent='正在核对本画板会话的合成发布。';
+   }));
+ }
+ show(panel);
+})();
+</script></html>

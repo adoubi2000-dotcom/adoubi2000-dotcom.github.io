@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工作流程 · AOTO Glass</title>
+  <style>
+    /* =========================================================================
+       1. AOTO Apple Liquid Glass Design Tokens (沿用既有成功原作视觉规范)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #065F46;
+      --ok-border: rgba(16, 185, 129, 0.28);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-padding-top: 76px;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Ambient Liquid Glass Background
+       ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(92px);
+    }
+
+    .orb-1 {
+      width: 580px;
+      height: 580px;
+      top: -220px;
+      left: 6%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      top: 40px;
+      right: 5%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    /* =========================================================================
+       3. Sticky Glass Top Navigation (AOTO Brand)
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       4. Main Shell, Glass Panels, Buttons, Inputs & Badges
+       ========================================================================= */
+    .main-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .main-shell * { min-width: 0; }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .badge-neutral {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    .control-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+      background: #FFFFFF;
+    }
+
+    /* =========================================================================
+       5. Custom Apple Glass Select (距触发按钮 6px、最大高 248px、蓝选中与键盘支持)
+       ========================================================================= */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 210px);
+      max-width: 300px;
+      max-height: 248px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu {
+      display: flex;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 35px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. Header, GET Query Mirror Bar & Batch Statistics Cards
+       ========================================================================= */
+    .header-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 60;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .scenario-box {
+      width: 280px;
+      max-width: 100%;
+    }
+
+    /* 本地 GET 查询参数状态条（仅同步本地 URLQuery，不发真实网络请求） */
+    .query-mirror-bar {
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .query-code {
+      color: var(--brand-blue);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    /* 信息卡结构：标题/徽标 → 键值区域 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .info-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .kv-k {
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kv-v {
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================================================
+       7. Filter Workbench (GET 语义表单提交 + 重置 + 每页条数)
+       ========================================================================= */
+    .filter-card {
+      padding: 16px 20px;
+      position: relative;
+      z-index: 40;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .filter-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       8. Section Panels: ① 我的工作提醒  ② 流程任务列表 & 分页
+       ========================================================================= */
+    .section-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .reminders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .reminder-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.18s var(--spring), border-color 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    .reminder-card:hover {
+      transform: translateY(-1px);
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .reminder-card.is-highlighted {
+      border-color: var(--brand-blue);
+      box-shadow: 0 4px 14px rgba(0, 102, 255, 0.12);
+    }
+
+    /* 流程任务列表 */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-row {
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), var(--glass-rim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: transform 0.18s var(--spring), border-color 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    .task-row:hover {
+      transform: translateY(-1px);
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .task-row.is-highlighted {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 6px 18px rgba(0, 102, 255, 0.12);
+    }
+
+    .task-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 320px;
+    }
+
+    .task-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    /* 四种显式状态容器：无任务 / 读取失败 / 无访问入口 */
+    .state-panel {
+      padding: 28px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .state-panel.is-error {
+      background: var(--danger-bg);
+      border-style: solid;
+      border-color: var(--danger-border);
+    }
+
+    .state-panel.is-no-access {
+      background: rgba(245, 158, 11, 0.05);
+      border-style: solid;
+      border-color: var(--warn-border);
+    }
+
+    .state-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .state-panel.is-error .state-title {
+      color: var(--danger-text);
+    }
+
+    .state-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 48ch;
+    }
+
+    /* =========================================================================
+       9. Same-Task Read-Only Summary Detail View (同条任务摘要详情，返回保列表状态与原焦点)
+       ========================================================================= */
+    .detail-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meta-cell {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meta-cell.span-2 { grid-column: 1 / -1; }
+    .meta-k { font-size: 11.5px; color: var(--text-muted); }
+    .meta-v { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+
+    /* =========================================================================
+       10. Modal Layer (本地辅助提示浮层 — Esc 关弹层回触发器)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: min(500px, 100%);
+      max-height: calc(100vh - 36px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.985);
+      transition: transform 0.22s var(--spring);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .modal-close:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       11. Responsive Rules: 1440 / 768 / 390 (手机单列，无横向溢出)
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .reminders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 8px 14px; }
+      .main-shell { padding: 14px 12px 36px; gap: 14px; }
+      .header-card, .filter-card, .section-card, .detail-card { padding: 14px; border-radius: 14px; }
+      .page-title { font-size: 20px; }
+      .scenario-box { width: 100%; }
+      .glass-select-menu { width: 100%; max-width: 100%; }
+      .stats-grid,
+      .filter-grid,
+      .reminders-grid,
+      .detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-btns { width: 100%; }
+      .filter-btns .btn { flex: 1 1 auto; }
+      .task-row .btn,
+      .reminder-card .btn,
+      .detail-top-bar .back-pill {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- Sticky Glass Top Navigation (AOTO Brand) -->
+  <header class="top-nav" aria-label="AOTO 工作流程导航">
+    <div class="top-nav-inner">
+      <div class="brand-group">
+        <span class="brand-wordmark">AOTO</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-sub">工作流程中心</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <span>运营流程</span>
+          <span aria-hidden="true">/</span>
+          <span id="crumb-list">工作流程列表</span>
+          <span id="crumb-sep" aria-hidden="true" hidden>/</span>
+          <strong class="mono" id="crumb-task-id" hidden></strong>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+        <a id="workflow-open-workbench" class="btn btn-secondary btn-sm" hidden style="display:none" target="_top" href="/visual-editor/?scope=single&amp;page=entry-01&amp;family=entry&amp;gemini=latest">打开我的工作台</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-html">导出 HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <main class="main-shell">
+    <div style="padding:6px 0"><button type="button" hidden disabled data-e02-static-inbox>打开同单待办联调样例（非业务）</button></div>
+    <script defer src="/__ui49_e03_lab__/entry.js"></script>
+
+    <!-- =====================================================================
+         VIEW 1: 工作流程列表视图（我的工作提醒 + 流程任务 + 本地 GET 查询同步）
+         ===================================================================== -->
+    <div id="view-list" style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- 1. 标题、四态场景切换与本批统计卡片 -->
+      <section class="glass-panel header-card" aria-labelledby="page-title">
+        <div class="header-top-row">
+          <div class="title-block">
+            <div class="title-row">
+              <h1 class="page-title" id="page-title" tabindex="-1">工作流程</h1>
+              <span class="badge badge-blue">只读跟踪 · 无审批写入</span>
+              <span class="badge badge-neutral" id="mode-status-badge">正常列表</span>
+            </div>
+          </div>
+
+          <div class="scenario-box">
+            <div class="glass-select" id="gs-view-mode"></div>
+          </div>
+        </div>
+
+        <!-- 本地 GET 查询参数状态条（演示原 GET 语义，仅同步本地 URLSearchParams，不发网络请求） -->
+        <div class="query-mirror-bar" role="status" aria-label="本地 GET 查询参数镜像">
+          <span style="color:var(--text-secondary);font-weight:600;">本地 GET 查询参数（无网络请求）：</span>
+          <code class="mono query-code" id="get-query-display">?mode=normal&amp;kw=&amp;type=&amp;status=&amp;urgent=&amp;page=1&amp;pageSize=3</code>
+        </div>
+
+        <!-- 本批统计卡片（信息卡结构：标题/徽标 → 键值区域） -->
+        <div class="stats-grid" id="batch-stats-grid" aria-label="本批流程任务统计"></div>
+      </section>
+
+      <!-- 2. GET 语义筛选栏（关键词、流程类型、任务状态、提醒级别、每页条数） -->
+      <section class="glass-panel filter-card" aria-label="工作流程筛选条件" id="filter-section">
+        <form id="workflow-filter-form" class="filter-grid">
+          <div class="field-box">
+            <label class="field-label" for="f-kw">关键词</label>
+            <input type="text" id="f-kw" name="kw" class="control-input" placeholder="流程编号、任务标题或发起部门..." autocomplete="off" />
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">流程类型</span>
+            <div class="glass-select" id="gs-type"></div>
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">流程状态</span>
+            <div class="glass-select" id="gs-status"></div>
+          </div>
+
+          <div class="field-box">
+            <span class="field-label">提醒级别</span>
+            <div class="glass-select" id="gs-urgent"></div>
+          </div>
+
+          <div class="filter-btns">
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-filter-submit">查询筛选</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-filter-reset">重置</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. 我的工作提醒区 -->
+      <section class="glass-panel section-card" aria-labelledby="sec-reminders-title" id="reminders-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <h2 class="section-title" id="sec-reminders-title">我的工作提醒</h2>
+            <span class="badge badge-warn tabular" id="reminders-count-badge">未连接</span>
+          </div>
+        </div>
+
+        <div id="reminders-mount"></div>
+      </section>
+
+      <!-- 4. 流程任务列表与分页区 -->
+      <section class="glass-panel section-card" aria-labelledby="sec-tasks-title">
+        <div class="section-head">
+          <div class="section-title-group">
+            <h2 class="section-title" id="sec-tasks-title">流程任务</h2>
+            <span class="badge badge-blue tabular" id="tasks-count-badge">未连接</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="field-label">每页条数</span>
+            <div style="width:112px;">
+              <div class="glass-select" id="gs-page-size"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tasks-mount"></div>
+
+        <div class="pager-bar" id="tasks-pager-bar">
+          <span class="tabular" style="font-size:12.5px;color:var(--text-muted);" id="pager-info">第 1 / 1 页</span>
+          <div style="display:flex;align-items:center;gap:6px;" id="pager-controls"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: 同条任务摘要详情（只读跳转展示，返回保留原筛选、页码与原焦点）
+         ===================================================================== -->
+    <section class="glass-panel detail-card" id="view-detail" hidden aria-labelledby="detail-title">
+      <div class="detail-top-bar">
+        <button type="button" class="back-pill" id="btn-back-to-list">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span>返回工作流程列表</span>
+        </button>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="detail-top-badges"></div>
+      </div>
+
+      <h1 class="page-title" id="detail-title" tabindex="-1"></h1>
+      <div class="detail-grid" id="detail-body-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       Modal Layer (本地只读参考弹层 — Esc 关弹层回触发器)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 class="modal-title" id="modal-title"></h2>
+          <span class="badge badge-blue mono" id="modal-badge"></span>
+        </div>
+        <button type="button" class="modal-close" id="btn-modal-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-modal-ok">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      // =======================================================================
+      // 1. 虚构工作流程与提醒数据集（无真实账号、无网络请求、无审批写入）
+      // =======================================================================
+      const REMINDERS = [
+        {
+          id: 'REM-2026-101',
+          taskId: 'WF-2026-0301',
+          level: '临期提醒',
+          levelTone: 'badge-warn',
+          title: 'CV-P1.2 产品资料修订节点将于今日 18:00 到期',
+          nodeName: '技术参数核对节点',
+          dueAt: '2026-12-15 18:00'
+        },
+        {
+          id: 'REM-2026-102',
+          taskId: 'WF-2026-0302',
+          level: '超时预警',
+          levelTone: 'badge-danger',
+          title: '东海航站楼案例素材归档节点已超出预计时限',
+          nodeName: '附件完整性确认节点',
+          dueAt: '2026-12-15 12:00'
+        },
+        {
+          id: 'REM-2026-103',
+          taskId: 'WF-2026-0304',
+          level: '常规提醒',
+          levelTone: 'badge-blue',
+          title: 'RM-XR4 影棚白皮书多语言版本同步流程已流转至当前节点',
+          nodeName: '译文版本登记节点',
+          dueAt: '2026-12-16 14:00'
+        }
+      ];
+
+      const WORKFLOW_TASKS = [
+        {
+          id: 'WF-2026-0301',
+          title: 'CV-P1.2 微间距主屏技术规格书修订流转',
+          type: '资料修订流程',
+          status: '进行中',
+          statusTone: 'badge-blue',
+          urgent: '临期',
+          urgentTone: 'badge-warn',
+          currentNode: '技术参数核对节点（第 2 / 4 步）',
+          initiator: '林知夏（虚构）',
+          department: '显示产品研发中心',
+          updatedAt: '2026-12-15 15:20',
+          dueAt: '2026-12-15 18:00',
+          summary: '核对光学亮度与功耗参数修订记录，当前处于只读流转观测阶段，不涉及发布或审批写入。'
+        },
+        {
+          id: 'WF-2026-0302',
+          title: '东海航站楼全景联播案例素材补齐流程',
+          type: '案例素材流程',
+          status: '待处理',
+          statusTone: 'badge-warn',
+          urgent: '超时',
+          urgentTone: 'badge-danger',
+          currentNode: '附件完整性确认节点（第 1 / 3 步）',
+          initiator: '周牧野（虚构）',
+          department: '交通枢纽解决方案部',
+          updatedAt: '2026-12-15 11:45',
+          dueAt: '2026-12-15 12:00',
+          summary: '跟踪现场实拍图与验收签认单台账编号关联状态，仅展示流程节点摘要。'
+        },
+        {
+          id: 'WF-2026-0303',
+          title: '星澜汇商业中庭案例前台投影变更流程',
+          type: '案例素材流程',
+          status: '进行中',
+          statusTone: 'badge-blue',
+          urgent: '常规',
+          urgentTone: 'badge-neutral',
+          currentNode: '台账索引比对节点（第 2 / 3 步）',
+          initiator: '陈景明（虚构）',
+          department: '商业零售显示事业部',
+          updatedAt: '2026-12-15 10:10',
+          dueAt: '2026-12-17 17:00',
+          summary: '核验案例卡片展示名称与关联产品编号映射关系，保持只读跟踪。'
+        },
+        {
+          id: 'WF-2026-0304',
+          title: 'RM-XR4 虚拟影棚英文校准手册登记流程',
+          type: '资料修订流程',
+          status: '待处理',
+          statusTone: 'badge-warn',
+          urgent: '常规',
+          urgentTone: 'badge-neutral',
+          currentNode: '译文版本登记节点（第 1 / 3 步）',
+          initiator: '沈清禾（虚构）',
+          department: '演艺与虚拟制片技术部',
+          updatedAt: '2026-12-14 17:30',
+          dueAt: '2026-12-16 14:00',
+          summary: '确认英文版 PDF 受控台账编号与主版本一致，不开放直接发布操作。'
+        },
+        {
+          id: 'WF-2026-0305',
+          title: '华东区第三季度交付档案归档核验流程',
+          type: '归档核验流程',
+          status: '已完成',
+          statusTone: 'badge-ok',
+          urgent: '常规',
+          urgentTone: 'badge-neutral',
+          currentNode: '归档闭环确认（第 3 / 3 步）',
+          initiator: '林知夏（虚构）',
+          department: '华东交付与工程支持部',
+          updatedAt: '2026-12-13 16:05',
+          dueAt: '2026-12-14 18:00',
+          summary: '历史已完成归档核验流程记录，保留只读轨迹供检索对照。'
+        }
+      ];
+
+      const VIEW_MODES = [
+        { value: 'normal', label: '① 演练 · 有提醒与流程样例' },
+        { value: 'empty', label: '② 演练 · 无样例（真实未连接）' },
+        { value: 'error', label: '③ 演练 · 模拟读取失败' },
+        { value: 'no_access', label: '④ 无访问入口 · 权限受限' }
+      ];
+
+      // =======================================================================
+      // 2. 应用状态（含本地 URLSearchParams 同步、分页、高亮条目与原触发焦点）
+      // =======================================================================
+      const state = {
+        mode: 'normal', // 'normal' | 'empty' | 'error' | 'no_access'
+        applied: {
+          kw: '',
+          type: '',
+          status: '',
+          urgent: ''
+        },
+        draft: {
+          kw: '',
+          type: '',
+          status: '',
+          urgent: ''
+        },
+        page: 1,
+        pageSize: 3, // 默认每页 3 条，5 条任务可演练第 1/2 页翻页及跨页返回复原
+        openSelectId: null,
+        highlightedTaskId: null,
+        savedScrollY: 0,
+        savedFocusSelector: null,
+        modalReturnFocusEl: null
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function showToast(msg) {
+        const wrap = $('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      // =======================================================================
+      // 3. 本地 URL 查询参数演示原 GET 语义（仅使用 history.replaceState，不发网络请求）
+      // =======================================================================
+      function initStateFromLocalQuery() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const m = params.get('mode');
+          if (['normal', 'empty', 'error', 'no_access'].includes(m)) {
+            state.mode = m;
+          }
+          const kw = params.get('kw') || '';
+          const type = params.get('type') || '';
+          const status = params.get('status') || '';
+          const urgent = params.get('urgent') || '';
+          const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+          const pageSize = [2, 3, 5].includes(Number(params.get('pageSize'))) ? Number(params.get('pageSize')) : 3;
+
+          state.applied = { kw, type, status, urgent };
+          state.draft = { kw, type, status, urgent };
+          state.page = page;
+          state.pageSize = pageSize;
+        } catch (err) {
+          // 忽略沙箱环境 URL 读取限制
+        }
+      }
+
+      function syncLocalGetQuery() {
+        const params = new URLSearchParams();
+        params.set('mode', state.mode);
+        params.set('kw', state.applied.kw.trim());
+        params.set('type', state.applied.type);
+        params.set('status', state.applied.status);
+        params.set('urgent', state.applied.urgent);
+        params.set('page', String(state.page));
+        params.set('pageSize', String(state.pageSize));
+
+        const qs = '?' + params.toString();
+        $('get-query-display').textContent = qs;
+
+        try {
+          window.history.replaceState(null, '', qs);
+        } catch (err) {
+          // file:// 或受限 iframe 下静默降级，仅在页面状态条展示 GET 参数
+        }
+      }
+
+      // =======================================================================
+      // 4. 自定义 Apple Glass 下拉选择器（距触发按钮 6px、最大高 248px）
+      // =======================================================================
+      function renderGlassSelect(containerId, options, selectedVal, onPick) {
+        const box = $(containerId);
+        if (!box) return;
+        const isOpen = state.openSelectId === containerId;
+        const current = options.find((o) => o.value === selectedVal) || options[0];
+
+        box.classList.toggle('open', isOpen);
+        box.innerHTML = `
+          <button
+            type="button"
+            class="glass-select-trigger"
+            aria-haspopup="listbox"
+            aria-expanded="${isOpen}"
+          >
+            <span class="glass-select-value">${escapeHtml(current ? current.label : '')}</span>
+            <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="glass-select-menu" role="listbox">
+            ${options.map((opt) => {
+              const sel = opt.value === selectedVal;
+              return `
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="${sel}"
+                  class="glass-select-option ${sel ? 'is-selected' : ''}"
+                  data-opt-val="${escapeHtml(opt.value)}"
+                >
+                  <span>${escapeHtml(opt.label)}</span>
+                  ${sel ? '<span aria-hidden="true">✓</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const trigger = box.querySelector('.glass-select-trigger');
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.openSelectId = state.openSelectId === containerId ? null : containerId;
+          renderAll();
+        });
+
+        trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            state.openSelectId = containerId;
+            renderAll();
+            const firstOpt = $(containerId).querySelector('.glass-select-menu button');
+            if (firstOpt) firstOpt.focus();
+          }
+        });
+
+        box.querySelectorAll('[data-opt-val]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const val = btn.getAttribute('data-opt-val');
+            state.openSelectId = null;
+            onPick(val);
+            const nextTrigger = $(containerId)?.querySelector('.glass-select-trigger');
+            if (nextTrigger) nextTrigger.focus({ preventScroll: true });
+          });
+        });
+      }
+
+      function closeAllGlassSelects(restoreFocus) {
+        if (!state.openSelectId) return;
+        const prevId = state.openSelectId;
+        state.openSelectId = null;
+        renderAll();
+        if (restoreFocus) {
+          const btn = $(prevId)?.querySelector('.glass-select-trigger');
+          if (btn) btn.focus({ preventScroll: true });
+        }
+      }
+
+      // =======================================================================
+      // 5. 计算过滤结果与渲染本批统计卡片（标题/徽标 → 键值区域）
+      // =======================================================================
+      function getFilteredTasks() {
+        if (state.mode !== 'normal') return [];
+        const a = state.applied;
+        const kw = a.kw.trim().toLowerCase();
+        return WORKFLOW_TASKS.filter((t) => {
+          if (kw) {
+            const hay = `${t.id} ${t.title} ${t.type} ${t.department} ${t.initiator}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          if (a.type && t.type !== a.type) return false;
+          if (a.status && t.status !== a.status) return false;
+          if (a.urgent && t.urgent !== a.urgent) return false;
+          return true;
+        });
+      }
+
+      function renderHeaderAndStats() {
+        renderGlassSelect('gs-view-mode', VIEW_MODES, state.mode, (val) => {
+          state.mode = val;
+          state.page = 1;
+          renderAll();
+        });
+
+        const modeBadge = $('mode-status-badge');
+        modeBadge.className = 'badge';
+        if (state.mode === 'normal') {
+          modeBadge.classList.add('badge-ok');
+          modeBadge.textContent = '演练 · 已载入样例';
+        } else if (state.mode === 'empty') {
+          modeBadge.classList.add('badge-neutral');
+          modeBadge.textContent = '未连接 · 无样例';
+        } else if (state.mode === 'error') {
+          modeBadge.classList.add('badge-danger');
+          modeBadge.textContent = '演练 · 模拟读取失败';
+        } else {
+          modeBadge.classList.add('badge-warn');
+          modeBadge.textContent = '无访问入口';
+        }
+
+        const filtered = getFilteredTasks();
+        const isNormal = state.mode === 'normal';
+    
+        const totalBatch = isNormal ? filtered.length : '—';
+        const activeCount = isNormal ? filtered.filter((t) => t.status !== '已完成').length : '—';
+        const urgentCount = isNormal ? filtered.filter((t) => t.urgent === '临期' || t.urgent === '超时').length : '—';
+        const reminderCount = isNormal ? REMINDERS.length : '—';
+
+        $('batch-stats-grid').innerHTML = `
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">本批命中任务</span>
+              <span class="badge badge-blue">筛选结果</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">命中任务数</span>
+                <span class="kv-v tabular">${totalBatch} 项</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">全量基准</span>
+                <span class="kv-v tabular">${isNormal ? WORKFLOW_TASKS.length + ' 项' : '状态隔离'}</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">流转中任务</span>
+              <span class="badge badge-neutral">只读跟踪</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">待处理 / 进行中</span>
+                <span class="kv-v tabular">${activeCount} 项</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">操作权限</span>
+                <span class="kv-v">仅查看摘要</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">临期与超时</span>
+              <span class="badge badge-warn">时限关注</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">临期 / 超时数</span>
+                <span class="kv-v tabular">${urgentCount} 项</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">采样时间</span>
+                <span class="kv-v tabular">2026-12-15 16:17</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">我的工作提醒</span>
+              <span class="badge badge-ok">消息状态</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-k">提醒总数</span>
+                <span class="kv-v tabular">${reminderCount} 条</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">当前页码</span>
+                <span class="kv-v tabular">第 ${state.page} 页</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // =======================================================================
+      // 6. 渲染筛选器（关键词、流程类型、流程状态、提醒级别、每页条数）
+      // =======================================================================
+      function renderFilters() {
+        const kwInput = $('f-kw');
+        if (kwInput.value !== state.draft.kw) kwInput.value = state.draft.kw;
+
+        renderGlassSelect('gs-type', [
+          { value: '', label: '全部流程类型' },
+          { value: '资料修订流程', label: '资料修订流程' },
+          { value: '案例素材流程', label: '案例素材流程' },
+          { value: '归档核验流程', label: '归档核验流程' }
+        ], state.draft.type, (val) => {
+          state.draft.type = val;
+          renderFilters();
+        });
+
+        renderGlassSelect('gs-status', [
+          { value: '', label: '全部流程状态' },
+          { value: '待处理', label: '待处理' },
+          { value: '进行中', label: '进行中' },
+          { value: '已完成', label: '已完成' }
+        ], state.draft.status, (val) => {
+          state.draft.status = val;
+          renderFilters();
+        });
+
+        renderGlassSelect('gs-urgent', [
+          { value: '', label: '全部提醒级别' },
+          { value: '超时', label: '超时' },
+          { value: '临期', label: '临期' },
+          { value: '常规', label: '常规' }
+        ], state.draft.urgent, (val) => {
+          state.draft.urgent = val;
+          renderFilters();
+        });
+
+        renderGlassSelect('gs-page-size', [
+          { value: '2', label: '2 条/页' },
+          { value: '3', label: '3 条/页' },
+          { value: '5', label: '5 条/页' }
+        ], String(state.pageSize), (val) => {
+          state.pageSize = Number(val);
+          state.page = 1;
+          renderAll();
+        });
+      }
+
+      // =======================================================================
+      // 7. 渲染「我的工作提醒」与「流程任务」列表（显式区分四态）
+      // =======================================================================
+      function renderRemindersAndTasks() {
+        const remBadge = $('reminders-count-badge');
+        const remMount = $('reminders-mount');
+        const tasksBadge = $('tasks-count-badge');
+        const tasksMount = $('tasks-mount');
+        const pagerBar = $('tasks-pager-bar');
+
+        // 态 4：无访问入口（明确提示权限受限，不补权限）
+        if (state.mode === 'no_access') {
+          remBadge.className = 'badge badge-warn';
+          remBadge.textContent = '无访问入口';
+          remMount.innerHTML = `
+            <div class="state-panel is-no-access" role="status">
+              <strong class="state-title">当前角色未开通「我的工作提醒」访问入口</strong>
+              <p class="state-desc">系统按角色实际权限展示，未自动补充提醒订阅或审批入口。</p>
+            </div>
+          `;
+
+          tasksBadge.className = 'badge badge-warn';
+          tasksBadge.textContent = '无访问入口';
+          tasksMount.innerHTML = `
+            <div class="state-panel is-no-access" role="status">
+              <strong class="state-title">当前角色暂无「工作流程」模块访问入口</strong>
+              <p class="state-desc">当前账户未授权查看流程任务列表，不提供审批写入或权限扩张操作。</p>
+            </div>
+          `;
+          pagerBar.hidden = true;
+          return;
+        }
+
+        // 态 3：读取失败（明确区分故障，绝不当作无任务）
+        if (state.mode === 'error') {
+          remBadge.className = 'badge badge-danger';
+          remBadge.textContent = '读取失败';
+          remMount.innerHTML = `
+            <div class="state-panel is-error" role="alert">
+              <strong class="state-title">工作提醒读取失败（错误码：ERR_REMINDER_FETCH_504）</strong>
+              <p class="state-desc">提醒聚合服务暂不可达，已与「无提醒」空状态严格隔离。</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-retry-rem">重试加载</button>
+            </div>
+          `;
+
+          tasksBadge.className = 'badge badge-danger';
+          tasksBadge.textContent = '读取失败';
+          tasksMount.innerHTML = `
+            <div class="state-panel is-error" role="alert">
+              <strong class="state-title">流程任务列表读取失败（错误码：ERR_WORKFLOW_LIST_502）</strong>
+              <p class="state-desc">当前为模拟失败。真实流程未连接，查询条件仍保留。</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-retry-tasks">重新拉取流程任务</button>
+            </div>
+          `;
+          pagerBar.hidden = true;
+
+          $('btn-retry-rem')?.addEventListener('click', () => showToast('本地演示：提醒接口仍模拟读取失败（未冒充 0 条）'));
+          $('btn-retry-tasks')?.addEventListener('click', () => showToast('本地演示：流程任务接口仍模拟读取失败（未冒充 0 条）'));
+          return;
+        }
+
+        // 态 2：无样例行（未连接真实接口）
+        if (state.mode === 'empty') {
+          remBadge.className = 'badge badge-neutral';
+          remBadge.textContent = '未连接';
+          remMount.innerHTML = `
+            <div class="state-panel" role="status">
+              <strong class="state-title">该演练没有工作提醒样例</strong>
+              <p class="state-desc">未连接真实提醒接口，无法判断名下是否有提醒。</p>
+            </div>
+          `;
+
+          tasksBadge.className = 'badge badge-neutral';
+          tasksBadge.textContent = '未连接';
+          tasksMount.innerHTML = `
+            <div class="state-panel" role="status">
+              <strong class="state-title">该演练没有流程任务样例</strong>
+              <p class="state-desc">未连接真实流程接口，无法判断名下是否有任务。</p>
+            </div>
+          `;
+          pagerBar.hidden = true;
+          return;
+        }
+
+        // 态 1：正常列表
+        remBadge.className = 'badge badge-warn tabular';
+        remBadge.textContent = `${REMINDERS.length} 条提醒`;
+
+        remMount.innerHTML = `
+          <div class="reminders-grid">
+            ${REMINDERS.map((rem) => {
+              const isHi = state.highlightedTaskId === rem.taskId;
+              return `
+                <article class="reminder-card ${isHi ? 'is-highlighted' : ''}">
+                  <div>
+                    <div class="info-card-head">
+                      <span class="badge ${rem.levelTone}">${escapeHtml(rem.level)}</span>
+                      <span class="badge badge-neutral mono">${escapeHtml(rem.taskId)}</span>
+                    </div>
+                    <div class="kv-list" style="margin-top:10px;">
+                      <div class="kv-row">
+                        <span class="kv-k">提醒事项</span>
+                        <span class="kv-v" style="text-align:left;">${escapeHtml(rem.title)}</span>
+                      </div>
+                      <div class="kv-row">
+                        <span class="kv-k">当前节点</span>
+                        <span class="kv-v">${escapeHtml(rem.nodeName)}</span>
+                      </div>
+                      <div class="kv-row">
+                        <span class="kv-k">截止时间</span>
+                        <span class="kv-v tabular">${escapeHtml(rem.dueAt)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:flex-end;">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      data-open-task="${escapeHtml(rem.taskId)}"
+                      data-focus-key="rem-${escapeHtml(rem.id)}"
+                    >查看关联任务摘要</button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        // 流程任务分页切片
+        const filtered = getFilteredTasks();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+        state.page = Math.min(Math.max(1, state.page), totalPages);
+        const start = (state.page - 1) * state.pageSize;
+        const pageItems = filtered.slice(start, start + state.pageSize);
+
+        tasksBadge.className = 'badge badge-blue tabular';
+        tasksBadge.textContent = `命中 ${filtered.length} / ${WORKFLOW_TASKS.length} 条`;
+
+        if (!pageItems.length) {
+          tasksMount.innerHTML = `
+            <div class="state-panel" role="status">
+              <strong class="state-title">当前筛选条件下无匹配流程任务</strong>
+              <p class="state-desc">请调整关键词或下拉筛选条件，或点击重置恢复全部流程任务。</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-empty-reset">重置筛选条件</button>
+            </div>
+          `;
+          pagerBar.hidden = true;
+          $('btn-empty-reset')?.addEventListener('click', resetFilters);
+        } else {
+          tasksMount.innerHTML = `
+            <div class="tasks-list" role="list">
+              ${pageItems.map((task) => {
+                const isHi = state.highlightedTaskId === task.id;
+                return `
+                  <article class="task-row ${isHi ? 'is-highlighted' : ''}" role="listitem">
+                    <div class="task-main">
+                      <div class="task-title-line">
+                        <span class="badge ${task.statusTone}">${escapeHtml(task.status)}</span>
+                        <span class="badge ${task.urgentTone}">${escapeHtml(task.urgent)}</span>
+                        <span class="badge badge-neutral mono">${escapeHtml(task.id)}</span>
+                        <h3 class="task-title">${escapeHtml(task.title)}</h3>
+                      </div>
+                      <div class="task-meta">
+                        <span>类型：${escapeHtml(task.type)}</span>
+                        <span>节点：${escapeHtml(task.currentNode)}</span>
+                        <span>发起：${escapeHtml(task.initiator)}（${escapeHtml(task.department)}）</span>
+                        <span class="tabular">截止：${escapeHtml(task.dueAt)}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      data-open-task="${escapeHtml(task.id)}"
+                      data-focus-key="task-${escapeHtml(task.id)}"
+                    >查看任务摘要</button>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          pagerBar.hidden = false;
+          $('pager-info').textContent = `第 ${state.page} / ${totalPages} 页（共 ${filtered.length} 条）`;
+
+          const pageBtns = [];
+          for (let p = 1; p <= totalPages; p++) {
+            pageBtns.push(`
+              <button
+                type="button"
+                class="btn ${p === state.page ? 'btn-primary' : 'btn-secondary'} btn-sm tabular"
+                data-goto-page="${p}"
+                aria-current="${p === state.page ? 'page' : 'false'}"
+              >${p}</button>
+            `);
+          }
+
+          $('pager-controls').innerHTML = `
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-page" ${state.page <= 1 ? 'disabled' : ''}>上一页</button>
+            ${pageBtns.join('')}
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-next-page" ${state.page >= totalPages ? 'disabled' : ''}>下一页</button>
+          `;
+
+          $('btn-prev-page')?.addEventListener('click', () => {
+            state.page--;
+            renderAll();
+          });
+          $('btn-next-page')?.addEventListener('click', () => {
+            state.page++;
+            renderAll();
+          });
+          $('pager-controls').querySelectorAll('[data-goto-page]').forEach((b) => {
+            b.addEventListener('click', () => {
+              state.page = Number(b.getAttribute('data-goto-page'));
+              renderAll();
+            });
+          });
+        }
+
+        // 绑定所有「同条任务摘要详情」只读跳转按钮
+        document.querySelectorAll('[data-open-task]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const taskId = btn.getAttribute('data-open-task');
+            const focusKey = btn.getAttribute('data-focus-key');
+            openTaskSummaryDetail(taskId, focusKey);
+          });
+        });
+      }
+
+      // =======================================================================
+      // 8. 同条任务摘要详情只读跳转与返回演示（保留原筛选、页码、滚动位置与原焦点）
+      // =======================================================================
+      function openTaskSummaryDetail(taskId, focusKey) {
+        const task = WORKFLOW_TASKS.find((t) => t.id === taskId);
+        if (!task) return;
+
+        closeAllGlassSelects(false);
+        state.savedScrollY = window.scrollY;
+        state.savedFocusSelector = `[data-focus-key="${focusKey}"]`;
+        state.highlightedTaskId = task.id;
+
+        $('view-list').hidden = true;
+        $('view-detail').hidden = false;
+        $('crumb-sep').hidden = false;
+        $('crumb-task-id').hidden = false;
+        $('crumb-task-id').textContent = task.id;
+
+        $('detail-top-badges').innerHTML = `
+          <span class="badge ${task.statusTone}">${escapeHtml(task.status)}</span>
+          <span class="badge ${task.urgentTone}">${escapeHtml(task.urgent)}</span>
+          <span class="badge badge-neutral mono">${escapeHtml(task.id)}</span>
+          <span class="badge badge-blue">只读任务摘要 · 无审批写入</span>
+        `;
+
+        $('detail-title').textContent = task.title;
+        $('detail-body-grid').innerHTML = `
+          <div class="meta-cell">
+            <span class="meta-k">流程任务编号</span>
+            <span class="meta-v mono">${escapeHtml(task.id)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">流程类型</span>
+            <span class="meta-v">${escapeHtml(task.type)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">当前流转节点</span>
+            <span class="meta-v">${escapeHtml(task.currentNode)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">发起人与归属部门</span>
+            <span class="meta-v">${escapeHtml(task.initiator)} · ${escapeHtml(task.department)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">最近更新时间</span>
+            <span class="meta-v tabular">${escapeHtml(task.updatedAt)}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">节点截止时限</span>
+            <span class="meta-v tabular">${escapeHtml(task.dueAt)}</span>
+          </div>
+          <div class="meta-cell span-2">
+            <span class="meta-k">任务摘要说明（只读观测）</span>
+            <span class="meta-v">${escapeHtml(task.summary)}</span>
+          </div>
+          <div class="meta-cell span-2">
+            <span class="meta-k">保留列表上下文</span>
+            <span class="meta-v mono">${escapeHtml($('get-query-display').textContent)}</span>
+          </div>
+        `;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        $('btn-back-to-list').focus({ preventScroll: true });
+      }
+
+      function returnToWorkflowList() {
+        $('view-detail').hidden = true;
+        $('view-list').hidden = false;
+        $('crumb-sep').hidden = true;
+        $('crumb-task-id').hidden = true;
+
+        renderAll();
+
+        window.scrollTo({ top: state.savedScrollY, behavior: 'auto' });
+        const targetTrigger = state.savedFocusSelector ? document.querySelector(state.savedFocusSelector) : null;
+        if (targetTrigger && targetTrigger.offsetParent !== null) {
+          targetTrigger.focus({ preventScroll: true });
+        } else {
+          $('page-title').focus({ preventScroll: true });
+        }
+        showToast(`已返回工作流程列表（保留第 ${state.page} 页、筛选条件与原按钮焦点）`);
+      }
+
+      // =======================================================================
+      // 9. 弹层关闭与导出独立单文件 HTML（workflows-reminders.html）
+      // =======================================================================
+      function closeModal() {
+        const backdrop = $('modal-backdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        if (state.modalReturnFocusEl && typeof state.modalReturnFocusEl.focus === 'function') {
+          state.modalReturnFocusEl.focus({ preventScroll: true });
+        }
+        state.modalReturnFocusEl = null;
+      }
+
+      function exportHTML() {
+        closeAllGlassSelects(false);
+        closeModal();
+        try {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'workflows-reminders.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('已下载 workflows-reminders.html');
+        } catch (err) {
+          showToast('请通过浏览器「另存为」保存 workflows-reminders.html');
+        }
+      }
+
+      // =======================================================================
+      // 10. 全局渲染与表单/键盘事件绑定
+      // =======================================================================
+      function resetFilters() {
+        closeAllGlassSelects(false);
+        state.draft = { kw: '', type: '', status: '', urgent: '' };
+        state.applied = { kw: '', type: '', status: '', urgent: '' };
+        state.page = 1;
+        renderAll();
+      }
+
+      function renderAll() {
+        syncLocalGetQuery();
+        renderHeaderAndStats();
+        renderFilters();
+        renderRemindersAndTasks();
+      }
+
+      $('f-kw').addEventListener('input', (e) => {
+        state.draft.kw = e.target.value;
+      });
+
+      $('workflow-filter-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        closeAllGlassSelects(false);
+        state.applied = { ...state.draft };
+        state.page = 1;
+        renderAll();
+      });
+
+      $('btn-filter-reset').addEventListener('click', resetFilters);
+      $('btn-back-to-list').addEventListener('click', returnToWorkflowList);
+      // A cold entry has no parent workbench state to restore. A nested preview
+      // uses the original workbench close/return control instead.
+      if(location.pathname==='/gemini/workspace-64545e0b.html'&&
+         (window===window.top||window.parent===window.top)){
+        const workbenchLink=$('workflow-open-workbench');
+        workbenchLink.hidden=false;
+        workbenchLink.style.removeProperty('display');
+      }
+      $('btn-export-html').addEventListener('click', exportHTML);
+
+      $('btn-modal-close').addEventListener('click', closeModal);
+      $('btn-modal-ok').addEventListener('click', closeModal);
+      $('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target === $('modal-backdrop')) closeModal();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.glass-select')) {
+          closeAllGlassSelects(false);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const modalOpen = $('modal-backdrop').classList.contains('open');
+        if (e.key === 'Escape') {
+          if (state.openSelectId) {
+            e.preventDefault();
+            closeAllGlassSelects(true);
+            return;
+          }
+          if (modalOpen) {
+            e.preventDefault();
+            closeModal();
+          }
+        }
+      });
+
+      initStateFromLocalQuery();
+      renderAll();
+    })();
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

@@ -1,0 +1,170 @@
+/* AOTO Glass: the approved resource-center card, on its own and in result groups.
+   Other legacy placements keep their existing host layout. */
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]){
+  display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:1fr auto;
+  align-items:stretch;align-content:start;gap:11px;padding:12px;min-width:0;overflow:hidden;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .mat-card-body{display:contents}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .vis-cover{
+  display:flex;align-items:center;justify-content:center;align-self:center;position:relative;
+  width:100%;height:100%;min-height:86px;max-height:126px;overflow:hidden;
+  background:#edf2fa;border:0;border-radius:11px;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .vis-cover svg{
+  position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .cover-corner-badge{
+  z-index:1;left:4px;top:4px;padding:2px 5px;font-size:10px;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .mat-card-top{
+  display:flex;flex-direction:column;min-width:0;gap:6px;justify-content:center;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .entry-title-btn{
+  text-align:left;letter-spacing:-.012em;color:var(--text-primary);font-size:14px;font-weight:650;line-height:1.4;
+  overflow-wrap:anywhere;word-break:break-word;white-space:normal;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .15s ease;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .entry-title-btn:hover{color:var(--brand-blue)}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .mat-meta-strip{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;color:var(--text-secondary);font-weight:500;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .format-pill{
+  display:inline-flex;align-items:center;padding:1.5px 7px;border-radius:6px;font-size:11px;
+  font-weight:650;background:var(--brand-blue-soft);color:var(--brand-blue);white-space:nowrap;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .mat-card-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  grid-column:1/-1;padding-top:10px;border-top:1px solid rgba(15,23,42,.06);
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .card-actions-bar{
+  display:grid;grid-template-columns:1fr 1fr 1.65fr;width:100%;gap:5px;
+}
+.mat-card:is([data-glass-material="center"],[data-glass-material="search"]) .card-actions-bar .btn{
+  padding:4px 1px;min-width:0;font-size:12px;letter-spacing:0;
+}
+.mat-card[data-glass-material="center"] .mat-lang-pills{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
+.mat-card[data-glass-material="center"] .mat-lang-pills .tag{font-size:10px;padding:1px 5px}
+.compact-rows .mat-card[data-glass-material="center"]{grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto;padding:10px 12px;align-items:center}
+.compact-rows .mat-card[data-glass-material="center"] .vis-cover{min-height:48px;height:48px}
+.compact-rows .mat-card[data-glass-material="center"] .mat-lang-pills{display:none}
+.compact-rows .mat-card[data-glass-material="center"] .cover-corner-badge{font-size:9px;left:0;top:0}
+@container (min-width:620px){
+  .compact-rows .mat-card[data-glass-material="center"]{grid-template-columns:64px minmax(0,1fr) 228px}
+  .compact-rows .mat-card[data-glass-material="center"] .mat-card-footer{grid-column:3;padding:0;border:0}
+}
+@container (max-width:280px){
+  .mat-card[data-glass-material="center"] .card-actions-bar .btn{font-size:11px}
+}
+/* A result group supplies the space, not the outer browser. The short form uses
+   the approved 112 × 84 horizontal frame without cropping portrait paper art. */
+#search-results-mount:has(>.group-block),
+#search-results-mount :is(.products-grid,.cases-grid),
+.materials-list:has(>.mat-card[data-glass-material="search"]){
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:stretch;gap:14px;
+}
+.mat-card[data-glass-material="search"] .vis-cover{
+  background:linear-gradient(135deg,#edf3ff,#d6e7ff);
+}
+.mat-card[data-glass-material="search"] .vis-cover svg{
+  inset:8% 0;margin:auto;width:auto;max-width:100%;height:84%;aspect-ratio:90 / 116;overflow:hidden;object-fit:contain;
+}
+.mat-card[data-glass-material="search"] .card-actions-bar{
+  grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;border:0;
+}
+.mat-card[data-glass-material="search"] .card-actions-bar .btn{width:100%;height:auto;min-height:40px}
+.mat-card[data-glass-material="search"] .entry-title-btn{min-height:40px}
+.mat-card[data-glass-material="search"] .mat-meta-strip .tag{padding:2px 5px;font-size:11px}
+@media(max-width:480px){
+  .mat-card[data-glass-material="search"]{grid-template-columns:min(112px,37%) minmax(0,1fr)}
+  .mat-card[data-glass-material="search"] .vis-cover{height:84px;min-height:84px}
+  .mat-card[data-glass-material="search"] :is(.entry-title-btn,.card-actions-bar .btn){min-height:44px}
+}
+
+/* Sparse search: compact groups can share a line. Keep each larger group,
+   retry, or fallback on its own line; leave source order and actions intact. */
+#search-results-mount:has(>.group-block){row-gap:24px}
+#search-results-mount>.group-block{margin:0;display:flex;flex-direction:column;min-width:0}
+#search-results-mount>.group-block:not(:has(>:is(.products-grid,.cases-grid,.materials-list)>article:only-child)),
+#search-results-mount:has(>.group-block)>:not(.group-block){grid-column:1/-1}
+#search-results-mount>.group-block>:is(.products-grid,.cases-grid,.materials-list){flex:1}
+#search-results-mount .mat-card[data-glass-material="search"]:not(:has(.mat-card-footer)){grid-template-rows:1fr}
+#search-results-mount :is(.products-grid,.cases-grid)>.media-card:only-child{
+  display:grid;align-items:center;grid-template-columns:min(112px,37%) minmax(0,1fr);
+  padding:12px;gap:11px;min-height:110px;
+}
+#search-results-mount :is(.products-grid,.cases-grid)>.media-card:only-child>.visual-box{
+  width:100%;height:84px;min-height:84px;border-bottom:0;border-radius:9px
+}
+#search-results-mount :is(.products-grid,.cases-grid)>.media-card:only-child>.media-card-body{
+  min-width:0;gap:6px;padding:0;
+}
+#search-results-mount :is(.products-grid,.cases-grid)>.media-card:only-child :is(.item-meta,.tag){
+  white-space:normal;overflow-wrap:anywhere;
+}
+#search-results-mount :is(.products-grid,.cases-grid)>.media-card:only-child .card-foot-row{
+  flex-wrap:wrap;row-gap:4px;
+}
+@media(max-width:480px){
+  #search-results-mount:has(>.group-block){row-gap:12px}
+  #search-results-mount>.group-block>.group-head{margin-bottom:6px}
+  #search-results-mount :is(.products-grid,.cases-grid)>.media-card:only-child{padding:10px 12px;min-height:106px}
+}
+
+/* The glass grid measures its own lane, not the board. The directory can
+   have a dedicated tree beside it, even on a tablet or a zoomed canvas. */
+#catalog-stage:has(.cases-grid){container:ag-glass-results / inline-size}
+#catalog-stage .cases-grid .case-card .app-badge{pointer-events:none}
+#catalog-stage .cases-grid .case-title{-webkit-line-clamp:unset}
+#catalog-stage .cases-grid .short-tag{display:block;white-space:normal;overflow-wrap:anywhere}
+#catalog-stage .cases-grid .case-foot{flex-wrap:wrap;row-gap:2px}
+@container ag-glass-results (width < 760px){
+  #catalog-stage .cases-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+@container ag-glass-results (width < 520px){
+  #catalog-stage .cases-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  #catalog-stage .cases-grid>.case-card{
+    display:grid;grid-template-columns:min(112px,42%) minmax(0,1fr);
+    align-items:center;gap:12px;padding:10px
+  }
+  #catalog-stage .cases-grid .case-media{
+    height:84px;aspect-ratio:auto;border-bottom:0;border-radius:9px
+  }
+  #catalog-stage .cases-grid .case-media .app-badge{
+    top:5px;left:5px;gap:3px;padding:1px 6px;font-size:10px;line-height:14px
+  }
+  #catalog-stage .cases-grid .missing-placeholder{gap:5px;padding:20px 0 0}
+  #catalog-stage .cases-grid .missing-placeholder svg{width:20px;height:20px}
+  #catalog-stage .cases-grid .case-body{min-width:0;padding:0;gap:5px}
+  #catalog-stage .cases-grid .case-title{font-size:14px}
+  #catalog-stage .cases-grid .case-tags{gap:4px}
+  #catalog-stage .cases-grid .short-tag{font-size:11px;padding:2px 6px}
+  #catalog-stage .cases-grid .case-foot{padding-top:3px;border-top:0;font-size:11px}
+  #catalog-stage .case-media:has(>[data-case-image-error]:not([hidden])){height:auto;min-height:84px}
+  #catalog-stage .case-media>[data-case-image-error]:not([hidden]){
+    position:relative;gap:1px;font-size:12px;line-height:14px;padding:23px 0 2px;text-align:center
+  }
+  #catalog-stage .cases-grid [data-case-image-retry]{min-width:44px;padding-inline:8px}
+}
+
+/* One related series can stand beside the document and news stack. The
+   item handlers continue to own the same buttons; no relationship proxies. */
+@container viewport (width > 640px){
+  #detail-relations-mount:has(>.rel-section:first-child>.rel-grid-1>button.rel-prod-card[data-case-series][data-series-owner]:only-child):has(>.rel-section:nth-child(3):last-child){
+    display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:16px 20px;
+    &>.rel-section{min-width:0}
+    &>.rel-section:first-child{grid-row:1/3}
+    &>.rel-section>:is(.rel-grid-1,.rel-grid-2,.rel-empty){flex:1;min-width:0}
+    & .rel-grid-2{grid-template-columns:minmax(0,1fr)}
+    & .rel-prod-card.is-horizontal{flex-direction:column;min-width:0;gap:0}
+    & .rel-prod-card.is-horizontal .rel-prod-visual{
+      max-width:none;width:100%;aspect-ratio:16/9;max-height:208px;
+      flex-shrink:0;border-right:0;border-bottom:1px solid var(--border-hairline)
+    }
+    & .rel-prod-card .rel-prod-body{width:100%;min-width:0;padding:13px 15px}
+    & .rel-card-meta{overflow-wrap:anywhere}
+    & .rel-card-top{flex-wrap:wrap;row-gap:4px}
+    & .rel-card-top>.short-tag{display:block;white-space:normal;overflow-wrap:anywhere}
+    & .rel-card:not(button){justify-content:center}
+    & .rel-empty{display:grid;place-items:center}
+  }
+}

@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>上传素材 · 素材库独立上传入口（Apple Glass）</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens (Strictly Aligned with apple_glass (2))
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.95);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.11);
+      --ok-text: #047857;
+      --ok-border: rgba(16, 185, 129, 0.28);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-backdrop);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Top Preview Control Bar (1440 / 768 / 390, Role, Storage, Queue State)
+       ========================================================================= */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .proto-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .proto-pill {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 6px;
+      user-select: none;
+    }
+
+    .proto-btn {
+      color: #D1D5DB;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 500;
+      min-height: 28px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active { background: var(--brand-blue); color: #FFFFFF; }
+
+    .proto-export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 500;
+      min-height: 32px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-export-btn:hover {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       3. Viewport Stage & Container Query (.app-frame: 1440 / 768 / 390)
+       ========================================================================= */
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 48px);
+    }
+
+    .app-frame {
+      container-type: inline-size;
+      container-name: viewport;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 84px);
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.24s var(--spring), max-width 0.24s var(--spring), border-radius 0.24s var(--spring);
+    }
+
+    .app-frame[data-viewport="tablet"] {
+      width: 768px;
+      max-width: 100%;
+      margin: 4px auto;
+      border-radius: 24px;
+      border: 6px solid #1C1F26;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.18);
+    }
+
+    .app-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 8px auto;
+      height: min(820px, calc(100vh - 76px));
+      min-height: 540px;
+      border-radius: 32px;
+      border: 8px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
+
+    .app-frame[data-viewport="mobile"] .app-content {
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+    }
+
+    /* =========================================================================
+       4. Sticky Glass Top Navigation
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.18);
+      color: var(--brand-blue);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preview-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       5. Main Container, Page Header & Common Controls
+       ========================================================================= */
+    .main-shell {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-card-solid {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), background 0.18s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Inputs, Textarea & Custom Apple Glass Select */
+    .control-input,
+    .control-textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .control-textarea {
+      min-height: 76px;
+      padding: 9px 12px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .control-input:focus,
+    .control-textarea:focus {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .control-input:disabled,
+    .control-textarea:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 11px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select-trigger:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 172px);
+      max-width: 260px;
+      max-height: 224px;
+      overflow-y: auto;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu { display: flex; }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    /* Status Badges & Notices */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-badge.is-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border: 1px solid rgba(0, 102, 255, 0.18);
+    }
+
+    .status-badge.is-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .status-badge.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .status-badge.is-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .status-badge.is-muted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .notice-banner.is-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .notice-banner.is-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .notice-banner.is-info {
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       6. Upload Workspace Layout (Left: Dropzone + Queue, Right: Asset Metadata Form)
+       ========================================================================= */
+    .upload-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Simulated Drag-and-Drop & Multi-File / Folder Picker Zone */
+    .dropzone-box {
+      padding: 22px 18px;
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed rgba(0, 102, 255, 0.34);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(235, 244, 255, 0.72) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      transition: all 0.2s var(--spring);
+    }
+
+    .dropzone-box.is-dragover {
+      border-style: solid;
+      border-color: var(--brand-blue);
+      background: rgba(0, 102, 255, 0.08);
+      box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.12);
+      transform: scale(1.005);
+    }
+
+    .dropzone-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.16);
+      color: var(--brand-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Queue Filter & Batch Action Toolbar */
+    .queue-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tab {
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .pill-tab:hover { color: var(--text-primary); }
+    .pill-tab.active {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    /* Queue Item Rows (Preserving Relative Path & Hierarchy) */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .queue-item {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: auto 48px minmax(0, 1fr) auto;
+      gap: 11px;
+      align-items: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .queue-item.is-selected {
+      border-color: var(--brand-blue-border);
+      background: rgba(244, 248, 255, 0.96);
+    }
+
+    .queue-item.is-active-edit {
+      box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.24);
+    }
+
+    .queue-item.has-conflict {
+      border-color: var(--warn-border);
+    }
+
+    .queue-item.has-error {
+      border-color: var(--danger-border);
+      background: rgba(255, 250, 250, 0.95);
+    }
+
+    .queue-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+    }
+
+    .queue-thumb {
+      width: 48px;
+      height: 36px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #EDF2FA;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .queue-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .queue-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .queue-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .queue-name {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .queue-rel-path {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .queue-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Folder Hierarchy Summary Strip */
+    .hierarchy-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.035);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .folder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+    }
+
+    /* Right Column: Asset Metadata & Preview Addresses Form */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .address-preview-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-body);
+      overflow-wrap: anywhere;
+    }
+
+    .visual-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #EDF2FA;
+      border: 1px solid var(--border-hairline);
+      position: relative;
+    }
+
+    .visual-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      background: rgba(17, 24, 39, 0.65);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .form-footer-bar {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       7. State Panels, Confirm / Return Modal & Bottom Spotlight Dock
+       ========================================================================= */
+    .state-panel {
+      padding: 40px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .state-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 440px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Bottom Fixed Spotlight Dock */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(740px, calc(100vw - 40px));
+      transition: width 0.24s var(--spring);
+    }
+
+    body[data-viewport="tablet"] .fixed-dock-shell {
+      width: min(680px, calc(100vw - 40px));
+    }
+
+    body[data-viewport="mobile"] .fixed-dock-shell {
+      width: 358px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      padding: 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    body[data-viewport="mobile"] .bottom-glass-dock { height: 50px; padding: 5px 6px; gap: 6px; }
+    body[data-viewport="mobile"] .dock-nav-pill { padding: 0 10px; height: 36px; }
+    body[data-viewport="mobile"] .dock-nav-pill span,
+    body[data-viewport="mobile"] .dock-kbd { display: none; }
+    body[data-viewport="mobile"] .dock-back-btn { height: 36px; padding: 0 10px; font-size: 12px; }
+    body[data-viewport="mobile"] .bottom-glass-dock:focus-within .dock-nav-pill,
+    body[data-viewport="mobile"] .bottom-glass-dock:focus-within .dock-back-btn { display: none; }
+
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       8. Responsive Breakpoints via @container viewport (768px & 390px)
+       ========================================================================= */
+    @container viewport (max-width: 960px) {
+      .upload-workbench { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @container viewport (max-width: 560px) {
+      .top-nav { height: 54px; padding: 0 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .main-shell { padding: 16px 14px 0; gap: 14px; }
+      .page-title { font-size: 21px; }
+      .queue-item { grid-template-columns: auto 40px minmax(0, 1fr); }
+      .queue-actions { grid-column: 1 / -1; justify-content: flex-start; padding-left: 28px; }
+    }
+  </style>
+</head>
+<body data-viewport="desktop">
+
+  <!-- 1. Top Preview Control Bar -->
+  <div class="proto-bar" role="region" aria-label="预览视口与状态控制栏">
+    <div class="proto-title">
+      <span>上传素材 · 素材库入口</span>
+      <span class="proto-pill" id="vp-indicator">视口 1440px</span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-seg" role="group" aria-label="视口切换">
+        <span class="proto-seg-label">视口</span>
+        <button type="button" class="proto-btn active" id="btn-vp-desktop" onclick="switchViewport('desktop')">1440</button>
+        <button type="button" class="proto-btn" id="btn-vp-tablet" onclick="switchViewport('tablet')">768</button>
+        <button type="button" class="proto-btn" id="btn-vp-mobile" onclick="switchViewport('mobile')">390</button>
+      </div>
+      <div class="proto-seg" role="group" aria-label="角色权限切换">
+        <span class="proto-seg-label">角色</span>
+        <button type="button" class="proto-btn active" id="btn-role-editor" onclick="switchRole('editor')">素材管理员</button>
+        <button type="button" class="proto-btn" id="btn-role-readonly" onclick="switchRole('readonly')">只读</button>
+        <button type="button" class="proto-btn" id="btn-role-visitor" onclick="switchRole('visitor')">访问者</button>
+      </div>
+      <div class="proto-seg" role="group" aria-label="存储配置状态">
+        <span class="proto-seg-label">存储</span>
+        <button type="button" class="proto-btn active" id="btn-store-ready" onclick="switchStorage('ready')">已配置</button>
+        <button type="button" class="proto-btn" id="btn-store-unconfigured" onclick="switchStorage('unconfigured')">未配置</button>
+      </div>
+      <button type="button" class="proto-export-btn" onclick="exportHTML()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>导出 HTML</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Viewport Stage -->
+  <div class="stage-wrap">
+    <div class="app-frame" id="app-frame" data-viewport="desktop">
+
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+      </div>
+
+      <div class="app-content">
+
+        <!-- Sticky Glass Header -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <div class="brand-group">
+              <span class="brand-wordmark">LUMEN</span>
+              <span class="brand-divider" aria-hidden="true"></span>
+              <span class="brand-sub">素材库</span>
+            </div>
+
+            <span class="preview-badge">
+              <span class="preview-dot"></span>
+              <span>本地虚构样例 · 预览态</span>
+            </span>
+          </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="main-shell" id="main-mount"></main>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Viewport-Fixed Bottom Apple Glass Spotlight Dock -->
+  <div class="fixed-dock-shell" id="fixed-dock-shell">
+    <div class="spotlight-sheet" id="spotlight-sheet" role="listbox" aria-label="队列快速定位"></div>
+
+    <div class="bottom-glass-dock" role="region" aria-label="底部固定导航与队列检索">
+      <button type="button" class="dock-nav-pill" onclick="requestCancelToAssets()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span>素材库</span>
+      </button>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="dock-search-input"
+          class="dock-search-input"
+          placeholder="Spotlight 筛选队列文件名或相对路径..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockInput(this.value)"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+          aria-label="底部检索待上传队列"
+        />
+        <kbd class="dock-kbd">⌘K</kbd>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="requestCancelToAssets()" aria-label="退出上传预览">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span>取消</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Cancel Confirmation & Return-to-Assets Preview Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <strong style="font-size:15px;" id="modal-title">确认取消上传</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-modal" onclick="closeModal()" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div id="modal-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+
+    const ASSET_CATEGORIES = ['产品主图', '项目实拍', '结构渲染', '视频切片'];
+
+    const SAMPLE_MULTI_FILES = [
+      {
+        name: '晨星二型_正面主视觉_01.png',
+        relPath: '晨星二型_正面主视觉_01.png',
+        folder: '',
+        category: '产品主图',
+        art: 'retail-showroom',
+        sizeText: '4.2 MB',
+        status: 'ready', // 'ready' | 'conflict' | 'invalid_format' | 'failed'
+        note: '标准主视觉透明底合成样图'
+      },
+      {
+        name: '极光S3_侧视结构细节.webp',
+        relPath: '极光S3_侧视结构细节.webp',
+        folder: '',
+        category: '结构渲染',
+        art: 'stage-vp',
+        sizeText: '2.8 MB',
+        status: 'ready',
+        note: '箱体弧形拼接示意'
+      }
+    ];
+
+    const SAMPLE_FOLDER_TREE = [
+      {
+        name: '中庭主屏_全景视角.jpg',
+        relPath: '零售商业/南城展厅/中庭主屏_全景视角.jpg',
+        folder: '零售商业/南城展厅',
+        category: '项目实拍',
+        art: 'retail-atrium',
+        sizeText: '6.1 MB',
+        status: 'ready',
+        note: '保留多级目录相对路径'
+      },
+      {
+        name: '云湾数字展厅_主视觉.png',
+        relPath: '零售商业/南城展厅/云湾数字展厅_主视觉.png',
+        folder: '零售商业/南城展厅',
+        category: '项目实拍',
+        art: 'retail-showroom',
+        sizeText: '5.4 MB',
+        status: 'conflict',
+        note: '素材库同名条目冲突演示'
+      },
+      {
+        name: '导视立柱_夜间调光.jpg',
+        relPath: '零售商业/观海广场/导视立柱_夜间调光.jpg',
+        folder: '零售商业/观海广场',
+        category: '项目实拍',
+        art: 'transit-metro',
+        sizeText: '3.9 MB',
+        status: 'failed',
+        note: '模拟队列单项异常重试演示'
+      },
+      {
+        name: '原始工程工程包.psd',
+        relPath: '零售商业/源文件归档/原始工程工程包.psd',
+        folder: '零售商业/源文件归档',
+        category: '结构渲染',
+        art: 'exhibit-hall',
+        sizeText: '48.0 MB',
+        status: 'invalid_format',
+        note: '不支持的源文件格式异常演示'
+      }
+    ];
+
+    const state = {
+      viewport: 'desktop',
+      role: 'editor',       // 'editor' | 'readonly' | 'visitor'
+      storage: 'ready',     // 'ready' | 'unconfigured'
+      dragOver: false,
+      queueFilter: 'all',   // 'all' | 'ready' | 'issue'
+      searchQuery: '',
+      queue: [],
+      selectedIds: [],
+      activeId: null,
+      openSelectId: null,
+      dedupeLock: false,
+      lastFocusEl: null,
+      returnedView: false
+    };
+
+    let seqCounter = 100;
+
+    function createQueueEntry(tpl) {
+      seqCounter++;
+      const id = 'ast-' + seqCounter;
+      const slug = tpl.name.replace(/\.[^.]+$/, '');
+      const folderPrefix = tpl.folder ? tpl.folder + '/' : '';
+      return {
+        id,
+        name: tpl.name,
+        relPath: tpl.relPath,
+        folder: tpl.folder,
+        category: tpl.category,
+        art: tpl.art,
+        sizeText: tpl.sizeText,
+        status: tpl.status,
+        conflictStrategy: tpl.status === 'conflict' ? 'rename' : '', // 'rename' | 'skip'
+        fileUrl: `/assets-store/${folderPrefix}${tpl.name}`,
+        previewUrl: `/assets-preview/${folderPrefix}${slug}_640.webp`,
+        coverUrl: `/assets-cover/${folderPrefix}${slug}_320.webp`,
+        note: tpl.note || ''
+      };
+    }
+
+    function initDefaultQueue() {
+      state.queue = SAMPLE_FOLDER_TREE.map(createQueueEntry);
+      state.selectedIds = state.queue.map(i => i.id);
+      state.activeId = state.queue[0]?.id || null;
+    }
+
+    /* =========================================================================
+       2. Synthetic High-Contrast SVG Artworks (No External Files)
+       ========================================================================= */
+    function renderArtSVG(kind) {
+      const uid = kind + '-' + Math.random().toString(36).slice(2, 6);
+      const arts = {
+        'retail-showroom': `<svg viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="360" height="202" fill="#EBF4FF"/><rect x="48" y="28" width="264" height="128" rx="12" fill="#0F172A" stroke="#FFFFFF" stroke-width="2"/><rect x="58" y="38" width="160" height="108" rx="8" fill="#0066FF"/><rect x="228" y="38" width="74" height="64" rx="8" fill="#1E293B"/><rect x="228" y="110" width="74" height="36" rx="8" fill="#0EA5E9"/><circle cx="116" cy="92" r="24" fill="#FFFFFF" fill-opacity="0.28"/></svg>`,
+        'retail-atrium': `<svg viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="360" height="202" fill="#EFF6FF"/><path d="M40 44 Q180 16 320 44 L304 152 Q180 128 56 152 Z" fill="#0066FF"/><circle cx="180" cy="96" r="24" fill="#38BDF8" fill-opacity="0.55"/><rect x="124" y="88" width="112" height="12" rx="6" fill="#FFFFFF"/></svg>`,
+        'transit-metro': `<svg viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="360" height="202" fill="#F0F8FF"/><rect x="34" y="34" width="292" height="134" rx="14" fill="#E2EAF4"/><rect x="50" y="50" width="120" height="78" rx="8" fill="#0066FF"/><rect x="184" y="50" width="126" height="78" rx="8" fill="#0EA5E9"/></svg>`,
+        'exhibit-hall': `<svg viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="360" height="202" fill="#EEF4FF"/><polygon points="88,36 196,22 196,172 88,158" fill="#0066FF"/><polygon points="196,22 272,44 272,154 196,172" fill="#0F172A"/></svg>`,
+        'stage-vp': `<svg viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="360" height="202" fill="#EAF2FF"/><path d="M38 154 A142 104 0 0 1 322 154 Z" fill="#0F172A"/><path d="M58 148 A122 88 0 0 1 302 148 Z" fill="#0066FF" fill-opacity="0.78"/></svg>`
+      };
+      return arts[kind] || arts['retail-showroom'];
+    }
+
+    /* =========================================================================
+       3. Utilities & Custom Apple Glass Select
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function canOperate() {
+      return state.role === 'editor' && state.storage === 'ready';
+    }
+
+    function isQueueDirty() {
+      return state.queue.length > 0;
+    }
+
+    function buildGlassSelectHTML(id, options, selectedVal, disabled, onPickExpr) {
+      const isOpen = state.openSelectId === id && !disabled;
+      const current = options.find(o => o.value === selectedVal) || options[0];
+      return `
+        <div class="glass-select ${isOpen ? 'open' : ''}" id="${escapeHtml(id)}">
+          <button
+            type="button"
+            class="glass-select-trigger"
+            ${disabled ? 'disabled' : ''}
+            aria-haspopup="listbox"
+            aria-expanded="${isOpen}"
+            onclick="toggleGlassSelect('${escapeHtml(id)}', event)"
+          >
+            <span class="glass-select-value">${escapeHtml(current ? current.label : '')}</span>
+            <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="glass-select-menu" role="listbox">
+            ${options.map(opt => {
+              const sel = opt.value === selectedVal;
+              return `
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="${sel}"
+                  class="glass-select-option ${sel ? 'is-selected' : ''}"
+                  onclick="closeAllGlassSelects(); ${onPickExpr}('${escapeHtml(opt.value)}'); event.stopPropagation();"
+                >
+                  <span>${escapeHtml(opt.label)}</span>
+                  ${sel ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleGlassSelect(id, e) {
+      if (e) e.stopPropagation();
+      state.openSelectId = state.openSelectId === id ? null : id;
+      renderApp();
+    }
+
+    function closeAllGlassSelects() {
+      if (!state.openSelectId) return;
+      state.openSelectId = null;
+      document.querySelectorAll('.glass-select.open').forEach(el => el.classList.remove('open'));
+    }
+
+    /* =========================================================================
+       4. Fictional Multi-File & Folder Selection + Deduplication Guard
+       ========================================================================= */
+    function appendSampleBatch(mode) {
+      if (!canOperate()) return;
+      if (state.dedupeLock) {
+        showToast('正在处理当前批次，请勿重复添加');
+        return;
+      }
+      state.dedupeLock = true;
+      setTimeout(() => { state.dedupeLock = false; }, 450);
+
+      const pool = mode === 'folder' ? SAMPLE_FOLDER_TREE : SAMPLE_MULTI_FILES;
+      let addedCount = 0;
+      let skippedDup = 0;
+
+      pool.forEach(tpl => {
+        const exists = state.queue.some(q => q.relPath === tpl.relPath);
+        if (exists) {
+          skippedDup++;
+          return;
+        }
+        const entry = createQueueEntry(tpl);
+        state.queue.push(entry);
+        state.selectedIds.push(entry.id);
+        if (!state.activeId) state.activeId = entry.id;
+        addedCount++;
+      });
+
+      renderApp();
+      if (addedCount > 0 && skippedDup > 0) {
+        showToast(`已添加 ${addedCount} 项，自动跳过 ${skippedDup} 项同路径重复文件`);
+      } else if (addedCount > 0) {
+        showToast(mode === 'folder' ? `已导入文件夹层级（${addedCount} 项）` : `已加入多文件样例（${addedCount} 项）`);
+      } else {
+        showToast('同相对路径条目已在待上传队列中（已防重复添加）');
+      }
+    }
+
+    function handleDropzoneDragOver(e) {
+      e.preventDefault();
+      if (!canOperate()) return;
+      if (!state.dragOver) {
+        state.dragOver = true;
+        document.getElementById('dropzone-box')?.classList.add('is-dragover');
+      }
+    }
+
+    function handleDropzoneDragLeave(e) {
+      e.preventDefault();
+      state.dragOver = false;
+      document.getElementById('dropzone-box')?.classList.remove('is-dragover');
+    }
+
+    function handleDropzoneDrop(e) {
+      e.preventDefault();
+      state.dragOver = false;
+      document.getElementById('dropzone-box')?.classList.remove('is-dragover');
+      if (!canOperate()) return;
+      appendSampleBatch('multi');
+    }
+
+    /* =========================================================================
+       5. Queue Selection, Removal, Conflict Resolution & Single-Item Retry
+       ========================================================================= */
+    function toggleSelectItem(id, checked) {
+      const idx = state.selectedIds.indexOf(id);
+      if (checked && idx === -1) state.selectedIds.push(id);
+      if (!checked && idx >= 0) state.selectedIds.splice(idx, 1);
+      renderApp();
+    }
+
+    function toggleSelectAll(checked) {
+      const visible = getFilteredQueue();
+      if (checked) {
+        visible.forEach(item => {
+          if (!state.selectedIds.includes(item.id)) state.selectedIds.push(item.id);
+        });
+      } else {
+        const visSet = new Set(visible.map(i => i.id));
+        state.selectedIds = state.selectedIds.filter(id => !visSet.has(id));
+      }
+      renderApp();
+    }
+
+    function removeQueueItem(id) {
+      if (!canOperate()) return;
+      state.queue = state.queue.filter(i => i.id !== id);
+      state.selectedIds = state.selectedIds.filter(sid => sid !== id);
+      if (state.activeId === id) {
+        state.activeId = state.queue[0]?.id || null;
+      }
+      renderApp();
+      showToast('已从待上传队列移除');
+    }
+
+    function removeSelectedBatch() {
+      if (!canOperate() || !state.selectedIds.length) return;
+      const removeSet = new Set(state.selectedIds);
+      const count = removeSet.size;
+      state.queue = state.queue.filter(i => !removeSet.has(i.id));
+      state.selectedIds = [];
+      if (removeSet.has(state.activeId)) {
+        state.activeId = state.queue[0]?.id || null;
+      }
+      renderApp();
+      showToast(`已批量移除 ${count} 项`);
+    }
+
+    function retrySingleFailedItem(id) {
+      if (!canOperate()) return;
+      const item = state.queue.find(i => i.id === id);
+      if (!item) return;
+      item.status = 'ready';
+      renderApp();
+      showToast(`已重新校验「${item.name}」为就绪状态`);
+    }
+
+    function setConflictStrategy(id, strategy) {
+      if (!canOperate()) return;
+      const item = state.queue.find(i => i.id === id);
+      if (!item) return;
+      item.conflictStrategy = strategy;
+      if (strategy === 'rename' && !item.name.includes('_副本')) {
+        item.name = item.name.replace(/(\.[^.]+)$/, '_副本$1');
+        item.relPath = item.relPath.replace(/(\.[^.]+)$/, '_副本$1');
+        item.fileUrl = item.fileUrl.replace(/(\.[^.]+)$/, '_副本$1');
+      }
+      item.status = 'ready';
+      renderApp();
+      showToast(strategy === 'skip' ? '已标记跳过同名冲突项' : '已自动重命名并解除冲突');
+    }
+
+    function selectActiveItem(id) {
+      state.activeId = id;
+      renderApp();
+    }
+
+    function updateActiveField(key, val) {
+      if (!canOperate()) return;
+      const item = state.queue.find(i => i.id === state.activeId);
+      if (!item) return;
+      item[key] = val;
+      if (key === 'name') {
+        const cleanName = val.trim() || '未命名素材';
+        const folderPrefix = item.folder ? item.folder + '/' : '';
+        item.relPath = folderPrefix + cleanName;
+        item.fileUrl = `/assets-store/${item.relPath}`;
+      }
+      renderApp();
+    }
+
+    function getFilteredQueue() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.queue.filter(item => {
+        if (state.queueFilter === 'ready' && item.status !== 'ready') return false;
+        if (state.queueFilter === 'issue' && item.status === 'ready') return false;
+        if (q) {
+          const hay = `${item.name} ${item.relPath} ${item.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    /* =========================================================================
+       6. Cancel Confirmation & Return to Asset Library (Preserves Context & Focus)
+       ========================================================================= */
+    function requestCancelToAssets() {
+      state.lastFocusEl = document.activeElement;
+      if (!isQueueDirty()) {
+        confirmReturnToAssets();
+        return;
+      }
+
+      openModal(
+        '确认放弃当前上传草稿？',
+        `
+          <p style="font-size:13.5px;color:var(--text-body);line-height:1.6;">
+            当前预览仍有 <strong>${state.queue.length}</strong> 项未提交的示例。放弃会清空本页队列。之后可打开素材库，但此页没有原列表状态可恢复。
+          </p>
+
+        `,
+        `
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">继续编辑</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeModal(); confirmReturnToAssets();">确认放弃</button>
+        `
+      );
+    }
+
+    function confirmReturnToAssets() {
+      state.queue = [];state.selectedIds = [];state.activeId = null;
+      state.queueFilter = 'all';state.searchQuery = '';state.openSelectId = null;
+      state.returnedView = true;
+      renderApp();
+      setTimeout(() => {
+        const focusTarget = document.getElementById('asset-return-focus-target');
+        if (focusTarget) focusTarget.focus({ preventScroll: true });
+      }, 20);
+      showToast('已退出上传预览，尚未打开素材库');
+    }
+
+    function resumeUploadFromReturnedView() {
+      state.returnedView = false;
+      renderApp();
+    }
+
+    /* =========================================================================
+       7. Main View Renderer
+       ========================================================================= */
+    function renderAssetsExit() {
+      return `
+        <section class="page-header">
+          <div class="page-title-cluster"><h1 class="page-title">已退出上传预览</h1></div>
+        </section>
+        <section class="glass-panel" style="padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+          <p>此独立入口没有原素材库的筛选、页码或焦点可恢复。</p>
+          <a class="btn btn-primary btn-sm" id="asset-return-focus-target" target="_top" href="/visual-editor/?scope=single&amp;page=dam-library&amp;family=dam&amp;gemini=latest">打开素材库</a>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resumeUploadFromReturnedView()">重新打开上传预览</button>
+        </section>
+      `;
+    }
+
+    function renderMainContent() {
+      if (state.returnedView) {
+        return renderAssetsExit();
+      }
+
+      const headerHtml = `
+        <section class="page-header">
+          <div class="page-title-cluster">
+            <button type="button" class="back-pill" onclick="requestCancelToAssets()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>退出上传预览</span>
+            </button>
+            <h1 class="page-title">上传素材</h1>
+            <span class="status-badge is-muted">素材库独立入口</span>
+          </div>
+        </section>
+      `;
+
+      // 1. Visitor / No Permission State
+      if (state.role === 'visitor') {
+        return `
+          ${headerHtml}
+          <div class="notice-banner is-danger" role="alert">
+            <span>访问者无上传素材权限：当前账号仅具备公开浏览权限，无法向素材库添加或上传文件。</span>
+          </div>
+          <div class="glass-panel state-panel">
+            <div class="status-badge is-danger">无权限</div>
+            <div class="state-title">当前账号无权访问素材上传</div>
+            <div class="state-desc">如需上传图片、视频或结构渲染素材，请联系素材库管理员开通权限。</div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="requestCancelToAssets()">退出上传预览</button>
+          </div>
+        `;
+      }
+
+      // 2. Unconfigured Storage State (Hide File/Folder Pickers)
+      if (state.storage === 'unconfigured') {
+        return `
+          ${headerHtml}
+          <div class="notice-banner is-warn" role="alert">
+            <span>对象存储尚未配置：当前环境未绑定素材存储桶，文件与文件夹选择器已隐藏。</span>
+          </div>
+          <div class="glass-panel state-panel">
+            <div class="status-badge is-warn">存储未配置</div>
+            <div class="state-title">暂不可选择本地文件或文件夹</div>
+            <div class="state-desc">请先完成素材库存储地址与派生预览通道配置后再执行批量上传。</div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="requestCancelToAssets()">退出上传预览</button>
+          </div>
+        `;
+      }
+
+      const readonlyBanner = state.role === 'readonly'
+        ? `<div class="notice-banner is-warn" role="status"><span>当前为只读模式：可查看待上传队列与元数据预览，不可修改或提交。</span></div>`
+        : '';
+
+      const canEdit = canOperate();
+      const visibleQueue = getFilteredQueue();
+      const folders = Array.from(new Set(state.queue.map(i => i.folder).filter(Boolean)));
+      const issueCount = state.queue.filter(i => i.status !== 'ready').length;
+      const readyCount = state.queue.filter(i => i.status === 'ready').length;
+      const allVisibleChecked = visibleQueue.length > 0 && visibleQueue.every(i => state.selectedIds.includes(i.id));
+      const activeItem = state.queue.find(i => i.id === state.activeId) || state.queue[0] || null;
+
+      return `
+        ${headerHtml}
+        ${readonlyBanner}
+
+        <div class="upload-workbench">
+          <!-- Left Column: Dropzone, Folder Hierarchy & Batch Queue -->
+          <section class="glass-panel section-card" aria-label="选择素材与待上传队列">
+            <div class="section-head">
+              <div class="section-title">
+                <span>选择文件与目录</span>
+                <span class="status-badge is-blue tabular">队列 ${state.queue.length} 项</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="status-badge is-ok tabular">就绪 ${readyCount}</span>
+                ${issueCount > 0 ? `<span class="status-badge is-warn tabular">异常/冲突 ${issueCount}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Drag & Drop / Multi-file / Folder Virtual Picker -->
+            <div
+              class="dropzone-box ${state.dragOver ? 'is-dragover' : ''}"
+              id="dropzone-box"
+              ondragover="handleDropzoneDragOver(event)"
+              ondragleave="handleDropzoneDragLeave(event)"
+              ondrop="handleDropzoneDrop(event)"
+            >
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:var(--text-primary);">拖放虚构样例至此，或选择多文件 / 文件夹</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">自动保留文件夹多级相对路径；本地预览不读取真实硬盘文件</div>
+              </div>
+              <div class="dropzone-actions">
+                <button type="button" class="btn btn-primary btn-sm" ${!canEdit ? 'disabled' : ''} onclick="appendSampleBatch('multi')">选择多文件（虚构样例）</button>
+                <button type="button" class="btn btn-secondary btn-sm" ${!canEdit ? 'disabled' : ''} onclick="appendSampleBatch('folder')">选择文件夹（保留层级）</button>
+              </div>
+            </div>
+
+            <!-- Preserved Folder Hierarchy Summary -->
+            ${folders.length ? `
+              <div class="hierarchy-strip" aria-label="已识别目录层级">
+                <span style="font-weight:600;">相对路径层级：</span>
+                ${folders.map(f => `<span class="folder-chip">📁 ${escapeHtml(f)}/</span>`).join('')}
+              </div>
+            ` : ''}
+
+            <!-- Queue Filter & Batch Remove Toolbar -->
+            <div class="queue-toolbar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                  <input type="checkbox" class="queue-check" ${allVisibleChecked ? 'checked' : ''} ${!visibleQueue.length ? 'disabled' : ''} onchange="toggleSelectAll(this.checked)" />
+                  <span>全选 (${state.selectedIds.length})</span>
+                </label>
+
+                <div class="pill-group" role="group" aria-label="队列状态筛选">
+                  <button type="button" class="pill-tab ${state.queueFilter === 'all' ? 'active' : ''}" onclick="state.queueFilter='all'; renderApp();">全部 (${state.queue.length})</button>
+                  <button type="button" class="pill-tab ${state.queueFilter === 'ready' ? 'active' : ''}" onclick="state.queueFilter='ready'; renderApp();">就绪 (${readyCount})</button>
+                  <button type="button" class="pill-tab ${state.queueFilter === 'issue' ? 'active' : ''}" onclick="state.queueFilter='issue'; renderApp();">冲突/异常 (${issueCount})</button>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-ghost btn-sm" ${!canEdit || !state.selectedIds.length ? 'disabled' : ''} onclick="removeSelectedBatch()">
+                批量移除 (${state.selectedIds.length})
+              </button>
+            </div>
+
+            <!-- Queue Items -->
+            <div class="queue-list">
+              ${visibleQueue.length ? visibleQueue.map(item => {
+                const checked = state.selectedIds.includes(item.id);
+                const isActive = activeItem && activeItem.id === item.id;
+                const statusBadge = {
+                  ready: '<span class="status-badge is-ok">就绪</span>',
+                  conflict: '<span class="status-badge is-warn">同名冲突</span>',
+                  invalid_format: '<span class="status-badge is-danger">格式异常</span>',
+                  failed: '<span class="status-badge is-danger">校验失败</span>'
+                }[item.status] || '';
+
+                return `
+                  <div class="queue-item ${checked ? 'is-selected' : ''} ${isActive ? 'is-active-edit' : ''} ${item.status === 'conflict' ? 'has-conflict' : ''} ${item.status === 'failed' || item.status === 'invalid_format' ? 'has-error' : ''}">
+                    <input
+                      type="checkbox"
+                      class="queue-check"
+                      ${checked ? 'checked' : ''}
+                      aria-label="勾选 ${escapeHtml(item.name)}"
+                      onchange="toggleSelectItem('${item.id}', this.checked)"
+                    />
+
+                    <div class="queue-thumb" onclick="selectActiveItem('${item.id}')">${renderArtSVG(item.art)}</div>
+
+                    <div class="queue-info" onclick="selectActiveItem('${item.id}')">
+                      <div class="queue-name-row">
+                        <span class="queue-name">${escapeHtml(item.name)}</span>
+                        ${statusBadge}
+                        <span class="status-badge is-muted">${escapeHtml(item.category)}</span>
+                      </div>
+                      <div class="queue-rel-path">
+                        <span>相对路径：${escapeHtml(item.relPath)}</span>
+                        <span>· ${escapeHtml(item.sizeText)}</span>
+                      </div>
+                    </div>
+
+                    <div class="queue-actions">
+                      ${item.status === 'conflict' ? `
+                        <button type="button" class="btn btn-secondary btn-sm" ${!canEdit ? 'disabled' : ''} onclick="setConflictStrategy('${item.id}', 'rename')">自动重命名</button>
+                        <button type="button" class="btn btn-ghost btn-sm" ${!canEdit ? 'disabled' : ''} onclick="setConflictStrategy('${item.id}', 'skip')">跳过</button>
+                      ` : ''}
+                      ${item.status === 'failed' ? `
+                        <button type="button" class="btn btn-secondary btn-sm" ${!canEdit ? 'disabled' : ''} onclick="retrySingleFailedItem('${item.id}')">单项重试</button>
+                      ` : ''}
+                      <button type="button" class="btn btn-ghost btn-sm" ${!canEdit ? 'disabled' : ''} onclick="removeQueueItem('${item.id}')" aria-label="移除 ${escapeHtml(item.name)}">移除</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `
+                <div class="state-panel" style="padding:26px 16px;">
+                  <div class="state-title" style="font-size:14.5px;">当前队列为空或无匹配项</div>
+                  <div class="state-desc">可点击上方「选择多文件」或「选择文件夹」加入虚构素材样例。</div>
+                </div>
+              `}
+            </div>
+          </section>
+
+          <!-- Right Column: Active Asset Metadata, Preview URLs & Disabled Submit -->
+          <aside class="glass-card-solid section-card" aria-label="素材属性与地址预览">
+            <div class="section-head">
+              <div class="section-title">
+                <span>素材信息与地址预览</span>
+                <span class="status-badge is-blue">预览</span>
+              </div>
+            </div>
+
+            ${activeItem ? `
+              <div class="visual-stage">
+                <span class="stage-pill">合成预览图 · ${escapeHtml(activeItem.category)}</span>
+                ${renderArtSVG(activeItem.art)}
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="inp-asset-name">名称</label>
+                <input
+                  type="text"
+                  id="inp-asset-name"
+                  class="control-input"
+                  value="${escapeHtml(activeItem.name)}"
+                  ${!canEdit ? 'disabled' : ''}
+                  oninput="updateActiveField('name', this.value)"
+                />
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">分类</span>
+                ${buildGlassSelectHTML(
+                  'sel-asset-category',
+                  ASSET_CATEGORIES.map(c => ({ value: c, label: c })),
+                  activeItem.category,
+                  !canEdit,
+                  `val => updateActiveField('category', val)`
+                )}
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">文件地址（只读映射）</span>
+                <div class="address-preview-box">${escapeHtml(activeItem.fileUrl)}</div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">预览地址（只读映射）</span>
+                <div class="address-preview-box">${escapeHtml(activeItem.previewUrl)}</div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">封面地址（只读映射）</span>
+                <div class="address-preview-box">${escapeHtml(activeItem.coverUrl)}</div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="inp-asset-note">备注</label>
+                <textarea
+                  id="inp-asset-note"
+                  class="control-textarea"
+                  placeholder="填写素材用途或拍摄说明..."
+                  ${!canEdit ? 'disabled' : ''}
+                  oninput="updateActiveField('note', this.value)"
+                >${escapeHtml(activeItem.note)}</textarea>
+              </div>
+            ` : `
+              <div class="state-panel" style="padding:32px 16px;">
+                <div class="state-title" style="font-size:14.5px;">未选中素材条目</div>
+                <div class="state-desc">请先在左侧队列添加或点选一条素材以查看其名称、分类、地址与备注。</div>
+              </div>
+            `}
+
+            <div class="form-footer-bar">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="requestCancelToAssets()">取消并返回</button>
+              <button type="button" class="btn btn-primary btn-sm" disabled title="本地演示无真实上传与提交接口">确认上传（演示禁用）</button>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      document.getElementById('main-mount').innerHTML = renderMainContent();
+    }
+
+    /* =========================================================================
+       8. Bottom Spotlight Dock Search & Modals
+       ========================================================================= */
+    function onDockInput(val) {
+      state.searchQuery = val;
+      if (!state.returnedView) renderApp();
+
+      const sheet = document.getElementById('spotlight-sheet');
+      const q = (val || '').trim().toLowerCase();
+      if (!q || state.returnedView) {
+        closeSpotlightSheet();
+        return;
+      }
+
+      const hits = state.queue.filter(item =>
+        item.name.toLowerCase().includes(q) || item.relPath.toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      sheet.innerHTML = `
+        <div class="sheet-head"><span>队列快速定位</span><span class="tabular">${hits.length} 项</span></div>
+        ${hits.length ? hits.map(h => `
+          <button type="button" class="sheet-item" onclick="closeSpotlightSheet(); selectActiveItem('${h.id}');">
+            <span style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.relPath)}</span>
+            <span class="status-badge is-blue">${escapeHtml(h.category)}</span>
+          </button>
+        `).join('') : '<div style="padding:12px 14px;font-size:12.5px;color:var(--text-muted);">未匹配到队列条目</div>'}
+      `;
+      sheet.classList.add('open');
+    }
+
+    function closeSpotlightSheet() {
+      document.getElementById('spotlight-sheet')?.classList.remove('open');
+    }
+
+    function onDockKeydown(e) {
+      if (e.key === 'Escape') {
+        closeSpotlightSheet();
+      }
+    }
+
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml;
+      document.getElementById('modal-backdrop').classList.add('open');
+      document.getElementById('btn-close-modal')?.focus({ preventScroll: true });
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (!backdrop?.classList.contains('open')) return;
+      backdrop.classList.remove('open');
+      if (state.lastFocusEl && typeof state.lastFocusEl.focus === 'function') {
+        state.lastFocusEl.focus({ preventScroll: true });
+      }
+    }
+
+    /* Preview Bar Switches */
+    function switchViewport(vp) {
+      state.viewport = vp;
+      closeAllGlassSelects();
+      document.body.setAttribute('data-viewport', vp);
+      document.getElementById('app-frame')?.setAttribute('data-viewport', vp);
+      document.getElementById('btn-vp-desktop')?.classList.toggle('active', vp === 'desktop');
+      document.getElementById('btn-vp-tablet')?.classList.toggle('active', vp === 'tablet');
+      document.getElementById('btn-vp-mobile')?.classList.toggle('active', vp === 'mobile');
+      const labels = { desktop: '视口 1440px', tablet: '视口 768px', mobile: '视口 390px' };
+      document.getElementById('vp-indicator').textContent = labels[vp] || '视口 1440px';
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      state.returnedView = false;
+      closeAllGlassSelects();
+      document.getElementById('btn-role-editor')?.classList.toggle('active', role === 'editor');
+      document.getElementById('btn-role-readonly')?.classList.toggle('active', role === 'readonly');
+      document.getElementById('btn-role-visitor')?.classList.toggle('active', role === 'visitor');
+      renderApp();
+    }
+
+    function switchStorage(st) {
+      state.storage = st;
+      state.returnedView = false;
+      closeAllGlassSelects();
+      document.getElementById('btn-store-ready')?.classList.toggle('active', st === 'ready');
+      document.getElementById('btn-store-unconfigured')?.classList.toggle('active', st === 'unconfigured');
+      renderApp();
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function exportHTML() {
+      closeAllGlassSelects();
+      closeSpotlightSheet();
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'asset-upload.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已导出 asset-upload.html');
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.glass-select')) closeAllGlassSelects();
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+    });
+
+    window.addEventListener('keydown', e => {
+      const modal = document.getElementById('modal-backdrop');
+      if (modal?.classList.contains('open')) {
+        if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+        if (e.key === 'Tab') {
+          const buttons = Array.from(modal.querySelectorAll('button:not([disabled])')).filter(b => b.getClientRects().length);
+          const index = buttons.indexOf(document.activeElement);
+          if (!buttons.length) { e.preventDefault(); return; }
+          if (index < 0 || (e.shiftKey ? index === 0 : index === buttons.length - 1)) {
+            e.preventDefault(); buttons[e.shiftKey ? buttons.length - 1 : 0].focus({ preventScroll: true });
+          }
+          return;
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') e.preventDefault();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        closeAllGlassSelects();
+        const inp = document.getElementById('dock-search-input');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape') {
+        if (state.openSelectId) { closeAllGlassSelects(); return; }
+        closeSpotlightSheet();
+        closeModal();
+      }
+    });
+
+    /* Init */
+    initDefaultQueue();
+    renderApp();
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

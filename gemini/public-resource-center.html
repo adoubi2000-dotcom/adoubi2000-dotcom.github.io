@@ -1,0 +1,4166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-resource-center="grid-r3">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>前台资料中心 · Apple Glass</title>
+  <link rel="stylesheet" href="/assets/runtime/aoto-public-glass-chrome.css">
+<style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.80);
+      --glass-modal: rgba(255, 255, 255, 0.95);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+      --brand-blue-ring: rgba(0, 102, 255, 0.20);
+
+      --good-bg: rgba(16, 185, 129, 0.12);
+      --good-ink: #047857;
+      --good-border: rgba(16, 185, 129, 0.28);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-ink: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+      --err-bg: rgba(220, 38, 38, 0.09);
+      --err-ink: #B91C1C;
+      --err-border: rgba(220, 38, 38, 0.24);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-dock-focus:
+        0 18px 46px -6px rgba(0, 102, 255, 0.22),
+        0 0 0 2px rgba(0, 102, 255, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --kb-offset: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Full-Bleed Responsive Stage & Ambient Orbs
+       ========================================================================= */
+    .app-frame {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* =========================================================================
+       3. Sticky Glass Top Navigation
+       ========================================================================= */
+    .top-nav {
+      --ag-header-z-index: 120;
+      --ag-header-height: 60px;
+      --ag-header-background: var(--glass-nav);
+      --ag-header-backdrop-filter: blur(20px) saturate(160%);
+      --ag-header-wk-backdrop-filter: blur(20px) saturate(160%);
+      --ag-header-border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      --ag-header-row-max-width: 1200px;
+      --ag-header-row-gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      min-height: 36px;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .basket-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim), 0 2px 6px rgba(15, 23, 42, 0.04);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .basket-nav-btn:hover {
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .basket-nav-btn.has-items {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .basket-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .basket-nav-btn.has-items .basket-badge {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       4. Buttons, Tags & Glass Cards
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .btn-subtle {
+      background: rgba(15, 23, 42, 0.048);
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 0.088);
+      color: var(--text-primary);
+    }
+
+    .btn-basket-active {
+      background: var(--good-bg);
+      color: var(--good-ink);
+      border: 1px solid var(--good-border);
+    }
+
+    .btn-basket-active:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-border);
+    }
+
+    .btn-sm {
+      min-height: 31px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .tag-blue { background: var(--brand-blue-soft); color: var(--brand-blue); }
+    .tag-err  { background: var(--err-bg); color: var(--err-ink); }
+    .tag-good { background: var(--good-bg); color: var(--good-ink); }
+
+    .card {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s var(--spring), background 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-1.5px);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .card.is-returned {
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2.5px var(--brand-blue), var(--shadow-glass-hover);
+    }
+
+    mark.hl {
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       5. Page Header, Full-Width Search & 4-Filter Glass Shell
+       ========================================================================= */
+    .band {
+      width: 100%;
+      padding: 20px 24px 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .page-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .page-title-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+    }
+
+    .dir-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .result-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+      padding: 3px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .seg-tab {
+      min-height: 36px;
+      padding: 6px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.18s var(--spring);
+      white-space: nowrap;
+    }
+
+    .seg-tab:hover { color: var(--text-primary); }
+
+    .seg-tab.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    .filter-shell {
+      position: relative;
+      z-index: 40;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .inline-search-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .inline-search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .inline-search-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 36px 8px 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 3px rgba(15, 23, 42, 0.025);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .inline-search-input::placeholder { color: var(--text-faint); }
+    .inline-search-input:hover { background: #FFFFFF; border-color: var(--border-strong); }
+    .inline-search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px var(--brand-blue-ring);
+    }
+
+    .inline-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.07);
+      color: var(--text-secondary);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .inline-clear-btn:hover {
+      background: rgba(15, 23, 42, 0.13);
+      color: var(--text-primary);
+    }
+
+    .mobile-dir-trigger {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim), 0 1px 4px rgba(15, 23, 42, 0.03);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s var(--spring);
+    }
+
+    .mobile-dir-trigger svg { flex-shrink: 0; color: var(--brand-blue); }
+    .mobile-dir-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mobile-dir-trigger:hover { background: #FFFFFF; border-color: var(--brand-blue-border); color: var(--brand-blue); }
+
+    .four-filters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .glass-select-wrap {
+      position: relative;
+      min-width: 0;
+    }
+
+    .glass-select-btn {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 3px rgba(15, 23, 42, 0.025);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-primary);
+      text-align: left;
+      transition: all 0.16s var(--spring);
+    }
+
+    .glass-select-btn:hover { background: #FFFFFF; border-color: var(--border-strong); }
+    .glass-select-btn.is-open {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px var(--brand-blue-ring);
+    }
+    .glass-select-btn.is-filtered {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .glass-select-k {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .glass-select-btn.is-filtered .glass-select-k { color: rgba(0, 102, 255, 0.80); }
+
+    .glass-select-v {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .glass-select-chevron {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.18s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select-btn.is-open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 168px);
+      max-width: min(240px, calc(100vw - 32px));
+      max-height: 248px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      z-index: 420;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .four-filters-grid .glass-select-wrap:nth-child(4) .glass-select-menu {
+      left: auto;
+      right: 0;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-opt {
+      flex: 0 0 auto;
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-opt:hover { background: rgba(15, 23, 42, 0.055); color: var(--text-primary); }
+    .glass-select-opt.is-selected { background: var(--brand-blue-soft); color: var(--brand-blue); font-weight: 600; }
+
+    .four-filters-reset { display: flex; align-items: center; }
+    .four-filters-reset .btn { border-radius: var(--radius-md); min-height: 40px; padding: 6px 16px; }
+
+    .selected-conds-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .selected-conds-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+    .active-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 29px;
+      padding: 3px 11px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.18);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 100%;
+      transition: background 0.14s ease;
+    }
+
+    .active-filter-chip span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .active-filter-chip:hover { background: rgba(0, 102, 255, 0.16); }
+
+    /* =========================================================================
+       6. Two-Column Workspace (Left Multi-Level Tree + Right Content)
+       ========================================================================= */
+    .workspace-section {
+      padding: 16px 24px 0;
+    }
+
+    .dir-workspace {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .dir-workspace.is-case-mode {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dir-sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 172px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .dir-sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .dir-sidebar-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .dir-group-meta { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+
+    .tree-root { display: flex; flex-direction: column; gap: 4px; }
+
+    .tree-node-btn {
+      width: 100%;
+      min-height: 35px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--text-body);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .tree-node-btn:hover { background: rgba(15, 23, 42, 0.045); color: var(--text-primary); }
+    .tree-node-btn.is-active { background: var(--brand-blue-soft); color: var(--brand-blue); font-weight: 650; }
+    .tree-node-label { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+
+    .tree-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      flex-shrink: 0;
+    }
+
+    .tree-node-btn.is-active .tree-count { background: rgba(0, 102, 255, 0.14); color: var(--brand-blue); }
+    .tree-l1-group { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+    .tree-l2-list {
+      padding-left: 13px;
+      margin-left: 10px;
+      border-left: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tree-l3-list {
+      padding-left: 11px;
+      margin-left: 8px;
+      border-left: 1px dashed var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tree-l3-btn { font-size: 12.5px; min-height: 32px; padding: 4px 9px; font-weight: 500; }
+
+    .dir-main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .dir-context-bar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-glass);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      flex-wrap: wrap;
+    }
+
+    .dir-crumb-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    .dir-crumb-btn {
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 3px 7px;
+      border-radius: 6px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .dir-crumb-btn:hover { background: rgba(15, 23, 42, 0.05); color: var(--brand-blue); }
+    .dir-crumb-current { font-weight: 700; color: var(--text-primary); padding: 2px 4px; }
+
+    .view-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .mini-seg {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mini-seg-btn {
+      min-height: 29px;
+      padding: 3px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s var(--spring);
+      white-space: nowrap;
+    }
+
+    .mini-seg-btn:hover { color: var(--text-primary); }
+    .mini-seg-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.09);
+    }
+
+    /* =========================================================================
+       7. Horizontal Material Cards (横版资料卡) & Cases Branch Cards
+       ========================================================================= */
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .group-section:last-child { margin-bottom: 0; }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 2px 2px;
+    }
+
+    .group-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      min-width: 0;
+    }
+
+    .group-path-kicker { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .group-title { font-size: 16px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.015em; }
+    .group-count-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+    }
+
+    .group-enter-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-blue);
+      min-height: 30px;
+      padding: 3px 11px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      white-space: nowrap;
+      transition: all 0.15s var(--spring);
+    }
+
+    .group-enter-btn:hover { background: #FFFFFF; border-color: var(--brand-blue-border); }
+
+    /* 横版资料卡列表（单列清晰横排，高密度且无留白） */
+    .materials-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+
+    .visual-box {
+      width: 100%;
+      background: #EDF2FA;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.42s var(--spring);
+    }
+
+    .card:hover .visual-box svg { transform: scale(1.03); }
+
+
+    .cover-corner-badge {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      z-index: 2;
+    }
+
+    .cover-corner-badge.is-err { background: rgba(185, 28, 28, 0.88); }
+
+
+    .mat-meta-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .mat-meta-sep { color: var(--text-faint); }
+
+    .format-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 650;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      white-space: nowrap;
+    }
+
+
+    .card-actions-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    /* 案例模式：查案例及关联资料 */
+    .cases-branch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .case-branch-card {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 204px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .case-cover-wrap {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .case-branch-main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .case-branch-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .case-related-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .case-related-head { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+
+    .case-rel-item {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      flex-wrap: wrap;
+    }
+
+    .case-rel-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    .case-rel-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 状态面板 */
+    .state-panel {
+      padding: 36px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .state-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    .state-icon.is-empty-dir { background: rgba(15, 23, 42, 0.06); color: var(--text-secondary); }
+    .state-icon.is-error { background: var(--err-bg); color: var(--err-ink); }
+    .state-title { font-size: 15.5px; font-weight: 700; color: var(--text-primary); }
+
+    /* =========================================================================
+       8. Detail View & Preview Modal (左大图 + 右属性 + 下方语言版本卡)
+       ========================================================================= */
+    .detail-band {
+      padding: 20px 24px 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb button { font-weight: 600; color: var(--text-secondary); }
+    .breadcrumb button:hover { color: var(--brand-blue); }
+    .breadcrumb .current { color: var(--text-primary); font-weight: 600; }
+
+    .detail-shell-card {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 核心布局：左大图右属性 */
+    .preview-split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .preview-stage-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .inline-preview-box {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--glass-rim);
+      overflow: hidden;
+      flex: 1;
+      min-height: 310px;
+    }
+
+    .inline-preview-toolbar {
+      padding: 8px 12px;
+      background: rgba(246, 248, 252, 0.92);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-tool-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preview-tool-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .preview-tool-btn:hover:not(:disabled) { border-color: var(--brand-blue-border); color: var(--brand-blue); }
+    .preview-tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .inline-preview-viewport {
+      flex: 1;
+      padding: 18px;
+      background: #EEF2F8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      min-height: 264px;
+    }
+
+    .inline-preview-page {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      transform-origin: center center;
+      transition: transform 0.18s var(--spring);
+    }
+
+    .inline-preview-page-art {
+      aspect-ratio: 16 / 9;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .inline-preview-page-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inline-preview-page-kicker { font-size: 11px; font-weight: 700; color: var(--brand-blue); }
+    .inline-preview-page-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); line-height: 1.4; }
+    .inline-preview-page-lines { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+    .preview-skeleton-line { height: 7px; border-radius: 4px; background: rgba(15, 23, 42, 0.08); }
+
+    .preview-fail-stage {
+      flex: 1;
+      min-height: 290px;
+      padding: 24px 18px;
+      border-radius: var(--radius-md);
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      color: var(--err-ink);
+    }
+
+    .preview-fail-title { font-size: 15px; font-weight: 700; }
+    .preview-fail-code { font-family: var(--font-mono); font-size: 11.5px; color: #991B1B; }
+
+    /* 右侧属性列 */
+    .preview-attr-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .detail-h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.38;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .detail-meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .detail-meta-k { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .detail-meta-v { font-size: 13px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+
+    .detail-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 下方语言版本卡区域 */
+    .lang-cards-section {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lang-cards-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lang-cards-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .lang-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .lang-version-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      transition: all 0.16s var(--spring);
+    }
+
+    .lang-version-card:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .lang-version-card.is-active {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue);
+      box-shadow: 0 4px 14px rgba(0, 102, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .lang-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .lang-card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .lang-version-card.is-active .lang-card-name { color: var(--brand-blue); }
+
+    .lang-card-doc-title {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .lang-card-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    /* =========================================================================
+       9. Modals (Preview Modal & Basket Modal) & Mobile Directory Drawer
+       ========================================================================= */
+    .dir-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1600;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: flex-start;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .dir-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .dir-drawer-panel {
+      width: min(320px, 88vw);
+      height: 100%;
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-right: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-popover);
+      padding: 16px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      transform: translateX(-100%);
+      transition: transform 0.26s var(--spring);
+    }
+
+    .dir-drawer-backdrop.open .dir-drawer-panel { transform: translateX(0); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 920px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-card.is-compact {
+      max-width: 560px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .modal-head-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .basket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 52vh;
+      overflow-y: auto;
+    }
+
+    .basket-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .basket-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    .basket-item-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================================================
+       10. TRUE VIEWPORT-FIXED BOTTOM APPLE GLASS SPOTLIGHT DOCK
+       ========================================================================= */
+    .fixed-dock-shell {
+      --ag-dock-frame-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + var(--kb-offset));
+      --ag-dock-frame-left: 50%;
+      transform: translateX(-50%);
+      --ag-dock-frame-z-index: 950;
+      width: min(760px, calc(100vw - 32px));
+      transition: width 0.22s var(--spring), bottom 0.2s ease;
+    }
+
+    .spotlight-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--spring), transform 0.2s var(--spring);
+    }
+
+    .spotlight-sheet.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+    .sheet-head {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-list { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+
+    .sheet-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sheet-item:last-child { border-bottom: none; }
+    .sheet-item:hover, .sheet-item.is-active { background: var(--brand-blue-soft); }
+
+    .sheet-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 54px;
+      --ag-dock-panel-padding: 6px 8px;
+      --ag-dock-panel-border-radius: var(--radius-full);
+      --ag-dock-panel-background: var(--glass-dock);
+      --ag-dock-panel-backdrop-filter: blur(28px) saturate(180%);
+      --ag-dock-panel-wk-backdrop-filter: blur(28px) saturate(180%);
+      --ag-dock-panel-box-shadow: var(--shadow-dock);
+      --ag-dock-panel-display: flex;
+      --ag-dock-panel-gap: 8px;
+      transition: box-shadow 0.22s var(--spring), transform 0.22s var(--spring);
+    }
+
+    .bottom-glass-dock:focus-within {
+      box-shadow: var(--shadow-dock-focus);
+      transform: translateY(-1px);
+    }
+
+    .dock-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      flex-shrink: 0;
+    }
+
+    .dock-pill-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .dock-pill-btn:hover { color: var(--text-primary); }
+    .dock-pill-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09);
+    }
+
+    .dock-label-short { display: none; }
+
+    .dock-search-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.05);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .dock-search-wrap:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 102, 255, 0.30);
+    }
+
+    .dock-search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dock-search-input::placeholder { color: var(--text-faint); }
+
+    .dock-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-secondary);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .dock-go-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .dock-back-btn:hover:not(:disabled) {
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+      background: #FFFFFF;
+    }
+
+    .dock-back-btn:disabled {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
+
+    .dock-back-short { display: none; }
+
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: 100%;
+      padding: 0 12px;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      max-width: min(460px, calc(100vw - 24px));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       11. Continuous Responsive Layout (1440 / 1024 / 768 / 390 / 320)
+       ========================================================================= */
+
+    /* 1024px 紧凑桌面：左目录常驻 */
+    @media (max-width: 1120px) {
+      .dir-workspace {
+        grid-template-columns: 228px minmax(0, 1fr);
+        gap: 16px;
+      }
+
+
+      .case-branch-card {
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 14px;
+      }
+    }
+
+    /* 768px 平板端：左目录常驻，右侧横版卡紧凑适配 */
+    @media (max-width: 959px) {
+      .top-nav { padding: 0 16px; }
+      .band { padding: 16px 16px 0; }
+      .workspace-section { padding: 14px 16px 0; }
+      .detail-band { padding: 16px 16px 0; }
+
+      .four-filters-grid { gap: 8px; }
+      .glass-select-btn { padding: 6px 10px; gap: 6px; }
+
+      .dir-workspace {
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .dir-sidebar { display: flex; padding: 12px; }
+      .mobile-dir-trigger { display: none; }
+
+
+      .case-branch-card { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 12px; }
+
+      .preview-split-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+
+    /* 720px 以下手机端（390px / 320px）：目录切换为左侧抽屉 */
+    @media (max-width: 720px) {
+      .top-nav { height: 52px; padding: 0 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .basket-nav-btn { padding: 0 10px; font-size: 12px; min-height: 34px; }
+
+      .band { padding: 14px 12px 0; }
+      .workspace-section { padding: 14px 12px 0; }
+      .detail-band { padding: 14px 12px 0; }
+
+      .dir-workspace { grid-template-columns: minmax(0, 1fr); }
+      .dir-sidebar { display: none; }
+
+      .page-header-row { gap: 10px; margin-bottom: 12px; }
+      .dir-title { font-size: 21px; }
+
+      .seg-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seg-tab { text-align: center; padding: 6px 8px; }
+
+      .filter-shell { padding: 12px; gap: 10px; }
+      .filter-top-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .inline-search-input { font-size: 15px; min-height: 44px; }
+
+      .mobile-dir-trigger { display: inline-flex; width: 100%; }
+
+      .four-filters-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 10px;
+      }
+
+      .four-filters-grid .glass-select-wrap:nth-child(1),
+      .four-filters-grid .glass-select-wrap:nth-child(2) {
+        flex: 1 1 calc(50% - 4px);
+      }
+
+      .four-filters-grid .glass-select-wrap:nth-child(3),
+      .four-filters-grid .glass-select-wrap:nth-child(4) {
+        flex: 1 1 calc(38% - 4px);
+      }
+
+      .four-filters-reset { flex: 0 0 auto; }
+
+      .glass-select-btn { min-height: 46px; padding: 6px 10px; gap: 6px; }
+      .glass-select-text { flex-direction: column; align-items: flex-start; gap: 1px; }
+      .glass-select-k { font-size: 10.5px; line-height: 1.2; }
+      .glass-select-v { font-size: 12.5px; line-height: 1.25; width: 100%; }
+      .four-filters-reset .btn { min-height: 46px; padding: 0 14px; font-size: 12.5px; }
+
+      .four-filters-grid .glass-select-wrap:nth-child(1) .glass-select-menu,
+      .four-filters-grid .glass-select-wrap:nth-child(3) .glass-select-menu { left: 0; right: auto; }
+      .four-filters-grid .glass-select-wrap:nth-child(2) .glass-select-menu,
+      .four-filters-grid .glass-select-wrap:nth-child(4) .glass-select-menu { left: auto; right: 0; }
+
+      .glass-select-menu { width: max(100%, 152px); max-width: min(220px, calc(100vw - 28px)); }
+
+      .dir-context-bar { padding: 10px 12px; }
+      .view-mode-switch { width: 100%; justify-content: space-between; margin-left: 0; }
+
+      .card-actions-bar { margin-left: 0; width: 100%; }
+
+      .detail-shell-card { padding: 14px; gap: 14px; }
+      .detail-h1 { font-size: 18px; }
+      .detail-meta-grid { grid-template-columns: 1fr; gap: 8px; }
+      .lang-cards-grid { grid-template-columns: 1fr; }
+
+      .modal-card { padding: 14px; }
+      .inline-preview-viewport { padding: 12px; min-height: 210px; }
+
+      /* 手机端底部 Spotlight Dock */
+      .fixed-dock-shell {
+        width: calc(100vw - 20px);
+        bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + var(--kb-offset));
+      }
+
+      .bottom-glass-dock { height: 50px; padding: 5px 6px; gap: 5px; }
+      .dock-pill-btn { padding: 0 9px; height: 34px; font-size: 11.5px; }
+      .dock-pill-btn svg { display: none; }
+      .dock-label-full { display: none; }
+      .dock-label-short { display: inline; }
+      .dock-kbd { display: none; }
+      .dock-search-wrap { height: 36px; padding: 0 5px 0 10px; gap: 5px; }
+      .dock-search-input { font-size: 14px; }
+      .dock-back-btn { height: 36px; padding: 0 10px; font-size: 11.5px; gap: 3px; }
+      .dock-back-full { display: none; }
+      .dock-back-short { display: inline; }
+      
+    }
+
+    /* 320px 极窄屏加固 */
+    @media (max-width: 359px) {
+      .four-filters-grid .glass-select-wrap:nth-child(3),
+      .four-filters-grid .glass-select-wrap:nth-child(4) {
+        flex: 1 1 calc(50% - 4px);
+      }
+
+      .four-filters-reset { flex: 1 1 100%; }
+      .four-filters-reset .btn { width: 100%; min-height: 40px; }
+
+      .dock-pill-btn { padding: 0 7px; font-size: 11px; }
+      .dock-back-btn { padding: 0 8px; }
+      .dock-back-short { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  
+#results-mount {container-type:inline-size;padding-bottom:60px}
+#results-mount .materials-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@container (max-width: 889px){#results-mount .materials-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@container (max-width: 507px){#results-mount .materials-list{grid-template-columns:minmax(0,1fr)}}
+
+#results-mount .compact-rows .materials-list{grid-template-columns:minmax(0,1fr);gap:8px}
+#results-mount .group-header{margin:0 2px}
+#results-mount .group-title{margin:0}
+#results-mount .group-section .materials-list{align-items:stretch}
+@container (min-width:890px){
+ #results-mount .group-section:not(.compact-rows) .materials-list:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html:has(#preview-modal-backdrop.open){overflow:hidden}
+#preview-modal-backdrop .modal-card{overscroll-behavior:contain}
+@media(min-width:721px) and (max-width:980px) and (min-height:960px){
+ #preview-modal-backdrop .modal-card{max-height:min(94vh,calc(100vh - 32px))}
+}
+#preview-modal-mount .inline-preview-viewport{touch-action:pan-x pinch-zoom}
+@media(prefers-reduced-motion:no-preference){
+ .turn-doc .inline-preview-page{animation:turnDoc .18s ease-out}
+ @keyframes turnDoc{from{translate:0 var(--shift);opacity:.55}to{translate:0 0;opacity:1}}
+}
+
+    [hidden]{display:none!important}
+    [inert]{pointer-events:none}
+    button:disabled{cursor:not-allowed;opacity:.55}
+    html:has(.modal-backdrop.open,#dir-drawer-backdrop.open){overflow:hidden}
+    .dock-search-wrap,.dock-search-input,.nav-actions,.brand-group,.preview-stage-col,.inline-preview-toolbar{min-width:0}
+    .active-filter-chip>span:first-child{min-width:0;max-width:min(56vw,400px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+    .mat-card .entry-title-btn,.lang-card-doc-title,.modal-head-title,.tree-node-label{overflow-wrap:anywhere}
+    .entry-title-btn,.tree-node-btn,.group-enter-btn,.glass-select-btn{scroll-margin-block:72px 96px}
+    .lang-version-card:disabled{cursor:default;opacity:1}
+    .preview-note{font-size:12px;color:#566479;margin:0}
+    .inline-preview-viewport:has(.center-scroll){display:block;overflow:auto;padding:12px;overscroll-behavior:contain}
+    .center-scroll{width:100%;height:100%;position:relative;min-height:184px}
+    .center-surface{margin:auto;min-height:100%;display:flex;align-items:center;justify-content:center}
+    #preview-modal-mount .inline-preview-viewport:focus-visible{outline:2px solid var(--brand-blue);outline-offset:-3px}
+    #center-read-page{max-width:100%;display:block;height:auto;box-shadow:0 6px 26px #20396019;border-radius:4px;background:white}
+    #center-load{position:absolute;inset:0;display:flex;flex-flow:column;gap:12px;align-items:center;justify-content:center;color:#43546e;font-size:13px}
+    .top-nav-inner{gap:8px}
+    @media(max-width:480px){
+      .nav-actions{gap:5px}.top-nav .brand-group{gap:5px}
+      .top-nav #top-return-btn{padding-inline:9px;white-space:nowrap}
+      .top-nav .basket-nav-btn{padding-inline:8px}
+      .card-actions-bar{flex-wrap:wrap}
+      .preview-tool-group{gap:2px}
+    }
+    @media(max-width:389px){.top-nav .brand-sub,.top-nav .brand-divider{display:none}}
+
+</style>
+<link rel="stylesheet" href="/visual-editor/material-card.css"><script src="/visual-editor/material-card.js"></script></head>
+<body data-viewport="desktop">
+  <div class="app-frame" id="app-frame" data-viewport="desktop">
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+    </div>
+
+    <div class="app-content">
+      <!-- Sticky Glass Top Navigation -->
+      <header class="top-nav aoto-glass-header">
+        <div class="top-nav-inner aoto-glass-header-row">
+          <button type="button" class="brand-group" onclick="goTopOrReturn()" aria-label="前台资料中心">
+            <span class="brand-wordmark">AOTO</span>
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="brand-sub">前台资料中心</span>
+          </button>
+
+          <div class="nav-actions">
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="top-return-btn" onclick="handleDockBack()">← 返回</button>
+            <button type="button" class="basket-nav-btn" id="basket-nav-btn" title="原件未接入收集服务" disabled hidden aria-haspopup="dialog">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+              <span>收集篮</span>
+
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW A: FRONT RESOURCE CENTER DIRECTORY -->
+      <main id="view-directory">
+        <section class="band" aria-label="页头与检索条件">
+          <div class="container">
+            <div class="page-header-row">
+              <div class="page-title-line">
+                <h1 class="dir-title" id="page-heading">资料中心</h1>
+                <span class="result-count-pill tabular" id="result-count-pill">共 0 份资料</span>
+              </div>
+
+            </div>
+
+            <div class="filter-shell">
+              <div class="filter-top-row">
+                <div class="inline-search-wrap">
+                  <span class="inline-search-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <circle cx="11" cy="11" r="8"/>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                  </span>
+                  <label class="sr-only" for="dir-search-input">搜索资料名称、产品或方案</label>
+                  <input
+                    type="text"
+                    id="dir-search-input" inert
+                    class="inline-search-input"
+                    placeholder="按名称、产品或方案搜索资料..."
+                    oninput="onQueryInput(this.value)"
+                    autocomplete="off"
+                  />
+                  <button type="button" class="inline-clear-btn hidden" id="dir-clear-btn" onclick="clearQuery(this)" aria-label="清空关键词">✕</button>
+                </div>
+
+                <!-- 仅手机端资料模式显示 -->
+                <button type="button" class="mobile-dir-trigger" id="mobile-dir-trigger" onclick="openDirDrawer()" aria-haspopup="dialog" aria-controls="dir-drawer-panel">
+                  <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                    </svg>
+                    <span id="mobile-dir-label">目录：全部资料</span>
+                  </span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- 四筛 + 重置（仅资料模式显示） -->
+              <div class="four-filters-grid" id="four-filters-bar"></div>
+              <div class="selected-conds-row hidden" id="selected-conds-row"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 目录树（桌面与平板常驻左侧）+ 横版资料卡 -->
+        <section class="workspace-section" aria-label="目录与资料列表">
+          <div class="container">
+            <div class="dir-workspace" id="dir-workspace">
+              <aside class="dir-sidebar" id="desktop-dir-sidebar" aria-label="资料多级目录">
+                <div class="dir-sidebar-head">
+                  <span class="dir-sidebar-title">资料目录</span>
+                  <span class="dir-group-meta tabular" id="sidebar-group-count">0 个分组</span>
+                </div>
+                <div id="desktop-tree-mount"></div>
+              </aside>
+
+              <div class="dir-main-col">
+                <div class="dir-context-bar" id="dir-context-bar">
+                  <div class="dir-crumb-wrap" id="dir-crumb-wrap"></div>
+                  <div class="view-mode-switch">
+                    <span class="dir-group-meta tabular" id="context-group-count"></span>
+                    <div class="mini-seg" role="group" aria-label="展示方式">
+                      <button type="button" class="mini-seg-btn active" id="btn-layout-grouped" onclick="setLayoutPreference('grouped')">列表浏览</button>
+                      <button type="button" class="mini-seg-btn" id="btn-layout-flat" onclick="setLayoutPreference('flat')">卡片浏览</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="results-mount"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+    </div>
+
+    <!-- 手机端左侧目录抽屉 -->
+    <div class="dir-drawer-backdrop" id="dir-drawer-backdrop" onclick="if(event.target===this) closeDirDrawer()">
+      <div class="dir-drawer-panel" id="dir-drawer-panel" role="dialog" aria-modal="true" aria-label="资料目录抽屉">
+        <div class="dir-sidebar-head">
+          <div>
+            <div class="dir-sidebar-title">资料目录</div>
+            <div class="dir-group-meta tabular" id="drawer-group-count">0 个分组</div>
+          </div>
+          <button type="button" class="icon-btn" onclick="closeDirDrawer()" aria-label="关闭目录抽屉">✕</button>
+        </div>
+        <div id="drawer-tree-mount"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部固定 Apple Glass Spotlight 搜索与返回栏 -->
+  <div class="fixed-dock-shell aoto-glass-dock-frame" id="fixed-dock-shell">
+    <div id="center-search-note" role="status" aria-atomic="true" hidden></div>
+    <div class="spotlight-sheet" id="spotlight-sheet" role="listbox" aria-label="实时搜索建议"></div>
+
+    <div class="bottom-glass-dock aoto-glass-dock-panel" role="region" aria-label="底部固定搜索导航与返回">
+      <div class="dock-nav-group">
+        <button type="button" class="dock-pill-btn active" onclick="resetAllConditions(); window.scrollTo({top:0,behavior:'smooth'})" title="返回全部资料">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span class="dock-label-full">资料中心</span>
+          <span class="dock-label-short">资料</span>
+        </button>
+
+      </div>
+
+      <div class="dock-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <label class="sr-only" for="dock-search-input">底部 Spotlight 搜索</label>
+        <input
+          type="text"
+          id="dock-search-input" inert
+          class="dock-search-input"
+          placeholder="搜索名称、产品或方案..."
+          oninput="onDockInput(this.value)"
+          onfocus="onDockFocus()"
+          onkeydown="onDockKeydown(event)"
+          autocomplete="off"
+        />
+        <button type="button" class="dock-clear-btn hidden" id="dock-clear-btn" onclick="clearQuery(this)" aria-label="清空搜索">✕</button>
+        <kbd class="dock-kbd">⌘K</kbd>
+        <button type="button" class="dock-go-btn" inert onclick="commitDockSearch()" aria-label="执行搜索">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-back-btn" id="dock-back-btn" onclick="handleDockBack()" disabled aria-label="返回上一级">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span class="dock-back-full">返回上一级</span>
+        <span class="dock-back-short">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Preview Modal (左大图 + 右属性 + 下方语言版本卡) -->
+  <div class="modal-backdrop" id="preview-modal-backdrop" onclick="if(event.target===this) closePreviewModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+      <div class="modal-head">
+        <div class="modal-head-title" id="preview-modal-title">资料预览</div>
+        <button type="button" class="icon-btn" onclick="closePreviewModal()" aria-label="关闭预览">✕</button>
+      </div>
+      <div id="preview-modal-mount"></div>
+    </div>
+  </div>
+
+  <!-- Collection Basket Modal (收集篮) -->
+  <div class="modal-backdrop" id="basket-modal-backdrop" onclick="if(event.target===this) closeBasketModal()">
+    <div class="modal-card is-compact" role="dialog" aria-modal="true" aria-labelledby="basket-modal-title">
+      <div class="modal-head">
+        <div class="modal-head-title" id="basket-modal-title">收集篮</div>
+        <button type="button" class="icon-btn" onclick="closeBasketModal()" aria-label="关闭收集篮">✕</button>
+      </div>
+      <div id="basket-modal-body"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;" id="basket-modal-footer"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <script src="/visual-editor/public-search-field.js" defer></script>
+  <script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const FILTER_META = [
+      { key: 'business', label: '业务模块' },
+      { key: 'category', label: '资料类别' },
+      { key: 'industry', label: '行业' },
+      { key: 'fileType', label: '文件类型' }
+    ];
+
+
+    const centerReadOnly=true;
+    const centerId='qa-ui-toolkit-pdf-material', centerAsset='qa-ui-toolkit-pdf-file';
+    const titlePDF='QA 合成目录整份 PDF';
+    const DIRECTORY_TREE=[
+      {name:'专业显示',children:[{name:'产品资料',children:[]}]},
+      {name:'智慧网点',children:[]},{name:'数字内容',children:[]},{name:'公司信息',children:[]},
+      {name:'下载可编辑版PPT资料-需要下载字体包',children:[]},{name:'视频源',children:[]}
+    ];
+    // Folder and option captions are distinct; only their native business code links them.
+    const businessRoutes=Object.freeze([
+      Object.freeze({"key": "company-info", "folder": "公司信息", "option": "公司信息"}),
+      Object.freeze({"key": "editable-ppt-fonts", "folder": "下载可编辑版PPT资料-需要下载字体包", "option": "可编辑 PPT 与字体"}),
+      Object.freeze({"key": "professional-display", "folder": "专业显示", "option": "专业显示"}),
+      Object.freeze({"key": "smart-branch", "folder": "智慧网点", "option": "智慧零售"}),
+      Object.freeze({"key": "digital-content", "folder": "数字内容", "option": "数字内容"}),
+    ]);
+    const businessByFolder=name=>businessRoutes.find(r=>r.folder===name);
+    const businessByOption=name=>businessRoutes.find(r=>r.option===name);
+    const FILTER_OPTIONS={business:['全部',...businessRoutes.map(r=>r.option)],category:['全部','产品资料'],industry:['全部'],fileType:['全部','PDF']};
+    const centerEdition=Object.freeze({member:centerId,asset:centerAsset,title:titlePDF,revision:'资料',code:'中文',size:'2.2 KB',pageCount:5});
+    const centerRow=Object.freeze({id:centerId,title:titlePDF,l1:'专业显示',business:'产品资料',category:'产品资料',industry:'',updated:'',productOrSolution:'',fileType:'PDF',contentCat:'',languages:Object.freeze([centerEdition])});
+    const MATERIALS_DATA=Object.freeze([centerRow]);
+    function renderArtSVG(){return '<svg role="img" aria-label="PDF" viewBox="0 0 320 180" width="100%" height="100%"><defs><linearGradient id="pageShade" x2="1" y2="1"><stop stop-color="#e7efff"/><stop offset="1" stop-color="#f3f7ff"/></linearGradient></defs><rect width="320" height="180" fill="url(#pageShade)"/><path d="M118 31h55l27 27v91h-82z" fill="#fff" stroke="#b8c9ec" stroke-width="1.5"/><path d="M173 31v27h27" stroke="#b8c9ec" stroke-width="1.5" fill="#eef3ff"/><path d="M133 75h49m-49 11h34" stroke="#bccdee" stroke-width="3.5" stroke-linecap="round"/><rect x="106" y="102" width="66" height="29" rx="7" fill="#1265f7"/><text fill="#fff" x="139" y="122" text-anchor="middle" font-weight="650" font-size="16">PDF</text></svg>'}
+    function isCurrentPreview(n,canvas){
+      const selected=getDocLangObj(centerRow,state.previewModalLang);
+      return !!(centerReady&&selected&&Number.isInteger(n)&&n>=1&&n<=selected.pageCount&&state.previewModalPage===n&&state.previewModalDocId===centerId&&
+        canvas instanceof HTMLCanvasElement&&canvas.ownerDocument===document&&canvas.isConnected&&
+        canvas===document.querySelector('#preview-modal-backdrop.open #preview-modal-mount .inline-preview-viewport #center-read-page')&&
+        document.querySelectorAll('#center-read-page').length===1&&canvas.dataset.materialId===selected.member&&canvas.dataset.fileId===selected.asset&&canvas.dataset.page===String(n));
+    }
+    async function renderApproved(){
+      const n=state.previewModalPage, canvas=reader.querySelector('#center-read-page'),status=reader.querySelector('#center-load');
+      if(!isCurrentPreview(n,canvas))return;
+      let ok=false;
+      try{
+        const service=window.frameElement?.resourcePreview;
+        if(service&&Object.isFrozen(service)&&typeof service.render==='function')ok=await service.render(n,canvas)===true;
+      }catch{}
+      if(!isCurrentPreview(n,canvas)||!status.isConnected)return;
+      if(ok&&canvas.width>0&&canvas.height>0){
+        canvas.hidden=false;status.hidden=true;
+        const pane=canvas.closest('.inline-preview-viewport');
+        if(pane===arriveAtEnd){arriveAtEnd=null;scrollPaper(pane,Infinity)}
+        return;
+      }
+      canvas.hidden=true;
+      status.textContent='预览暂未载入。';
+      const again=document.createElement('button');again.className='btn btn-secondary btn-sm';again.type='button';again.textContent='重试';
+      again.onclick=()=>{if(!isCurrentPreview(n,canvas))return;reader.closest('.modal-card').querySelector('button')?.focus({preventScroll:true});renderPreviewModalBody()};
+      status.append(again);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* =========================================================================
+       2. Application State
+       ========================================================================= */
+    const state = {
+      viewport: 'desktop',
+      view: 'directory',
+      mode: 'materials',
+      query: '',
+      dirPath: { l1: '', l2: '', l3: '' },
+      filters: {
+        business: '全部',
+        category: '全部',
+        industry: '全部',
+        fileType: '全部'
+      },
+      layoutPreference: 'auto',  // 'auto' | 'grouped' | 'flat'
+      openFilterKey: null,
+
+
+
+
+
+
+
+      // 预览弹窗状态
+      previewModalDocId: null,
+      previewModalLang: '',
+      previewModalPage: 1,
+      previewModalZoom: 100,
+
+
+
+
+      // 收集篮：数组 [{ docId, langCode }]
+      basket: [],
+
+      openedFromMode: 'materials',
+      savedScrollY: 0,
+      lastFocusedId: null,
+      history: [],
+      sheetOpen: false,
+      sheetItems: [],
+      sheetIdx: -1
+    };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    const chosen=new Map(),byId=id=>document.getElementById(id);
+    function normalize(value){return String(value||'').normalize('NFKC').toLowerCase().trim()}
+    function tokens(q){return normalize(q).split(/\s+/).filter(Boolean)}
+    function highlightText(text,q){
+      const parts=[...new Set(tokens(q))].filter(t=>t.length<=128).sort((a,b)=>b.length-a.length);
+      if(!parts.length||String(q).length>512)return escapeHtml(text);
+      const rx=new RegExp('('+parts.map(t=>t.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')).join('|')+')','gi');
+      return String(text).split(rx).map((v,i)=>i%2?'<mark class="hl">'+escapeHtml(v)+'</mark>':escapeHtml(v)).join('');
+    }
+    function editionMatch(d,l,q){
+      const line=normalize([d.id,d.productOrSolution,d.l1,d.business,d.contentCat,d.category,d.industry,d.fileType,l.code,l.title,l.size,l.revision].join(' '));
+      return tokens(q).every(t=>line.includes(t));
+    }
+    function getDocDefaultLang(doc){
+       const hits=doc.languages.filter(l=>editionMatch(doc,l,state.query));
+       return hits.find(l=>l.member===chosen.get(doc.id))||hits[0]||doc.languages[0];
+    }
+    // A language is a caption, not a version key. Never pick the first same-language sibling.
+    function getDocLangObj(doc,key){
+      if(!doc||!key||typeof key!=='string')return;
+      const rows=doc.languages, matches=rows.filter(l=>l.member===key);
+      if(matches.length===1)return matches[0];
+      if(rows.length===1&&rows[0].code===key)return rows[0];
+    }
+    function editionCaption(doc,l){
+      return doc.languages.some(peer=>peer!==l&&peer.code===l.code)?l.code+' · '+l.revision:l.code;
+    }
+    function matchesDocQuery(doc,query){return doc.languages.some(l=>editionMatch(doc,l,query))}
+    function isPreviewCurrentlyBroken(doc){return !!doc.previewBroken}
+    function isInEmptyDirectory(){return !!state.dirPath.l1&&!countByDirectory(state.dirPath.l1,state.dirPath.l2,state.dirPath.l3)&&!state.query.trim()}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* =========================================================================
+       4. Responsive Viewport Synchronization (Preserve All State on Resize)
+       ========================================================================= */
+    function syncViewportAttribute() {
+      const nextVp = window.innerWidth <= 720 ? 'mobile' : 'desktop';
+      if (state.viewport !== nextVp) {
+        state.viewport = nextVp;
+        document.body.setAttribute('data-viewport', nextVp);
+        document.getElementById('app-frame')?.setAttribute('data-viewport', nextVp);
+        if (nextVp === 'desktop') closeDirDrawer(true);
+      }
+    }
+
+    /* =========================================================================
+       5. Query, Directory & Filter Matching
+       ========================================================================= */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function hasExplicitFiltering() {
+      const hasQ = Boolean(state.query.trim());
+      const hasFour = Object.values(state.filters).some(v => v !== '全部');
+      const hasLeafDir = Boolean(state.dirPath.l3);
+      return hasQ || hasFour || hasLeafDir;
+    }
+
+    function getEffectiveLayout() {
+      if (state.layoutPreference === 'grouped') return 'grouped';
+      if (state.layoutPreference === 'flat') return 'flat';
+      return 'flat';
+    }
+
+function inDirectoryRange(doc,s=state){
+  if (s.dirPath.l1 && doc.l1 !== s.dirPath.l1) return false;
+  if (s.dirPath.l2 && doc.business !== s.dirPath.l2) return false;
+  if (s.dirPath.l3 && doc.contentCat !== s.dirPath.l3) return false;
+  if (s.filters.business !== '全部' && doc.l1 !== businessByOption(s.filters.business)?.folder) return false;
+  if (s.filters.category !== '全部' && doc.category !== s.filters.category) return false;
+  if (s.filters.industry !== '全部' && doc.industry !== s.filters.industry) return false;
+  if (s.filters.fileType !== '全部' && doc.fileType !== s.filters.fileType) return false;
+  return true;
+}
+function getFilteredMaterials() {
+  return MATERIALS_DATA.filter(doc=>inDirectoryRange(doc)&&matchesDocQuery(doc,state.query));
+}
+
+    function countByDirectory(l1, l2, l3) {
+      return MATERIALS_DATA.filter(d => {
+        if (l1 && d.l1 !== l1) return false;
+        if (l2 && d.business !== l2) return false;
+        if (l3 && d.contentCat !== l3) return false;
+        return true;
+      }).length;
+    }
+
+    function countDisplayableGroups(docs) {
+      return new Set(docs.map(d => `${d.l1}::${d.business}::${d.contentCat}`)).size;
+    }
+
+    /* =========================================================================
+       6. Basket (收集篮) Management
+       ========================================================================= */
+    function isInBasket(docId, langCode) {
+      if (langCode) {
+        return state.basket.some(b => b.docId === docId && b.langCode === langCode);
+      }
+      return state.basket.some(b => b.docId === docId);
+    }
+
+    function toggleBasket(docId, langCode) {
+      const doc = MATERIALS_DATA.find(d => d.id === docId);
+      if (!doc) return;
+      const targetLang = langCode || getDocDefaultLang(doc).code;
+      const idx = state.basket.findIndex(b => b.docId === docId && b.langCode === targetLang);
+
+      if (idx >= 0) {
+        state.basket.splice(idx, 1);
+        showToast(`已移出收集篮：${doc.title}（${targetLang}）`);
+      } else {
+        state.basket.push({ docId, langCode: targetLang });
+        showToast(`已加入收集篮：${doc.title}（${targetLang}）`);
+      }
+
+      syncBasketBadge();
+      renderResults();
+      if (state.previewModalDocId) renderPreviewModalBody();
+      if (document.getElementById('basket-modal-backdrop').classList.contains('open')) {
+        renderBasketModal();
+      }
+    }
+
+    function removeFromBasket(docId, langCode) {
+      state.basket = state.basket.filter(b => !(b.docId === docId && b.langCode === langCode));
+      syncBasketBadge();
+      renderBasketModal();
+      renderResults();
+      if (state.previewModalDocId) renderPreviewModalBody();
+    }
+
+    function clearBasket() {
+      state.basket = [];
+      syncBasketBadge();
+      renderBasketModal();
+      renderResults();
+      if (state.previewModalDocId) renderPreviewModalBody();
+      showToast('已清空收集篮');
+    }
+
+
+
+
+
+
+    function syncBasketBadge() {
+      const badge = document.getElementById('basket-count-badge');
+      const btn = document.getElementById('basket-nav-btn');
+      if (badge) badge.textContent = String(state.basket.length);
+      if (btn) btn.classList.toggle('has-items', state.basket.length > 0);
+    }
+
+    function openBasketModal() {
+      closeFilterDropdown();
+      closeSpotlightSheet();
+      renderBasketModal();
+      document.getElementById('basket-modal-backdrop').classList.add('open');
+      syncLayer(); byId('basket-modal-backdrop').querySelector('button').focus({preventScroll:true});
+    }
+
+    function closeBasketModal() {
+      document.getElementById('basket-modal-backdrop').classList.remove('open');
+      syncLayer(); byId('basket-nav-btn').focus({preventScroll:true});
+    }
+
+    function renderBasketModal() {
+      const body = document.getElementById('basket-modal-body');
+      const footer = document.getElementById('basket-modal-footer');
+      const title = document.getElementById('basket-modal-title');
+      if (title) title.textContent = `收集篮（${state.basket.length}）`;
+
+      if (!state.basket.length) {
+        body.innerHTML = `
+          <div class="state-panel" style="padding:26px 12px;">
+            <div class="state-icon is-empty-dir" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+              </svg>
+            </div>
+            <div class="state-title">收集篮为空</div>
+          </div>
+        `;
+        footer.innerHTML = `<button type="button" class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="closeBasketModal()">关闭</button>`;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="basket-list">
+          ${state.basket.map(entry => {
+            const doc = MATERIALS_DATA.find(d => d.id === entry.docId);
+            if (!doc) return '';
+            const langObj = getDocLangObj(doc, entry.langCode);
+            return `
+              <div class="basket-item">
+                <div class="basket-item-info">
+                  <div class="basket-item-title">${escapeHtml(langObj.title)}</div>
+                  <div class="mat-meta-strip">
+                    <span class="format-pill">${escapeHtml(doc.fileType)}</span>
+                    <span>${escapeHtml(langObj.code)}</span>
+                    ${langObj.size ? `<span class="mat-meta-sep">·</span><span class="tabular">${escapeHtml(langObj.size)}</span>` : ''}
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="btn btn-secondary btn-sm" disabled title="原件需下载权限，当前仅供预览">下载</button>
+                  <button type="button" class="btn btn-subtle btn-sm" onclick="removeFromBasket('${escapeHtml(doc.id)}', '${escapeHtml(langObj.code)}')">移除</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      footer.innerHTML = `
+        <button type="button" class="btn btn-subtle btn-sm" onclick="clearBasket()">清空</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeBasketModal()">关闭</button>
+          <button type="button" class="btn btn-primary btn-sm" disabled title="原件需下载权限，当前仅供预览">批量下载 (${state.basket.length})</button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. Filters, Directory, Mode & History Stack
+       ========================================================================= */
+    function toggleFilterDropdown(key, e) {
+      if (e) e.stopPropagation();
+      state.openFilterKey = state.openFilterKey === key ? null : key;
+      renderGlassFilters();
+      focusSelect(key,!!state.openFilterKey);
+    }
+
+    function closeFilterDropdown() {
+      if (!state.openFilterKey) return;
+      state.openFilterKey = null;
+      // Keep the next tab stop (including the adjacent selector) live.
+      const trigger=byId('four-filters-bar').querySelector('.glass-select-btn[aria-expanded="true"]');
+      trigger?.parentElement.querySelector('.glass-select-menu')?.remove();
+      trigger?.classList.remove('is-open');
+      trigger?.setAttribute('aria-expanded','false');
+    }
+
+    // Match the toolkit picker: anchor to the trigger, keep the list inside the
+    // unobscured viewport, scroll only its own options (not the source card).
+    const centerMenuTargets=new WeakMap();
+    function placeCenterFilter(){
+      if(!state.openFilterKey)return;
+      const bar=byId('four-filters-bar'),btn=bar.querySelector('.glass-select-btn[aria-expanded="true"]');
+      const menu=btn?.parentElement.querySelector('.glass-select-menu');
+      if(!menu)return;
+      const box=btn.getBoundingClientRect(),wrap=menu.parentElement.getBoundingClientRect();
+      const ceiling=Math.max(0,document.querySelector('.top-nav').getBoundingClientRect().bottom)+7;
+      const floor=Math.min(innerHeight,byId('fixed-dock-shell').getBoundingClientRect().top)-7;
+      const above=box.top-ceiling-6,below=floor-box.bottom-6;
+      const up=below<Math.min(menu.scrollHeight,248)&&above>below;
+      const room=Math.max(60,up?above:below);
+      menu.style.maxHeight=Math.max(48,Math.floor(Math.min(room,248,floor-ceiling)))+'px';
+      const y=up?box.top-6-menu.offsetHeight:box.bottom+6;
+      menu.style.top=Math.round(Math.max(ceiling,Math.min(y,floor-menu.offsetHeight))-wrap.top)+'px';
+      const item=menu.contains(document.activeElement)?document.activeElement:
+        centerMenuTargets.get(menu)||menu.querySelector('[aria-selected="true"]');
+      if(!item)return;
+      centerMenuTargets.set(menu,item);
+      const first=item.offsetTop-5,last=item.offsetTop+item.offsetHeight+5;
+      if(first<menu.scrollTop)menu.scrollTop=first;
+      else if(last>menu.scrollTop+menu.clientHeight)menu.scrollTop=last-menu.clientHeight;
+    }
+
+    function renderGlassFilters() {
+      const container = document.getElementById('four-filters-bar');
+      if (!container) return;
+
+      const itemsHtml = FILTER_META.map(({ key, label }) => {
+        const val = state.filters[key];
+        const isOpen = state.openFilterKey === key;
+        const isFiltered = val !== '全部';
+        const opts = FILTER_OPTIONS[key] || [];
+        return `
+          <div class="glass-select-wrap">
+            <button
+              type="button"
+              class="glass-select-btn ${isOpen ? 'is-open' : ''} ${isFiltered ? 'is-filtered' : ''}"
+              aria-haspopup="listbox" data-key="${key}"
+              aria-expanded="${isOpen}"
+              onclick="toggleFilterDropdown('${key}', event)"
+            >
+              <span class="glass-select-text">
+                <span class="glass-select-k">${escapeHtml(label)}</span>
+                <span class="glass-select-v">${escapeHtml(val)}</span>
+              </span>
+              <svg class="glass-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            ${isOpen ? `
+              <div class="glass-select-menu" role="listbox" aria-label="${escapeHtml(label)}">
+                ${opts.map(opt => `
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected="${opt === val}"
+                    ${'business'===key?'data-business-code="'+escapeHtml(businessByOption(opt)?.key||'')+'"':''}
+                    class="glass-select-opt ${opt === val ? 'is-selected' : ''}"
+                    onclick="setFilter('${key}', '${escapeHtml(opt)}')"
+                  >
+                    <span>${escapeHtml(opt)}</span>
+                    ${opt === val ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        ${itemsHtml}
+        <div class="four-filters-reset">
+          <button type="button" class="btn btn-secondary" id="reset-filters-btn" onclick="resetAllConditions(this)">重置</button>
+        </div>
+      `;
+    }
+
+    function pushHistorySnapshot() {
+      state.history.push({
+        mode: state.mode,
+        y:window.scrollY, savedFocus: anchorFor(document.activeElement),
+        query: state.query,
+        dirPath: { ...state.dirPath },
+        filters: { ...state.filters },
+        layoutPreference: state.layoutPreference
+      });
+      if (state.history.length > 25) state.history.shift();
+    }
+
+    function selectDirectory(l1, l2, l3, closeDrawerAfter = true) {
+      const changed=(l1||'')!==state.dirPath.l1||(l2||'')!==state.dirPath.l2||(l3||'')!==state.dirPath.l3; if(changed)pushHistorySnapshot();
+      state.dirPath = { l1: l1 || '', l2: l2 || '', l3: l3 || '' };
+      state.filters.business = businessByFolder(l1)?.option || '全部';
+      state.lastFocusedId = null;
+      if (closeDrawerAfter) closeDirDrawer();
+      renderAll();
+      if(state.viewport!=='mobile')byId('desktop-tree-mount').querySelector('.tree-node-btn.is-active')?.focus({preventScroll:true});
+    }
+
+    function setFilter(key, val) {
+      if (!Object.hasOwn(FILTER_OPTIONS,key)||!FILTER_OPTIONS[key].includes(val))return;
+      if (state.filters[key]===val){
+        closeFilterDropdown();
+        focusSelect(key,false);
+        return;
+      }
+      pushHistorySnapshot();
+      state.openFilterKey = null;
+      state.filters[key] = val;
+      if (key === 'business') {
+        if (val === '全部') {
+          state.dirPath = { l1: '', l2: '', l3: '' };
+        } else {
+          state.dirPath = { l1: businessByOption(val).folder, l2:'', l3:'' };
+
+
+
+
+        }
+      }
+      
+      state.lastFocusedId = null;
+      renderAll();
+      focusSelect(key,false);
+    }
+
+    function setLayoutPreference(pref) {
+      state.layoutPreference = pref;
+      renderAll();
+    }
+
+    function removeCondition(kind) {
+      pushHistorySnapshot();
+      if (kind === 'query') {pendingQuery=null;state.query = '';}
+      else if(kind==='dir') state.dirPath={l1:state.dirPath.l2?state.dirPath.l1:'',l2:'',l3:''};
+      else {
+        state.filters[kind] = '全部';
+        if (kind === 'business') state.dirPath = { l1: '', l2: '', l3: '' };
+      }
+      
+      state.lastFocusedId = null;
+      renderAll();
+      if(kind==='dir'){
+        const opener=state.viewport==='mobile'?byId('mobile-dir-trigger'):byId('desktop-tree-mount').querySelector('.tree-node-btn.is-active');
+        opener?.focus({preventScroll:true});
+      }else if(kind==='query')byId('dock-search-input').focus({preventScroll:true});
+      else focusSelect(kind,false);
+    }
+
+    function clearQuery(source) {
+      pendingQuery=null;
+      const target=byId(source===byId('dock-clear-btn')?'dock-search-input':'dir-search-input');
+      state.query = '';
+      state.lastFocusedId = null;
+      closeSpotlightSheet();
+      renderAll();
+      if(visible(target))target.focus({preventScroll:true});
+    }
+
+    function resetAllConditions(source) {
+      pendingQuery=null;
+      const wasEmpty=source===byId('reset-result-filters')&&!!source;
+      const wasFilters=source===byId('reset-filters-btn')&&!!source;
+      if(state.query||state.dirPath.l1||Object.values(state.filters).some(v=>v!=='全部'))pushHistorySnapshot();
+      state.query = '';
+      state.dirPath = { l1: '', l2: '', l3: '' };
+      state.filters = { business: '全部', category: '全部', industry: '全部', fileType: '全部' };
+      
+      state.lastFocusedId = null;
+      closeSpotlightSheet();
+      renderAll();
+      if(wasEmpty||wasFilters){
+        const primary=byId(wasFilters?'reset-filters-btn':'dir-search-input');
+        const box=primary?.getBoundingClientRect();
+        const reachable=visible(primary)&&box.top>=60&&box.bottom<=byId('fixed-dock-shell').getBoundingClientRect().top;
+        const dst=reachable?primary:byId('dock-search-input');
+        if(visible(dst))dst.focus({preventScroll:true});
+      }
+      showToast('已重置目录与筛选条件');
+    }
+
+    // Both fields edit one committed query. Never copy pre-edit text to the mirror or search it.
+    const centerFields=new Map();
+    let pendingQuery=null, copyingQuery=false;
+    function mountCenterFields(){
+      const top=byId('dir-search-input'), bottom=byId('dock-search-input');
+      const button=document.querySelector('.dock-go-btn'), note=byId('center-search-note');
+      const api=window.AotoSearchField;
+      for(const input of [top,bottom]){
+        const dock=input===bottom;
+        const controller=api?.mount?.({input,clear:byId(dock?'dock-clear-btn':'dir-clear-btn'),
+          go:dock?button:null,notice:note,close:closeSpotlightSheet,
+          update:dock?onDockInput:onQueryInput,
+          onPending(failed){
+            if(failed){referenceKey?.remove();referenceKey=null;}
+            if(copyingQuery||!failed||note.hidden)return;
+            pendingQuery={input,value:input.value};
+            const peer=dock?top:bottom;
+            copyingQuery=true;
+            try{peer.value=input.value;centerFields.get(peer)?.reset()}
+            finally{copyingQuery=false}
+          }});
+        if(controller)centerFields.set(input,controller);
+      }
+      if(centerFields.size!==2){
+        for(const ctl of [top,bottom,button]){ctl.disabled=true;ctl.inert=true}
+        note.textContent='搜索暂不可用，仍可浏览目录';note.hidden=false;
+      }
+    }
+
+    function onQueryInput(val) {
+      pendingQuery=null;
+      closeSpotlightSheet();
+      state.query = val;
+      state.lastFocusedId = null;
+      syncInputs();
+      renderHeaderAndConditions();
+      renderResults();
+    }
+
+    function openDirDrawer(){ closeFilterDropdown(); closeSpotlightSheet();byId('dir-drawer-backdrop').classList.add('open');syncLayer();byId('dir-drawer-panel').querySelector('button').focus({preventScroll:true});}
+    function closeDirDrawer(onDesktop=false){
+      const drawer=byId('dir-drawer-backdrop');if(!drawer.classList.contains('open'))return;
+      const ownFocus=document.hasFocus()&&drawer.contains(document.activeElement);
+      drawer.classList.remove('open');syncLayer();
+      if(!onDesktop){byId('mobile-dir-trigger')?.focus({preventScroll:true});return}
+      if(!ownFocus)return;
+      const tree=byId('desktop-tree-mount');
+      const target=tree?.querySelector('.tree-node-btn.is-active')||tree?.querySelector('.tree-node-btn');
+      if(visible(target)){target.focus({preventScroll:true});revealCenterFocus(target)}
+    }
+
+    function goTopOrReturn() {
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       8. Shared Preview & Language-Card Renderer (左大图 + 右属性 + 下方语言版本卡)
+       ========================================================================= */
+    function renderSplitPreviewAndLangCards(doc, opts) {
+      const {
+        scope,           // 'detail' | 'modal'
+        langCode,
+        page,
+        zoom
+      } = opts;
+
+      const langObj = getDocLangObj(doc, langCode);
+      const isBroken = isPreviewCurrentlyBroken(doc, langObj.code);
+
+
+
+      const pageStepFn = scope === 'modal' ? 'stepModalPreviewPage' : 'stepDetailPreviewPage';
+      const zoomStepFn = scope === 'modal' ? 'stepModalPreviewZoom' : 'stepDetailPreviewZoom';
+      const recoverFn = scope === 'modal' ? 'recoverModalPreview' : 'recoverDetailPreview';
+      const langSwitchFn = scope === 'modal' ? 'switchModalLang' : 'switchDetailLang';
+
+      // 左侧大图区域（支持正常翻页缩放，以及预览失败态一键恢复）
+      const leftStageHtml = isBroken
+        ? `
+          <div class="preview-fail-stage" role="alert">
+            <div class="state-icon is-error" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="preview-fail-title">在线预览加载失败</div>
+            <div class="preview-fail-code">${escapeHtml(doc.previewErrorCode || 'PREVIEW_LOAD_ERROR')}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="${recoverFn}('${escapeHtml(doc.id)}', '${escapeHtml(langObj.code)}')">重试加载</button>
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="原件需下载权限，当前仅供预览">下载文件</button>
+            </div>
+          </div>
+        `
+        : `
+          <div class="inline-preview-box" aria-label="文档在线预览">
+            <div class="inline-preview-toolbar">
+              <div class="preview-tool-group">
+                <button type="button" class="preview-tool-btn" onclick="${pageStepFn}(-1)" ${page <= 1 ? 'disabled' : ''} aria-label="上一页">‹</button>
+                <span class="tabular" style="font-size:12px;font-weight:600;color:var(--text-secondary);padding:0 4px;">${page} / ${langObj.pageCount}</span>
+                <button type="button" class="preview-tool-btn" onclick="${pageStepFn}(1)" ${page >= langObj.pageCount ? 'disabled' : ''} aria-label="下一页">›</button>
+              </div>
+              <div class="preview-tool-group">
+                <button type="button" class="preview-tool-btn" onclick="${zoomStepFn}(-25)" ${zoom <= 75 ? 'disabled' : ''} aria-label="缩小">−</button>
+                <span class="tabular" style="font-size:12px;font-weight:600;color:var(--text-secondary);min-width:38px;text-align:center;">${zoom}%</span>
+                <button type="button" class="preview-tool-btn" onclick="${zoomStepFn}(25)" ${zoom >= 125 ? 'disabled' : ''} aria-label="放大">+</button>
+              </div>
+            </div>
+            <div class="inline-preview-viewport" role="region" tabindex="0" aria-label="PDF 阅读区，方向键移动，Page Up 和 Page Down 翻页">
+<div class="center-scroll"><div class="center-surface" style="width:${zoom}%;"><canvas id="center-read-page" data-material-id="${escapeHtml(langObj.member)}" data-file-id="${escapeHtml(langObj.asset)}" data-page="${page}" aria-label="PDF 第${page}页，共${langObj.pageCount}页" hidden></canvas></div><span role="status" id="center-load">正在载入预览…</span></div>
+
+
+
+
+
+
+
+
+
+
+
+            </div>
+          </div>
+        `;
+
+      // 右侧属性列
+      const metaRows = [
+        ['所属目录', [doc.l1,doc.category].join(' / ')],
+        ['版本', langObj.revision],
+        ['资料类别', doc.category],
+        ['适用行业',doc.industry||'—'],
+        ['当前语言', langObj.code],
+        ['文件格式', doc.fileType],
+        ['更新时间',doc.updated||'—']
+      ];
+      if (langObj.size) metaRows.splice(6, 0, ['文件大小', langObj.size]);
+
+      return `
+        <div class="preview-split-grid">
+          <div class="preview-stage-col">
+            ${leftStageHtml}
+          </div>
+
+          <div class="preview-attr-col">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="mat-meta-strip">
+                <span class="format-pill">${escapeHtml(doc.fileType)}</span>
+                <span>${escapeHtml(langObj.code)}</span>
+                ${langObj.size ? `<span class="mat-meta-sep">·</span><span class="tabular">${escapeHtml(langObj.size)}</span>` : ''}
+<span class="tag tag-blue">只读样例</span>
+              </div>
+
+              <h2 class="detail-h1" ${scope === 'detail' ? 'id="detail-title-heading" tabindex="-1"' : ''}>${escapeHtml(langObj.title)}</h2>
+<p class="preview-note">仅用于五页预览验收，不含真实资料。原件需下载权限。</p>
+              <div class="detail-meta-grid">
+                ${metaRows.map(([k, v]) => `
+                  <div class="detail-meta-item">
+                    <span class="detail-meta-k">${escapeHtml(k)}</span>
+                    <span class="detail-meta-v tabular">${escapeHtml(v)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="lang-cards-section" aria-label="语言版本切换">
+          <div class="lang-cards-head">
+            <span class="lang-cards-title">语言版本（${doc.languages.length}）</span>
+          </div>
+          <div class="lang-cards-grid">
+            ${doc.languages.map(l => {
+              const active = l.member === langObj.member;
+              const lInBasket = isInBasket(doc.id, l.code);
+              return `
+                <button
+                  type="button"
+                  class="lang-version-card ${active ? 'is-active' : ''}"
+                  aria-pressed="${active}" data-member-id="${escapeHtml(l.member)}"
+                  ${doc.languages.length===1?'disabled title="仅有这一版"':''}
+                  onclick="${langSwitchFn}(this.dataset.memberId)"
+                >
+                  <div class="lang-card-top">
+                    <span class="lang-card-name">${escapeHtml(editionCaption(doc,l))}</span>
+                    ${active ? `<span class="tag tag-blue">当前预览</span>` : (lInBasket ? `<span class="tag tag-good">已收集</span>` : '')}
+                  </div>
+                  <div class="lang-card-doc-title">${escapeHtml(l.title)}</div>
+                  <div class="lang-card-meta tabular">
+                    <span>${escapeHtml(doc.fileType)}</span>
+                    ${l.size ? `<span>·</span><span>${escapeHtml(l.size)}</span>` : ''}
+                    <span>·</span>
+                    <span>${l.pageCount} 页</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. Preview Modal & Same-Page Detail Actions
+       ========================================================================= */
+
+    const reader=document.getElementById('preview-modal-mount');
+    let lastTurn=-Infinity,amount=0,lastWheel=-Infinity,trigger=null;
+    let arrivalDirection=0,arriveAtEnd=null,swipe=null;
+    // Read to the edge before turning. Use the visible sheet, not the extra
+    // controls at the end of the dialog, to decide if more is left to read.
+    function scrollPaper(pane,dy){
+      const paper=pane?.querySelector('#center-read-page:not([hidden])'),card=reader.closest('.modal-card');
+      if(!paper||!card||!dy)return false;
+      const rect=paper.getBoundingClientRect(),view=pane.getBoundingClientRect(),clip=card.getBoundingClientRect();
+      const distance=dy>0?rect.bottom-Math.min(clip.bottom,view.bottom,innerHeight):
+        Math.max(clip.top,view.top,0)-rect.top;
+      if(distance<=1)return false;
+      const move=Math.sign(dy)*Math.min(Math.ceil(distance)+6,Math.max(1,Math.abs(dy)));
+      const start=pane.scrollTop;
+      pane.scrollBy({top:move,behavior:'instant'});
+      const left=move-(pane.scrollTop-start);
+      if(Math.abs(left)>=.5)card.scrollBy({top:left,behavior:'instant'});
+      return true;
+    }
+    function turnDoc(delta,fromEdge=false){
+      if(!state.previewModalDocId || !reader.querySelector('.inline-preview-viewport'))return;
+      const before=state.previewModalPage;
+      stepModalPreviewPage(delta);
+      if(before===state.previewModalPage){
+        if(fromEdge&&delta<0)reader.closest('.modal-card').scrollTop=0;
+        return;
+      }
+      const box=reader.querySelector('.inline-preview-viewport');
+      reader.closest('.modal-card').scrollTop=0;
+      arriveAtEnd=fromEdge&&delta<0?box:null;
+      box.style.setProperty('--shift', delta>0?'18px':'-18px');
+      box.classList.add('turn-doc');
+    }
+    reader.addEventListener('wheel',e=>{
+      if(!e.target.closest('.inline-preview-box')||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+      e.preventDefault();
+      const t=performance.now(),dir=Math.sign(e.deltaY),dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?300:1);
+      if(t-lastWheel>160||amount*dy<0||arrivalDirection*dy<0){amount=0;arrivalDirection=0}
+      lastWheel=t;
+      if(t-lastTurn<230)return;
+      if(scrollPaper(reader.querySelector('.inline-preview-viewport'),dy)){
+        amount=0;arrivalDirection=dir;return;
+      }
+      if(arrivalDirection===dir)return;
+      amount+=dy;
+      if(Math.abs(amount)<34)return;
+      lastTurn=t;turnDoc(Math.sign(amount),true);amount=0;
+    },{passive:false});
+    reader.addEventListener('touchstart',e=>{
+      const pane=e.target.closest('.inline-preview-viewport'),t=e.touches[0];
+      swipe=e.touches.length===1&&pane?{pane,id:t.identifier,x:t.clientX,y:t.clientY,last:t.clientY,moved:false}:null;
+    },{passive:true});
+    reader.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+    reader.addEventListener('touchmove',e=>{
+      const s=swipe,t=e.touches[0];
+      if(!s||e.touches.length!==1||s.id!==t.identifier||!reader.contains(s.pane)){swipe=null;return}
+      const dx=t.clientX-s.x,dy=s.y-t.clientY;
+      if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8){swipe=null;return}
+      if(Math.abs(dy)<6&&!s.moved)return;
+      if(scrollPaper(s.pane,s.last-t.clientY))s.moved=true;
+      s.last=t.clientY;
+    },{passive:true});
+    reader.addEventListener('touchend',e=>{
+      const s=swipe,t=e.changedTouches[0];swipe=null;
+      if(!s||s.moved||e.touches.length||!t||s.id!==t.identifier||!reader.contains(s.pane))return;
+      const dy=s.y-t.clientY;
+      if(Math.abs(dy)>48&&Math.abs(dy)>Math.abs(t.clientX-s.x)&&!scrollPaper(s.pane,dy))turnDoc(Math.sign(dy),true);
+    },{passive:true});
+    function openPreviewModal(docId, langCode) {
+      if(pendingQuery){
+        const input=pendingQuery.input, rect=input.getBoundingClientRect();
+        const target=rect.top>=0&&rect.bottom<=innerHeight?input:byId('dock-search-input');
+        target.focus({preventScroll:true});return;
+      }
+      trigger=anchorFor(document.activeElement);
+      lastTurn=lastWheel=-Infinity;amount=arrivalDirection=0;arriveAtEnd=swipe=null;
+      const doc = MATERIALS_DATA.find(d => d.id === docId);
+      const selected=doc&&getDocLangObj(doc,langCode||getDocDefaultLang(doc).member);
+      if(!selected)return;
+      closeFilterDropdown();
+      closeSpotlightSheet();
+
+      state.previewModalDocId = doc.id;
+      state.previewModalLang = selected.member;
+      state.previewModalPage = 1;
+      state.previewModalZoom = 100;
+
+
+      document.getElementById('preview-modal-backdrop').classList.add('open');
+      syncLayer();renderPreviewModalBody();
+      reader.closest('.modal-card').scrollTop=0;
+      reader.closest('.modal-card').querySelector('button')?.focus({preventScroll:true});
+    }
+
+    function renderPreviewModalBody() {
+      const doc = MATERIALS_DATA.find(d => d.id === state.previewModalDocId);
+      if (!doc) return;
+      const langObj = getDocLangObj(doc, state.previewModalLang);
+      document.getElementById('preview-modal-title').textContent = `${langObj.title} · ${editionCaption(doc,langObj)}`;
+      const active=rememberPreview();
+      document.getElementById('preview-modal-mount').innerHTML = renderSplitPreviewAndLangCards(doc, {
+        scope: 'modal',
+        langCode: state.previewModalLang,
+        page: state.previewModalPage,
+        zoom: state.previewModalZoom
+      });
+      restorePreview(active); if(centerReadOnly)void renderApproved();
+    }
+
+    function closePreviewModal() {
+      state.previewModalDocId = null;
+      document.getElementById('preview-modal-backdrop').classList.remove('open');
+      arriveAtEnd=swipe=null;
+      reader.replaceChildren();syncLayer(); returnAnchor(trigger);
+    }
+
+    function switchModalLang(langCode) {
+      const doc=MATERIALS_DATA.find(d=>d.id===state.previewModalDocId);
+      const selected=getDocLangObj(doc,langCode);
+      if(!selected||state.previewModalLang===selected.member)return;
+      state.previewModalLang=selected.member;
+      state.previewModalPage = 1;
+      state.previewModalZoom=100;lastTurn=lastWheel=-Infinity;amount=0; chosen.set(doc.id,selected.member);
+      renderPreviewModalBody();
+      reader.querySelector('.lang-version-card.is-active')?.focus({preventScroll:true});
+    }
+
+    function stepModalPreviewPage(delta) {
+      const doc = MATERIALS_DATA.find(d => d.id === state.previewModalDocId);
+      if (!doc) return;
+      const langObj = getDocLangObj(doc, state.previewModalLang);
+      const next=Math.min(langObj.pageCount, Math.max(1, state.previewModalPage + delta));
+      if(next===state.previewModalPage)return;
+      state.previewModalPage=next;
+      renderPreviewModalBody();
+    }
+
+    function stepModalPreviewZoom(delta) {
+      state.previewModalZoom = Math.min(125, Math.max(75, state.previewModalZoom + delta));
+      renderPreviewModalBody();
+    }
+
+    function recoverModalPreview(docId, langCode) {
+      if(state.previewModalDocId===docId&&state.previewModalLang===langCode)showToast('预览暂不可用，请稍后重试');
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function handleDockBack() {
+      if(dismissOverlay())return;
+
+
+
+      if (state.history.length > 0) {
+        const prev = state.history.pop();
+        state.mode = prev.mode;
+        pendingQuery=null;state.query = prev.query;
+        state.dirPath = { ...prev.dirPath };
+        state.filters = { ...prev.filters };
+        state.layoutPreference = prev.layoutPreference;
+        state.lastFocusedId = null;
+        renderAll();
+        window.scrollTo({top:prev.y,behavior:'instant'});returnAnchor(prev.savedFocus);
+        return;
+      }
+
+    }
+
+
+
+
+
+
+
+
+    /* =========================================================================
+       10. Spotlight Dock & Keyboard Navigation
+       ========================================================================= */
+    function onDockInput(val) {
+      pendingQuery=null;
+      state.query = val;
+      state.lastFocusedId = null;
+      syncInputs();
+      if (state.view === 'directory') {
+        renderHeaderAndConditions();
+        renderResults();
+      }
+      renderSpotlightSheet(val);
+    }
+
+    function onDockFocus() {
+      if (state.query.trim()) renderSpotlightSheet(state.query);
+    }
+
+    function renderSpotlightSheet(val) {
+      const sheet = document.getElementById('spotlight-sheet');
+      const q = (val || '').trim();
+      if (!q) {
+        closeSpotlightSheet();
+        return;
+      }
+
+        const hits = getFilteredMaterials().slice(0, 5);
+        state.sheetItems = hits.map(d => ({ kind: 'doc', id: d.id, title: getDocDefaultLang(d).title, badge: d.fileType }));
+
+      state.sheetIdx = state.sheetItems.length ? 0 : -1;
+      state.sheetOpen = true;
+      const label = '资料中心';
+
+      if (!state.sheetItems.length) {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>${label}</span><span>0 条</span></div>
+          <div style="padding:14px;text-align:center;font-size:12.5px;color:var(--text-muted);">未找到与「${escapeHtml(q)}」匹配的条目</div>
+        `;
+      } else {
+        sheet.innerHTML = `
+          <div class="sheet-head"><span>${label} · ↑↓ 选择 · Enter 直达</span><span class="tabular">${state.sheetItems.length} 条</span></div>
+          <div class="sheet-list">
+            ${state.sheetItems.map((h, i) => `
+              <button type="button" class="sheet-item ${i === state.sheetIdx ? 'is-active' : ''}" onclick="selectSheetItem(${i})">
+                <span class="sheet-item-title">${highlightText(h.title, q)}</span>
+                <span class="tag tag-blue">${escapeHtml(h.badge)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+      sheet.classList.add('open');
+      sheet.inert=false;sheet.removeAttribute('aria-hidden');
+    }
+
+    function closeSpotlightSheet() {
+      state.sheetOpen = false;
+      state.sheetIdx = -1;
+      document.getElementById('spotlight-sheet')?.classList.remove('open');
+      byId('spotlight-sheet').inert=true;byId('spotlight-sheet').setAttribute('aria-hidden','true');
+    }
+
+    function selectSheetItem(idx) {
+      const item = state.sheetItems[idx];
+      if (!state.sheetOpen||!item||!getFilteredMaterials().some(d=>d.id===item.id))return;
+      byId('dock-search-input').focus({preventScroll:true}); closeSpotlightSheet();
+      if (item.kind === 'doc') openPreviewModal(item.id);
+      else commitDockSearch();
+    }
+
+    function commitDockSearch() {
+      closeSpotlightSheet();
+
+
+
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onDockKeydown(e) {
+      if(e.isComposing||e.keyCode===229)return;
+      if (e.key === 'ArrowDown' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx + 1) % state.sheetItems.length;
+        document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => el.classList.toggle('is-active', i === state.sheetIdx));
+      } else if (e.key === 'ArrowUp' && state.sheetOpen && state.sheetItems.length) {
+        e.preventDefault();
+        state.sheetIdx = (state.sheetIdx - 1 + state.sheetItems.length) % state.sheetItems.length;
+        document.querySelectorAll('#spotlight-sheet .sheet-item').forEach((el, i) => el.classList.toggle('is-active', i === state.sheetIdx));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.sheetOpen && state.sheetIdx >= 0 && state.sheetItems[state.sheetIdx]) selectSheetItem(state.sheetIdx);
+        else commitDockSearch();
+
+
+      }
+    }
+
+    /* =========================================================================
+       11. Main Renderers
+       ========================================================================= */
+    function syncInputs() {
+      const dirInp = document.getElementById('dir-search-input');
+      const dockInp = document.getElementById('dock-search-input');
+      const value=pendingQuery?.value??state.query;
+      for(const input of [dirInp,dockInp]){
+        if(!input||input.value===value)continue;
+        input.value=value;
+        centerFields.get(input)?.reset();
+      }
+      const hasQ = Boolean(value);
+      document.getElementById('dir-clear-btn')?.classList.toggle('hidden', !hasQ);
+      document.getElementById('dock-clear-btn')?.classList.toggle('hidden', !hasQ);
+
+      if (dirInp) {
+        dirInp.placeholder = '按名称、产品或方案搜索资料...';
+
+      }
+
+      renderGlassFilters();
+    }
+
+    function renderDirectoryTreeHtml() {
+      const allActive = !state.dirPath.l1 && !state.dirPath.l2 && !state.dirPath.l3;
+      let html = `
+        <div class="tree-root">
+          <button type="button" class="tree-node-btn ${allActive ? 'is-active' : ''}" onclick="selectDirectory('', '', '')">
+            <span class="tree-node-label">全部资料</span>
+            <span class="tree-count tabular">${MATERIALS_DATA.length}</span>
+          </button>
+      `;
+
+      DIRECTORY_TREE.forEach(l1 => {
+        const l1Count = countByDirectory(l1.name, '', '');
+        const l1Active = state.dirPath.l1 === l1.name && !state.dirPath.l2 && !state.dirPath.l3;
+        html += `
+          <div class="tree-l1-group">
+            <button type="button" class="tree-node-btn ${l1Active ? 'is-active' : ''}" data-directory-route="${escapeHtml(businessByFolder(l1.name)?.key||'')}" onclick="selectDirectory('${escapeHtml(l1.name)}', '', '')">
+              <span class="tree-node-label">${escapeHtml(l1.name)}</span>
+              <span class="tree-count tabular">${l1Count}</span>
+            </button>
+            <div class="tree-l2-list">
+              ${l1.children.map(l2 => {
+                const l2Count = countByDirectory(l1.name, l2.name, '');
+                const l2Active = state.dirPath.l2 === l2.name && !state.dirPath.l3;
+                return `
+                  <div>
+                    <button type="button" class="tree-node-btn ${l2Active ? 'is-active' : ''}" onclick="selectDirectory('${escapeHtml(l1.name)}', '${escapeHtml(l2.name)}', '')">
+                      <span class="tree-node-label">${escapeHtml(l2.name)}</span>
+                      <span class="tree-count tabular">${l2Count}</span>
+                    </button>
+                    ${l2.children.length ? `
+                      <div class="tree-l3-list">
+                        ${l2.children.map(l3 => {
+                          const l3Count = countByDirectory(l1.name, l2.name, l3.name);
+                          const l3Active = state.dirPath.l3 === l3.name && state.dirPath.l2 === l2.name;
+                          return `
+                            <button type="button" class="tree-node-btn tree-l3-btn ${l3Active ? 'is-active' : ''}" onclick="selectDirectory('${escapeHtml(l1.name)}', '${escapeHtml(l2.name)}', '${escapeHtml(l3.name)}')">
+                              <span class="tree-node-label">${escapeHtml(l3.name)}</span>
+                              <span class="tree-count tabular">${l3Count}</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      return html;
+    }
+
+    function renderHeaderAndConditions() {
+
+      const headingEl = document.getElementById('page-heading');
+      const countPill = document.getElementById('result-count-pill');
+
+        const docs = getFilteredMaterials();
+        const activeBiz=state.dirPath.l1||'';
+        headingEl.textContent = activeBiz || '资料中心';
+        countPill.textContent = `共 ${docs.length} 份资料`;
+
+        const totalGroups = new Set(MATERIALS_DATA.map(x=>x.l1)).size;
+        const visibleGroups = directoryGroups(docs).length;
+        const treeHtml = renderDirectoryTreeHtml();
+        document.getElementById('desktop-tree-mount').innerHTML = treeHtml;
+        document.getElementById('drawer-tree-mount').innerHTML = treeHtml;
+        document.getElementById('sidebar-group-count').textContent = `${totalGroups} 个分组`;
+        document.getElementById('drawer-group-count').textContent = `${totalGroups} 个分组`;
+        document.getElementById('context-group-count').textContent = `${visibleGroups} 个分组`;
+
+        const currentDirText = state.dirPath.l3 || state.dirPath.l2 || state.dirPath.l1 || '全部资料';
+        document.getElementById('mobile-dir-label').textContent = `目录：${currentDirText} (${visibleGroups}组)`;
+
+        const crumbParts = [`<button type="button" class="dir-crumb-btn" onclick="selectDirectory('', '', '')">全部资料</button>`];
+        if (state.dirPath.l1) {
+          crumbParts.push(`<span aria-hidden="true">/</span>`);
+          crumbParts.push(state.dirPath.l2
+            ? `<button type="button" class="dir-crumb-btn" onclick="selectDirectory('${escapeHtml(state.dirPath.l1)}', '', '')">${escapeHtml(state.dirPath.l1)}</button>`
+            : `<span class="dir-crumb-current">${escapeHtml(state.dirPath.l1)}</span>`);
+        }
+        if (state.dirPath.l2) {
+          crumbParts.push(`<span aria-hidden="true">/</span>`);
+          crumbParts.push(state.dirPath.l3
+            ? `<button type="button" class="dir-crumb-btn" onclick="selectDirectory('${escapeHtml(state.dirPath.l1)}', '${escapeHtml(state.dirPath.l2)}', '')">${escapeHtml(state.dirPath.l2)}</button>`
+            : `<span class="dir-crumb-current">${escapeHtml(state.dirPath.l2)}</span>`);
+        }
+        if (state.dirPath.l3) {
+          crumbParts.push(`<span aria-hidden="true">/</span><span class="dir-crumb-current">${escapeHtml(state.dirPath.l3)}</span>`);
+        }
+        document.getElementById('dir-crumb-wrap').innerHTML = crumbParts.join('');
+
+        const effLayout = getEffectiveLayout();
+        document.getElementById('btn-layout-grouped').classList.toggle('active', effLayout === 'grouped');
+        document.getElementById('btn-layout-flat').classList.toggle('active', effLayout === 'flat');
+
+      const condRow = document.getElementById('selected-conds-row');
+      const chips = [];
+      if (state.query.trim()) chips.push({ key: 'query', label: `关键词：${state.query.trim()}` });
+
+
+        if(state.dirPath.l2) chips.push({key:'dir',label:'目录：'+state.dirPath.l2});
+        else if(state.dirPath.l1&&!businessByFolder(state.dirPath.l1))chips.push({key:'dir',label:'目录：'+state.dirPath.l1});
+        if (state.filters.business !== '全部') chips.push({ key: 'business', label: `业务模块：${state.filters.business}` });
+        if (state.filters.category !== '全部') chips.push({ key: 'category', label: `资料类别：${state.filters.category}` });
+        if (state.filters.industry !== '全部') chips.push({ key: 'industry', label: `行业：${state.filters.industry}` });
+        if (state.filters.fileType !== '全部') chips.push({ key: 'fileType', label: `文件类型：${state.filters.fileType}` });
+
+      if (!chips.length) {
+        condRow.classList.add('hidden');
+        condRow.innerHTML = '';
+      } else {
+        condRow.classList.remove('hidden');
+        condRow.innerHTML = `
+          <span class="selected-conds-label">已选条件：</span>
+          ${chips.map(c => `
+            <button type="button" class="active-filter-chip" id="center-chip-${c.key}" onclick="removeCondition('${c.key}')" aria-label="移除 ${escapeHtml(c.label)}">
+              <span>${escapeHtml(c.label)}</span>
+              <span aria-hidden="true">✕</span>
+            </button>
+          `).join('')}
+        `;
+      }
+    }
+
+    let centerRetryId=0;
+    function renderMaterialCardHtml(doc,q){
+      const face=getDocDefaultLang(doc);
+      if(doc!==centerRow||face!==centerEdition||
+         face.member!==centerId||face.asset!==centerAsset||face.pageCount!==5){
+        return '<p role="status">资料卡未载入，请刷新后重试。</p>';
+      }
+      if(!window.AotoMaterialCard){
+        const key='center-recovery-'+(++centerRetryId);
+        import('/visual-editor/material-card-retry.js').then(({offer})=>
+          offer(document.getElementById(key),slot=>{slot.outerHTML=renderMaterialCardHtml(doc,q)})
+        ).catch(()=>{});
+        return '<p role="status" data-material-recovery id="'+key+'">资料卡未载入，请刷新后重试。</p>';
+      }
+      return AotoMaterialCard.render({...doc,canPreview:true,previewBroken:isPreviewCurrentlyBroken(doc,face.code)}, {
+        kind:'center',title:face.title,highlight:t=>highlightText(t,q),artwork:()=>renderArtSVG(doc.art),
+        size:face.size,editions:doc.languages.map(l=>editionCaption(doc,l)),showUnavailableActions:false
+      });
+    }
+
+    function directoryGroups(docs) {
+      const key=state.dirPath.l1?'business':'l1';
+      const groups = new Map();
+      for (const doc of docs) {
+        if (!groups.has(doc[key])) groups.set(doc[key],{name:doc[key],items:[]});
+        groups.get(doc[key]).items.push(doc);
+      }
+      return [...groups.values()];
+    }
+    function drillGroup(id) {
+      const d=MATERIALS_DATA.find(x=>x.id===id);
+      if(d) selectDirectory(d.l1,state.dirPath.l1?d.business:'','');
+    }
+    function renderResults() {
+      const mount = document.getElementById('results-mount');
+      referenceKey=null;
+      const q = state.query.trim();
+
+        const docs = getFilteredMaterials();
+
+        if (!docs.length && isInEmptyDirectory()) {
+          mount.innerHTML = `
+            <div class="card state-panel" role="status">
+              <div class="state-icon is-empty-dir" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                  <line x1="9" y1="13" x2="15" y2="13"/>
+                </svg>
+              </div>
+              <div class="state-title">当前目录暂无资料</div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="selectDirectory('', '', '')">返回全部资料</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (!docs.length) {
+          mount.innerHTML = `
+            <div class="card state-panel" role="status">
+              <div class="state-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
+              <div class="state-title">没有符合条件的资料</div>
+              <div class="nav-actions" role="group" aria-label="调整查找">
+                <button type="button" class="btn btn-primary" id="reset-result-filters" onclick="resetAllConditions(this)">重置筛选</button>
+              ${canReferNow()?'<button type="button" class="btn btn-secondary" data-center-request="/requests/new">带检索词提需求</button>':''}
+            </div>
+            </div>
+          `;
+          referenceKey=mount.querySelector('button[data-center-request]');
+          return;
+        }
+
+        const effLayout = getEffectiveLayout();
+
+        mount.innerHTML = directoryGroups(docs).map(g => `
+          <section class="group-section ${effLayout==='grouped'?'compact-rows':''}">
+            ${state.dirPath.l2?'':`<div class="group-header">
+              <div class="group-title-wrap">
+                <h2 class="group-title">${escapeHtml(g.name)}</h2>
+                <span class="group-count-badge tabular">${g.items.length}</span>
+              </div>
+              <button type="button" class="group-enter-btn" onclick="drillGroup('${escapeHtml(g.items[0].id)}')">查看该组 ›</button>
+            </div>`}
+            <div class="materials-list">${g.items.map(d=>renderMaterialCardHtml(d,q)).join('')}</div>
+          </section>
+        `).join('');
+        return;
+
+    }
+
+    let centerReady=false, sourceReturn=false;
+    const activeLayer=()=>document.querySelector('.modal-backdrop.open,#dir-drawer-backdrop.open');
+    function canReturn(){return centerReady&&sourceReturn&&!activeLayer()&&!state.sheetOpen&&!state.openFilterKey&&state.history.length===0}
+    function updateBackButtons(){
+      byId('top-return-btn').classList.toggle('hidden', !sourceReturn);
+      byId('dock-back-btn').disabled=!sourceReturn&&!state.history.length;
+    }
+    // No result in a known, visible catalog is different from an empty folder,
+    // a non-matching filter or a missing reader. Keep identity and the history
+    // within this board. Only the visible phrase and filter captions go to #25.
+    let referenceAllowed=null,referenceKey=null;
+    function localCatalogKnown(){
+      return centerReadOnly&&centerReady&&centerFields.size===2&&typeof referenceAllowed==='function'&&
+        typeof window.AotoMaterialCard?.render==='function'&&MATERIALS_DATA.length===1&&
+        MATERIALS_DATA[0]===centerRow&&centerRow.id===centerId&&centerRow.languages.length===1&&
+        centerRow.languages[0]===centerEdition&&centerEdition.member===centerId&&centerEdition.asset===centerAsset&&
+        !centerRow.previewBroken&&!centerRow.isSealed&&!document.documentElement.hasAttribute('data-ui-dirty')&&referenceAllowed()===true;
+    }
+    function referenceScope(s){
+      const words=[s.dirPath.l1,s.dirPath.l2,s.dirPath.l3,...Object.values(s.filters)];
+      return ['资料中心','当前可见范围',...new Set(words.filter(x=>x&&x!=='全部'))].join(' · ');
+    }
+    function canReferNow(){
+      if(!localCatalogKnown()||pendingQuery||state.view!=='directory'||state.mode!=='materials'||
+         !state.query.trim()||state.query.length>512||/[\u0000-\u001f\u007f]/.test(state.query)||
+         ![...centerFields].every(([n,a])=>n.value===state.query&&a.ready()))return false;
+      // A zero folder/filter with no item would stay empty even after clearing the query.
+      return !matchesDocQuery(centerRow,state.query)&&inDirectoryRange(centerRow);
+    }
+    function rememberRange(s){
+      const a=s.savedFocus;
+      const savedFocus=a?{id:a.id||'',key:a.key||'',doc:a.doc===centerId?centerId:'',
+        preview:!!a.preview,dock:!!a.dock,tree:!!a.tree,y:a.y}:null;
+      return {mode:s.mode,query:s.query,dirPath:{...s.dirPath},filters:{...s.filters},
+        layoutPreference:s.layoutPreference,y:s===state?scrollY:s.y,savedFocus};
+    }
+    function usableRange(s){
+      const r=s?.dirPath;
+      const folder=!r?.l1?!r?.l2&&!r?.l3:DIRECTORY_TREE.some(node=>node.name===r.l1&&
+        (!r.l2?!r.l3:node.children.some(item=>item.name===r.l2&&!r.l3)));
+      return r&&folder&&s.mode==='materials'&&['l1','l2','l3'].every(k=>typeof r[k]==='string')&&
+        typeof s.query==='string'&&s.query.length<=512&&!/[\u0000-\u001f\u007f]/.test(s.query)&&
+        Number.isFinite(s.y)&&s.y>=0&&['auto','flat','grouped'].includes(s.layoutPreference)&&
+        s.filters&&Object.keys(s.filters).length===4&&Object.entries(FILTER_OPTIONS).every(([k,v])=>v.includes(s.filters[k]));
+    }
+    function rememberReference(button){
+      if(!button||button!==referenceKey||!canReferNow()||activeLayer()||state.sheetOpen||state.openFilterKey||
+         button!==document.querySelector('#results-mount > .state-panel > .nav-actions > button[data-center-request]')||
+         !visible(button)||state.history.length>25)return null;
+      const current=rememberRange(state),history=state.history.map(rememberRange);
+      if(!usableRange(current)||!history.every(usableRange))return null;
+      return {source:'public-toolkit',target:'public-request-new',v:1,centerOnly:true,
+        query:current.query,scope:referenceScope(current),current,history};
+    }
+    function restoreReference(saved){
+      if(!localCatalogKnown()||!saved?.centerOnly||!usableRange(saved.current)||
+        !Array.isArray(saved.history)||saved.history.length>25||!saved.history.every(usableRange)||
+        !saved.query?.trim()||saved.current.query!==saved.query||saved.scope!==referenceScope(saved.current)||
+        matchesDocQuery(centerRow,saved.query)||!inDirectoryRange(centerRow,saved.current))return false;
+      const c=saved.current;
+      pendingQuery=null;
+      state.query=c.query;
+      state.dirPath={...c.dirPath};
+      state.filters={...c.filters};
+      state.layoutPreference=c.layoutPreference;
+      state.history=saved.history.map(rememberRange);
+      renderAll();
+      const key=document.querySelector('#results-mount > .state-panel > .nav-actions > button[data-center-request]');
+      if(!visible(key))return false;
+      window.scrollTo({top:c.y,behavior:'instant'});
+      key.focus({preventScroll:true});
+      revealCenterFocus(key);
+      return true;
+    }
+    Object.defineProperty(window,'resourceCenter',{value:Object.freeze({
+      ready:()=>centerReady,canLeave:()=>centerReady&&centerReadOnly,
+      setReturn(on){sourceReturn=on===true;updateBackButtons();return sourceReturn},
+      bindReference(gate){
+        if(referenceAllowed||typeof gate!=='function'||!Object.isFrozen(gate))return false;
+        referenceAllowed=gate;
+        if(canReferNow())renderResults();
+        return true;
+      },
+      rememberReference,restoreReference,
+      canReturn,isCurrentPreview:(n,c)=>centerReadOnly&&isCurrentPreview(n,c)
+    })});
+    function visible(el){return el&&!el.disabled&&!el.closest('[inert]')&&el.getClientRects().length>0}
+    // The browser can tab into a fully occluded control without scrolling its box.
+    // Correct only real tab travel; leave mouse, history anchors and dialog focus untouched.
+    let tabTravel=null;
+    window.addEventListener('keydown',e=>{
+      if(e.key!=='Tab'||!e.isTrusted||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||activeLayer())return;
+      tabTravel=e;
+      setTimeout(()=>{if(tabTravel===e)tabTravel=null},0);
+    },true);
+    document.addEventListener('focusin',e=>{
+      const key=tabTravel,target=e.target;
+      if(!key||key.defaultPrevented||!e.isTrusted||!(target instanceof HTMLElement))return;
+      tabTravel=null;
+      if(state.sheetOpen&&!target.closest('#fixed-dock-shell'))closeSpotlightSheet();
+      if(state.openFilterKey&&!target.closest('.glass-select-menu'))closeFilterDropdown();
+      if(target.closest('.glass-select-menu')){placeCenterFilter();return}
+      if(!target.closest('#view-directory'))return;
+      requestAnimationFrame(()=>{if(!key.defaultPrevented)revealCenterFocus(target)});
+    },true);
+    function revealCenterFocus(target){
+      if(document.activeElement!==target||!visible(target)||activeLayer())return;
+      const box=target.getBoundingClientRect(),top=document.querySelector('.top-nav').getBoundingClientRect().bottom+7;
+      const bottom=byId('fixed-dock-shell').getBoundingClientRect().top-7;
+      if(bottom-top<box.height)return;
+      const distance=box.top<top?Math.floor(box.top-top):Math.max(0,Math.ceil(box.bottom-bottom));
+      if(distance)window.scrollBy({top:distance,behavior:'instant'});
+    }
+    function syncLayer(){
+      const active=activeLayer();
+      for(const el of document.querySelectorAll('.modal-backdrop,#dir-drawer-backdrop')){
+        el.inert=el!==active;
+        if(el.inert)el.setAttribute('aria-hidden','true');else el.removeAttribute('aria-hidden');
+      }
+      document.querySelector('.app-content').inert=!!active;
+      byId('fixed-dock-shell').inert=!!active;
+    }
+    function rememberPreview(){
+       const el=document.activeElement;
+       if(!reader.contains(el))return null;
+       if(el.matches('.inline-preview-viewport'))return {paper:true};
+       if(el.matches('.preview-tool-btn'))return {tool:[...reader.querySelectorAll('.preview-tool-btn')].indexOf(el)};
+       if(el.matches('.lang-version-card'))return {lang:true};
+
+       return {};
+    }
+    function restorePreview(a){
+      if(!a)return;
+      let t;
+      if('tool'in a){const buttons=reader.querySelectorAll('.preview-tool-btn');t=buttons[a.tool];if(!t||t.disabled)t=buttons[a.tool^1]}
+      if(a.paper){
+        t=reader.querySelector('.inline-preview-viewport');
+        reader.closest('.modal-card').scrollTop=0;
+      }
+      if(a.lang)t=reader.querySelector('.lang-version-card.is-active');
+
+      if(!visible(t))t=byId('preview-modal-backdrop').querySelector('button');t?.focus({preventScroll:true});
+    }
+    function anchorFor(el){
+      const host=el?.closest('.mat-card'),doc=host?.dataset.materialId;
+      const key=el?.closest('.glass-select-wrap')?.querySelector('[data-key]')?.dataset.key;
+      return {el,id:el?.id,key,doc,preview:el?.matches('[data-open-preview]'),dock:el?.closest('#spotlight-sheet')||el?.id==='dock-search-input',tree:el?.matches('.tree-node-btn'),y:scrollY};
+    }
+    function returnAnchor(a){
+      if(!a)return;
+      let dst=a.dock?byId('dock-search-input'):a.el;
+      if(!visible(dst)&&a.doc)dst=a.preview?document.querySelector('[data-material-id="'+CSS.escape(a.doc)+'"] [data-open-preview]'):byId('entry-'+a.doc);
+      if(!visible(dst)&&a.id)dst=byId(a.id);
+      if(!visible(dst)&&a.key)dst=document.querySelector('[data-key="'+CSS.escape(a.key)+'"]');
+      if(!visible(dst)&&a.tree)dst=state.viewport==='mobile'?byId('mobile-dir-trigger'):document.querySelector('#desktop-tree-mount .tree-node-btn.is-active');
+      if(!visible(dst))dst=byId('dock-back-btn');
+      if(visible(dst))dst.focus({preventScroll:true});
+      if(a.y!==undefined)window.scrollTo({top:a.y,behavior:'instant'});
+      if(a.key&&dst?.dataset.key===a.key)revealCenterFocus(dst);
+    }
+    function focusSelect(key,open){
+      const btn=document.querySelector('.glass-select-btn[data-key="'+key+'"]');
+      const sel=btn?.parentElement.querySelector('[role=option][aria-selected=true]');
+      (open&&sel||btn)?.focus({preventScroll:true});
+      if(open)placeCenterFilter();else revealCenterFocus(btn);
+    }
+    function dismissOverlay(){
+      if(state.previewModalDocId)closePreviewModal();
+      else if(byId('basket-modal-backdrop').classList.contains('open'))closeBasketModal();
+      else if(state.openFilterKey){const key=state.openFilterKey;closeFilterDropdown();focusSelect(key,false)}
+      else if(activeLayer())closeDirDrawer();
+      else if(state.sheetOpen)closeSpotlightSheet();
+      else return false;
+      return true;
+    }
+    window.addEventListener('keydown',e=>{
+      if(e.isComposing||e.keyCode===229||e.defaultPrevented)return;
+      const layer=activeLayer();
+      if(e.key==='Escape'){
+        if(!dismissOverlay()){
+          if(!state.history.length)return;
+          handleDockBack();
+        }
+        e.preventDefault();e.stopImmediatePropagation();return;
+      }
+      if(layer&&e.key==='Tab'){
+        const keys=[...layer.querySelectorAll('button,input,a[href],[tabindex="0"]')].filter(visible),index=keys.indexOf(document.activeElement);
+        if(keys.length&&(index<0||index===(e.shiftKey?0:keys.length-1))){e.preventDefault();keys[e.shiftKey?keys.length-1:0].focus()}
+        return;
+      }
+      if(layer&&state.previewModalDocId){
+        if(e.target===reader.querySelector('.inline-preview-viewport')&&
+            !e.metaKey&&!e.altKey&&!e.ctrlKey&&!e.shiftKey&&
+            ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+          e.preventDefault();
+          const paper=e.target.querySelector('#center-read-page:not([hidden])'),card=reader.closest('.modal-card');
+          if(!paper||!card)return;
+          if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+            e.target.scrollBy({left:e.key==='ArrowLeft'?-48:48,behavior:'instant'});
+          }else{
+            const pane=paper.getBoundingClientRect(),frame=card.getBoundingClientRect();
+            const shift=e.key==='ArrowUp'?Math.max(-48,Math.min(0,Math.floor(pane.top-frame.top-12))):
+              Math.min(48,Math.max(0,Math.ceil(pane.bottom-frame.bottom+12)));
+            if(shift)card.scrollBy({top:shift,behavior:'instant'});
+          }
+          return;
+        }
+        const doc=MATERIALS_DATA.find(d=>d.id===state.previewModalDocId),last=getDocLangObj(doc,state.previewModalLang).pageCount;
+        const delta=({PageUp:-1,PageDown:1,Home:1-state.previewModalPage,End:last-state.previewModalPage})[e.key];
+        if(typeof delta==='number'){e.preventDefault();turnDoc(delta)}
+      }
+      if(layer)return;
+      if(state.openFilterKey&&e.target.matches('[role=option]')){
+         const menu=e.target.closest('[role=listbox]'),opts=[...menu.querySelectorAll('[role=option]')],i=opts.indexOf(e.target);
+         const j=({Home:0,End:opts.length-1,ArrowUp:(i+opts.length-1)%opts.length,ArrowDown:(i+1)%opts.length})[e.key];
+         if(typeof j==='number'){e.preventDefault();opts[j].focus({preventScroll:true});placeCenterFilter();return}
+      }
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+        e.preventDefault();const i=byId('dock-search-input');i.focus();i.select();
+      }
+    },true);
+
+
+
+
+
+
+
+
+
+    function renderAll() {
+      syncInputs();
+      syncBasketBadge();
+      updateBackButtons();
+      renderHeaderAndConditions();
+      renderResults();
+    }
+
+    /* =========================================================================
+       12. Toast & Global Event Listeners
+       ========================================================================= */
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#fixed-dock-shell')) closeSpotlightSheet();
+      if (!e.target.closest('.glass-select-wrap')) closeFilterDropdown();
+    });
+
+    window.addEventListener('resize', syncViewportAttribute);
+    window.addEventListener('resize', placeCenterFilter);
+    window.addEventListener('orientationchange', syncViewportAttribute);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if (window.visualViewport) {
+      const syncKb = () => {
+        const diff = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+        document.documentElement.style.setProperty('--kb-offset', `${diff}px`);
+      };
+      window.visualViewport.addEventListener('resize', syncKb);
+      window.visualViewport.addEventListener('scroll', syncKb);
+    }
+
+    window.onload = function () {
+      try {
+        mountCenterFields();
+        syncViewportAttribute();
+        renderAll();
+        closeSpotlightSheet();syncLayer();centerReady=true;updateBackButtons();
+      } catch (err) {
+        console.error('Front resource center init error:', err);
+      }
+    };
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

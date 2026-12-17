@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的工作台 · AOTO Glass</title>
+  <style>
+    /* =========================================================================
+       1. AOTO Apple Liquid Glass Design Tokens (沿用既有成功原作视觉规范)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #065F46;
+      --ok-border: rgba(16, 185, 129, 0.28);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-padding-top: 76px;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    button { font-family: inherit; font-size: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Ambient Liquid Glass Background
+       ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(92px);
+    }
+
+    .orb-1 {
+      width: 580px;
+      height: 580px;
+      top: -220px;
+      left: 6%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.075) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      top: 40px;
+      right: 5%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.065) 0%, transparent 72%);
+    }
+
+    /* =========================================================================
+       3. Sticky Glass Top Navigation (AOTO Brand, 不遮挡正文)
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       4. Main Shell, White Hairline Panels, Buttons & Badges
+       ========================================================================= */
+    .main-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .main-shell * { min-width: 0; }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-subcard {
+      background: var(--glass-bg-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), 0 0 0 1px var(--border-hairline), var(--glass-rim);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border-color: var(--brand-blue-border);
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .badge-neutral {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    /* =========================================================================
+       5. Custom Apple Glass Select Component
+          (严格遵循：距触发按钮 6px、最大高 248px、蓝选中与键盘导航)
+       ========================================================================= */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .glass-select-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 100%;
+      width: max(100%, 248px);
+      max-width: 320px;
+      max-height: 248px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top right;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu {
+      display: flex;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. First-Fold Section 1: 我的工作台标题区 (标题层级 + 场景下拉切换)
+       ========================================================================= */
+    .workbench-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 50;
+    }
+
+    .header-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .header-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .scenario-box {
+      width: 280px;
+      max-width: 100%;
+    }
+
+    /* =========================================================================
+       7. First-Fold Section 2: 待办摘要区 (可辨待处理、真实无待办、读取失败不当 0)
+       ========================================================================= */
+    .section-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .todo-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 信息卡结构：标题/徽标 → 键值区域 */
+    .info-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .info-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .kv-k {
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kv-v {
+      font-weight: 650;
+      color: var(--text-primary);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    /* 待办明细条（仅在“有内容”状态出现，保持后台首页摘要密度，不展开完整审核详情流） */
+    .todo-digest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-digest-row {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .todo-digest-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 240px;
+    }
+
+    .todo-digest-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+    }
+
+    /* 状态空态与读取失败态（读取失败绝不当作 0） */
+    .state-box {
+      padding: 20px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .state-box.is-empty {
+      background: rgba(16, 185, 129, 0.045);
+      border-color: var(--ok-border);
+    }
+
+    .state-box.is-error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .state-box-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .state-box-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .state-box.is-error .state-box-title {
+      color: var(--danger-text);
+    }
+
+    .state-box-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       8. First-Fold Section 3: 常用工作入口 (含角色没有入口时真实空态，不补权限)
+       ========================================================================= */
+    .entries-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .entry-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025), var(--glass-rim);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), border-color 0.16s ease;
+    }
+
+    .entry-card:hover {
+      transform: translateY(-1.5px);
+      background: #FFFFFF;
+      border-color: var(--brand-blue-border);
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .entry-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .entry-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .entry-card-foot {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 2px;
+    }
+
+    /* =========================================================================
+       9. Modal Layer (本地只读演示弹层 — Esc 逐级回焦)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: min(520px, 100%);
+      max-height: calc(100vh - 36px);
+      background: var(--glass-modal);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.985);
+      transition: transform 0.22s var(--spring);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .modal-close:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       10. Responsive Rules: 1440 / 768 / 390 (窄宽单列、无横向溢出)
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .entries-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .todo-summary-grid,
+      .entries-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 8px 14px; }
+      .main-shell { padding: 14px 12px 36px; gap: 14px; }
+      .workbench-header, .section-card { padding: 14px; border-radius: 14px; }
+      .page-title { font-size: 20px; }
+      .scenario-box { width: 100%; }
+      .glass-select-menu { width: 100%; max-width: 100%; }
+      .todo-digest-row .btn,
+      .entry-card-foot .btn,
+      .state-box .btn { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    #workbench-workflow{box-sizing:border-box;width:min(1100px,calc(100% - 16px));max-width:none;height:calc(100dvh - 16px);max-height:none;margin:auto;padding:0;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#111827}
+    #workbench-workflow::backdrop{background:#0f172a70}
+    #workbench-workflow[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+    #workbench-workflow .wf-portal-head{padding:8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+    #workbench-workflow-frame{width:100%;height:100%;border:0}
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- Sticky Glass Top Navigation (AOTO Brand) -->
+  <header class="top-nav" aria-label="AOTO 后台管理导航">
+    <div class="top-nav-inner">
+      <div class="brand-group">
+        <span class="brand-wordmark">AOTO</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-sub">后台管理首页</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <span>运营治理中心</span>
+          <span aria-hidden="true">/</span>
+          <strong>我的工作台</strong>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-html">导出 HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell (首屏顺序：我的工作台标题 → 待办摘要 → 常用工作入口) -->
+  <main class="main-shell">
+    <div style="padding:6px 0"><button type="button" hidden disabled data-e01-static-inbox>打开同单待办联调样例（非业务）</button></div>
+    <script defer src="/__ui49_e03_lab__/entry.js"></script>
+
+    <!-- =====================================================================
+         1. 我的工作台标题区
+         ===================================================================== -->
+    <section class="glass-panel workbench-header" aria-labelledby="page-title">
+      <div class="header-title-block">
+        <div class="header-title-row">
+          <h1 class="page-title" id="page-title" tabindex="-1">我的工作台</h1>
+          <span class="badge badge-blue" id="role-badge"></span>
+        </div>
+        <div class="header-meta-row" id="header-meta-row"></div>
+      </div>
+
+      <!-- 仅在需要切换四种预设状态演示时使用原玻璃下拉 -->
+      <div class="scenario-box">
+        <div class="glass-select" id="gs-scenario-switcher"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         2. 待办摘要区（可辨待处理、真实无待办、读取失败不当 0）
+         ===================================================================== -->
+    <section class="glass-panel section-card" aria-labelledby="sec-todo-title">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="sec-todo-title">待办摘要</h2>
+          <span class="badge badge-neutral" id="todo-section-badge"></span>
+        </div>
+        <span class="tabular" style="font-size:12px;color:var(--text-muted);" id="todo-sync-time"></span>
+      </div>
+
+      <div id="todo-summary-mount"></div>
+    </section>
+
+    <!-- =====================================================================
+         3. 常用工作入口区（含角色没有入口时真实呈现无授权入口，不补权限）
+         ===================================================================== -->
+    <section class="glass-panel section-card" aria-labelledby="sec-entries-title">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="sec-entries-title">常用工作入口</h2>
+          <span class="badge badge-neutral tabular" id="entries-count-badge"></span>
+        </div>
+      </div>
+
+      <div id="entries-mount"></div>
+      <button id="workbench-workflow-open" type="button" class="btn btn-secondary btn-sm" aria-haspopup="dialog" aria-controls="workbench-workflow" hidden>打开工作流程预览</button>
+    </section>
+
+  </main>
+
+  <dialog id="workbench-workflow" aria-labelledby="workbench-workflow-title">
+    <header class="wf-portal-head">
+      <h2 id="workbench-workflow-title">工作流程预览</h2>
+      <button id="workbench-workflow-back" type="button" class="btn btn-secondary btn-sm" autofocus>返回我的工作台</button>
+    </header>
+    <div class="wf-portal-head">
+      <span>独立预览，不是办理入口</span>
+      <span role="status" id="workbench-workflow-status"></span>
+      <button id="workbench-workflow-retry" type="button" class="btn btn-secondary btn-sm" hidden>重试读取</button>
+    </div>
+    <div id="workbench-workflow-mount"></div>
+  </dialog>
+
+  <!-- =========================================================================
+       Modal Layer (本地只读演示弹层 — Esc 关闭并回焦原触发按钮)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 class="modal-title" id="modal-title"></h2>
+          <span class="badge badge-blue mono" id="modal-badge"></span>
+        </div>
+        <button type="button" class="modal-close" id="btn-modal-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-modal-ok">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      // =======================================================================
+      // 1. 四种可分辨后台工作台状态例子（全部虚构数据，无真实账号/数据/路由/写入）
+      //    ① 有内容（has_todos）
+      //    ② 真实无待办（empty_todos）
+      //    ③ 读取失败（read_error — 绝不当作 0）
+      //    ④ 角色没有入口（no_entries — 真实受限，不补权限）
+      // =======================================================================
+      const SCENARIOS = [
+        {
+          id: 'has_todos',
+          label: '① 有内容 · 待处理与入口齐全',
+          roleName: '内容运营专员（虚构）',
+          orgUnit: '华东数字展陈运营组',
+          checkedAt: '2026-12-15 16:10',
+          todoStatus: 'ready', // 'ready' | 'empty' | 'error'
+          todoBadge: '待处理 4 项',
+          todoBadgeTone: 'badge-warn',
+          cards: [
+            {
+              title: '待核对审核任务',
+              badge: '待处理',
+              badgeTone: 'badge-warn',
+              kvs: [
+                { k: '待处理件数', v: '2 项' },
+                { k: '最近截止', v: '今日 18:00' },
+                { k: '队列状态', v: '正常可进入' }
+              ]
+            },
+            {
+              title: '台账绑定与同步异常',
+              badge: '需关注',
+              badgeTone: 'badge-blue',
+              kvs: [
+                { k: '待核异常数', v: '1 项' },
+                { k: '归属状态', v: '原件已登记' },
+                { k: '最近更新', v: '15 分钟前' }
+              ]
+            },
+            {
+              title: '案例待补封面与素材',
+              badge: '待补齐',
+              badgeTone: 'badge-neutral',
+              kvs: [
+                { k: '待补条目数', v: '1 项' },
+                { k: '前台状态', v: '已展示待补图' },
+                { k: '责任范围', v: '本组维护条目' }
+              ]
+            }
+          ],
+          digestRows: [
+            {
+              code: 'REV-20261215-084',
+              tag: '审核队列',
+              tagTone: 'badge-warn',
+              title: '北岸展厅提交复核（v0.2 修订核验）',
+              targetEntry: '审核队列'
+            },
+            {
+              code: 'DOC-2026-0418',
+              tag: '上传台账',
+              tagTone: 'badge-blue',
+              title: '晨星二型微间距模组安装手册（绑定未核）',
+              targetEntry: '上传台账'
+            },
+            {
+              code: 'CASE-2026-002',
+              tag: '案例管理',
+              tagTone: 'badge-neutral',
+              title: 'QA 案例 A（封面图缺失待补齐）',
+              targetEntry: '案例管理'
+            }
+          ],
+          entries: [
+            {
+              id: 'ent-review',
+              title: '审核队列',
+              badge: '2 项待核',
+              badgeTone: 'badge-warn',
+              kvs: [
+                { k: '当前权限', v: '队列核验（只读）' },
+                { k: '待处理量', v: '2 条待核对' }
+              ]
+            },
+            {
+              id: 'ent-ledger',
+              title: '上传台账',
+              badge: '1 项待核',
+              badgeTone: 'badge-blue',
+              kvs: [
+                { k: '当前权限', v: '台账查询与核对' },
+                { k: '异常提醒', v: '1 条绑定未核' }
+              ]
+            },
+            {
+              id: 'ent-product',
+              title: '产品关联',
+              badge: '可访问',
+              badgeTone: 'badge-ok',
+              kvs: [
+                { k: '当前权限', v: '关联与投影查看' },
+                { k: '维护范围', v: '商用微间距系列' }
+              ]
+            },
+            {
+              id: 'ent-case',
+              title: '案例管理',
+              badge: '1 项待补',
+              badgeTone: 'badge-neutral',
+              kvs: [
+                { k: '当前权限', v: '案例台账维护' },
+                { k: '待补素材', v: '1 条缺封面图' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'empty_todos',
+          label: '② 真实无待办 · 全部已清零',
+          roleName: '高级产品运营（虚构）',
+          orgUnit: '显示产品线运营组',
+          checkedAt: '2026-12-15 16:10',
+          todoStatus: 'empty',
+          todoBadge: '无待办 · 0 项',
+          todoBadgeTone: 'badge-ok',
+          cards: [
+            {
+              title: '待核对审核任务',
+              badge: '已清零',
+              badgeTone: 'badge-ok',
+              kvs: [
+                { k: '待处理件数', v: '0 项' },
+                { k: '读取状态', v: '校验正常' }
+              ]
+            },
+            {
+              title: '台账绑定与同步异常',
+              badge: '已清零',
+              badgeTone: 'badge-ok',
+              kvs: [
+                { k: '待核异常数', v: '0 项' },
+                { k: '读取状态', v: '校验正常' }
+              ]
+            },
+            {
+              title: '案例待补封面与素材',
+              badge: '已清零',
+              badgeTone: 'badge-ok',
+              kvs: [
+                { k: '待补条目数', v: '0 项' },
+                { k: '读取状态', v: '校验正常' }
+              ]
+            }
+          ],
+          digestRows: [],
+          entries: [
+            {
+              id: 'ent-review',
+              title: '审核队列',
+              badge: '0 项待办',
+              badgeTone: 'badge-ok',
+              kvs: [
+                { k: '当前权限', v: '队列核验（只读）' },
+                { k: '队列状态', v: '当前无积压' }
+              ]
+            },
+            {
+              id: 'ent-ledger',
+              title: '上传台账',
+              badge: '0 项异常',
+              badgeTone: 'badge-ok',
+              kvs: [
+                { k: '当前权限', v: '台账查询与核对' },
+                { k: '同步状态', v: '全部一致' }
+              ]
+            },
+            {
+              id: 'ent-product',
+              title: '产品关联',
+              badge: '可访问',
+              badgeTone: 'badge-blue',
+              kvs: [
+                { k: '当前权限', v: '关联与投影查看' },
+                { k: '维护范围', v: '全系产品库' }
+              ]
+            },
+            {
+              id: 'ent-case',
+              title: '案例管理',
+              badge: '0 项待补',
+              badgeTone: 'badge-ok',
+              kvs: [
+                { k: '当前权限', v: '案例台账维护' },
+                { k: '素材状态', v: '封面完整' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'read_error',
+          label: '③ 读取失败 · 异常不当作 0',
+          roleName: '内容运营专员（虚构）',
+          orgUnit: '华东数字展陈运营组',
+          checkedAt: '2026-12-15 16:10',
+          todoStatus: 'error',
+          todoBadge: '读取失败 · 非 0 态',
+          todoBadgeTone: 'badge-danger',
+          errorCode: 'ERR_TODO_AGGREGATE_504',
+          errorTitle: '待办摘要读取失败（未按 0 条待办处理）',
+          errorDetail: '待办聚合服务响应超时，当前无法确认是否存在未处理审核或台账异常；常用工作入口仍可正常进入核查。',
+          cards: [],
+          digestRows: [],
+          entries: [
+            {
+              id: 'ent-review',
+              title: '审核队列',
+              badge: '入口可用',
+              badgeTone: 'badge-blue',
+              kvs: [
+                { k: '当前权限', v: '队列核验（只读）' },
+                { k: '计数状态', v: '待重试拉取' }
+              ]
+            },
+            {
+              id: 'ent-ledger',
+              title: '上传台账',
+              badge: '入口可用',
+              badgeTone: 'badge-blue',
+              kvs: [
+                { k: '当前权限', v: '台账查询与核对' },
+                { k: '计数状态', v: '待重试拉取' }
+              ]
+            },
+            {
+              id: 'ent-product',
+              title: '产品关联',
+              badge: '入口可用',
+              badgeTone: 'badge-blue',
+              kvs: [
+                { k: '当前权限', v: '关联与投影查看' },
+                { k: '计数状态', v: '待重试拉取' }
+              ]
+            },
+            {
+              id: 'ent-case',
+              title: '案例管理',
+              badge: '入口可用',
+              badgeTone: 'badge-blue',
+              kvs: [
+                { k: '当前权限', v: '案例台账维护' },
+                { k: '计数状态', v: '待重试拉取' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'no_entries',
+          label: '④ 角色没有入口 · 不补权限',
+          roleName: '外部审计访客角色（虚构）',
+          orgUnit: '未分配业务模块权限组',
+          checkedAt: '2026-12-15 16:10',
+          todoStatus: 'empty',
+          todoBadge: '无待办 · 0 项',
+          todoBadgeTone: 'badge-neutral',
+          cards: [
+            {
+              title: '个人名下待办',
+              badge: '0 项',
+              badgeTone: 'badge-neutral',
+              kvs: [
+                { k: '待处理件数', v: '0 项' },
+                { k: '角色状态', v: '未挂载业务队列' }
+              ]
+            }
+          ],
+          digestRows: [],
+          entries: [] // 角色没有入口：真实呈现空入口状态，不自动补齐或模拟越权入口
+        }
+      ];
+
+      const state = {
+        scenarioIdx: 0,
+        dropdownOpen: false,
+        modalReturnFocusEl: null
+      };
+
+      function getScenario() {
+        return SCENARIOS[state.scenarioIdx];
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function showToast(msg) {
+        const wrap = $('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      // =======================================================================
+      // 2. 自定义 Apple Glass 下拉选择器
+      //    (距触发按钮 6px、最大高 248px、蓝选中与键盘导航)
+      // =======================================================================
+      function renderScenarioSwitcher() {
+        const box = $('gs-scenario-switcher');
+        const current = getScenario();
+
+        box.classList.toggle('open', state.dropdownOpen);
+        box.innerHTML = `
+          <button
+            type="button"
+            class="glass-select-trigger"
+            id="gs-trigger-btn"
+            aria-haspopup="listbox"
+            aria-expanded="${state.dropdownOpen}"
+            aria-label="切换工作台状态样例"
+          >
+            <span class="glass-select-value">${escapeHtml(current.label)}</span>
+            <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="glass-select-menu" id="gs-menu" role="listbox" aria-label="工作台状态样例列表">
+            ${SCENARIOS.map((sc, idx) => {
+              const selected = idx === state.scenarioIdx;
+              return `
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="${selected}"
+                  class="glass-select-option ${selected ? 'is-selected' : ''}"
+                  data-sc-idx="${idx}"
+                >
+                  <span>${escapeHtml(sc.label)}</span>
+                  ${selected ? '<span aria-hidden="true">✓</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const trigger = $('gs-trigger-btn');
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.dropdownOpen = !state.dropdownOpen;
+          renderScenarioSwitcher();
+        });
+
+        trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            state.dropdownOpen = true;
+            renderScenarioSwitcher();
+            const firstOpt = $('gs-menu')?.querySelector('button');
+            if (firstOpt) firstOpt.focus();
+          }
+        });
+
+        $('gs-menu').querySelectorAll('[data-sc-idx]').forEach((opt) => {
+          opt.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.scenarioIdx = Number(opt.getAttribute('data-sc-idx'));
+            state.dropdownOpen = false;
+            renderAll();
+            const nextTrigger = $('gs-trigger-btn');
+            if (nextTrigger) nextTrigger.focus({ preventScroll: true });
+          });
+        });
+      }
+
+      function closeDropdown(restoreFocus) {
+        if (!state.dropdownOpen) return;
+        state.dropdownOpen = false;
+        renderScenarioSwitcher();
+        if (restoreFocus) {
+          $('gs-trigger-btn')?.focus({ preventScroll: true });
+        }
+      }
+
+      // =======================================================================
+      // 3. 渲染首屏三段结构：标题区 → 待办摘要 → 常用工作入口
+      // =======================================================================
+      function renderHeader() {
+        const sc = getScenario();
+        $('role-badge').textContent = sc.roleName;
+        $('header-meta-row').innerHTML = `
+          <span>所属单元：<strong>${escapeHtml(sc.orgUnit)}</strong></span>
+          <span>授权入口：<strong class="tabular">${sc.entries.length} 个</strong></span>
+          <span>样例模式：<strong>本地虚构演示</strong></span>
+        `;
+      }
+
+      function renderTodoSummary() {
+        const sc = getScenario();
+        const badge = $('todo-section-badge');
+        badge.className = 'badge ' + sc.todoBadgeTone;
+        badge.textContent = sc.todoBadge;
+        $('todo-sync-time').textContent = `状态采样：${sc.checkedAt}`;
+
+        const mount = $('todo-summary-mount');
+
+        // 态 A：读取失败（明确区分故障，绝不当作 0）
+        if (sc.todoStatus === 'error') {
+          mount.innerHTML = `
+            <div class="state-box is-error" role="alert">
+              <div class="state-box-content">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="state-box-title">${escapeHtml(sc.errorTitle)}</span>
+                  <span class="badge badge-danger mono">${escapeHtml(sc.errorCode)}</span>
+                </div>
+                <p class="state-box-sub">${escapeHtml(sc.errorDetail)}</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-retry-todo">重新拉取摘要</button>
+            </div>
+          `;
+          $('btn-retry-todo').addEventListener('click', () => {
+            showToast('本地演示：已触发重新拉取（当前仍模拟读取失败，未当作 0 处理）');
+          });
+          return;
+        }
+
+        // 信息卡：严格沿用「标题/徽标 → 键值区域」结构
+        const cardsHtml = sc.cards.length
+          ? `
+            <div class="todo-summary-grid" style="${sc.cards.length === 1 ? 'grid-template-columns:minmax(0,1fr);' : ''}">
+              ${sc.cards.map((card) => `
+                <article class="info-card">
+                  <div class="info-card-head">
+                    <h3 class="info-card-title">${escapeHtml(card.title)}</h3>
+                    <span class="badge ${card.badgeTone}">${escapeHtml(card.badge)}</span>
+                  </div>
+                  <div class="kv-list">
+                    ${card.kvs.map((kv) => `
+                      <div class="kv-row">
+                        <span class="kv-k">${escapeHtml(kv.k)}</span>
+                        <span class="kv-v tabular">${escapeHtml(kv.v)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          `
+          : '';
+
+        // 态 B：真实无待办
+        if (sc.todoStatus === 'empty') {
+          mount.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              ${cardsHtml}
+              <div class="state-box is-empty" role="status">
+                <div class="state-box-content">
+                  <span class="state-box-title">当前名下真实无待办事项（已确认 0 项待处理）</span>
+                  <span class="state-box-sub">待办接口已正常返回空集合，可通过下方常用工作入口进行日常检索与核查。</span>
+                </div>
+                <span class="badge badge-ok">已核 0 项</span>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // 态 C：有内容（展示摘要计数卡片 + 精简待办入口列表，不替代详情页）
+        mount.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${cardsHtml}
+            <div class="todo-digest-list" role="list" aria-label="待办摘要条目">
+              ${sc.digestRows.map((row, idx) => `
+                <div class="todo-digest-row" role="listitem">
+                  <div class="todo-digest-main">
+                    <span class="badge ${row.tagTone}">${escapeHtml(row.tag)}</span>
+                    <span class="badge badge-neutral mono">${escapeHtml(row.code)}</span>
+                    <span class="todo-digest-title">${escapeHtml(row.title)}</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" data-todo-idx="${idx}">前往模块</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        mount.querySelectorAll('[data-todo-idx]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(btn.getAttribute('data-todo-idx'));
+            const row = sc.digestRows[idx];
+            if (row) {
+              openDemoModal(
+                `前往模块 · ${row.targetEntry}`,
+                row.code,
+                [
+                  { k: '摘要条目', v: row.title },
+                  { k: '目标模块', v: row.targetEntry },
+                  { k: '演练说明', v: '仅展示本地工作台入口响应，不跳转真实路由或执行写入。' }
+                ],
+                e.currentTarget
+              );
+            }
+          });
+        });
+      }
+
+      function renderWorkEntries() {
+        const sc = getScenario();
+        const countBadge = $('entries-count-badge');
+        const mount = $('entries-mount');
+
+        if (!sc.entries.length) {
+          countBadge.className = 'badge badge-warn tabular';
+          countBadge.textContent = '0 个可用入口';
+
+          // 角色没有入口：真实呈现空状态，绝不自行补权限或虚构可用按钮
+          mount.innerHTML = `
+            <div class="state-box" role="status">
+              <div class="state-box-content">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="state-box-title">当前角色暂无可用的常用工作入口</span>
+                  <span class="badge badge-neutral">未分配模块权限</span>
+                </div>
+                <p class="state-box-sub">系统按当前角色实际权限列表渲染，未自动补充未授权模块入口。</p>
+              </div>
+              <span class="badge badge-neutral">只读权限受限</span>
+            </div>
+          `;
+          return;
+        }
+
+        countBadge.className = 'badge badge-blue tabular';
+        countBadge.textContent = `${sc.entries.length} 个已授权入口`;
+
+        // 入口卡片严格沿用：标题/徽标 → 键值区域 → 进入按钮
+        mount.innerHTML = `
+          <div class="entries-grid">
+            ${sc.entries.map((ent, idx) => `
+              <article class="entry-card">
+                <div>
+                  <div class="entry-card-top">
+                    <h3 class="entry-card-title">${escapeHtml(ent.title)}</h3>
+                    <span class="badge ${ent.badgeTone}">${escapeHtml(ent.badge)}</span>
+                  </div>
+                  <div class="kv-list" style="margin-top:10px;">
+                    ${ent.kvs.map((kv) => `
+                      <div class="kv-row">
+                        <span class="kv-k">${escapeHtml(kv.k)}</span>
+                        <span class="kv-v">${escapeHtml(kv.v)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="entry-card-foot">
+                  <button type="button" class="btn btn-secondary btn-sm" data-entry-idx="${idx}">进入${escapeHtml(ent.title)}</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+
+        mount.querySelectorAll('[data-entry-idx]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(btn.getAttribute('data-entry-idx'));
+            const ent = sc.entries[idx];
+            if (ent) {
+              openDemoModal(
+                `工作入口演示 · ${ent.title}`,
+                ent.id.toUpperCase(),
+                [
+                  ...ent.kvs,
+                  { k: '当前状态', v: ent.badge },
+                  { k: '本地演练', v: '已确认入口可用，不调用真实业务接口或路由跳转。' }
+                ],
+                e.currentTarget
+              );
+            }
+          });
+        });
+      }
+
+      // =======================================================================
+      // 4. 弹层管理（Esc 关闭并精确回焦原触发按钮）
+      // =======================================================================
+      function openDemoModal(title, badgeText, kvItems, triggerEl) {
+        closeDropdown(false);
+        state.modalReturnFocusEl = triggerEl || document.activeElement;
+
+        $('modal-title').textContent = title;
+        $('modal-badge').textContent = badgeText;
+        $('modal-body').innerHTML = `
+          <div class="info-card">
+            <div class="info-card-head">
+              <span class="info-card-title">本地入口响应摘要</span>
+              <span class="badge badge-neutral">无真实写入</span>
+            </div>
+            <div class="kv-list">
+              ${kvItems.map((kv) => `
+                <div class="kv-row">
+                  <span class="kv-k">${escapeHtml(kv.k)}</span>
+                  <span class="kv-v">${escapeHtml(kv.v)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        $('modal-backdrop').classList.add('open');
+        $('btn-modal-close').focus({ preventScroll: true });
+      }
+
+      function closeModal() {
+        const backdrop = $('modal-backdrop');
+        if (!backdrop.classList.contains('open')) return;
+        backdrop.classList.remove('open');
+        if (state.modalReturnFocusEl && typeof state.modalReturnFocusEl.focus === 'function') {
+          state.modalReturnFocusEl.focus({ preventScroll: true });
+        }
+        state.modalReturnFocusEl = null;
+      }
+
+      // =======================================================================
+      // 5. 导出独立单文件 HTML（admin-workbench.html）
+      // =======================================================================
+      function exportHTML() {
+        closeDropdown(false);
+        closeModal();
+        try {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'admin-workbench.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('已下载 admin-workbench.html');
+        } catch (err) {
+          showToast('请通过浏览器「另存为」保存 admin-workbench.html');
+        }
+      }
+
+      // =======================================================================
+      // 6. 全局渲染与键盘无障碍绑定（原生 Tab 顺序、Esc 关弹层/下拉并回焦）
+      // =======================================================================
+      const wfDialog=$('workbench-workflow'), wfOpen=$('workbench-workflow-open'), wfBack=$('workbench-workflow-back');
+      const wfMount=$('workbench-workflow-mount'), wfStatus=$('workbench-workflow-status'), wfRetry=$('workbench-workflow-retry');
+      const wfPath='/gemini/workspace-64545e0b.html';
+      let wfFrame=null,wfTimeout=null;
+      function wfAllowed(){
+        return location.pathname==='/gemini/workspace-2fe300ee.html'&&!location.search&&!location.hash&&getScenario().entries.length>0;
+      }
+      function wfClear(){
+        clearTimeout(wfTimeout);wfTimeout=null;wfFrame=null;wfMount.replaceChildren();
+      }
+      function wfFailed(frame){
+        if(!wfDialog.open||frame!==wfFrame)return;
+        wfClear();wfStatus.textContent='工作流程预览暂时无法读取。';wfRetry.hidden=false;
+      }
+      function wfRead(){
+        if(!wfDialog.open||!wfAllowed())return;
+        wfClear();wfRetry.hidden=true;wfStatus.textContent='正在打开工作流程预览。';
+        const frame=document.createElement('iframe');wfFrame=frame;
+        frame.id='workbench-workflow-frame';frame.title='工作流程原页面';frame.hidden=true;frame.inert=true;
+        frame.addEventListener('load',()=>{
+          if(!wfDialog.open||frame!==wfFrame)return;
+          try{
+            const doc=frame.contentDocument;
+            // The E02 bootstrap rewrites its own same-document URL before load.
+            const url=doc&&new URL(doc.URL), defaultQuery='?mode=normal&kw=&type=&status=&urgent=&page=1&pageSize=3';
+            if(!url||url.origin!==location.origin||url.pathname!==wfPath||url.hash||
+               (url.search!==''&&url.search!==defaultQuery)||doc.title!=='工作流程 · AOTO Glass'||!doc.getElementById('page-title')||!doc.getElementById('workflow-filter-form')){
+              wfFailed(frame);return;
+            }
+            const view=doc.defaultView, list=doc.getElementById('workflow-filter-form');
+            view.addEventListener('keydown',e=>{
+              if(!e.isTrusted||e.defaultPrevented||e.isComposing||e.repeat||e.key!=='Escape'||
+                !wfDialog.open||frame!==wfFrame||frame.contentDocument!==doc||frame.inert||
+                !list.getClientRects().length||list.closest('[hidden],[inert]')||
+                doc.querySelector('dialog[open],.modal-backdrop.open,.glass-select.open'))return;
+              e.preventDefault();e.stopPropagation();wfDialog.close();
+            });
+          }catch(_){wfFailed(frame);return}
+          clearTimeout(wfTimeout);wfTimeout=null;
+          frame.hidden=false;frame.inert=false;wfStatus.textContent='';
+        });
+        frame.addEventListener('error',()=>wfFailed(frame),{once:true});
+        wfTimeout=setTimeout(()=>wfFailed(frame),9000);
+        frame.src=wfPath;wfMount.append(frame);
+      }
+      wfOpen.addEventListener('click',()=>{
+        if(wfDialog.open||!wfAllowed()||$('modal-backdrop').classList.contains('open'))return;
+        closeDropdown(false);wfDialog.showModal();wfBack.focus({preventScroll:true});wfRead();
+      });
+      wfBack.addEventListener('click',()=>wfDialog.close());
+      wfRetry.addEventListener('click',()=>{wfBack.focus({preventScroll:true});wfRead()});
+      wfDialog.addEventListener('close',()=>{
+        wfClear();wfRetry.hidden=true;wfStatus.textContent='';
+        if(wfAllowed())wfOpen.focus({preventScroll:true});
+      });
+
+      function renderAll() {
+        renderScenarioSwitcher();
+        renderHeader();
+        renderTodoSummary();
+        renderWorkEntries();
+        wfOpen.hidden=!wfAllowed();
+      }
+
+      $('btn-export-html').addEventListener('click', exportHTML);
+      $('btn-modal-close').addEventListener('click', closeModal);
+      $('btn-modal-ok').addEventListener('click', closeModal);
+      $('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target === $('modal-backdrop')) closeModal();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#gs-scenario-switcher')) {
+          closeDropdown(false);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const modalOpen = $('modal-backdrop').classList.contains('open');
+        if (e.key === 'Escape') {
+          if (state.dropdownOpen) {
+            e.preventDefault();
+            closeDropdown(true);
+            return;
+          }
+          if (modalOpen) {
+            e.preventDefault();
+            closeModal();
+          }
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

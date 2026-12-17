@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script src="/visual-editor/preview-nav.js"></script><script src="/visual-editor/local-link-guard.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M系列 · AOTO 资料检索</title>
+  <link rel="stylesheet" href="/assets/runtime/public-portal-shell.css?v=3790f357b3c06ce7" />
+  <link rel="preload" as="script" href="/assets/runtime/public-portal-shell.js?v=9823ed22e91888c0" />
+</head>
+<body class="public-material-body public-workbench-body public-active-products">
+  <main class="public-workbench-shell">
+    <aside class="public-workbench-sidebar" aria-label="AOTO 前台导航">
+      <div class="public-workbench-sidebar-head">
+        <a class="public-workbench-brand" href="/" title="AOTO 资料检索首页" aria-label="AOTO 资料检索首页"><img src="/assets/brand/aoto-logo-blue.png" alt="AOTO"></a>
+        <div class="public-workbench-profile" aria-label="门户身份">
+          <span class="public-workbench-profile-mark">Q</span>
+          <strong>QA Local Viewer</strong>
+          <small>编辑成员 · 账号密码</small>
+        </div>
+      </div>
+      <nav class="public-workbench-nav">
+        <a class="" href="/" title="首页" aria-label="首页" data-tooltip="首页"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M10 19v-5h4v5"/></svg></span><span>首页</span></a><a class="active" href="/products?lang=zh" title="产品资料" aria-label="产品资料" data-tooltip="产品资料" aria-current="page"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span><span>产品资料</span></a><a class="" href="/cases?lang=zh" title="案例资料" aria-label="案例资料" data-tooltip="案例资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/></svg></span><span>案例资料</span></a><a class="" href="/toolkit?tab=catalog" title="资料中心" aria-label="资料中心" data-tooltip="资料中心"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h6l4 4V20H7Z"/><path d="M13 3.8V8h4"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></span><span>资料中心</span></a><a class="" href="/admin/documents/my-records" title="我的资料" aria-label="我的资料" data-tooltip="我的资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg></span><span>我的资料</span></a><a class="" href="/admin/upload" title="提交资料" aria-label="提交资料" data-tooltip="提交资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="m8.5 13.5 3.5-3.5 3.5 3.5"/><path d="M5 5h14"/><path d="M5 20h14"/></svg></span><span>提交资料</span></a>
+      </nav>
+      
+      <a class="public-workbench-feedback" href="/search?source=all" title="资料检索" aria-label="资料检索：快速查产品、案例和工具包">
+        <span><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span></span>
+        <strong>资料检索</strong>
+        <small>快速查产品、案例和工具包</small>
+      </a>
+    </aside>
+    <section class="public-workbench-canvas">
+      <div class="public-workbench-breadcrumb"><a href="/">首页</a><span>›</span><strong>M系列</strong></div>
+      
+      <section class="public-rail-card public-reminder-card public-reminder-flow-card" id="public-work-reminders-flow" data-public-reminders data-reminder-lifecycle data-reminder-static-storage-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922" data-reminder-legacy-keys="[&quot;aoto337:public-reminder-state:v2:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-state:v2:user:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:user:0155e62e178e464a5922&quot;]" data-reminder-default-state="collapsed" aria-label="提醒中心，4 条待办">
+        <div class="public-rail-card-head public-reminder-card-head">
+          <div><span class="section-kicker">工作提醒</span><h2>提醒中心</h2></div>
+          <div class="public-reminder-head-actions">
+            <button class="public-reminder-toggle" type="button" aria-label="展开提醒中心" aria-controls="public-work-reminders-flow-list" aria-expanded="false" data-reminder-toggle>展开</button>
+          </div>
+        </div>
+        <div class="public-reminder-summary" data-reminder-summary>
+          <span class="public-reminder-count"><strong data-reminder-count>4</strong><small>条待办</small></span>
+          <article class="public-reminder-item public-reminder-top" data-reminder-item data-reminder-id="weekly-content-update-20260829" data-reminder-source="static" data-reminder-content-version="本周" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：本周资料与图片更新中"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：本周资料与图片更新中">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>本周资料与图片更新中</strong>
+        <small>正在整理资料分类、产品彩页和全站图片；未通过交付门禁的内容会暂留审核区。</small>
+        <em>本周</em>
+      </a>
+    </article>
+          <div class="public-reminder-empty" data-reminder-empty hidden><strong>暂无工作提醒</strong><small>新提醒会自动显示在这里。</small></div>
+          <div class="public-reminder-error" data-reminder-error role="status" hidden></div>
+        </div>
+        <div class="public-rail-list public-reminder-expanded-list" id="public-work-reminders-flow-list" data-reminder-expanded hidden>
+          <article class="public-reminder-item " data-reminder-item data-reminder-id="static-9cc621469b859388" data-reminder-source="static" data-reminder-content-version="c1f19f96a7227f1e6b5b" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：RM 系列资料导入"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：RM 系列资料导入">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>RM 系列资料导入</strong>
+        <small>查看 RM 系列产品图、官网展示图和中文资料。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-00aee83be5ac554d" data-reminder-source="static" data-reminder-content-version="53a22e6ecf8d6ae2019f" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：图片下载功能"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：图片下载功能">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>图片下载功能</strong>
+        <small>产品图、官网展示图和卖点图支持单张或按已选分组下载，保留原始文件格式。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-c71cc94880a915b2" data-reminder-source="static" data-reminder-content-version="48d1d86be4334deb7614" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：搜索结果收窄"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/search?q=RM%E7%B3%BB%E5%88%97&amp;source=all" aria-label="查看提醒：搜索结果收窄">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>搜索结果收窄</strong>
+        <small>产品资料入口只做路径指引，已减少泛词搜索时出现不相关目录链接的问题。</small>
+        <em>资料</em>
+      </a>
+    </article>
+        </div>
+      </section>
+      <div class="public-material-main public-workbench-content">
+        <span id="stage2-page-content"></span>
+        
+        <section class="public-product-shell public-product-detail-shell">
+    <section class="detail-layout">
+      <section class="admin-panel detail-main archived-product-notice">
+        <a class="back-link" href="/products?lang=zh">返回产品库</a>
+        <div class="detail-title-row">
+          <div>
+            <span class="section-kicker">历史产品</span>
+            <h2>M系列</h2>
+          </div>
+          <span class="status-pill ready">已归档</span>
+        </div>
+        <p class="detail-summary">这个产品已归档，不再出现在当前在售产品列表中。</p>
+        <article class="detail-block">
+          <h3>为什么还能打开</h3>
+          <p>部分历史案例仍保留与 M 系列的关联。通过案例进入时保留这个页面，避免跳到“未找到内容”；页面只作历史关联说明，不代表产品当前在售。</p>
+        </article>
+        <div class="resource-list inline-resource-list">
+          <a href="/cases?lang=zh">返回案例库<span>查看相关案例</span></a>
+          <a href="/products?lang=zh">查看在售产品<span>返回当前产品列表</span></a>
+        </div>
+      </section>
+    </section></section>
+      </div>
+    </section>
+    <aside class="public-workbench-rail" aria-label="提醒">
+      <section class="public-rail-card public-reminder-card public-reminder-rail-card" id="public-work-reminders-rail" data-public-reminders data-reminder-lifecycle data-reminder-static-storage-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922" data-reminder-legacy-keys="[&quot;aoto337:public-reminder-state:v2:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-state:v2:user:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:user:0155e62e178e464a5922&quot;]" data-reminder-default-state="collapsed" aria-label="提醒中心，4 条待办">
+        <div class="public-rail-card-head public-reminder-card-head">
+          <div><span class="section-kicker">工作提醒</span><h2>提醒中心</h2></div>
+          <div class="public-reminder-head-actions">
+            <button class="public-reminder-toggle" type="button" aria-label="展开提醒中心" aria-controls="public-work-reminders-rail-list" aria-expanded="false" data-reminder-toggle>展开</button>
+          </div>
+        </div>
+        <div class="public-reminder-summary" data-reminder-summary>
+          <span class="public-reminder-count"><strong data-reminder-count>4</strong><small>条待办</small></span>
+          <article class="public-reminder-item public-reminder-top" data-reminder-item data-reminder-id="weekly-content-update-20260829" data-reminder-source="static" data-reminder-content-version="本周" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：本周资料与图片更新中"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：本周资料与图片更新中">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>本周资料与图片更新中</strong>
+        <small>正在整理资料分类、产品彩页和全站图片；未通过交付门禁的内容会暂留审核区。</small>
+        <em>本周</em>
+      </a>
+    </article>
+          <div class="public-reminder-empty" data-reminder-empty hidden><strong>暂无工作提醒</strong><small>新提醒会自动显示在这里。</small></div>
+          <div class="public-reminder-error" data-reminder-error role="status" hidden></div>
+        </div>
+        <div class="public-rail-list public-reminder-expanded-list" id="public-work-reminders-rail-list" data-reminder-expanded hidden>
+          <article class="public-reminder-item " data-reminder-item data-reminder-id="static-9cc621469b859388" data-reminder-source="static" data-reminder-content-version="c1f19f96a7227f1e6b5b" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：RM 系列资料导入"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：RM 系列资料导入">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>RM 系列资料导入</strong>
+        <small>查看 RM 系列产品图、官网展示图和中文资料。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-00aee83be5ac554d" data-reminder-source="static" data-reminder-content-version="53a22e6ecf8d6ae2019f" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：图片下载功能"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：图片下载功能">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>图片下载功能</strong>
+        <small>产品图、官网展示图和卖点图支持单张或按已选分组下载，保留原始文件格式。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-c71cc94880a915b2" data-reminder-source="static" data-reminder-content-version="48d1d86be4334deb7614" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：搜索结果收窄"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/search?q=RM%E7%B3%BB%E5%88%97&amp;source=all" aria-label="查看提醒：搜索结果收窄">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>搜索结果收窄</strong>
+        <small>产品资料入口只做路径指引，已减少泛词搜索时出现不相关目录链接的问题。</small>
+        <em>资料</em>
+      </a>
+    </article>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <div class="public-case-page-actions" role="group" aria-label="页面操作">
+  <button type="button" class="public-floating-back" data-history-back data-fallback="/products?lang=zh"><span aria-hidden="true">←</span><strong>返回上一步</strong></button>
+  <div class="public-share-control with-companion" data-public-share>
+    <div class="public-share-status" data-public-share-status role="status" aria-live="polite"></div>
+    <button class="public-share-button" type="button" data-public-share-trigger aria-label="分享当前网页" title="分享当前网页">
+      <span class="public-share-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+      <strong>分享</strong>
+    </button>
+  </div>
+  <div class="public-share-dialog-backdrop" data-public-share-dialog hidden>
+    <section class="public-share-dialog" role="dialog" aria-modal="true" aria-labelledby="public-share-title">
+      <header class="public-share-dialog-head">
+        <div><span>AOTO Resource Share</span><h2 id="public-share-title">分享当前网页</h2></div>
+        <button class="public-share-dialog-close" type="button" data-public-share-close aria-label="关闭分享面板">×</button>
+      </header>
+      <div class="public-share-dialog-body">
+        <div class="public-share-preview">
+          <span class="public-share-preview-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+          <div><strong data-public-share-page-title>AOTO 营销资料</strong><small data-public-share-page-url></small></div>
+        </div>
+        <div class="public-share-url-row">
+          <input class="public-share-url" data-public-share-url aria-label="分享链接" readonly>
+          <button class="public-share-action" type="button" data-public-share-copy>复制链接</button>
+        </div>
+        <div class="public-share-actions">
+          <button class="public-share-action primary" type="button" data-public-share-native>打开系统分享</button>
+          <button class="public-share-action" type="button" data-public-share-cancel>取消</button>
+        </div>
+        <p class="public-share-note" data-public-share-note>分享链接不会包含预览版本、登录或跟踪参数。</p>
+      </div>
+    </section>
+  </div>
+  </div>
+  <script>(() => { const initialize = function initializePublicCaseCardLayout(root) {
+  const selector = '.case-grid.case-portal-grid .case-portal-card .case-img, .public-product-shell .related-case-grid .product-related-case-card .case-card-cover img';
+  root.querySelectorAll(selector).forEach(image => {
+    if (image.dataset.publicCaseLayoutBound) return;
+    image.dataset.publicCaseLayoutBound = '1';
+    const card = image.closest('.case-portal-card, .product-related-case-card');
+    if (!card) return;
+    const update = () => {
+      const width = image.naturalWidth, height = image.naturalHeight;
+      const layout = width > 0 && height > 0
+        ? (width > height * 1.08 ? 'landscape' : height > width * 1.08 ? 'portrait' : 'square')
+        : 'unknown';
+      ['landscape', 'portrait', 'square', 'unknown'].forEach(value => card.classList.toggle('case-layout-' + value, layout === value));
+    };
+    image.addEventListener('load', update);
+    image.addEventListener('error', update);
+    update();
+  });
+}; initialize(document); document.addEventListener('aoto:case-cards-added', event => initialize(event.target)); })();</script>
+  <script src="/assets/runtime/public-portal-shell.js?v=9823ed22e91888c0" defer></script>
+  
+<style id="aoto-material-basket-style">
+.material-basket-bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:92;width:min(760px,calc(100vw - 28px));display:none;align-items:center;gap:12px;padding:10px 13px;border:1px solid #dce5ed;border-radius:12px;background:rgba(255,255,255,.97);box-shadow:0 12px 34px rgba(20,40,60,.16);backdrop-filter:blur(12px)}
+.material-basket-bar.is-visible{display:flex}.material-basket-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#edf5fb;color:#1769aa;font-size:19px;flex:none}.material-basket-summary{flex:1;min-width:0}.material-basket-summary strong{display:block;font-size:13px;color:#1d2b38}.material-basket-summary small{display:block;color:#718091;font-size:11px}.material-basket-actions{display:flex;gap:7px;align-items:center}.material-basket-button{border:1px solid #d7e1e9;border-radius:7px;padding:8px 11px;background:#fff;color:#415568;font:inherit;font-size:12px;cursor:pointer}.material-basket-button.primary{background:#1769aa;border-color:#1769aa;color:#fff;font-weight:650}.material-basket-add{border:1px solid #cbddea;border-radius:6px;padding:5px 9px;background:#f5faff;color:#1769aa;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}.material-basket-add.is-added{background:#1769aa;border-color:#1769aa;color:#fff}.material-basket-backdrop{position:fixed;inset:0;z-index:130;background:rgba(14,29,43,.48);display:none}.material-basket-backdrop.is-open{display:block}.material-basket-drawer{position:absolute;right:0;top:0;width:min(500px,100vw);height:100%;display:flex;flex-direction:column;background:#fff;box-shadow:-12px 0 36px rgba(10,25,40,.2)}.material-basket-head{display:flex;align-items:center;padding:19px 21px;border-bottom:1px solid #e8edf1}.material-basket-head h2{margin:0;font-size:19px;color:#1d2b38}.material-basket-head p{margin:3px 0 0;color:#7b8793;font-size:11px}.material-basket-close{margin-left:auto;width:32px;height:32px;border:0;border-radius:50%;background:#f0f3f5;color:#536273;font-size:19px;cursor:pointer}.material-basket-list{padding:8px 21px;overflow:auto;flex:1}.material-basket-row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f3}.material-basket-filetype{width:38px;height:43px;display:grid;place-items:center;border-radius:5px;background:#edf3f7;color:#47647a;font-size:9px;font-weight:750}.material-basket-row strong{display:block;font-size:12px;color:#263645}.material-basket-row small{display:block;color:#7b8793;font-size:10px;margin-top:3px}.material-basket-remove{border:0;background:none;color:#9aa5af;font-size:11px;cursor:pointer}.material-basket-footer{padding:14px 21px;border-top:1px solid #e8edf1;background:#fafbfd}.material-basket-footer-line{display:flex;justify-content:space-between;color:#697887;font-size:12px;margin:5px 0}.material-basket-status{min-height:17px;margin-top:8px;text-align:center;color:#718091;font-size:11px}.material-basket-empty{padding:34px 10px;text-align:center;color:#8793a0;font-size:12px}
+.material-basket-button:focus-visible,.material-basket-add:focus-visible,.material-basket-drawer button:focus-visible{outline:2px solid var(--blue,#2563eb);outline-offset:3px;box-shadow:var(--aoto-focus-ring,0 0 0 3px rgba(37,99,235,.18))}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-chooser:has(> .toolkit-download-choice){grid-template-columns:minmax(0,1fr)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add{box-sizing:border-box;display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;min-width:min(148px,100%);width:auto;height:44px;min-height:44px;padding:0 16px;border:1px solid #2563eb;border-radius:12px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add{background:var(--panel,#fff);color:var(--blue,#2563eb)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add.is-added{background:#eff6ff;border-color:#2563eb;color:#1d4ed8}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:hover:not([aria-disabled="true"]){background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.16)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:hover:not(:disabled):not([aria-disabled="true"]){background:#eff6ff;border-color:#1d4ed8;color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.10)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:focus-visible,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:active:not([aria-disabled="true"]){background:#1e40af;border-color:#1e40af;transform:translateY(1px)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:active:not(:disabled):not([aria-disabled="true"]){background:#dbeafe;border-color:#1e40af;color:#1e40af;transform:translateY(1px)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:disabled,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>:is(a.primary-action,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Catalog business actions share one scoped control treatment; other basket surfaces stay unchanged. */
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:auto;padding:8px 10px;border:1px solid #2563eb;border-radius:12px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.4;text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):hover:not(:disabled):not([aria-disabled="true"]){background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.16)}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):active:not(:disabled):not([aria-disabled="true"]){background:#1e40af;border-color:#1e40af}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>button.material-basket-add:disabled,body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Missing Product wrappers and public original-file rows share the existing 44px action geometry. */
+.rm-detail-page .rm-document-card-actions>.material-basket-inline{display:inline-flex;align-items:center;min-width:0;max-width:100%}
+.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add),.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:auto;padding:8px 14px;border-width:1px;border-style:solid;border-radius:var(--aoto-radius-action,12px);font-family:inherit;font-size:var(--aoto-fs-action,13px);font-weight:500;line-height:1.4;text-align:center;text-decoration:none;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.rm-detail-page .rm-document-card-actions button.material-basket-add,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){border-color:var(--blue,#2563eb);color:var(--blue,#2563eb);background:var(--panel,#fff)}
+.rm-detail-page .rm-document-card-actions button.material-basket-add.is-added,.toolkit-material-detail .material-primary-file-inventory>ol>li>button.material-basket-add.is-added{background:var(--blue,#2563eb);color:var(--panel,#fff)}
+.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add):focus-visible,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add):focus-visible{outline:2px solid var(--blue,#2563eb);outline-offset:2px;box-shadow:var(--aoto-focus-ring)}
+.rm-detail-page .rm-document-card-actions button.material-basket-add:disabled,.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add)[aria-disabled="true"],.toolkit-material-detail .material-primary-file-inventory>ol>li>button.material-basket-add:disabled,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Public Material detail original-file rows use the same paired action geometry without touching generic lists. */
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:44px;padding:0 14px;border:1px solid #2563eb;border-radius:12px;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>a.text-link{background:#2563eb;color:#fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add{background:#f5faff;color:#2563eb}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add.is-added{background:#2563eb;border-color:#2563eb;color:#fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add):focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add:disabled,.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+@media(max-width:640px){.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){flex:1 1 calc(50% - 4px);min-width:min(140px,100%)}}
+.material-basket-row{grid-template-columns:38px minmax(0,1fr) auto}.material-basket-row>span:nth-child(2){min-width:0}.material-basket-row strong,.material-basket-row small,.material-basket-status{overflow-wrap:anywhere}
+@media(max-width:560px){.material-basket-bar{bottom:calc(8px + env(safe-area-inset-bottom));padding:9px}.material-basket-actions{gap:5px}.material-basket-button{padding:8px}.material-basket-summary small{max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<div class="material-basket-bar" id="aoto-material-basket-bar" aria-live="polite">
+  <span class="material-basket-symbol" aria-hidden="true">▤</span>
+  <span class="material-basket-summary"><strong><span data-basket-count>0</span> 个文件已收集</strong><small data-basket-subtitle>可继续浏览产品、案例和资料</small></span>
+  <span class="material-basket-actions"><button class="material-basket-button" type="button" data-basket-open>查看清单</button><button class="material-basket-button primary" type="button" data-basket-download>统一下载</button></span>
+</div>
+<div class="material-basket-backdrop" id="aoto-material-basket-backdrop" data-basket-backdrop>
+  <aside class="material-basket-drawer" role="dialog" aria-modal="true" aria-labelledby="aoto-material-basket-title">
+    <header class="material-basket-head"><div><h2 id="aoto-material-basket-title">资料收集篮</h2><p>跨产品、案例和资料页面收集的正式文件</p></div><button class="material-basket-close" type="button" data-basket-close aria-label="关闭">×</button></header>
+    <div class="material-basket-list" data-basket-list></div>
+    <footer class="material-basket-footer"><div class="material-basket-footer-line"><span>文件数量</span><strong data-basket-total>0</strong></div><div class="material-basket-footer-line"><span>来源页面</span><strong data-basket-sources>0</strong></div><button class="material-basket-button primary" type="button" data-basket-submit style="width:100%;margin-top:10px">生成 ZIP 并下载</button><button class="material-basket-button" type="button" data-basket-clear style="width:100%;margin-top:8px">清空收集篮</button><div class="material-basket-status" data-basket-status role="status"></div></footer>
+  </aside>
+</div>
+<script>(function initializeMaterialBasket() {
+  const KEY = 'aoto.material-basket.v1';
+  const MAX_ITEMS = 50;
+  const root = document;
+  const bar = root.getElementById('aoto-material-basket-bar');
+  const backdrop = root.getElementById('aoto-material-basket-backdrop');
+  if (!bar || !backdrop || bar.dataset.initialized === '1') return;
+  bar.dataset.initialized = '1';
+  const list = backdrop.querySelector('[data-basket-list]');
+  const status = backdrop.querySelector('[data-basket-status]');
+  const submitButton = backdrop.querySelector('[data-basket-submit]');
+  const identity = item => JSON.stringify([item.materialId, item.fileAssetId, item.fileAssetUpdatedAt]);
+  const valid = item => item && ['materialId', 'fileAssetId', 'fileAssetUpdatedAt']
+    .every(key => typeof item[key] === 'string' && item[key].trim());
+  const read = () => {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+      return Array.isArray(value) ? [...new Map(value.filter(valid).map(item => [identity(item), item])).values()].slice(0, MAX_ITEMS) : [];
+    } catch { return []; }
+  };
+  let items = read();
+  let busy = false;
+  let opener = null;
+  const showStatus = message => { status.textContent = message || ''; };
+  const escape = value => String(value ?? '').replace(/[&<>"']/g,
+    char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
+  const render = () => {
+    const focusedRow = backdrop.classList.contains('is-open')
+      ? [...list.querySelectorAll('[data-basket-remove]')].indexOf(root.activeElement) : -1;
+    bar.classList.toggle('is-visible', items.length > 0);
+    bar.querySelector('[data-basket-count]').textContent = String(items.length);
+    bar.querySelector('[data-basket-subtitle]').textContent = '已保存选择，可继续切换业务页面';
+    list.innerHTML = items.length ? items.map((item, index) =>
+      '<div class="material-basket-row"><span class="material-basket-filetype">' + escape(item.format || 'FILE') +
+      '</span><span><strong>' + escape(item.title || '资料文件') + '</strong><small>' +
+      escape(item.sourceTitle || item.sourceType || '资料') + ' · ' + escape(item.language || '未标注语言') +
+      ' · ' + escape(item.format || '文件') + '</small></span><button class="material-basket-remove" type="button" data-basket-remove="' + index + '">移除</button></div>'
+    ).join('') : '<div class="material-basket-empty">收集篮为空，请从产品、案例或资料页面的下载入口添加文件。</div>';
+    backdrop.querySelector('[data-basket-total]').textContent = String(items.length);
+    backdrop.querySelector('[data-basket-sources]').textContent = String(new Set(items.map(item => item.sourceType || 'material')).size);
+    submitButton.disabled = busy || items.length === 0;
+    root.querySelectorAll('[data-material-basket-add]').forEach(button => {
+      let candidate;
+      try { candidate = JSON.parse(button.dataset.basketItem || '{}'); } catch {}
+      const added = Boolean(valid(candidate) && items.some(item => identity(item) === identity(candidate)));
+      button.classList.toggle('is-added', added);
+      button.setAttribute('aria-pressed', String(added));
+      button.textContent = added ? '已加入 ✓' : '加入收集篮';
+    });
+    if (focusedRow >= 0) {
+      const controls = list.querySelectorAll('[data-basket-remove]');
+      (controls[Math.min(focusedRow, controls.length - 1)] || backdrop.querySelector('[data-basket-close]'))?.focus({ preventScroll: true });
+    }
+  };
+  const save = () => {
+    try { sessionStorage.setItem(KEY, JSON.stringify(items)); }
+    catch { showStatus('浏览器无法保存选择；当前页面仍可操作，切换页面可能丢失选择。'); }
+    render();
+  };
+  const open = (downloadRequested = false) => {
+    opener = root.activeElement;
+    render(); backdrop.classList.add('is-open');
+    const focusTarget = downloadRequested && !submitButton.disabled
+      ? submitButton : backdrop.querySelector('[data-basket-close]');
+    focusTarget?.focus();
+  };
+  const close = () => {
+    backdrop.classList.remove('is-open');
+    if (opener?.isConnected) opener.focus();
+  };
+  root.addEventListener('click', event => {
+    const add = event.target.closest('[data-material-basket-add]');
+    if (add) {
+      let item;
+      try { item = JSON.parse(add.dataset.basketItem || '{}'); } catch { return; }
+      if (!valid(item)) { open(); showStatus('文件身份信息不完整，请刷新资料页面。'); return; }
+      if (items.some(existing => identity(existing) === identity(item))) { render(); return; }
+      if (items.length >= MAX_ITEMS) { open(); showStatus('一次最多收集 ' + MAX_ITEMS + ' 个文件，请移除部分文件后再添加。'); return; }
+      items.push(item); showStatus('已加入资料收集篮'); save(); return;
+    }
+    if (event.target.closest('[data-basket-download]')) { open(true); return; }
+    if (event.target.closest('[data-basket-open]')) { open(); return; }
+    if (event.target.closest('[data-basket-close]') || event.target === backdrop) { close(); return; }
+    if (event.target.closest('[data-basket-clear]')) { items = []; showStatus('已清空收集篮。'); save(); return; }
+    const remove = event.target.closest('[data-basket-remove]');
+    if (remove) { items.splice(Number(remove.dataset.basketRemove), 1); showStatus('已移除所选文件'); save(); return; }
+    if (event.target.closest('[data-basket-submit]')) void submit();
+  });
+  root.addEventListener('keydown', event => {
+    if (!backdrop.classList.contains('is-open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key !== 'Tab') return;
+    const controls = [...backdrop.querySelectorAll('button:not(:disabled)')];
+    const target = event.shiftKey ? controls.at(-1) : controls[0];
+    if (root.activeElement === (event.shiftKey ? controls[0] : controls.at(-1))) {
+      event.preventDefault(); target?.focus();
+    }
+  });
+  root.addEventListener('aoto:catalog-expanded', render);
+  root.addEventListener('aoto:case-cards-added', render);
+  window.addEventListener('pageshow', () => { if (!busy) { items = read(); render(); } });
+  async function submit() {
+    if (busy || !items.length) return;
+    // Freeze only this request. The user may continue collecting other files.
+    const selections = items.map(({materialId, fileAssetId, fileAssetUpdatedAt}) => ({materialId, fileAssetId, fileAssetUpdatedAt}));
+    busy = true; render(); submitButton.textContent = '正在核验并打包…';
+    showStatus('正在重新核对文件身份、版本和下载权限。');
+    try {
+      const tokenResponse = await fetch('/api/material-basket/token', {
+        credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: {Accept: 'application/json'}
+      });
+      if (!tokenResponse.ok || tokenResponse.redirected || !(tokenResponse.headers.get('content-type') || '').includes('application/json'))
+        throw new Error('无法验证当前会话，请重新登录后重试。');
+      const data = await tokenResponse.json();
+      if (typeof data.csrfToken !== 'string' || !data.csrfToken) throw new Error('会话验证信息缺失，请刷新页面。');
+      const response = await fetch('/api/material-basket/download', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+        headers: {'Content-Type': 'application/json', Accept: 'application/zip, application/json', 'X-CSRF-Token': data.csrfToken},
+        body: JSON.stringify({items: selections})
+      });
+      if (!response.ok) {
+        let message = '打包失败，已保留收集篮。';
+        if ((response.headers.get('content-type') || '').includes('application/json')) {
+          const error = await response.json();
+          if (typeof error.message === 'string') message = error.message;
+        }
+        throw new Error(message);
+      }
+      if (response.status !== 200 || response.redirected ||
+        (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase() !== 'application/zip')
+        throw new Error('服务器未返回 ZIP 文件，收集篮已保留，请重新登录后重试。');
+      const blob = await response.blob();
+      const signature = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+      if (!blob.size || signature.join(',') !== '80,75,3,4') throw new Error('返回文件不是有效的资料包，收集篮已保留。');
+      const url = URL.createObjectURL(blob);
+      const anchor = root.createElement('a');
+      anchor.href = url; anchor.download = 'AOTO-materials.zip'; anchor.hidden = true;
+      root.body.appendChild(anchor); anchor.click(); anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      // A browser download gesture is not proof of a file saved to disk.
+      showStatus('ZIP 已交给浏览器下载。清单已保留，确认保存后可手动清空。');
+    } catch (error) { showStatus(error?.message || '打包失败，已保留收集篮。'); }
+    finally { busy = false; submitButton.textContent = '生成 ZIP 并下载'; render(); }
+  }
+  render();
+})();
+</script>
+<link id="canvas-gemini" href="/visual-editor/gemini.css" rel="stylesheet" media="not all"><link id="canvas-polish" href="/visual-editor/portal.css" rel="stylesheet" media="not all"><script src="/visual-editor/portal.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script><script defer src="/visual-editor/draft-view.js"></script></body>
+</html>

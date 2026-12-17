@@ -1,0 +1,22 @@
+/* Gemini prototype tokens; only admin/materials and same-record edit. */
+:root{--gm-paper:#fff;--gm-section:#f7f8fa;--gm-text:#111827;--gm-muted:#4b5563;--gm-line:#e5e7eb;--gm-link:#0066ff;--gm-action:#0057d9;--gm-radius:12px;--gm-input:8px}
+[data-material-list-workbench] .material-list-heading{gap:12px;padding:16px 0;margin-bottom:6px;border-bottom:1px solid var(--gm-line)}
+[data-material-list-workbench] .material-list-heading h2{color:var(--gm-text);font-size:clamp(21px,3vw,29px);line-height:1.22;letter-spacing:-.02em}
+[data-material-list-workbench] .material-list-heading p{color:var(--gm-muted);margin-top:6px}
+[data-material-list-workbench] .toolbar-panel{background:var(--gm-section);border:1px solid var(--gm-line);border-radius:var(--gm-radius);box-shadow:none;padding:14px}
+[data-material-list-workbench] form.admin-tools[method=get]{gap:10px}
+[data-material-list-workbench] form.admin-tools[method=get] input[name=q]{min-height:44px;border:1px solid var(--gm-line);border-radius:var(--gm-input);font-size:16px;background:var(--gm-paper);color:var(--gm-text)}
+[data-material-list-workbench] .material-list-sort{border:1px solid var(--gm-line);border-radius:var(--gm-input)}
+[data-material-list-workbench] .material-view-tabs{border-color:var(--gm-line);border-radius:var(--gm-input);background:var(--gm-section)}
+[data-material-list-workbench] .material-view-tabs a[aria-current]{color:var(--gm-action);box-shadow:none}
+[data-material-list-workbench] .material-edit-action,.material-editor-primary-action [data-material-list-return]{color:var(--gm-action)}
+.material-editor-primary-action [data-material-list-return],.material-editor-primary-action .primary-action{min-height:42px;border-radius:var(--gm-input);display:inline-flex;align-items:center}
+.material-editor-primary-action .primary-action{background:var(--gm-action);color:#fff}
+#material-content-form .form-section,#material-content-form .editor-section{border:1px solid var(--gm-line);border-radius:var(--gm-radius);box-shadow:none;background:var(--gm-paper)}
+#material-content-form :is(input,select,textarea,button,a):focus-visible,[data-material-list-workbench] :is(input,select,button,a):focus-visible,.material-editor-primary-action :focus-visible{outline:2px solid var(--gm-link);outline-offset:3px}
+@media(max-width:640px){
+ [data-material-list-workbench] .toolbar-panel{padding:10px}
+ [data-material-list-workbench] .admin-search{flex-basis:100%;min-width:0}
+ [data-material-list-workbench] form.admin-tools[method=get] input[name=q]{width:100%;max-width:100%}
+ .material-editor-primary-action{flex-wrap:wrap;gap:8px}
+}

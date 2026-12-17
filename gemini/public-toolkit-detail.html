@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+  <title>工具包资料详情 · Apple Glass</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens (参考 apple_glass.html)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-dock: rgba(255, 255, 255, 0.84);
+      --glass-modal: rgba(255, 255, 255, 0.95);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-text: #065F46;
+      --ok-border: rgba(16, 185, 129, 0.26);
+
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-text: #9A5500;
+      --warn-border: rgba(245, 158, 11, 0.28);
+
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-text: #B91C1C;
+      --danger-border: rgba(220, 38, 38, 0.22);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-dock:
+        0 14px 40px -6px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-backdrop);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Top Prototype Preview Control Bar (视口与三态实点控制栏)
+       ========================================================================= */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      padding: 9px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .proto-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .proto-pill {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 7px 0 6px;
+      user-select: none;
+    }
+
+    .proto-btn {
+      color: #D1D5DB;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+      min-height: 28px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active,
+    .proto-btn[aria-pressed="true"] {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    .proto-export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 500;
+      min-height: 32px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-export-btn:hover {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       3. Viewport Stage & Container Query (.app-frame)
+       ========================================================================= */
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 50px);
+    }
+
+    .app-frame {
+      container-type: inline-size;
+      container-name: viewport;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 86px);
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.24s var(--spring), max-width 0.24s var(--spring), border-radius 0.24s var(--spring);
+    }
+
+    .app-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 8px auto;
+      height: min(820px, calc(100vh - 76px));
+      min-height: 540px;
+      border-radius: 32px;
+      border: 8px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.08) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 20px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.07) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 96px;
+    }
+
+    .app-frame[data-viewport="mobile"] .app-content {
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 88px;
+    }
+
+    /* =========================================================================
+       4. Sticky Glass Top Navigation
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       5. Main Container & Shared Glass Components
+       ========================================================================= */
+    .main-shell {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-sub-box {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      overflow-wrap: anywhere;
+    }
+
+    /* Buttons (Minimum 44px touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), var(--glass-rim);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), var(--glass-rim);
+      color: var(--brand-blue);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+    }
+
+    .back-pill:hover {
+      border-color: var(--brand-blue-border);
+      background: var(--brand-blue-soft);
+    }
+
+    /* Custom Apple Glass Select Component */
+    .glass-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-select-trigger {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .glass-select-trigger:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .glass-select.open .glass-select-trigger {
+      background: #FFFFFF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+    }
+
+    .glass-select-trigger.has-value {
+      border-color: rgba(0, 102, 255, 0.28);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-select-value {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .glass-select-value.is-placeholder {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .glass-select-chevron {
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), color 0.16s ease;
+    }
+
+    .glass-select.open .glass-select-chevron {
+      transform: rotate(180deg);
+      color: var(--brand-blue);
+    }
+
+    .glass-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max(100%, 172px);
+      max-height: 236px;
+      overflow-y: auto;
+      padding: 5px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 420;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top center;
+      animation: glassMenuDrop 0.16s var(--spring);
+    }
+
+    .glass-select.open .glass-select-menu {
+      display: flex;
+    }
+
+    @keyframes glassMenuDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-select-option {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .glass-select-option:hover,
+    .glass-select-option.is-highlighted {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-primary);
+    }
+
+    .glass-select-option.is-selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. View A: Toolkit Resource Detail (工具包资料详情主视图)
+       ========================================================================= */
+    .detail-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .detail-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .source-crumb {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .doc-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .doc-title {
+      font-size: clamp(22px, 2.2vw, 30px);
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .doc-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .pill-preview-only {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border: 1px solid var(--brand-blue-border);
+    }
+
+    .pill-state-normal {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .pill-state-empty {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .pill-state-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    /* Two-column Desktop Layout (Left: Info, Right: Reader) */
+    .detail-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    /* Metadata Grid */
+    .meta-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 16px;
+    }
+
+    .meta-list dt {
+      font-size: 14px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .meta-list dd {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .policy-card {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-hairline);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 1.5;
+    }
+
+    /* Online Reader Panel */
+    .reader-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .reader-header .section-title {
+      margin-bottom: 0;
+    }
+
+    /* Conditional Pagination & Zoom Toolbar */
+    .reader-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .ctrl-pill-group button {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand-blue);
+      transition: background 0.14s ease;
+    }
+
+    .ctrl-pill-group button:hover:not(:disabled) {
+      background: var(--brand-blue-soft);
+    }
+
+    .ctrl-pill-group button:disabled {
+      color: var(--text-faint);
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .ctrl-readout {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding: 0 6px;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    /* Reader Viewport Surface */
+    .reader-viewport {
+      min-height: 360px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: #EEF3FA;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .doc-canvas-scroll {
+      flex: 1;
+      padding: 20px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .doc-page-sheet {
+      width: 100%;
+      max-width: 560px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      transform-origin: top center;
+      transition: transform 0.16s var(--spring);
+    }
+
+    .sheet-watermark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .sheet-body p {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text-body);
+      margin-bottom: 12px;
+    }
+
+    .sheet-diagram {
+      margin: 14px 0;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px dashed rgba(0, 102, 255, 0.28);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .sheet-footer {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Empty & Error State Panes */
+    .state-placeholder {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 20px;
+      gap: 12px;
+    }
+
+    .state-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .state-empty .state-icon {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .state-error .state-icon {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .state-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .state-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 420px;
+      line-height: 1.6;
+    }
+
+    /* =========================================================================
+       7. View B: Toolkit Directory (工具包目录：保留筛选、原条目与焦点)
+       ========================================================================= */
+    .catalog-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .catalog-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .catalog-title {
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .catalog-filters {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 240px)) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .filter-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .catalog-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .catalog-item {
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03), var(--glass-rim);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.18s var(--spring), box-shadow 0.18s var(--spring), border-color 0.16s ease;
+    }
+
+    .catalog-item:hover {
+      transform: translateY(-1.5px);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .catalog-item.is-last-viewed {
+      border-color: var(--brand-blue);
+      background: #F4F8FF;
+      box-shadow: 0 0 0 1.5px rgba(0, 102, 255, 0.25), var(--glass-rim);
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .item-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .short-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-secondary);
+    }
+
+    .short-tag.is-brand {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       8. Bottom Floating Apple Glass Return & Status Dock
+       ========================================================================= */
+    .fixed-dock-shell {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      width: min(620px, calc(100vw - 32px));
+      transition: width 0.24s var(--spring);
+    }
+
+    body[data-viewport="mobile"] .fixed-dock-shell {
+      width: 358px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .bottom-glass-dock {
+      width: 100%;
+      height: 52px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dock-status-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-left: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dock-action-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      color: var(--brand-blue);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-action-btn:hover {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       9. Container Query for 390px Narrow Viewport (阅读顺序单列、不横滚)
+       ========================================================================= */
+    @container viewport (max-width: 640px) {
+      .top-nav { height: 52px; padding: 0 14px; }
+      .brand-wordmark { font-size: 16px; }
+      .brand-sub { font-size: 13px; }
+      .nav-badge { display: none; }
+      .nav-badge[data-local-sample] { display:inline-flex; padding:3px 8px; }
+
+      .main-shell { padding: 14px 12px 0; }
+      .detail-card,
+      .catalog-card { padding: 14px; border-radius: var(--radius-lg); }
+
+      .detail-top-bar { flex-direction: column; align-items: stretch; }
+      .detail-top-bar .back-pill { width: 100%; justify-content: center; }
+
+      .detail-columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      /* 窄屏按阅读顺序单列：在线预览阅读区置顶优先展示 */
+      .reader-panel {
+        grid-row: 1;
+      }
+
+      .glass-sub-box { padding: 14px; }
+      .reader-viewport { min-height: 290px; }
+      .doc-canvas-scroll { padding: 12px; }
+      .doc-page-sheet { padding: 16px; }
+
+      .catalog-filters {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .catalog-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .catalog-item .btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .proto-bar { padding: 8px 12px; }
+      .stage-wrap { padding: 0; }
+      .app-frame { border-radius: 0; box-shadow: none; }
+      .app-frame[data-viewport="mobile"] {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+<style>
+#exportHtmlBtn,.offline-pill,.nav-pill,body>.proto-bar,body>.preview-bar,body>.mr-preview-bar,.portal-header .template-nav{display:none!important}
+body>.proto-stage,body>.stage-wrap,body>.mr-preview-stage,body>.preview-stage{padding:0!important;margin:0!important;min-height:100vh!important}
+:is(.proto-stage,.stage-wrap,.mr-preview-stage)>:first-child{width:100%!important;max-width:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100vh!important}
+
+/* Directory controls only. The catalog's live PDF reader has no filter overrides. */
+#catalogView .glass-select-option {flex:none;min-height:44px}
+#catalogView .glass-select.open {z-index:15}
+#catalogView .glass-select-menu {overscroll-behavior:contain;width:100%;min-width:100%}
+#catalogView .glass-select-option:focus-visible,#catalogView .glass-select-trigger:focus-visible {
+ outline:2px solid var(--brand-blue,#0066ff);outline-offset:-3px;
+}
+#catalogView .glass-select-option:focus-visible {background:#e6f1ff;color:#165fc8}
+#catalogView .glass-select-trigger,#catalogView #btnResetFilters {scroll-margin-block:72px 98px}
+#catalogView .catalog-item button {scroll-margin-block:72px 98px}
+/* Standalone demo only: center a sheet that fits, but when enlarged,
+   keep its leading edge reachable in a scrollable viewport. */
+#normalReaderPane[data-sample-reader] {
+  scroll-margin-block:74px 106px;
+  overscroll-behavior-x:contain;
+}
+#normalReaderPane[data-sample-reader] #docPageSheet {transition:none}
+#normalReaderPane[data-sample-reader][data-wide-sheet] {justify-content:flex-start}
+#normalReaderPane[data-sample-reader][data-wide-sheet] #docPageSheet {
+  flex:none;
+  transform-origin:left top;
+  margin-inline-start:max(0px,calc(50% - var(--sheet-half,280px)));
+}
+#normalReaderPane[data-sample-reader]:focus-visible {
+  outline:2px solid var(--brand-blue,#0066ff);
+  outline-offset:-2px;
+}
+#detailView:not([data-toolkit-id]) .ctrl-pill-group button {
+  min-width:44px;
+  min-height:44px;
+  scroll-margin-block:76px 102px;
+}
+/* Honor the hidden attribute in the standalone sample; state-card display rules must not expose inactive actions. */
+#detailView:not([data-toolkit-id])[hidden],
+#detailView:not([data-toolkit-id]) [hidden],
+#catalogView[hidden],
+#catalogView [hidden] { display:none !important; }
+#detailView[data-toolkit-id] [hidden] { display:none !important; }
+#detailView[data-toolkit-id] .reader-panel { min-width:0; }
+#detailView[data-toolkit-id] .reader-controls { flex-wrap:wrap; }
+#detailView[data-toolkit-id] .ctrl-pill-group button { min-width:44px; min-height:40px; }
+#detailView[data-toolkit-id] #normalReaderPane {
+ display:block;overflow:auto;max-height:min(66vh,640px,calc(100vh - 146px));min-height:min(220px,calc(100vh - 146px));
+ scroll-margin-block:78px 112px;overscroll-behavior:contain;
+}
+#detailView[data-toolkit-id] canvas {
+ display:block;height:auto;margin:0 auto;border-radius:6px;
+ box-shadow:0 1px 3px #112A4C12,0 8px 20px #112A4C14;background:#fff;
+}
+#detailView[data-toolkit-id] :focus-visible {
+ outline:3px solid var(--brand-blue,#0066FF);outline-offset:-3px;
+}
+@container viewport (max-width:640px) {
+ #detailView[data-toolkit-id] .reader-header { gap:10px; flex-direction:column; align-items:stretch; }
+ #detailView[data-toolkit-id] .ctrl-pill-group { display:flex; justify-content:space-between; }
+ #detailView[data-toolkit-id] .reader-controls { gap:6px;align-items:stretch; }
+ #detailView[data-toolkit-id] .reader-controls > * { flex:1 0 170px; }
+ #detailView[data-toolkit-id] .ctrl-pill-group button { min-height:44px; }
+ #detailView[data-toolkit-id] .reader-viewport { min-height:210px; }
+ #detailView[data-toolkit-id] #normalReaderPane { max-height:min(55vh,calc(100vh - 146px)); padding:8px; }
+}
+
+#board-pdf-tools { display:flex; gap:6px; align-items:center; margin-left:auto; }
+#board-pdf-tools button { white-space:nowrap; }
+@container viewport (max-width:640px) {
+ #detailView[data-toolkit-id] > .detail-top-bar { flex-flow:row wrap; align-items:center; gap:8px; }
+ #detailView[data-toolkit-id] > .detail-top-bar .back-pill { width:auto; min-height:44px; padding-inline:11px; }
+ #detailView[data-toolkit-id] > .detail-top-bar .source-crumb { order:3; width:100%; }
+ #board-pdf-tools button { padding-inline:9px; }
+ #board-pdf-tools button > span { display:none; }
+}
+</style></head>
+<body data-viewport="desktop">
+
+  <!-- 1. Top Control Bar (视口 1440/390 切换、三态实点、导出单文件 HTML) -->
+  <div class="proto-bar" role="region" aria-label="视口与三态实点控制栏">
+    <div class="proto-title">
+      <span>工具包资料详情 · Apple Glass</span>
+      <span class="proto-pill" id="vpIndicator">内容宽度：1440 px</span>
+    </div>
+
+    <div class="proto-controls">
+      <div class="proto-seg" role="group" aria-label="视口宽度切换">
+        <span class="proto-seg-label">视口</span>
+        <button type="button" class="proto-btn active" id="btnWidth1440" aria-pressed="true">桌面 1440</button>
+        <button type="button" class="proto-btn" id="btnWidth390" aria-pressed="false">手机 390</button>
+      </div>
+
+      <div class="proto-seg" role="group" aria-label="预览三态实点" id="stateControlGroup">
+        <span class="proto-seg-label">三态</span>
+        <button type="button" class="proto-btn active" id="btnStateNormal" aria-pressed="true">正常预览</button>
+        <button type="button" class="proto-btn" id="btnStateEmpty" aria-pressed="false">无文件</button>
+        <button type="button" class="proto-btn" id="btnStateError" aria-pressed="false">预览失败</button>
+      </div>
+
+      <button type="button" class="proto-export-btn" id="btnExportHtml">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>保存 / 导出 HTML</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Viewport Stage -->
+  <div class="stage-wrap">
+    <div class="app-frame" id="appFrame" data-viewport="desktop">
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+      </div>
+
+      <div class="app-content">
+        <!-- Sticky Glass Top Navigation -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <div class="brand-group">
+              <span class="brand-wordmark">LUMEN</span>
+              <span class="brand-divider" aria-hidden="true"></span>
+              <span class="brand-sub">工具包资料中心</span>
+            </div>
+            <span class="nav-badge">仅限在线预览 · 虚构样例</span>
+          </div>
+        </header>
+
+        <main class="main-shell">
+          <!-- ===============================================================
+               VIEW A: 工具包资料详情 (主交付模块)
+               =============================================================== -->
+          <article class="glass-panel detail-card" id="detailView" aria-labelledby="docTitle">
+            <div class="detail-top-bar">
+              <button type="button" class="back-pill" id="btnBackToCatalog">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                <span>返回工具包目录</span>
+              </button>
+              <span class="source-crumb" id="sourceCrumb">来源：现场实施工具包 · 华东交付组</span>
+            </div>
+
+            <div class="doc-header">
+              <h1 class="doc-title" id="docTitle">云屿设备现场速览手册</h1>
+              <p class="doc-desc" id="docDesc">适用于现场交付工程师核对部署环境、接口规范与基础巡检步骤。</p>
+              <div class="status-strip" role="status" aria-live="polite">
+                <span class="status-pill pill-preview-only">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  仅限在线预览（无原件下载权限）
+                </span>
+                <span class="status-pill pill-state-normal" id="stateBadge">状态：正常可预览</span>
+              </div>
+            </div>
+
+            <div class="detail-columns">
+              <!-- 左侧：资料信息区 -->
+              <section class="glass-sub-box" aria-labelledby="infoHeading">
+                <h2 class="section-title" id="infoHeading">资料信息</h2>
+                <dl class="meta-list" id="metaList"></dl>
+                <div class="policy-card">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px;color:var(--brand-blue);" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="16" x2="12" y2="12"/>
+                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                  </svg>
+                  <span>受「仅预览」安全策略保护：仅支持浏览器内受控阅览，不提供源文件下载或本地导出按钮。</span>
+                </div>
+              </section>
+
+              <!-- 右侧：文件与在线预览区 -->
+              <section class="glass-sub-box reader-panel" aria-labelledby="readerHeading">
+                <div class="reader-header">
+                  <h2 class="section-title" id="readerHeading">文件与在线预览</h2>
+
+                  <!-- 仅当该条目真实支持分页或缩放，且处于正常态时才展示 -->
+                  <div class="reader-controls" id="readerControls" hidden>
+                    <div class="ctrl-pill-group" id="paginationGroup" hidden aria-label="文档翻页控制">
+                      <button type="button" id="btnPrevPage" aria-label="上一页">上一页</button>
+                      <span class="ctrl-readout tabular" id="pageIndicator">1 / 3 页</span>
+                      <button type="button" id="btnNextPage" aria-label="下一页">下一页</button>
+                    </div>
+                    <div class="ctrl-pill-group" id="zoomGroup" hidden aria-label="页面缩放控制">
+                      <button type="button" id="btnZoomOut" aria-label="缩小">−</button>
+                      <span class="ctrl-readout tabular" id="zoomIndicator">100%</span>
+                      <button type="button" id="btnZoomIn" aria-label="放大">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="reader-viewport" id="readerViewport">
+                  <!-- 状态 1：正常在线预览画布 -->
+                  <div class="doc-canvas-scroll" id="normalReaderPane">
+                    <div class="doc-page-sheet" id="docPageSheet">
+                      <div class="sheet-watermark" id="sheetWatermark">在线只读渲染 · 第 1 页（禁止下载）</div>
+                      <h3 class="sheet-title" id="sheetTitle">章节标题</h3>
+                      <div class="sheet-body" id="sheetBody"></div>
+                      <div class="sheet-footer tabular">
+                        <span id="sheetDocCode">编号：TK-2026-001</span>
+                        <span id="sheetPageFooter">第 1 / 3 页</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 状态 2：无文件空态 -->
+                  <div class="state-placeholder state-empty" id="emptyReaderPane" role="status" hidden>
+                    <div class="state-icon" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="9" y1="15" x2="15" y2="15"/>
+                      </svg>
+                    </div>
+                    <p class="state-title">暂无可预览附件</p>
+                    <p class="state-desc">可查看资料说明，暂时无法预览。</p>
+                  </div>
+
+                  <!-- 状态 3：预览加载失败态 -->
+                  <div class="state-placeholder state-error" id="errorReaderPane" role="alert" hidden>
+                    <div class="state-icon" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                      </svg>
+                    </div>
+                    <p class="state-title">在线预览加载失败</p>
+                    <p class="state-desc" id="errorDetailText">预览副本暂时无法读取，仍可查看资料说明。</p>
+                    <button type="button" class="btn btn-secondary" id="btnRetryPreview">重新尝试加载</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </article>
+
+          <!-- ===============================================================
+               VIEW B: 工具包目录 (验证返回保留原筛选、原条目位置与键盘焦点)
+               =============================================================== -->
+          <article class="glass-panel catalog-card" id="catalogView" aria-labelledby="catalogTitle" hidden>
+            <div class="catalog-header">
+              <div>
+                <h1 class="catalog-title" id="catalogTitle">工具包目录</h1>
+
+              </div>
+              <span class="source-crumb" id="filterSummary" role="status" aria-live="polite">当前筛选：全部类别 · 全部语言</span>
+            </div>
+
+            <div class="catalog-filters" role="region" aria-label="目录筛选条件">
+              <div class="filter-field">
+                <span class="filter-label">资料类别</span>
+                <div id="gs-filter-category" class="glass-select" data-key="category" data-placeholder="全部类别"></div>
+              </div>
+              <div class="filter-field">
+                <span class="filter-label">语言版本</span>
+                <div id="gs-filter-language" class="glass-select" data-key="language" data-placeholder="全部语言"></div>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btnResetFilters" hidden>清除筛选</button>
+            </div>
+
+            <div class="catalog-list" id="catalogList" role="list"></div>
+          </article>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Bottom Floating Apple Glass Dock -->
+  <div class="fixed-dock-shell">
+    <div class="bottom-glass-dock" role="region" aria-label="底部状态与快捷返回栏">
+      <span class="dock-status-text" id="dockStatusText">正在查看：云屿设备现场速览手册</span>
+      <button type="button" class="dock-action-btn" id="dockActionBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span id="dockBtnLabel">返回目录</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+// The legacy board's public synthetic file is the only resource available in this scoped view.
+if(new URLSearchParams(location.search).has('boardToolkit')){
+ const id='qa-ui-toolkit-pdf-material',file='qa-ui-toolkit-pdf-file',path='/materials/'+id;
+ const $=k=>document.getElementById(k),section=$('detailView'),pane=$('normalReaderPane');
+ const badge=$('stateBadge'),err=$('errorReaderPane'),retry=$('btnRetryPreview');
+ const back=$('btnBackToCatalog'),bottom=$('dockActionBtn');
+ const available=location.pathname==='/gemini/public-toolkit-detail.html'&&location.search==='?boardToolkit='+id&&
+  window.parent!==window&&window.frameElement&&(()=>{
+   try{
+    const url=new URL(window.parent.location.href),p=url.searchParams;
+    const only=(key,value)=>p.getAll(key).length===1&&p.get(key)===value;
+    return url.origin===location.origin&&url.pathname==='/visual-editor/'&&
+     only('scope','single')&&only('page','public-toolkit-detail')&&only('family','public')&&only('gemini','latest')&&only('toolkitCard',id)&&
+     !['ownerPreview','id','materialId','material','file','fileId','recordId','returnTo','source','boardToolkit','boardMaterial',
+      'caseId','caseCard','productCard','resultCard'].some(k=>p.has(k));
+   }catch{return false}
+  })();
+ section.dataset.toolkitId=available?id:'unavailable';
+ section.dataset.toolkitRoute=available?path:'';
+ $('catalogView').remove();
+ $('metaList').replaceChildren();
+ pane.replaceChildren();
+ $('btnBackToCatalog').querySelector('span').textContent='返回资料中心';
+ $('dockBtnLabel').textContent='返回资料中心';
+ $('sourceCrumb').textContent='资料中心';
+ $('docTitle').textContent=available?'QA 合成目录整份 PDF':'未找到对应资料';
+ $('dockStatusText').textContent=$('docTitle').textContent;
+ document.title=$('docTitle').textContent+' · 资料中心';
+ if(!available){
+   $('docDesc').textContent='当前链接缺少唯一匹配的资料，请从目录重新选择。';
+   section.querySelector('.status-strip').hidden=true;
+   section.querySelector('.detail-columns').hidden=true;
+   if(window.top===window){back.hidden=true;bottom.hidden=true}
+   return;
+ }
+ section.dataset.fileAssetId=file;
+ section.dataset.deliveryError='delivery_policy_blocked';
+ // These read-only actions exist only for the signed single PDF route.
+ // Re-check the current record and host each time; neither action shares
+ // a document, grants access, or adds this file to the local list.
+ const tools=document.createElement('div');
+ tools.id='board-pdf-tools';
+ tools.setAttribute('role','group');tools.setAttribute('aria-label','资料操作');
+ tools.innerHTML="<button type=\"button\" class=\"preview-tray\" data-basket-open=\"public-toolkit-detail\" id=\"pdf-picks\" aria-haspopup=\"dialog\" aria-label=\"资料收集篮\" title=\"查看收集清单\" aria-expanded=\"false\" hidden><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 9h20M4 9l2 11h12l2-11M7 9l4-6m6 6-4-6M10 13v3m4-3v3\"/></svg><span>收集篮</span><b data-basket-count>0</b></button><button type=\"button\" id=\"pdf-share\" class=\"aoto-share-trigger\" data-public-share-trigger=\"public-toolkit-detail\" aria-label=\"分享当前网页\" aria-expanded=\"false\" aria-haspopup=\"dialog\" title=\"分享当前网页\" hidden><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 15V3m0 0L7 8m5-5 5 5M7 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2\"/></svg><span>分享当前网页</span></button>";
+ const share=tools.querySelector('#pdf-share'),picks=tools.querySelector('#pdf-picks');
+ const header=section.querySelector('.detail-top-bar');
+ header.append(tools);
+ function allowPreviewAction(control,token){
+  try{
+   const frame=window.frameElement,root=document.documentElement,key='public-toolkit-detail';
+   const shell=frame?.ownerDocument,url=new URL(shell.URL),p=url.searchParams;
+   const only=(k,v)=>p.getAll(k).length===1&&p.get(k)===v;
+   const frames=shell.querySelectorAll('.frame[data-id="'+key+'"] iframe');
+   return available&&window.document===document&&frame.isConnected&&frame.contentDocument===document&&
+     frames.length===1&&frames[0]===frame&&!frame.hasAttribute('data-component-template')&&
+     shell.body.dataset.mode==='browse'&&!root.hasAttribute('data-ui-dirty')&&!root.hasAttribute('data-layout-editor')&&
+     location.pathname==='/gemini/'+key+'.html'&&location.search==='?boardToolkit='+id&&!location.hash&&
+     url.origin===location.origin&&url.pathname==='/visual-editor/'&&
+     only('scope','single')&&only('page',key)&&only('family','public')&&only('gemini','latest')&&only('toolkitCard',id)&&
+     !['ownerPreview','id','materialId','material','file','fileId','recordId','returnTo','source','boardToolkit','boardMaterial',
+       'caseId','caseCard','productCard','resultCard'].some(k=>p.has(k))&&
+     section===$('detailView')&&document.querySelectorAll('#detailView').length===1&&
+     section.dataset.toolkitId===id&&section.dataset.toolkitRoute===path&&section.dataset.fileAssetId===file&&
+     section.dataset.deliveryError==='delivery_policy_blocked'&&section.getClientRects().length>0&&
+     tools===section.querySelector(':scope > .detail-top-bar > #board-pdf-tools')&&
+     !tools.closest('[inert],[hidden],[aria-hidden=true],.hidden')&&control.parentNode===tools&&
+     document.querySelectorAll('#board-pdf-tools').length===1&&document.querySelectorAll('[data-public-share-trigger]').length===1&&
+     document.querySelectorAll('button.preview-tray[data-basket-open]').length===1&&
+     (token==='share'?control===share&&share.dataset.publicShareTrigger===key:
+      token==='basket'&&control===picks&&picks.dataset.basketOpen===key);
+  }catch{return false}
+ }
+ Object.defineProperty(window,'allowPdfPageAction',{value:Object.freeze(allowPreviewAction)});
+ $('sourceCrumb').textContent='资料中心 / 专业显示 / 产品资料';
+ $('docDesc').textContent='仅用于本机五页预览验收，无真实资料。';
+ section.querySelector('.policy-card span').textContent='原文件需下载权限，当前仅支持在线预览。';
+ const meta=$('metaList');
+ for(const [label,value] of [['分类','产品资料'],['文件','PDF'],['大小','2.2 KB'],['语言','中文'],['版本','资料'],['原文件','需下载权限']]){
+  const key=document.createElement('dt'),val=document.createElement('dd');
+  key.textContent=label;val.textContent=value;
+  meta.append(key,val);
+ }
+ const prev=$('btnPrevPage'),next=$('btnNextPage'),plus=$('btnZoomIn'),minus=$('btnZoomOut');
+ const group=$('readerControls'),counter=$('pageIndicator'),zoomLabel=$('zoomIndicator');
+ const surface=document.createElement('canvas');
+ surface.setAttribute('role','img');
+ pane.tabIndex=0;pane.setAttribute('role','region');
+ pane.setAttribute('aria-label','整份 PDF 预览。放大时用方向键滚动，页末按 PageDown 继续，页首按 PageUp 回看。');
+ pane.setAttribute('aria-keyshortcuts','PageDown PageUp Home End ArrowLeft ArrowRight');
+ $('zoomIndicator').setAttribute('aria-live','polite');
+ counter.setAttribute('aria-live','polite');
+ let display=null,busy=false,zoom=100,page=1;
+ function controls(){
+  prev.disabled=busy||page===1;next.disabled=busy||page===5;
+  plus.disabled=busy||zoom>=200;minus.disabled=busy||zoom<=75;
+  zoomLabel.textContent=zoom+'%';
+  counter.textContent=page+' / 5 页';
+  surface.style.width=zoom+'%';
+  surface.style.maxWidth=5.6*zoom+'px';
+ }
+ // Avoid scrolling the outer editor. The canvas scrolls independently of
+ // the pane's parent, especially when a tablet is switched to portrait.
+ function showReader(control=pane){
+  if(document.activeElement!==control||!document.hasFocus()||document.querySelector('dialog[open]'))return;
+  const dock=bottom.closest('.fixed-dock-shell');
+  const top=document.querySelector('.top-nav');
+  const edge=dock?.getBoundingClientRect().top||innerHeight;
+  const boundTop=top&&['sticky','fixed'].includes(getComputedStyle(top).position)?
+      Math.max(0,top.getBoundingClientRect().bottom):0;
+  const box=control.getBoundingClientRect();
+  const limit=Math.min(edge,innerHeight)-8;
+  const distance=box.top<boundTop+8?box.top-boundTop-8:box.bottom>limit?
+    Math.min(box.top-boundTop-8,box.bottom-limit):0;
+  if(Math.abs(distance)<1)return;
+  const content=pane.closest('.app-content');
+  const scroller=content&&content.scrollHeight>content.clientHeight&&
+    /auto|scroll/.test(getComputedStyle(content).overflowY)?content:document.scrollingElement;
+  scroller?.scrollBy({top:Math.trunc(distance),behavior:'instant'});
+ }
+ function claim(source){
+  if(!source||!document.hasFocus()||document.querySelector('dialog[open]'))return false;
+  const current=document.activeElement;
+  return current===source||current===document.body;
+ }
+ function focusReader(button){
+  if(!button)return;
+  if(document.activeElement!==button)button.focus({preventScroll:true});
+  if(button===pane)showReader();
+ }
+ pane.addEventListener('focus',()=>showReader());
+ // Correct only keyboard traversal inside this reader; do not scroll the host or alter the page offset of the PDF.
+ window.addEventListener('keydown',e=>{
+  if(!e.isTrusted||e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.defaultPrevented||
+     document.querySelector('dialog[open]'))return;
+  requestAnimationFrame(()=>{
+   const t=document.activeElement;
+   if(!e.defaultPrevented&&[pane,retry,prev,next,plus,minus,back].includes(t))showReader(t);
+  });
+ },true);
+ async function draw(n,source=null,tail=false){
+  if(busy||!Number.isInteger(n)||n<1||n>5)return;
+  const held=source&&document.hasFocus()&&document.activeElement===source;
+  busy=true;badge.textContent='正在载入第 '+n+' 页…';
+  pane.setAttribute('aria-busy','true');
+  err.hidden=true;pane.hidden=false;
+  controls();
+  try{
+   await display(n,surface);
+   page=n;
+   surface.setAttribute('aria-label','QA 合成目录整份 PDF 第 '+n+' 页，共 5 页');
+   pane.replaceChildren(surface);
+   pane.scrollTo({top:tail?pane.scrollHeight:0,left:0,behavior:'instant'});
+   badge.textContent='可预览 · 共 5 页';
+   $('paginationGroup').hidden=false;$('zoomGroup').hidden=false;group.hidden=false;
+  }catch{
+   pane.replaceChildren();group.hidden=true;pane.hidden=true;
+   badge.textContent='预览未载入';
+   $('errorDetailText').textContent='预览文件暂时无法读取或核对。可重试加载，不提供原文件下载。';
+   err.hidden=false;
+   retry.onclick=()=>draw(n,retry);
+   if(held&&claim(source))retry.focus({preventScroll:true});
+  }finally{
+   busy=false;pane.setAttribute('aria-busy','false');controls();
+   if(held&&!pane.hidden&&claim(source)){
+    focusReader(source===retry?pane:source.disabled?(source===next?prev:next):source);
+   }
+  }
+ }
+ function resize(delta,button){
+  if(busy||!display||group.hidden)return;
+  const scale=Math.max(75,Math.min(200,zoom+delta));
+  if(scale===zoom)return;
+  const {scrollLeft,scrollTop,clientWidth,clientHeight}=pane;
+  const ratio=scale/zoom;
+  const keep=(pos,space)=>pos<1?0:Math.max(0,(pos+space/2)*ratio-space/2);
+  zoom=scale;
+  controls();
+  pane.scrollTo({left:keep(scrollLeft,clientWidth),top:keep(scrollTop,clientHeight),behavior:'instant'});
+  if(button.disabled&&claim(button))focusReader(button===plus?minus:plus);
+ }
+ prev.onclick=()=>draw(page-1,prev);next.onclick=()=>draw(page+1,next);
+ plus.onclick=()=>resize(25,plus);minus.onclick=()=>resize(-25,minus);
+ // Only the verified five-page reader handles vertical wheel input.
+        // While a zoomed page still has room to scroll, keep native scrolling.
+        let wheelSum=0,wheelAt=-Infinity,turnedAt=-Infinity;
+        pane.addEventListener('wheel',e=>{
+          if(!e.isTrusted||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||
+              !e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||
+              pane.hidden||group.hidden||!display||!surface.isConnected||surface.parentElement!==pane||
+              section.dataset.toolkitId!==id||section.dataset.fileAssetId!==file||
+              document.querySelector('dialog[open]')||window.frameElement?.ownerDocument.body.dataset.mode!=='browse')return;
+          const down=e.deltaY>0,now=performance.now();
+          const dy=pane.scrollHeight-pane.clientHeight;
+          if(down?pane.scrollTop<dy-1:pane.scrollTop>1){wheelSum=0;return}
+          if(!e.cancelable)return;
+          e.preventDefault();e.stopPropagation();
+          if(now-wheelAt>160||wheelSum*e.deltaY<0)wheelSum=0;
+          wheelAt=now;
+          if(busy||now-turnedAt<230){wheelSum=0;return}
+          wheelSum+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?300:1);
+          if(Math.abs(wheelSum)<34)return;
+          wheelSum=0;
+          if(down?page>=5:page<=1)return;
+          turnedAt=now;draw(page+(down?1:-1),null,!down);
+        },{passive:false});
+        pane.addEventListener('keydown',e=>{
+  if(e.target!==pane||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.isComposing||
+    pane.hidden||!display||group.hidden||document.querySelector('dialog[open]'))return;
+  const n=({ArrowLeft:page-1,ArrowRight:page+1,PageDown:page+1,PageUp:page-1,Home:1,End:5})[e.key];
+  if(!Number.isInteger(n))return;
+  // Give native scrolling priority inside a zoomed page. At the vertical
+  // boundaries the same key continues into the adjacent PDF page.
+  if(e.key.startsWith('Arrow')&&pane.scrollWidth>pane.clientWidth+1)return;
+  const dy=pane.scrollHeight-pane.clientHeight;
+  if((e.key==='PageDown'||e.key==='End')&&pane.scrollTop<dy-1||
+     (e.key==='PageUp'||e.key==='Home')&&pane.scrollTop>1)return;
+  e.preventDefault();e.stopPropagation();
+  if(busy||n===page||n<1||n>5)return;
+  draw(n,pane,e.key==='PageUp'||e.key==='End');
+ });
+ badge.textContent='正在准备预览…';
+ window.bindToolkitPdf=render=>{
+  if(display||typeof render!=='function')return;
+  display=render;draw(1);
+ };
+ setTimeout(()=>{
+  if(display)return;
+  pane.hidden=true;badge.textContent='预览未载入';err.hidden=false;retry.hidden=true;
+  $('errorDetailText').textContent='请从资料中心重新打开此条资料。';
+ },3200);
+ return;
+}
+
+
+      /* 虚构工具包资料数据（严格不扩权限、无原件下载链接） */
+      const sampleNote=document.querySelector('.top-nav .nav-badge');
+      sampleNote.dataset.localSample='';
+      sampleNote.textContent='虚构样例';
+      document.querySelector('.policy-card span').textContent='仅供在线阅读，不提供原文件。';
+
+      const TOOLKIT_ITEMS = [
+        {
+          id: "tk-001",
+          code: "TK-2026-001",
+          title: "云屿设备现场速览手册",
+          source: "现场实施工具包 · 华东交付组",
+          category: "使用指南",
+          format: "PDF 在线文档",
+          version: "v1.2",
+          language: "中文",
+          updatedAt: "2026-11-18",
+          description: "适用于现场交付工程师核对部署环境、接口规范与基础巡检步骤。",
+          defaultState: "normal",
+          supportsPagination: true,
+          supportsZoom: true,
+          pages: [
+            {
+              heading: "1. 现场开箱与物理环境核验",
+              paragraphs: [
+                "设备抵达安装点位后，请先核对机箱铭牌编号与交付清单是否一致，确认外壳无运输变形。",
+                "标准工作温度范围为 0℃ 至 45℃，机柜前后需保留不少于 600mm 散热通道。"
+              ],
+              diagram: "【拓扑示意】外网隔离网关 ──[光纤]──> 云屿主控节点 ──[RS485]──> 现场采集终端"
+            },
+            {
+              heading: "2. 供电与网络端口连通性检查",
+              paragraphs: [
+                "接入双路独立交流电源后，观察面板 PWR-A 与 PWR-B 指示灯是否保持绿色常亮。",
+                "管理口默认地址段为隔离内网专段，仅允许通过现场运维终端进行受控访问。"
+              ],
+              diagram: "【端口说明】ETH0：管理配置口 ｜ ETH1/2：业务冗余上联 ｜ console：本地调试口"
+            },
+            {
+              heading: "3. 交付验收签认注意事项",
+              paragraphs: [
+                "完成基础通电与链路自检后，在现场验收单中记录固件校验摘要与时间戳。",
+                "本手册仅供在线查阅参考，具体变更请以当前有效修订版本为准。"
+              ],
+              diagram: "【验收闭环】环境核查 → 通电自检 → 链路测试 → 电子工单归档"
+            }
+          ]
+        },
+        {
+          id: "tk-002",
+          code: "TK-2026-002",
+          title: "冷链节点季度巡检参数卡",
+          source: "现场实施工具包 · 运维标准库",
+          category: "参数速查",
+          format: "单页矢量图卡",
+          version: "v2.0",
+          language: "中文",
+          updatedAt: "2026-12-02",
+          description: "冷链节点的采样周期、告警阈值和电池更换要求。",
+          defaultState: "normal",
+          supportsPagination: false,
+          supportsZoom: true,
+          pages: [
+            {
+              heading: "冷链传感节点核心阈值速查（单页版）",
+              paragraphs: [
+                "温湿度采集周期：默认 30 秒/次；异常越限触发本地声光告警阈值：连续 3 次采样超限。",
+                "电池供电续航预警线：剩余电量低于 20% 时需在 7 个工作日内安排备件更换。"
+              ],
+              diagram: "【阈值矩阵】冷藏区：2℃ ~ 8℃ ｜ 冷冻区：-22℃ ~ -18℃ ｜ 湿度上限：≤ 75% RH"
+            }
+          ]
+        },
+        {
+          id: "tk-003",
+          code: "TK-2026-003",
+          title: "北岸园区门禁接线清单",
+          source: "现场实施工具包 · 弱电专项",
+          category: "巡检清单",
+          format: "未关联文件",
+          version: "v0.9",
+          language: "中文",
+          updatedAt: "2026-12-10",
+          description: "此资料暂无可预览的附件，可查看资料信息。",
+          defaultState: "empty",
+          supportsPagination: false,
+          supportsZoom: false,
+          pages: []
+        },
+        {
+          id: "tk-004",
+          code: "TK-2026-004",
+          title: "Edge Gateway Quick Commissioning Guide",
+          source: "现场实施工具包 · 国际交付支持",
+          category: "使用指南",
+          format: "PDF 在线文档",
+          version: "v1.4",
+          language: "英文",
+          updatedAt: "2026-11-29",
+          description: "边缘网关快速调试指南（英文）。",
+          defaultState: "error",
+          supportsPagination: true,
+          supportsZoom: true,
+          pages: [
+            {
+              heading: "1. Pre-Commissioning Safety Checklist",
+              paragraphs: [
+                "Verify grounding resistance is below 4 ohms before connecting main power supply.",
+                "Ensure local maintenance terminal operates under read-only preview policy."
+              ],
+              diagram: "[Topology] Field Sensor Bus ---> Edge Gateway ---> Isolated Local Console"
+            },
+            {
+              heading: "2. LED Status Diagnostics",
+              paragraphs: [
+                "SYS blinking green (1Hz) indicates normal kernel heartbeat and watchdog active.",
+                "ALM solid amber indicates configuration synchronization pending."
+              ],
+              diagram: "[Indicators] PWR: Solid Green | SYS: Blinking Green | ALM: Off"
+            }
+          ]
+        }
+      ];
+
+      const appState = {
+        view: "detail",             // "detail" | "catalog"
+        viewport: "desktop",        // "desktop" (1440) | "mobile" (390)
+        currentItemId: "tk-001",
+        previewStatus: "normal",    // "normal" | "empty" | "error"
+        currentPage: 1,
+        zoomPercent: 100,
+        filters: {
+          category: "all",
+          language: "all"
+        },
+        openSelectId: null,
+        lastReturnedItemId: "tk-001"
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function sampleRecord(id) {
+        if(typeof id!=='string'||!id)return null;
+        const matches=TOOLKIT_ITEMS.filter(item=>item.id===id);
+        return matches.length===1?matches[0]:null;
+      }
+      function getCurrentItem() {
+        return sampleRecord(appState.currentItemId);
+      }
+      function sampleState(item, requested) {
+        if(!item)return 'error';
+        if(item.defaultState==='empty')return 'empty';
+        if(item.defaultState!=='normal')return 'error';
+        if(requested==='empty')return 'empty';
+        if(requested!=='normal'||!Array.isArray(item.pages)||!item.pages.length)return 'error';
+        for(const page of item.pages){
+          if(!page||typeof page.heading!=='string'||!page.heading.trim()||
+            !Array.isArray(page.paragraphs)||!page.paragraphs.length||
+            !page.paragraphs.every(s=>typeof s==='string'&&s.trim()))return 'error';
+        }
+        return 'normal';
+      }
+      function clearSampleSheet() {
+        for(const key of ['sheetWatermark','sheetTitle','sheetBody','sheetPageFooter','sheetDocCode','pageIndicator','zoomIndicator']){
+          el(key).replaceChildren();
+        }
+        samplePane.hidden=true;
+        el('readerControls').hidden=true;
+        samplePane.removeAttribute('data-wide-sheet');
+        samplePane.style.removeProperty('--sheet-half');
+        el('docPageSheet').style.removeProperty('transform');
+      }
+
+      function showToast(msg) {
+        const wrap = el("toastWrap");
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = msg;
+        wrap.appendChild(toast);
+        window.setTimeout(() => toast.remove(), 2200);
+      }
+
+      /* =========================================================================
+         Custom Apple Glass Select (参考 apple_glass.html 玻璃菜单控件)
+         ========================================================================= */
+      function renderGlassSelect(containerId, options, selectedVal) {
+        const box = el(containerId);
+        if (!box) return;
+        const key = box.dataset.key;
+        const placeholder = box.dataset.placeholder || "全部";
+        const isOpen = appState.openSelectId === containerId;
+        const activeOption = options.find((o) => o.value === selectedVal) || options[0];
+        const hasValue = activeOption && activeOption.value !== "all";
+
+        box.classList.toggle("open", isOpen);
+        box.innerHTML = "";
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "glass-select-trigger" + (hasValue ? " has-value" : "");
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", String(isOpen));
+
+        const valSpan = document.createElement("span");
+        valSpan.className = "glass-select-value" + (hasValue ? "" : " is-placeholder");
+        valSpan.textContent = activeOption ? activeOption.label : placeholder;
+
+        const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        chev.setAttribute("class", "glass-select-chevron");
+        chev.setAttribute("viewBox", "0 0 24 24");
+        chev.setAttribute("fill", "none");
+        chev.setAttribute("stroke", "currentColor");
+        chev.setAttribute("stroke-width", "2.3");
+        chev.setAttribute("aria-hidden", "true");
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        poly.setAttribute("points", "6 9 12 15 18 9");
+        chev.appendChild(poly);
+
+        trigger.appendChild(valSpan);
+        trigger.appendChild(chev);
+        // Bind to the current select only. Opening or closing must not
+        // replace the active control or submit a new catalog filter.
+        const label=key==='category'?'资料类别':'语言版本';
+        const menu=document.createElement('div');
+        menu.className='glass-select-menu';
+        menu.id=containerId+'-choices';
+        menu.setAttribute('role','listbox');
+        menu.setAttribute('aria-label',label);
+        menu.hidden=menu.inert=!isOpen;
+        trigger.setAttribute('aria-label',label+'：'+valSpan.textContent);
+        trigger.setAttribute('aria-controls',menu.id);
+        const nodes=options.map(opt=>{
+          const selected=opt.value===selectedVal;
+          const node=document.createElement('button');
+          node.type='button';
+          node.className='glass-select-option'+(selected?' is-selected':'');
+          node.setAttribute('role','option');
+          node.setAttribute('aria-selected',String(selected));
+          node.tabIndex=-1;
+          node.textContent=opt.label;
+          node.addEventListener('click',e=>{
+            e.stopPropagation();
+            if(appState.view!=='catalog'||appState.openSelectId!==containerId||
+               !node.isConnected||node.disabled||node.closest('[hidden],[inert]'))return;
+            closeAllGlassSelects();
+            appState.filters[key]=opt.value;
+            renderCatalogView();
+            focusFilter(box.querySelector('.glass-select-trigger'));
+          });
+          menu.appendChild(node);
+          return node;
+        });
+        box.append(trigger,menu);
+        const selected=Math.max(0,options.indexOf(activeOption));
+        function go(index) {
+          if(appState.view!=='catalog'||!nodes.length)return;
+          if(appState.openSelectId!==containerId){
+            closeAllGlassSelects();
+            appState.openSelectId=containerId;
+            box.classList.add('open');
+            trigger.setAttribute('aria-expanded','true');
+            menu.hidden=menu.inert=false;
+            focusFilter(trigger);
+            placeFilterOptions(box);
+          }
+          const node=nodes[(index+nodes.length)%nodes.length];
+          node.focus({preventScroll:true});
+          openChoiceViewport.remember(node);
+          const top=node.offsetTop, bottom=top+node.offsetHeight;
+          if(top<menu.scrollTop+5)menu.scrollTop=Math.max(0,top-5);
+          else if(bottom>menu.scrollTop+menu.clientHeight-5)menu.scrollTop=bottom-menu.clientHeight+5;
+        }
+        trigger.addEventListener('click',e=>{
+          e.stopPropagation();
+          if(appState.openSelectId===containerId)closeAllGlassSelects(true);
+          else go(selected);
+        });
+        box.onkeydown=e=>{
+          if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented)return;
+          const open=appState.openSelectId===containerId;
+          if(e.key==='Tab'){if(open)closeAllGlassSelects(true);return}
+          if(e.key==='Escape'&&open){e.preventDefault();e.stopPropagation();closeAllGlassSelects(true);return}
+          if(!['Home','End','ArrowUp','ArrowDown'].includes(e.key))return;
+          e.preventDefault();e.stopPropagation();
+          const index=nodes.indexOf(document.activeElement);
+          if(e.key==='Home')go(0);
+          else if(e.key==='End')go(nodes.length-1);
+          else go(index<0?selected:index+(e.key==='ArrowUp'?-1:1));
+        };
+        box.onfocusout=e=>{
+          if(e.relatedTarget&&!box.contains(e.relatedTarget)&&appState.openSelectId===containerId)closeAllGlassSelects();
+        };
+      }
+
+      function focusFilter(node){
+        if(!node)return;
+        node.focus({preventScroll:true});
+        const r=node.getBoundingClientRect();
+        if(r.top<document.querySelector('.top-nav').getBoundingClientRect().bottom+8 ||
+           r.bottom>document.querySelector('.fixed-dock-shell').getBoundingClientRect().top-8)
+          node.scrollIntoView({block:'center',behavior:'instant'});
+      }
+// Keep the last keyboard option in view when the editor, not the iframe,
+// has focus. Reposition only this open menu and its own scroll container.
+const openChoiceViewport=(()=>{
+  const remembered=new WeakMap();
+  function remember(node) {
+    const menu=node?.closest('[role=listbox]');
+    if(menu)remembered.set(menu,{...remembered.get(menu),node});
+  }
+  function fit(trigger,menu,place) {
+    if(!trigger?.isConnected||!menu?.isConnected||trigger.getAttribute('aria-expanded')!=='true'||
+       !menu.getClientRects().length||menu.closest('[inert],[hidden]'))return;
+    const before=remembered.get(menu);
+    const selected=menu.contains(document.activeElement)?document.activeElement:before?.node;
+    const item=selected?.matches?.('[role=option]')&&menu.contains(selected)?selected:
+      menu.querySelector('[aria-selected=true],[role=option]:not(:disabled)');
+    const content=trigger.closest('.app-content');
+    const scroller=content&&/^(auto|scroll)$/.test(getComputedStyle(content).overflowY)&&
+      content.scrollHeight>content.clientHeight?content:document.scrollingElement;
+    if(!item||!scroller){place();return}
+    const top=Math.max(0,document.querySelector('.top-nav')?.getBoundingClientRect().bottom||0)+8;
+    const bottom=Math.min(innerHeight,document.querySelector('.fixed-dock-shell')?.getBoundingClientRect().top||innerHeight)-8;
+    const bounds=trigger.getBoundingClientRect();
+    const current=scroller.scrollTop;
+    // Undo only our own offset when the window grows, never manual scrolling.
+    const own=before?.scroller===scroller&&before.end===current?before.delta:0;
+    const natural=bounds.top+own;
+    const last=Math.max(top,bottom-bounds.height);
+    let target=Math.max(top,Math.min(last,natural));
+    const gap=Math.min(last-top,item.offsetHeight+20);
+    if(Math.max(target-top,last-target)<gap){
+      target=target-top>last-target?top+gap:last-gap;
+    }
+    if(Math.abs(bounds.top-target)>.5)scroller.scrollTo({top:current+bounds.top-target,behavior:'instant'});
+    remembered.set(menu,{node:item,scroller,end:scroller.scrollTop,delta:scroller.scrollTop-current+own});
+    place();
+    const r=item.getBoundingClientRect(),area=menu.getBoundingClientRect();
+    if(r.top<area.top+5)menu.scrollTop+=r.top-area.top-5;
+    else if(r.bottom>area.bottom-5)menu.scrollTop+=r.bottom-area.bottom+5;
+  }
+  return {remember,fit};
+})();
+      function placeFilterOptions(box){
+        if(!box)return;
+        const r=box.getBoundingClientRect(),menu=box.querySelector('[role=listbox]');
+        const below=Math.min(innerHeight,document.querySelector('.fixed-dock-shell').getBoundingClientRect().top)-r.bottom-14;
+        const above=r.top-Math.max(0,document.querySelector('.top-nav').getBoundingClientRect().bottom)-14;
+        const rise=below<menu.scrollHeight&&above>below;
+        menu.style.top=rise?'auto':'calc(100% + 6px)';
+        menu.style.bottom=rise?'calc(100% + 6px)':'auto';
+        menu.style.maxHeight=Math.max(56,Math.min(236,rise?above:below))+'px';
+      }
+      window.addEventListener('resize',()=>{
+        const id=appState.openSelectId,box=id&&el(id);
+        if(!box)return;
+        const button=box.querySelector('.glass-select-trigger'),menu=box.querySelector('[role=listbox]');
+        requestAnimationFrame(()=>{
+          if(appState.openSelectId!==id||appState.view!=='catalog'||!box.isConnected)return;
+          openChoiceViewport.fit(button,menu,()=>placeFilterOptions(box));
+        });
+      });
+      function closeAllGlassSelects(restore=false) {
+        const box=appState.openSelectId&&el(appState.openSelectId);
+        appState.openSelectId=null;
+        if(!box)return;
+        const menu=box.querySelector('[role=listbox]');
+        const trigger=box.querySelector('.glass-select-trigger');
+        trigger.setAttribute('aria-expanded','false');
+        if(restore)focusFilter(trigger);
+        box.classList.remove('open');
+        menu.hidden=menu.inert=true;
+      }
+
+
+      /* =========================================================================
+         Render Detail View (工具包资料详情)
+         ========================================================================= */
+      function renderDetailView() {
+        endSampleRetry();
+        const item = getCurrentItem();
+        appState.previewStatus=sampleState(item,appState.previewStatus);
+        const readable=appState.previewStatus==='normal';
+        const accessPill=el('stateBadge').previousElementSibling;
+        accessPill.hidden=!item;
+        accessPill.lastChild.textContent=readable
+          ?'仅限在线预览（无原件下载权限）'
+          :'可查看资料说明';
+        const policy=document.querySelector('#detailView .policy-card span');
+        policy.textContent=readable?'仅供在线阅读，不提供原文件。':'不提供原文件下载。';
+        if(!readable)clearSampleSheet();
+        retryButton.hidden=!item;
+        if(!item){
+          el('stateBadge').className='status-pill pill-state-error';
+          el('stateBadge').textContent='资料不可用';
+          el('sourceCrumb').textContent='工具包目录';
+          el('docTitle').textContent='未找到对应资料';
+          el('docDesc').textContent='请返回目录重新选择。';
+          el('metaList').replaceChildren();
+          el('emptyReaderPane').hidden=true;
+          el('errorReaderPane').hidden=true;
+          el('dockStatusText').textContent='资料不可用';
+          el('dockBtnLabel').textContent='返回工具包目录';
+          return;
+        }
+
+        el("sourceCrumb").textContent = `来源：${item.source}`;
+        el("docTitle").textContent = item.title;
+        el("docDesc").textContent = item.description;
+
+        // 保留同一条目的格式、版本、语言、资料信息
+        const metaRows = [
+          ["资料编号", item.code],
+          ["所属类别", item.category],
+          ["文件格式", item.format],
+          ["当前版本", item.version],
+          ["适用语言", item.language],
+          ["更新时间", item.updatedAt],
+          ["访问权限", readable?"仅在线预览（禁止原件下载）":"仅可查看资料说明（不提供原件）"]
+        ];
+
+        const metaFragment = document.createDocumentFragment();
+        metaRows.forEach(([label, value]) => {
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+          const dd = document.createElement("dd");
+          dd.textContent = value;
+          metaFragment.appendChild(dt);
+          metaFragment.appendChild(dd);
+        });
+        el("metaList").replaceChildren(metaFragment);
+
+        // 三态按钮高亮
+        el("btnStateNormal").setAttribute("aria-pressed", String(appState.previewStatus === "normal"));
+        el("btnStateEmpty").setAttribute("aria-pressed", String(appState.previewStatus === "empty"));
+        el("btnStateError").setAttribute("aria-pressed", String(appState.previewStatus === "error"));
+
+        const stateBadge = el("stateBadge");
+        const normalPane = el("normalReaderPane");
+        const emptyPane = el("emptyReaderPane");
+        const errorPane = el("errorReaderPane");
+        const controls = el("readerControls");
+        const paginationGroup = el("paginationGroup");
+        const zoomGroup = el("zoomGroup");
+
+        normalPane.hidden = true;
+        emptyPane.hidden = true;
+        errorPane.hidden = true;
+        controls.hidden = true;
+
+        if (appState.previewStatus === "normal") {
+          stateBadge.className = "status-pill pill-state-normal";
+          stateBadge.textContent = "可预览";
+          normalPane.hidden = false;
+
+          // 有真实支持时才展示分页或缩放
+          const totalPages = item.pages.length;
+          const showPagination = Boolean(item.supportsPagination && totalPages > 1);
+          const showZoom = Boolean(item.supportsZoom && totalPages >= 1);
+
+          if (showPagination || showZoom) {
+            controls.hidden = false;
+          }
+          paginationGroup.hidden = !showPagination;
+          zoomGroup.hidden = !showZoom;
+
+          if (appState.currentPage > totalPages) appState.currentPage = totalPages;
+          if (appState.currentPage < 1) appState.currentPage = 1;
+
+          el("pageIndicator").textContent = `${appState.currentPage} / ${totalPages} 页`;
+          el("btnPrevPage").disabled = appState.currentPage <= 1;
+          el("btnNextPage").disabled = appState.currentPage >= totalPages;
+
+          el("zoomIndicator").textContent = `${appState.zoomPercent}%`;
+          el("btnZoomOut").disabled = appState.zoomPercent <= 75;
+          el("btnZoomIn").disabled = appState.zoomPercent >= 150;
+
+          const pageData = item.pages[appState.currentPage - 1];
+
+          el("sheetWatermark").textContent = showPagination
+            ? `在线只读渲染 · 第 ${appState.currentPage} 页（禁止下载）`
+            : "在线只读渲染 · 单页视图（禁止下载）";
+          el("sheetTitle").textContent = pageData.heading;
+
+          const bodyFragment = document.createDocumentFragment();
+          pageData.paragraphs.forEach((text) => {
+            const p = document.createElement("p");
+            p.textContent = text;
+            bodyFragment.appendChild(p);
+          });
+          if (pageData.diagram) {
+            const diag = document.createElement("div");
+            diag.className = "sheet-diagram";
+            diag.textContent = pageData.diagram;
+            bodyFragment.appendChild(diag);
+          }
+          el("sheetBody").replaceChildren(bodyFragment);
+
+          el("sheetDocCode").textContent = `编号：${item.code} (${item.version})`;
+          el("sheetPageFooter").textContent = showPagination
+            ? `第 ${appState.currentPage} / ${totalPages} 页`
+            : "单页文档";
+
+          samplePane.toggleAttribute("data-wide-sheet",appState.zoomPercent>100);
+          samplePane.style.setProperty("--sheet-half",(280*appState.zoomPercent/100)+"px");
+          el("docPageSheet").style.transform = `scale(${appState.zoomPercent / 100})`;
+        } else if (appState.previewStatus === "empty") {
+          stateBadge.className = "status-pill pill-state-empty";
+          stateBadge.textContent = "暂无附件";
+          emptyPane.hidden = false;
+        } else {
+          stateBadge.className = "status-pill pill-state-error";
+          stateBadge.textContent = "预览不可用";
+          errorPane.hidden = false;
+        }
+
+        // 同步底部玻璃 Dock
+        el("dockStatusText").textContent = `正在查看：${item.title}`;
+        el("dockBtnLabel").textContent = "返回工具包目录";
+      }
+
+      /* =========================================================================
+         Render Catalog View (工具包目录：保留原筛选、原条目位置与焦点)
+         ========================================================================= */
+      function renderCatalogView(focusItemId) {
+        const categoryOptions = [
+          { value: "all", label: "全部类别" },
+          { value: "使用指南", label: "使用指南" },
+          { value: "巡检清单", label: "巡检清单" },
+          { value: "参数速查", label: "参数速查" }
+        ];
+        const languageOptions = [
+          { value: "all", label: "全部语言" },
+          { value: "中文", label: "中文" },
+          { value: "英文", label: "英文" }
+        ];
+
+        renderGlassSelect("gs-filter-category", categoryOptions, appState.filters.category);
+        renderGlassSelect("gs-filter-language", languageOptions, appState.filters.language);
+
+        const hasFilter = appState.filters.category !== "all" || appState.filters.language !== "all";
+        el("btnResetFilters").hidden = !hasFilter;
+
+        const catText = appState.filters.category === "all" ? "全部类别" : appState.filters.category;
+        const langText = appState.filters.language === "all" ? "全部语言" : appState.filters.language;
+        el("filterSummary").textContent = `当前筛选：${catText} · ${langText}`;
+
+        const filtered = TOOLKIT_ITEMS.filter((item) => {
+          const matchCat = appState.filters.category === "all" || item.category === appState.filters.category;
+          const matchLang = appState.filters.language === "all" || item.language === appState.filters.language;
+          return matchCat && matchLang;
+        });
+
+        const listEl = el("catalogList");
+        if (filtered.length === 0) {
+          const emptyBox = document.createElement("div");
+          emptyBox.className = "glass-sub-box";
+          emptyBox.textContent = "没有符合条件的资料。";
+          listEl.replaceChildren(emptyBox);
+        } else {
+          const fragment = document.createDocumentFragment();
+          filtered.forEach((item) => {
+            const isLastViewed = item.id === appState.lastReturnedItemId;
+            const row = document.createElement("div");
+            row.className = "catalog-item" + (isLastViewed ? " is-last-viewed" : "");
+            row.setAttribute("role", "listitem");
+
+            const mainDiv = document.createElement("div");
+            mainDiv.className = "item-main";
+
+            const titleEl = document.createElement("h2");
+            titleEl.className = "item-title";
+            titleEl.textContent = item.title;
+
+            const tagsDiv = document.createElement("div");
+            tagsDiv.className = "item-tags";
+            [
+              { text: item.code, brand: false },
+              { text: item.category, brand: true },
+              { text: item.language, brand: false },
+              { text: item.format, brand: false },
+              { text: item.version, brand: false }
+            ].forEach((t) => {
+              const span = document.createElement("span");
+              span.className = "short-tag" + (t.brand ? " is-brand" : "");
+              span.textContent = t.text;
+              tagsDiv.appendChild(span);
+            });
+
+            mainDiv.appendChild(titleEl);
+            mainDiv.appendChild(tagsDiv);
+
+            const openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.id = `open-btn-${item.id}`;
+            openBtn.className = isLastViewed ? "btn btn-primary" : "btn btn-secondary";
+            openBtn.textContent = isLastViewed ? "继续查看" : "查看详情";
+            openBtn.setAttribute("aria-label", openBtn.textContent + "：" + item.title + "，" + item.language);
+            if(!sampleRecord(item.id)){
+              openBtn.disabled=true;
+              openBtn.textContent='资料不可用';
+              openBtn.setAttribute('aria-label','请核对资料编号');
+            }
+            openBtn.addEventListener("click", () => openItemDetail(item.id, openBtn));
+
+            row.appendChild(mainDiv);
+            row.appendChild(openBtn);
+            fragment.appendChild(row);
+          });
+          listEl.replaceChildren(fragment);
+        }
+
+        // 同步底部玻璃 Dock
+        const currentItem = getCurrentItem();
+        el("dockStatusText").textContent = `工具包目录（共 ${filtered.length} 项）`;
+        el("dockActionBtn").disabled=!currentItem;
+        el("dockBtnLabel").textContent=currentItem?`返回「${currentItem.title.slice(0, 8)}…」`:'资料不可用';
+
+        // 返回目录时恢复原条目位置及焦点
+        if (focusItemId) focusSampleRow(focusItemId);
+      }
+
+      // The standalone catalog and reader share one scrolling shell.
+      let sampleOrigin=null;
+      function rememberSampleRow(item,source) {
+        const dock=el('dockActionBtn');
+        if(appState.view!=='catalog'||el('catalogView').hidden||!source?.isConnected||source.disabled||
+           source.closest('[hidden],[inert]'))return false;
+        const isDock=source===dock;
+        if(isDock?appState.currentItemId!==item.id:
+           source!==el('open-btn-'+item.id)||!el('catalogList').contains(source))return false;
+        sampleOrigin={id:item.id,dock:isDock,outer:window.scrollY,inner:document.querySelector('.app-content').scrollTop,
+          category:appState.filters.category,language:appState.filters.language};
+        return true;
+      }
+      function positionSample(top=0,outer=0) {
+        document.querySelector('.app-content').scrollTo({top,behavior:'instant'});
+        window.scrollTo({top:outer,behavior:'instant'});
+      }
+      function focusSampleRow(id) {
+        const origin=sampleOrigin;
+        sampleOrigin=null;
+        const same=origin?.id===id&&origin.category===appState.filters.category&&origin.language===appState.filters.language;
+        positionSample(same?origin.inner:0,same?origin.outer:0);
+        // The persistent bottom action may point to a prior detail excluded
+        // by the current filters. Do not move to an unrelated list item.
+        if(same&&origin.dock){el('dockActionBtn').focus({preventScroll:true});return}
+        const row=el('open-btn-'+id);
+        const target=row||el('gs-filter-category').querySelector('.glass-select-trigger');
+        focusFilter(target);
+      }
+
+      /* =========================================================================
+         Navigation & Actions
+         ========================================================================= */
+      function switchView(targetView, focusItemId) {
+        if(targetView!=="detail")endSampleRetry();
+        appState.view = targetView;
+        closeAllGlassSelects();
+        const isDetail = targetView === "detail";
+
+        el("detailView").hidden = !isDetail;
+        el("catalogView").hidden = isDetail;
+        el("stateControlGroup").hidden = !isDetail;
+
+        if (isDetail) {
+          el("dockActionBtn").disabled=false;
+          renderDetailView();
+          positionSample();
+          el("btnBackToCatalog").focus({ preventScroll: true });
+        } else {
+          clearSampleSheet();
+          renderCatalogView(focusItemId);
+        }
+      }
+
+      function openItemDetail(itemId, source) {
+        const item = sampleRecord(itemId);
+        if (!item || !rememberSampleRow(item, source)) return;
+
+        appState.currentItemId = item.id;
+        appState.lastReturnedItemId = item.id;
+        appState.previewStatus = item.defaultState;
+        appState.currentPage = 1;
+        appState.zoomPercent = 100;
+
+        switchView("detail");
+        samplePane.scrollTo({left:0,top:0,behavior:"instant"});
+      }
+
+      function setViewport(vp) {
+        appState.viewport = vp;
+        closeAllGlassSelects();
+        document.body.setAttribute("data-viewport", vp);
+        el("appFrame").setAttribute("data-viewport", vp);
+        el("btnWidth1440").classList.toggle("active", vp === "desktop");
+        el("btnWidth1440").setAttribute("aria-pressed", String(vp === "desktop"));
+        el("btnWidth390").classList.toggle("active", vp === "mobile");
+        el("btnWidth390").setAttribute("aria-pressed", String(vp === "mobile"));
+        el("vpIndicator").textContent = vp === "mobile" ? "内容宽度：390 px" : "内容宽度：1440 px";
+      }
+
+      function exportStandaloneHtml() {
+        closeAllGlassSelects();
+        const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "toolkit-detail-apple-glass.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("已导出 toolkit-detail-apple-glass.html");
+      }
+
+      /* Event Bindings */
+      el("btnWidth1440").addEventListener("click", () => setViewport("desktop"));
+      el("btnWidth390").addEventListener("click", () => setViewport("mobile"));
+
+      el("btnStateNormal").addEventListener("click", () => {
+        appState.previewStatus = "normal";
+        renderDetailView();
+      });
+      el("btnStateEmpty").addEventListener("click", () => {
+        appState.previewStatus = "empty";
+        renderDetailView();
+      });
+      el("btnStateError").addEventListener("click", () => {
+        appState.previewStatus = "error";
+        renderDetailView();
+      });
+
+      const samplePane=el('normalReaderPane');
+      samplePane.dataset.sampleReader='';
+      samplePane.setAttribute('role','region');
+      samplePane.setAttribute('aria-label','只读预览');
+      samplePane.tabIndex=0;
+      for(const id of ['zoomIndicator','pageIndicator'])el(id).setAttribute('aria-live','polite');
+
+      function sampleReaderStep(action,source) {
+        if(appState.view!=='detail'||appState.previewStatus!=='normal'||samplePane.hidden||
+           !source?.isConnected||source.disabled||source.closest('[hidden],[inert]'))return false;
+        const item=getCurrentItem();
+        if(sampleState(item,'normal')!=='normal')return false;
+        const count=item.pages.length;
+        const zoom=appState.zoomPercent,page=appState.currentPage;
+        const nextPage=({prev:page-1,next:page+1,first:1,last:count})[action];
+        const nextZoom=({plus:zoom+25,minus:zoom-25})[action];
+        const turning=Number.isInteger(nextPage);
+        const {scrollLeft,scrollTop,clientWidth,clientHeight}=samplePane;
+        if(turning){
+          if(!item.supportsPagination||nextPage<1||nextPage>count||nextPage===page)return false;
+          appState.currentPage=nextPage;
+        }else{
+          if(!item.supportsZoom||!Number.isInteger(nextZoom)||nextZoom>150||nextZoom<75)return false;
+          appState.zoomPercent=nextZoom;
+        }
+        const active=document.activeElement===source;
+        renderDetailView();
+        const scale=appState.zoomPercent/zoom;
+        const retain=(offset,size)=>turning||offset<=0?0:Math.max(0,(offset+size/2)*scale-size/2);
+        samplePane.scrollTo({left:retain(scrollLeft,clientWidth),top:retain(scrollTop,clientHeight),behavior:'instant'});
+        if(active){
+          const other={prev:'btnNextPage',next:'btnPrevPage',plus:'btnZoomOut',minus:'btnZoomIn'};
+          const target=source.disabled?(el(other[action])||samplePane):source;
+          if(document.activeElement!==target)target.focus({preventScroll:true});
+        }
+        return true;
+      }
+      for(const [id,op] of Object.entries({btnPrevPage:'prev',btnNextPage:'next',btnZoomOut:'minus',btnZoomIn:'plus'})){
+        el(id).addEventListener('click',e=>sampleReaderStep(op,e.currentTarget));
+      }
+      samplePane.addEventListener('keydown',e=>{
+        if(e.target!==samplePane||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+        const action=({PageDown:'next',PageUp:'prev',Home:'first',End:'last'})[e.key];
+        if(!action||!getCurrentItem()?.supportsPagination)return;
+        // Native paging remains available inside an enlarged, clipped page.
+        if(action==='next'&&samplePane.scrollTop+samplePane.clientHeight<samplePane.scrollHeight-1||
+           action==='prev'&&samplePane.scrollTop>1)return;
+        if(sampleReaderStep(action,samplePane)){e.preventDefault();e.stopPropagation()}
+      });
+
+      /* 重试加载：保持真实反馈，不虚构成功 */
+      // Sample-only retry. Never attribute an old timeout to a different
+      // item (including a second visit to the same ID) or start a request.
+      const retryPane=el('errorReaderPane'),retryButton=el('btnRetryPreview');
+      const retryLabel=retryButton.textContent,retryNotice=el('errorDetailText');
+      const retryReason=retryNotice.textContent;
+      let retryTicket=null;
+      function endSampleRetry(){
+        if(retryTicket!==null){
+          window.clearTimeout(retryTicket.timer);
+          retryTicket=null;
+        }
+        retryButton.disabled=false;
+        retryButton.textContent=retryLabel;
+        retryPane.removeAttribute('aria-busy');
+        retryNotice.textContent=retryReason;
+      }
+      function sampleErrorVisible(id){
+        return appState.view==='detail'&&appState.previewStatus==='error'&&
+          appState.currentItemId===id&&getCurrentItem()?.id===id&&
+          !retryPane.hidden&&!el('detailView').hidden&&retryButton.isConnected;
+      }
+      function sampleRetry(){
+        const id=appState.currentItemId;
+        if(retryTicket||!sampleErrorVisible(id)||retryButton.disabled)return;
+        const task={id,timer:0};
+        retryTicket=task;
+        retryPane.tabIndex=-1;
+        retryPane.setAttribute('aria-busy','true');
+        if(document.activeElement===retryButton)retryPane.focus({preventScroll:true});
+        retryButton.disabled=true;
+        retryButton.textContent='正在检查预览…';
+        retryNotice.textContent='正在检查当前资料的预览副本。';
+        task.timer=window.setTimeout(()=>{
+          if(retryTicket!==task||!sampleErrorVisible(task.id))return;
+          retryTicket=null;
+          retryButton.disabled=false;
+          retryButton.textContent=retryLabel;
+          retryNotice.textContent='预览副本仍不可用，资料说明可正常查看。';
+          retryPane.removeAttribute('aria-busy');
+          if(document.activeElement===retryPane)retryButton.focus({preventScroll:true});
+        },420);
+      }
+      retryButton.addEventListener('click',sampleRetry);
+      window.addEventListener('pagehide',endSampleRetry);
+
+      el("btnBackToCatalog").addEventListener("click", () => {
+        appState.lastReturnedItemId = appState.currentItemId;
+        switchView("catalog", appState.currentItemId);
+      });
+
+      el("dockActionBtn").addEventListener("click", () => {
+        if (appState.view === "detail") {
+          appState.lastReturnedItemId = appState.currentItemId;
+          switchView("catalog", appState.currentItemId);
+        } else {
+          openItemDetail(appState.currentItemId, el("dockActionBtn"));
+        }
+      });
+
+      el("btnResetFilters").addEventListener("click", () => {
+        appState.filters.category = "all";
+        appState.filters.language = "all";
+        closeAllGlassSelects();
+        renderCatalogView();
+        focusFilter(el("gs-filter-category").querySelector(".glass-select-trigger"));
+      });
+
+      el("btnExportHtml").addEventListener("click", exportStandaloneHtml);
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".glass-select")) closeAllGlassSelects();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllGlassSelects(true);
+      });
+
+      /* Init */
+      setViewport("desktop");
+      renderDetailView();
+    })();
+  </script>
+<script type="module" data-shared="public-share.mjs">// A share control for the visual board only. A board URL is not a public business URL.
+// There is no authenticated share or canonical-URL provider on this build.
+const pages = new Map([
+  ['public-request-new', ['提交资料需求', 'view-form', '']],
+  ['public-toolkit-detail', ['工具包资料详情', 'detailView', 'boardToolkit']],
+  ['public-search-result', ['资料详情', 'detail-view', 'boardMaterial']],
+  ['public-products', ['产品目录', 'view-catalog', 'q focus productPath sort view lang']],
+  ['public-cases', ['项目案例', 'view-catalog', 'kw app sub country city product yearFrom yearTo onlyNoYear lang']],
+]);
+// The layout library stays installed in both modes. Require an active browsing host.
+function boardBrowsing(doc, expected) {
+  try {
+    const frame = doc.defaultView?.frameElement;
+    return !!frame?.isConnected && frame.contentDocument === doc &&
+      !frame.hasAttribute('data-component-template') &&
+      frame.closest('.frame')?.dataset.id === expected &&
+      frame.ownerDocument?.body?.dataset.mode === 'browse';
+  } catch { return false; }
+}
+// The request page is self-contained: its fixed CSP intentionally does not
+// load bridge.js. Keep the native form identity and require the active host
+// as well as the original immutable request UI for this one page only.
+function requestShareContext(doc) {
+  try {
+    const win=doc.defaultView,frame=win.frameElement,parent=frame.ownerDocument;
+    const url=new URL(parent.URL), params=url.searchParams, root=doc.documentElement;
+    const scope=key=>params.getAll(key).length===1 ? params.get(key) : null;
+    const targets=parent.querySelectorAll('.frame[data-id="public-request-new"] iframe');
+    const ui=win.requestVisitUI;
+    return doc===win.document && url.origin===win.location.origin && url.pathname==='/visual-editor/' &&
+      scope('scope')==='single' && scope('page')==='public-request-new' && scope('gemini')==='latest' &&
+      targets.length===1 && targets[0]===frame && !root.hasAttribute('data-layout-editor') &&
+      !root.hasAttribute('data-ui-dirty') && ui && Object.isFrozen(ui) &&
+      ['dirty','remember','restore'].every(k=>typeof ui[k]==='function');
+  } catch { return false; }
+}
+function readyPage(doc, expected) {
+  const page = pages.get(expected);
+  const pdf=expected==='public-toolkit-detail';
+  const live=pdf?doc.defaultView.allowPdfPageAction?.(doc.getElementById('pdf-share'),'share')===true:
+    expected==='public-request-new'?requestShareContext(doc):doc.documentElement.hasAttribute('data-aoto-browse-mode');
+  if (!page || !live ||
+      !boardBrowsing(doc, expected) ||
+      doc.documentElement.hasAttribute('data-ui-dirty')) return null;
+  const view = doc.getElementById(page[1]);
+  if (!view || view.closest('[hidden],[inert],[aria-hidden="true"],.hidden') ||
+      !view.getClientRects().length) return null;
+  const url = new URL(doc.URL);
+  if (url.pathname !== '/gemini/' + expected + '.html' || url.hash) return null;
+  const recognized = page[2].split(' ');
+  for (const k of url.searchParams.keys()) {
+    if (!recognized.includes(k) || url.searchParams.getAll(k).length !== 1) return null;
+  }
+  if (expected === 'public-request-new') {
+    // No draft or account data is part of the share descriptor. Only the
+    // static page title is available, not a URL, clipboard or share service.
+    const form = view.querySelector('form#request-form');
+    const trigger = view.querySelector('#request-page-controls > button#rq-share');
+    if (url.search || doc.querySelectorAll('#request-form').length !== 1 ||
+        !form || form.getAttribute('action') !== '/requests/new' || form.method !== 'post' ||
+        !form.querySelector('button#btn-submit-request[type=submit]') ||
+        !trigger || trigger.dataset.publicShareTrigger !== expected ||
+        trigger !== doc.querySelector('.aoto-share-trigger[data-public-share-trigger]') ||
+        !doc.querySelector('#view-nav-preview[hidden]')) return null;
+  } else if (expected === 'public-search-result') {
+    const key = view.dataset.materialId;
+    if (!/^(qa-figma-material-1|mat-[1-6])$/.test(key || '') ||
+        url.search !== '?boardMaterial=' + key || view.dataset.materialState) return null;
+  } else if (!pdf && !doc.getElementById('view-detail')?.classList.contains('hidden')) {
+    return null;
+  }
+  return page[0];
+}
+const style = `
+.aoto-share-trigger[data-public-share-trigger][hidden] {display:none!important}
+.aoto-share-trigger[data-public-share-trigger] {
+  display:inline-flex;align-self:center;align-items:center;justify-content:center;gap:6px;
+  padding:0 14px;min-height:44px;min-width:44px;flex:0 0 auto;white-space:nowrap;
+  font:600 13px/1.25 "PingFang SC","Microsoft YaHei",sans-serif;
+  color:#075dc7;background:rgba(255,255,255,.78);border:1px solid rgba(32,85,162,.13);
+  border-radius:14px;box-shadow:0 2px 7px #23385a09,inset 0 1px #fff;cursor:pointer;
+}
+.aoto-share-trigger[data-public-share-trigger]:hover {background:#eaf3ff}
+.aoto-share-trigger[data-public-share-trigger]:focus-visible,.aoto-share-box :focus-visible{outline:3px solid #0066ff;outline-offset:2px}
+.aoto-share-box[open] {display:grid;gap:16px;box-sizing:border-box;max-width:calc(100vw - 24px);width:408px;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);
+  position:fixed;inset:0;margin:auto;overflow:auto;overscroll-behavior:contain;padding:16px 20px 20px;
+  font:400 14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;
+  border:1px solid #fff;border-radius:22px;box-shadow:0 18px 70px #1b30542a;
+  background:rgba(250,252,255,.96);color:#111827;backdrop-filter:blur(18px)}
+.aoto-share-box::backdrop {background:rgba(20,36,61,.23);backdrop-filter:blur(3px)}
+.aoto-share-box .row {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex-wrap:wrap}
+.aoto-share-box h2 {font-size:18px;line-height:1.4;font-weight:650;margin:0}
+.aoto-share-box p {color:#4b596f;font-size:13px;margin:4px 0 0}
+.aoto-share-box [data-public-share-url] {display:block;font-size:16px;width:100%;min-width:0;margin:0;border:1px solid #cbd5e1;background:white;border-radius:12px;box-sizing:border-box;min-height:44px;padding:0 12px}
+.aoto-share-box [data-public-share-url]::placeholder {color:#677385;opacity:1}
+.aoto-share-box button {font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
+  border:1px solid rgba(13,60,121,.1);border-radius:14px;color:#0060df;background:#fff;padding:0 14px;margin:0;cursor:pointer}
+.aoto-share-box button[data-public-share-close] {padding:0;background:transparent;border-color:transparent;font-size:23px}
+.aoto-share-box button:not(:disabled):hover {background:#eaf3ff}
+.aoto-share-box button:disabled {color:#64748b;background:#edf1f6;opacity:1;cursor:not-allowed}
+.aoto-share-box .row:last-child button {flex:1 0 auto}
+@media (max-width:450px) {
+ .aoto-share-trigger[data-public-share-trigger]{padding:0}
+ .aoto-share-trigger[data-public-share-trigger] span{display:none}
+ .aoto-share-box[open]{gap:12px;padding:12px 14px 16px}
+ .aoto-share-box .row:last-child button{padding:0 10px}
+}
+`;
+const template = `
+<div class="row"><h2 id="board-share-title">分享当前网页</h2><button type="button" data-public-share-close aria-label="关闭分享面板">×</button></div>
+<div><strong data-public-share-page-title></strong><p id="board-share-note" data-public-share-note>画板预览没有正式分享链接，暂不能复制或外发。</p></div>
+<input type="text" aria-label="分享链接" aria-describedby="board-share-note" data-public-share-url readonly autocomplete="off" placeholder="暂无公开链接">
+<div class="row"><button type="button" data-public-share-copy disabled>复制链接</button><button type="button" data-public-share-native disabled>打开系统分享</button><button type="button" data-public-share-cancel>取消</button></div>
+`;
+function bindPageShare(doc, w) {
+  const matches = doc.querySelectorAll('.aoto-share-trigger[data-public-share-trigger]');
+  if (matches.length !== 1 || w.parent === w || typeof w.HTMLDialogElement?.prototype?.showModal !== 'function') return;
+  const button = matches[0], key = button.dataset.publicShareTrigger;
+  const page = pages.get(key);
+  if (!page || button.type !== 'button') return;
+  const container = doc.getElementById(page[1]);
+  if (!container) return;
+  const css = doc.createElement('style');
+  css.textContent = style;
+  doc.head.append(css);
+  let dialog = null;
+  function hide(returnFocus) {
+    if (!dialog) return;
+    const old = dialog;
+    dialog = null;
+    if (old.open) old.close();
+    old.remove();
+    button.setAttribute('aria-expanded','false');
+    if (returnFocus && button.isConnected && !button.hidden && readyPage(doc,key)) button.focus({preventScroll:true});
+  }
+  function refresh() {
+    const ok = !!readyPage(doc,key);
+    if (!ok) hide(false);
+    button.hidden = !ok;
+  }
+  function open(event) {
+    if (!event.isTrusted || event.defaultPrevented || dialog || !button.isConnected || button.hidden ||
+        event.button !== 0 || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+        doc.querySelector('dialog[open], #filter-sheet-backdrop.open, #modal-backdrop.open')) return;
+    const title = readyPage(doc,key);
+    if (!title) { refresh(); return; }
+    event.preventDefault();
+    const panel = doc.createElement('dialog');
+    panel.className = 'aoto-share-box';
+    panel.setAttribute('data-public-share-dialog','');
+    panel.setAttribute('aria-labelledby','board-share-title');
+    panel.setAttribute('aria-describedby','board-share-note');
+    panel.innerHTML = template;
+    if(key==='public-request-new') panel.querySelector('[data-public-share-note]').textContent='不含填写内容或搜索词。画板未接通分享服务，暂不能复制或外发。';
+    panel.querySelector('[data-public-share-page-title]').textContent = title;
+    panel.querySelector('[data-public-share-url]').value = '';
+    const close = panel.querySelector('[data-public-share-close]'), cancel = panel.querySelector('[data-public-share-cancel]');
+    const dismiss = () => { if (dialog===panel) hide(true); };
+    close.addEventListener('click', dismiss);
+    cancel.addEventListener('click', dismiss);
+    panel.addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
+    panel.addEventListener('close', dismiss);
+    panel.addEventListener('click', e => {
+      if (e.target!==panel) return;
+      const r = panel.getBoundingClientRect();
+      if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dismiss();
+    });
+    dialog = panel;
+    doc.body.append(panel);
+    try { panel.showModal(); } catch { hide(true); return; }
+    button.setAttribute('aria-expanded','true');
+    close.focus({preventScroll:true});
+  }
+  w.addEventListener('keydown', e => {
+    if (!dialog?.open) return;
+    e.stopImmediatePropagation();
+    if (e.key==='Escape') {
+      if (!e.isComposing && !e.repeat) { e.preventDefault(); hide(true); }
+      return;
+    }
+    if (e.key==='Tab') {
+      const first = dialog.querySelector('[data-public-share-close]'), last = dialog.querySelector('[data-public-share-cancel]');
+      if (!dialog.contains(doc.activeElement) || doc.activeElement===dialog || doc.activeElement===(e.shiftKey?first:last)) {
+        e.preventDefault();
+        (e.shiftKey?last:first).focus({preventScroll:true});
+      }
+    }
+  },true);
+  const watcher = new w.MutationObserver(refresh);
+  watcher.observe(doc.documentElement,{attributes:true,attributeFilter:['data-aoto-browse-mode','data-layout-editor','data-ui-dirty']});
+  const opts = {attributes:true,attributeFilter:['class','hidden','inert','aria-hidden','data-material-id','data-material-state']};
+  watcher.observe(container,opts);
+  if(key==='public-toolkit-detail'){
+    watcher.observe(container,{attributes:true,attributeFilter:[...opts.attributeFilter,'data-toolkit-id','data-toolkit-route','data-file-asset-id','data-delivery-error']});
+    const tools=doc.getElementById('board-pdf-tools');
+    if(tools)watcher.observe(tools,{attributes:true,attributeFilter:['inert','hidden','class','aria-hidden']});
+  }
+  const secondary = doc.getElementById('view-detail');
+  if (secondary) watcher.observe(secondary,opts);
+  if (key === 'public-request-new') {
+    const preview = doc.getElementById('view-nav-preview');
+    if (preview) watcher.observe(preview,opts);
+  }
+  button.addEventListener('click',open);
+  w.addEventListener('popstate',refresh);
+  w.addEventListener('hashchange',refresh);
+  const board = new w.MutationObserver(refresh);
+  function followBoard() {
+    const shell = w.frameElement?.ownerDocument?.body;
+    if (shell) board.observe(shell,{attributes:true,attributeFilter:['data-mode']});
+  }
+  followBoard();
+  w.addEventListener('pagehide',()=>{board.disconnect();hide(false);});
+  w.addEventListener('pageshow',()=>{followBoard();refresh();});
+  refresh();
+}
+bindPageShare(document,window);
+</script>
+<script type="module" data-shared="public-basket.mjs">// This isolated selection list is not the business basket. No live session keys,
+// files or download grants are read. Each entry is matched against the CURRENT
+// allowed synthetic metadata and the exact value already written by the card.
+const permitted = [
+  ['DOC-001','v3.1','PDF',['中文','English','日本語']],
+  ['DOC-002','v4.0','PDF',['中英双语','English']],
+  ['DOC-004','v3.6','XLSX',['中文','English']],
+  ['DOC-006','v1.8','XLSX',['中文','English']],
+  ['DOC-007','v2.4','PPTX',['中文','English']],
+  ['DOC-008','v1.5','ZIP',['English','中文']]
+].flatMap(([id,version,format,langs])=>langs.map(lang=>({
+  id,version,format,lang,key:'aoto:toolkit:basket:'+JSON.stringify([id,lang,version])
+})));
+const sampleKeys=new Set(permitted.map(row=>row.key));
+function createLocalList(source, storage) {
+  const blocked=()=>({rows:[],conflict:false,blocked:true,signature:''});
+  function read() {
+    try {
+      const input=source();
+      if(!Array.isArray(input)||input.length>50)return blocked();
+      const rows=[];
+      let conflict=false;
+      for(const choice of permitted){
+        const matches=input.filter(row=>row?.id===choice.id && row.lang===choice.lang && row.version===choice.version);
+        if(matches.length!==1)continue;
+        const {id,title,lang,version,format,allowed}=matches[0];
+        if(allowed!==true || format!==choice.format || typeof title!=='string' || !title.trim() || title.length>180)continue;
+        const expected=JSON.stringify({id,title,lang,version}), live=storage.getItem(choice.key);
+        if(live===null)continue;
+        if(live!==expected){conflict=true;continue}
+        rows.push({...choice,title,expected});
+      }
+      return {rows,conflict,blocked:false,signature:JSON.stringify([conflict,rows.map(row=>row.expected)])};
+    } catch {return blocked()}
+  }
+  function remove(snapshot,which) {
+    let removed=0;
+    const selected=which==='all'?snapshot.rows:snapshot.rows.filter(row=>row.key===which);
+    if(!selected.length||snapshot.blocked)return {fail:'empty',removed};
+    const pending=new Set();
+    for(const candidate of selected){
+      const now=read();
+      if(now.blocked)return {fail:'blocked',removed};
+      const matches=snapshot.rows.filter(row=>!pending.has(row.key));
+      if(now.conflict!==snapshot.conflict || now.rows.length!==matches.length ||
+         now.rows.some((row,i)=>row.expected!==matches[i].expected) ||
+         !now.rows.some(row=>row.key===candidate.key&&row.expected===candidate.expected))return {fail:'changed',removed};
+      try{
+        if(storage.getItem(candidate.key)!==candidate.expected)return {fail:'changed',removed};
+        storage.removeItem(candidate.key);
+        if(storage.getItem(candidate.key)!==null)return {fail:'verify',removed};
+        pending.add(candidate.key);
+        removed++;
+      } catch {return {fail:'blocked',removed}}
+    }
+    return {fail:null,removed};
+  }
+  return {read,remove};
+}
+
+const css=`
+button.preview-tray[hidden],dialog.preview-picks [hidden]{display:none!important}
+button.preview-tray{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;
+  min-width:44px;min-height:44px;box-sizing:border-box;padding:0 13px;color:#0562d8;background:rgba(255,255,255,.78);
+  border:1px solid rgba(30,60,120,.14);border-radius:14px;font:600 13px/1.3 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+button.preview-tray b{font-variant-numeric:tabular-nums}
+button.preview-tray:focus-visible,dialog.preview-picks button:focus-visible{outline:3px solid #0066ff;outline-offset:2px}
+dialog.preview-picks[open]{display:flex;flex-direction:column;gap:15px;position:fixed;inset:0;margin:auto;box-sizing:border-box;
+  padding:20px;width:min(540px,calc(100vw - 28px));max-width:calc(100% - 28px);max-height:min(730px,90dvh);
+  background:rgba(251,253,255,.98);backdrop-filter:blur(24px);color:#111827;border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 28px 90px #132a5440;border-radius:22px;overscroll-behavior:contain;overflow-y:auto;
+  font:500 14px/1.4 "PingFang SC","Microsoft YaHei",sans-serif}
+dialog.preview-picks::backdrop{background:rgba(21,34,58,.31);backdrop-filter:blur(4px)}
+.preview-picks :is(h2,p,ul){padding:0;margin:0;color:inherit}
+.preview-picks h2{font-size:19px;letter-spacing:-.025em}
+.preview-picks .pk-row,.preview-picks li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.preview-picks .pk-row,.preview-picks .pk-notes,.preview-picks [data-basket-confirm-box]{flex-shrink:0}
+.preview-picks ul{min-height:62px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;list-style:none;padding-inline:6px}
+.preview-picks li{padding:12px 0;border-top:1px solid rgba(107,132,168,.18)}
+.preview-picks li div{min-width:0;overflow-wrap:anywhere}
+.preview-picks li strong{font-size:14px;line-height:1.5}
+.preview-picks li small,.preview-picks .pk-notes p,.preview-picks header p{display:block;color:#556177;font-size:12.5px;line-height:1.5}
+.preview-picks li small{margin-top:5px}
+.preview-picks .pk-notes p[role=status]:not(:empty){margin-top:6px;color:#145294}
+.preview-picks button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+  padding:0 12px;flex-shrink:0;border:1px solid rgba(30,60,120,.14);border-radius:14px;font-size:13px;font-weight:600;
+  background:#fff;color:#0765d8;cursor:pointer}
+.preview-picks button:disabled{background:#edf1f7;color:#667386;cursor:not-allowed}
+.preview-picks button[data-basket-close]{font-size:24px;line-height:1}
+.preview-picks button[data-basket-confirm]{color:white;background:#c52632}
+.preview-picks [data-basket-confirm-box] p{margin-bottom:8px}
+.preview-picks :is([data-basket-remove],[data-basket-clear]):not(:disabled){color:#b2232f}
+@media(hover:hover){.preview-picks button:not(:disabled):not([data-basket-confirm]):hover,button.preview-tray:hover{background:#eef5ff}}
+#view-catalog #catalog-picks {align-self:center}
+@media(max-width:560px){
+  #view-catalog :is(.catalog-title-wrap,.page-title-cluster):has(> #catalog-picks:not([hidden])){column-gap:6px;row-gap:6px}
+  #view-catalog #catalog-picks{padding-inline:7px;gap:3px}
+  #view-catalog #catalog-picks span{display:none}
+}
+@media(max-width:560px){
+  .top-nav .brand-group:has(+ .nav-actions .preview-tray:not([hidden])) :is(.brand-divider,.brand-sub){display:none}
+  .top-nav .nav-actions:has(.preview-tray:not([hidden])){gap:4px}
+  button.preview-tray{padding:0 7px;gap:4px}
+  button.preview-tray span{display:none}
+  dialog.preview-picks[open]{padding:14px;gap:10px;border-radius:18px}
+  .preview-picks .pk-row,.preview-picks li{gap:8px}
+}
+@media(max-height:400px){.preview-picks ul{min-height:105px}}
+`;
+const markup=`
+<header class="pk-row"><div><h2 id="preview-picks-title">资料收集篮</h2>
+  <p>已选 <b data-basket-total></b> 份 · <span data-basket-source></span></p></div>
+  <button type="button" aria-label="关闭收集篮" data-basket-close>×</button></header>
+<ul aria-label="本机已选资料" data-basket-list></ul>
+<div class="pk-notes"><p id="preview-picks-reason">仅保存在本机。画板未接原件服务，不能打包下载。</p>
+ <p role="status" aria-live="polite" data-basket-status></p></div>
+<footer class="pk-row" data-basket-actions>
+ <button type="button" data-basket-clear>清空清单</button>
+ <button type="button" data-basket-submit aria-describedby="preview-picks-reason" disabled>打包下载</button>
+</footer>
+<div data-basket-confirm-box hidden><p id="preview-picks-ask"></p>
+ <div class="pk-row"><button type="button" data-basket-cancel>取消</button>
+ <button type="button" data-basket-confirm aria-describedby="preview-picks-ask">确认清空</button></div></div>
+`;
+
+// Only synthetic, pre-approved preview choices from the same board build.
+// The payload of a storage entry is never the source of a display label.
+// The live toolkit remains responsible for its own runtime eligibility.
+const requestExamples=[["DOC-001","中文","v3.1","PDF","云屿控制台上手指南"],["DOC-001","English","v3.1","PDF","CloudIsle Console Quickstart Guide"],["DOC-001","日本語","v3.1","PDF","CloudIsle コンソール導入ガイド"],["DOC-002","中英双语","v4.0","PDF","星澜广电演播室超宽幅低亮高灰阶校准曲线与多机位色彩一致性排查手册（预览失败样例）"],["DOC-002","English","v4.0","PDF","StarWave Broadcast Low-Brightness Grayscale Calibration Manual (Preview Error Sample)"],["DOC-004","中文","v3.6","XLSX","星澜弧形主屏点间距、视距摩尔纹安全阈值与整屏配电负载综合选型核算表（支持多机位焦段联算 v3.6）"],["DOC-004","English","v3.6","XLSX","StarWave Curved LED Pitch, Moiré Threshold & Power Load Calculator (Imperial)"],["DOC-006","中文","v1.8","XLSX","擎光租赁快速搭建通电前绝缘检测、地砖屏防滑压条紧固度与热备电源切换现场交付核对单"],["DOC-006","English","v1.8","XLSX","ApexLight Rental Pre-Power Insulation & Redundant Power Field Checklist"],["DOC-007","中文","v2.4","PPTX","智行航站楼值机大厅与候机廊桥全天候高亮信息屏防眩光选型及双链路冗余方案手册（2026 修订版）"],["DOC-007","English","v2.4","PPTX","SmartTransit Airport Terminal Anti-Glare High-Bright LED Solution Deck (2026)"],["DOC-008","English","v1.5","ZIP","智行商业中庭异形转角裸眼视效排布参数、前维护钢架公差与环境光自适应节能方案资源包"],["DOC-008","中文","v1.5","ZIP","智行商业中庭异形转角裸眼视效与节能方案资源包（中文说明版）"]].map(([id,lang,version,format,title])=>
+  Object.freeze({id,lang,version,format,title,allowed:true}));
+function requestSelectionContext(doc) {
+  try {
+    const win=doc.defaultView,frame=win.frameElement,parent=frame.ownerDocument;
+    const url=new URL(parent.URL), params=url.searchParams, root=doc.documentElement;
+    const scope=key=>params.getAll(key).length===1 ? params.get(key) : null;
+    const targets=parent.querySelectorAll('.frame[data-id="public-request-new"] iframe');
+    const ui=win.requestVisitUI;
+    return doc===win.document && url.origin===win.location.origin && url.pathname==='/visual-editor/' &&
+      scope('scope')==='single' && scope('page')==='public-request-new' && scope('gemini')==='latest' &&
+      targets.length===1 && targets[0]===frame && !root.hasAttribute('data-layout-editor') &&
+      !root.hasAttribute('data-ui-dirty') && ui && Object.isFrozen(ui) &&
+      ['dirty','remember','restore'].every(k=>typeof ui[k]==='function');
+  } catch { return false; }
+}
+
+function bindPreviewTray(doc,w){
+  const starts=doc.querySelectorAll('button.preview-tray[data-basket-open]');
+  if(starts.length!==1 || w.parent===w || typeof w.HTMLDialogElement?.prototype?.showModal!=='function')return;
+  const start=starts[0],key=start.dataset.basketOpen;
+  const theme=doc.createElement('style');theme.textContent=css;doc.head.append(theme);
+  const originalFrame=w.frameElement;
+  if(!originalFrame)return;
+  const request=key==='public-request-new';
+  const material=key==='public-search-result';
+  const pdf=key==='public-toolkit-detail';
+  const directory=key==='public-products'||key==='public-cases';
+  const supportsDirectory=()=>{
+    const product=key==='public-products';
+    const parent=originalFrame.ownerDocument,url=new URL(parent.URL),params=url.searchParams,inner=new URL(doc.URL);
+    const one=k=>params.getAll(k).length===1?params.get(k):null;
+    const root=doc.documentElement,view=doc.getElementById('view-catalog'),detail=doc.getElementById('view-detail');
+    const frames=parent.querySelectorAll('.frame[data-id="'+key+'"] iframe');
+    // Embedded catalogue inspectors (#9), snapshots, detail variants and personal
+    // workspaces are not the active standalone catalogue, even on the same origin.
+    if(url.origin!==inner.origin||url.pathname!=='/visual-editor/'||one('scope')!=='single'||
+       one('page')!==key||one('gemini')!=='latest'||inner.pathname!=='/gemini/'+key+'.html'||inner.hash||
+       ['id','materialId','recordId','returnTo','ownerPreview','boardCase','boardProduct','caseCard','productCard'].some(k=>params.has(k)))return false;
+    const allow=product?'q focus productPath sort view lang':'kw app sub country city product yearFrom yearTo onlyNoYear lang';
+    for(const k of inner.searchParams.keys())if(!allow.split(' ').includes(k)||inner.searchParams.getAll(k).length!==1)return false;
+    if(doc!==w.document||originalFrame!==w.frameElement||originalFrame.contentDocument!==doc||
+       !originalFrame.isConnected||frames.length!==1||frames[0]!==originalFrame||
+       originalFrame.hasAttribute('data-component-template')||parent.body.dataset.mode!=='browse'||
+       !root.hasAttribute('data-aoto-browse-mode')||root.hasAttribute('data-ui-dirty')||
+       !view||view.closest('[inert],[hidden],[aria-hidden="true"],.hidden')||!view.getClientRects().length||
+       !detail?.classList.contains('hidden')||doc.querySelectorAll('#view-catalog').length!==1||
+       doc.querySelectorAll('#view-detail').length!==1||doc.querySelectorAll('button.preview-tray[data-basket-open]').length!==1)return false;
+    const group=view.querySelector(product?'.catalog-title-wrap':'.page-title-cluster');
+    return start.isConnected&&start.type==='button'&&start.dataset.basketOpen===key&&
+      group?.querySelector('button#catalog-picks')===start&&start.parentNode===group&&
+      group.querySelector('button.aoto-share-trigger')?.dataset.publicShareTrigger===key&&
+      typeof w.directoryPicksAllowed==='function'&&w.directoryPicksAllowed()===true;
+  };
+  const supportsMaterial=()=>{
+    const parent=originalFrame.ownerDocument,url=new URL(parent.URL),outer=url.searchParams,inner=new URL(doc.URL);
+    const route=k=>outer.getAll(k).length===1?outer.get(k):null;
+    const frames=parent.querySelectorAll('.frame[data-id="public-search-result"] iframe');
+    const root=doc.documentElement,view=doc.getElementById('detail-view'),id=view?.dataset.materialId;
+    if(!/^(?:qa-figma-material-1|mat-[1-6])$/.test(id||'') ||
+      (id==='qa-figma-material-1'?outer.has('resultCard'):route('resultCard')!==id) ||
+      ['id','materialId','recordId','returnTo','ownerPreview','boardMaterial'].some(k=>outer.has(k)))return false;
+    const nav=view.querySelector('.detail-nav-bar'),title=view.querySelector('.detail-title');
+    return doc===w.document&&w.frameElement===originalFrame&&originalFrame.contentDocument===doc&&
+      originalFrame.isConnected&&!originalFrame.hasAttribute('data-component-template')&&
+      frames.length===1&&frames[0]===originalFrame&&url.origin===inner.origin&&url.pathname==='/visual-editor/'&&
+      route('scope')==='single'&&route('page')===key&&route('gemini')==='latest'&&
+      inner.pathname==='/gemini/public-search-result.html'&&inner.search==='?boardMaterial='+id&&!inner.hash&&
+      parent.body.dataset.mode==='browse'&&root.hasAttribute('data-aoto-browse-mode')&&!root.hasAttribute('data-ui-dirty')&&
+      start.type==='button'&&start.isConnected&&start.dataset.basketOpen===key&&
+      start===doc.querySelector('.app-shell > header.topbar > button#detail-picks')&&
+      doc.querySelectorAll('button.preview-tray[data-basket-open]').length===1&&
+      doc.querySelectorAll('#detail-view').length===1&&!view.hasAttribute('data-material-state')&&
+      !view.closest('[inert],[hidden],[aria-hidden="true"],.hidden')&&view.getClientRects().length>0&&
+      !!title?.textContent.trim()&&view.querySelectorAll('.detail-title').length===1&&
+      !!nav?.querySelector('button#backToSearchBtn:enabled')&&!!nav.querySelector('button#backToCenterBtn:enabled');
+  };
+  const form=request?doc.getElementById('request-form'):null;
+  const supportsRequest=()=>{
+    const url=new URL(doc.URL);
+    return requestSelectionContext(doc)&&!url.hash&&!url.search&&
+      originalFrame===w.frameElement&&originalFrame.isConnected&&originalFrame.contentDocument===doc&&
+      !originalFrame.hasAttribute('data-component-template')&&
+      originalFrame.closest('.frame')?.dataset.id===key&&originalFrame.ownerDocument.body.dataset.mode==='browse'&&
+      url.pathname==='/gemini/public-request-new.html'&&start.type==='button'&&start.isConnected&&
+      start.dataset.basketOpen===key&&start===doc.querySelector('#view-form #request-page-controls > #rq-picks')&&
+      doc.querySelectorAll('button.preview-tray[data-basket-open]').length===1&&
+      form&&doc.getElementById('request-form')===form&&doc.querySelectorAll('#request-form').length===1&&
+      form.method==='post'&&form.getAttribute('action')==='/requests/new'&&
+      !form.closest('[hidden],[inert],[aria-hidden="true"]')&&!!form.getClientRects().length&&
+      !!doc.querySelector('#view-nav-preview[hidden]')&&!!form.querySelector('button#btn-submit-request[type=submit]');
+  };
+  function active(){
+    try{
+      const root=doc.documentElement;
+      if(request)return supportsRequest();
+      if(directory)return supportsDirectory();
+      if(material)return supportsMaterial();
+      if(pdf)return w.allowPdfPageAction?.(start,'basket')===true;
+      return key==='public-toolkit' && w.frameElement===originalFrame && start.isConnected &&
+        originalFrame.isConnected && originalFrame.contentDocument===doc &&
+        !originalFrame.hasAttribute('data-component-template') && originalFrame.closest('.frame')?.dataset.id===key &&
+        originalFrame.ownerDocument.body.dataset.mode==='browse' && root.hasAttribute('data-aoto-browse-mode') &&
+        !root.hasAttribute('data-ui-dirty') && new URL(doc.URL).pathname==='/gemini/'+key+'.html' &&
+        typeof w.boardPreviewSelections==='function';
+    }catch{return false}
+  }
+  const store=createLocalList(()=>active()?((request||material||directory||pdf)?requestExamples:w.boardPreviewSelections()):null,{
+    getItem:key=>w.localStorage.getItem(key),
+    removeItem:key=>w.localStorage.removeItem(key)
+  });
+  let dialog=null,shown=null,confirming=false;
+  function close(restore) {
+    if(!dialog)return;
+    const panel=dialog;dialog=shown=null;confirming=false;
+    if(panel.open)panel.close();
+    panel.remove();
+    start.setAttribute('aria-expanded','false');
+    if(restore&&active()&&start.isConnected)start.focus({preventScroll:true});
+    sync();
+  }
+  function sync(){
+    if(!active()){start.hidden=true;start.querySelector('[data-basket-count]').textContent='';
+      start.setAttribute('aria-label','资料收集篮');if(dialog)close(false);return}
+    const snap=store.read();
+    const total=snap.rows.length;
+    start.hidden=!dialog&&doc.activeElement!==start&&!total&&!snap.conflict&&!snap.blocked;
+    start.querySelector('[data-basket-count]').textContent=snap.blocked?'–':String(total);
+    start.setAttribute('aria-label',snap.blocked?'无法读取本机收集篮':('打开资料收集篮，已选 '+total+' 份'));
+    if(dialog&&shown&&(shown.signature!==snap.signature||shown.blocked!==snap.blocked))
+      render('清单已有变化，请重新核对。','current');
+  }
+  const find=sel=>dialog?.querySelector(sel);
+  function paintStatus(snap,note){
+    const msg=snap.blocked?'本机存储不可用，未能读取清单。':
+      snap.conflict?'本机另有版本不一致的记录，未展示或改动。':'';
+    find('[data-basket-status]').textContent=[note,msg].filter(Boolean).join(' ');
+  }
+  function remove(which){
+    if(!dialog||!shown||!active()){close(false);return}
+    const before=shown,target=which==='all'?-1:before.rows.findIndex(item=>item.key===which);
+    const result=store.remove(before,which);
+    const note=result.fail?(result.removed?'仅移除 '+result.removed+' 份，请重新核对。':
+      result.fail==='changed'?'清单有变化，未继续移除。':'未能核实移除结果，请检查本机存储后重试。'):
+      which==='all'?'已清空本机清单中的可见项目。':'已移除所选资料。';
+    render(note,result.fail?-1:target);
+    if(typeof w.syncBasketButtons==='function')w.syncBasketButtons();
+    sync();
+  }
+  function confirm(next){
+    confirming=next;
+    find('[data-basket-actions]').hidden=next;
+    find('[data-basket-confirm-box]').hidden=!next;
+    find('[data-basket-list]').inert=next;
+    if(next)find('#preview-picks-ask').textContent='从本机清单移除这 '+shown.rows.length+' 份资料？';
+    find(next?'[data-basket-cancel]':'[data-basket-clear]').focus();
+  }
+  function render(note='',focus=-1){
+    if(!active()){close(false);return}
+    const list=find('[data-basket-list]');
+    if(focus==='current')focus=[...list.querySelectorAll('[data-basket-remove]')].indexOf(doc.activeElement);
+    shown=store.read();confirming=false;
+    const {rows,blocked}=shown;
+    find('[data-basket-actions]').hidden=false;
+    find('[data-basket-confirm-box]').hidden=true;
+    list.inert=false;
+    list.replaceChildren();
+    find('[data-basket-total]').textContent=blocked?'–':String(rows.length);
+    find('[data-basket-source]').textContent=rows.length?'资料中心':'本机';
+    const links=[];
+    for(const row of rows){
+      const li=doc.createElement('li'),content=doc.createElement('div'),title=doc.createElement('strong'),
+        line=doc.createElement('small'),button=doc.createElement('button');
+      title.textContent=row.title;
+      line.textContent=[row.format,row.lang,row.version].join(' · ');
+      button.dataset.basketRemove=row.id;button.type='button';button.textContent='移除';
+      button.setAttribute('aria-label','移除 '+row.title+' · '+row.lang+' · '+row.version);
+      const snapshot=shown;
+      button.addEventListener('click',e=>{
+        if(e.isTrusted&&shown===snapshot&&!confirming&&button.isConnected)remove(row.key);
+      });
+      content.append(title,line);li.append(content,button);list.append(li);links.push(button);
+    }
+    if(!rows.length){
+      const empty=doc.createElement('li');empty.textContent=blocked?'暂时无法读取':shown.conflict?'暂无可显示的资料':'还没有收集资料';
+      list.append(empty);
+    }
+    find('[data-basket-clear]').disabled=!rows.length;
+    paintStatus(shown,note);
+    if(dialog.open)(links[Math.min(focus,links.length-1)]||find('[data-basket-close]')).focus();
+  }
+  function open(event){
+    if(!event.isTrusted||event.defaultPrevented||event.button!==0||event.ctrlKey||event.shiftKey||event.metaKey||event.altKey||
+      dialog||start.hidden||!active()||!start.getClientRects().length||start.closest('[inert],[aria-hidden="true"]')||
+      doc.querySelector('dialog[open],#modal-backdrop.open,#dir-drawer-backdrop.open'))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(typeof w.closeSpotlightSheet==='function')w.closeSpotlightSheet();
+    if(typeof w.closeFilterDropdown==='function')w.closeFilterDropdown();
+    if(directory){const menu=doc.getElementById('directory-actions');if(menu?.open)menu.open=false}
+    const panel=doc.createElement('dialog');
+    panel.className='preview-picks';panel.setAttribute('aria-labelledby','preview-picks-title');
+    panel.setAttribute('aria-describedby','preview-picks-reason');panel.setAttribute('aria-modal','true');panel.innerHTML=markup;
+    if(material)panel.querySelector('#preview-picks-reason').textContent='仅显示本机资料中心已选的示例版本，不包含当前资料。暂不支持打包下载。';
+    if(directory)panel.querySelector('#preview-picks-reason').textContent='仅显示本机资料中心已选的示例版本，不包含目录附件。暂不支持打包下载。';
+    if(request)panel.querySelector('#preview-picks-reason').textContent='仅显示本机工具包中已核对的示例版本，与需求表单分开。暂不支持打包下载。';
+    dialog=panel;doc.body.append(panel);
+    render();if(dialog!==panel)return;
+    find('[data-basket-close]').addEventListener('click',()=>{if(dialog===panel)close(true)});
+    find('[data-basket-clear]').addEventListener('click',e=>{
+      if(dialog===panel&&e.isTrusted&&active()&&shown.rows.length&&!confirming)confirm(true);
+    });
+    find('[data-basket-cancel]').addEventListener('click',()=>{if(dialog===panel&&confirming)confirm(false)});
+    find('[data-basket-confirm]').addEventListener('click',e=>{
+      if(dialog===panel&&e.isTrusted&&confirming)remove('all');
+    });
+    panel.addEventListener('close',()=>{if(dialog===panel)close(true)});
+    panel.addEventListener('cancel',e=>{
+      if(dialog!==panel)return;
+      e.preventDefault();if(confirming)confirm(false);else close(true);
+    });
+    panel.addEventListener('click',e=>{
+      if(e.target!==panel||dialog!==panel)return;
+      const r=panel.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close(true);
+    });
+    try{panel.showModal()}catch{close(true);return}
+    start.setAttribute('aria-expanded','true');
+    find('[data-basket-close]').focus({preventScroll:true});
+  }
+  w.addEventListener('keydown',e=>{
+    if(!dialog?.open)return;
+    e.stopImmediatePropagation();
+    if(!active()){close(false);return}
+    if(e.key==='Escape'){
+      e.preventDefault();if(!e.isComposing&&!e.repeat){if(confirming)confirm(false);else close(true)}
+    }else if(e.key==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+      const controls=[...dialog.querySelectorAll('button:not(:disabled)')].filter(node=>!node.closest('[inert],[hidden]')&&node.getClientRects().length);
+      const i=controls.indexOf(doc.activeElement);
+      if(controls.length&&(i===-1||i===(e.shiftKey?0:controls.length-1))){
+        e.preventDefault();controls[e.shiftKey?controls.length-1:0].focus();
+      }
+    }
+  },true);
+  start.addEventListener('click',open);
+  start.addEventListener('blur',()=>w.queueMicrotask(sync));
+  w.addEventListener('storage',e=>{if(e.key===null||sampleKeys.has(e.key))sync()});
+  w.addEventListener('aoto-preview-selection',sync);
+  w.addEventListener('focus',sync);
+  doc.addEventListener('visibilitychange',sync);
+  const observer=new w.MutationObserver(sync);
+  function watch(){
+    observer.observe(originalFrame.ownerDocument.body,{attributes:true,attributeFilter:['data-mode']});
+    observer.observe(originalFrame,{attributes:true,attributeFilter:['data-component-template']});
+    observer.observe(doc.documentElement,{attributes:true,attributeFilter:['data-aoto-browse-mode','data-ui-dirty','data-layout-editor']});
+    if(pdf){
+      const view=doc.getElementById('detailView'),tools=doc.getElementById('board-pdf-tools');
+      if(view)observer.observe(view,{attributes:true,attributeFilter:['hidden','inert','class','aria-hidden','data-toolkit-id','data-toolkit-route','data-file-asset-id','data-delivery-error']});
+      if(tools)observer.observe(tools,{attributes:true,attributeFilter:['hidden','inert','class','aria-hidden']});
+    }
+    if(material){
+      const view=doc.getElementById('detail-view');
+      if(view)observer.observe(view,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','data-material-id','data-material-state','disabled','hidden','inert','aria-hidden']});
+    }
+    if(directory){
+      for(const id of ['view-catalog','view-detail','user-avatar-badge']){
+        const node=doc.getElementById(id);
+        if(node)observer.observe(node,{attributes:true,attributeFilter:['hidden','inert','aria-hidden','class','style']});
+      }
+      const stage=doc.getElementById('catalog-stage');
+      if(stage)observer.observe(stage,{childList:true});
+    }
+    if(request)for(const node of [doc.getElementById('view-form'),doc.getElementById('view-nav-preview'),form]){
+      if(node)observer.observe(node,{attributes:true,attributeFilter:['hidden','inert','aria-hidden','action','method']});
+    }
+    const holder=originalFrame.closest('.frame');if(holder)observer.observe(holder,{attributes:true,attributeFilter:['data-id']});
+  }
+  w.addEventListener('pageshow',()=>{watch();sync()});
+  w.addEventListener('pagehide',()=>{observer.disconnect();close(false)});
+  if(request||material||directory||pdf){
+    w.addEventListener('hashchange',sync);
+    w.addEventListener('popstate',sync);
+  }
+  if(originalFrame.closest('.frame')){watch();sync()}
+}
+bindPreviewTray(document,window);
+</script>
+<script>document.documentElement.dataset.v63='gemini';document.addEventListener('DOMContentLoaded',()=>{const click=s=>document.querySelector(s)?.click();if(innerWidth<760)click('#btn-vp-mobile,#pbtn-mobile,#pbtn-vp-mobile,#btnWidth390');;});</script>
+<script src="/visual-editor/local-link-guard.js"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script></body>
+</html>

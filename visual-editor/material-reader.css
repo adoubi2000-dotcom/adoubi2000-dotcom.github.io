@@ -1,0 +1,64 @@
+/* Resource Center 7B5FC983 reader shell, toolbar and viewport; caller owns reading, identity and authorization. */
+[data-material-reader] {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--glass-rim);
+      overflow: hidden;
+      flex: 1;
+
+    }
+[data-material-reader] [data-reader-toolbar] {
+      padding: 8px 12px;
+      background: rgba(246, 248, 252, 0.92);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    [data-reader-toolbar] > div {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    [data-material-reader] [data-reader-control] {
+      min-width: 36px;
+      height: 42px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    [data-material-reader] [data-reader-control]:hover:not(:disabled) { border-color: var(--brand-blue-border); color: var(--brand-blue); }
+    [data-material-reader] [data-reader-control]:disabled { opacity: 0.45; cursor: not-allowed; }
+[data-material-reader] [data-reader-toolbar] > div { flex-wrap: nowrap; min-width: 0; }
+[data-material-reader] [data-reader-control] { flex: 0 0 auto; }
+[data-material-reader] [data-reader-control]:is(:disabled,[aria-disabled="true"]) { opacity: .45; cursor: not-allowed; }
+[data-material-reader] [data-reader-readout] { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 38px; text-align: center; padding-inline: 4px; }
+[data-material-reader] [data-reader-surface] { background: #eef2f8; }
+[data-material-reader] :is([data-reader-control],[data-reader-surface]):focus-visible { outline: 2px solid var(--brand-blue,#0066ff); outline-offset: -2px; }
+@media(max-width:560px) {
+ [data-material-reader] [data-reader-toolbar] { gap: 4px; padding: 6px 8px; }
+ [data-material-reader] [data-reader-control] { min-width: 44px; height: 44px; }
+}
+
+/* Preserve the old one-page dialog outside search. Override its scoped legacy toolbar only here. */
+#modal-card[data-preview-record] [data-material-reader] [data-reader-toolbar] {
+ background: rgba(246, 248, 252, 0.92); border-radius: 0; gap: 8px;
+}
+#modal-card[data-preview-record] [data-material-reader] [data-reader-toolbar] > div { flex: 0 0 auto; justify-content: flex-start; }
+#modal-card[data-preview-record] [data-material-reader] [data-reader-toolbar] [data-reader-control] { flex: 0 0 auto; min-height: 42px; }

@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>前台登录 · 资料门户入口（Apple Glass）</title>
+  <style>
+    /* =========================================================================
+       1. Apple Liquid Glass Design Tokens (Reused from apple_glass (2).html)
+       ========================================================================= */
+    :root {
+      --bg-backdrop: #E7EDF5;
+      --bg-canvas: #F6F8FC;
+      --bg-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-nav: rgba(255, 255, 255, 0.82);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --glass-rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      --text-primary: #111827;
+      --text-body: #374151;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+
+      --brand-blue: #0066FF;
+      --brand-blue-hover: #0052CC;
+      --brand-blue-soft: rgba(0, 102, 255, 0.09);
+      --brand-blue-border: rgba(0, 102, 255, 0.24);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+
+      --shadow-glass:
+        0 2px 8px rgba(15, 23, 42, 0.03),
+        0 10px 26px -8px rgba(15, 23, 42, 0.055),
+        0 0 0 1px var(--border-hairline),
+        var(--glass-rim);
+      --shadow-glass-hover:
+        0 8px 20px rgba(15, 23, 42, 0.06),
+        0 18px 36px -10px rgba(15, 23, 42, 0.095),
+        0 0 0 1px rgba(0, 102, 255, 0.22),
+        var(--glass-rim-bright);
+      --shadow-popover:
+        0 18px 44px -8px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-backdrop);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    button { font-family: inherit; font-size: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+    summary { list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--brand-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. Top Prototype Preview Control Bar (1440 / 768 / 390 + Export)
+       ========================================================================= */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      padding: 9px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .proto-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .proto-pill {
+      background: rgba(0, 102, 255, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .proto-seg-label {
+      color: #9CA3AF;
+      padding: 0 7px 0 6px;
+      user-select: none;
+    }
+
+    .proto-btn {
+      color: #D1D5DB;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+      min-height: 28px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active { background: var(--brand-blue); color: #FFFFFF; }
+
+    .proto-export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 500;
+      min-height: 32px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .proto-export-btn:hover {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+    }
+
+    /* =========================================================================
+       3. Viewport Stage & Container Query (.app-frame: 1440 / 768 / 390)
+       ========================================================================= */
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 50px);
+    }
+
+    .app-frame {
+      container-type: inline-size;
+      container-name: viewport;
+      width: 100%;
+      max-width: 1440px;
+      min-height: calc(100vh - 86px);
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.24s var(--spring), max-width 0.24s var(--spring), border-radius 0.24s var(--spring);
+    }
+
+    .app-frame[data-viewport="tablet"] {
+      width: 768px;
+      max-width: 100%;
+      margin: 4px auto;
+      border-radius: 24px;
+      border: 6px solid #1C1F26;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.18);
+    }
+
+    .app-frame[data-viewport="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      margin: 8px auto;
+      border-radius: 32px;
+      border: 8px solid #1C1F26;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+    }
+
+    .app-frame * { min-width: 0; }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -210px;
+      left: 5%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.08) 0%, transparent 72%);
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 40px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.07) 0%, transparent 72%);
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       4. Sticky Glass Header + Collapsible Help & Contact Admin Popovers
+       ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: 60px;
+      background: var(--glass-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-blue);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .header-support-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .support-details {
+      position: relative;
+    }
+
+    .support-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.16s var(--spring);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .support-summary:hover {
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .support-details[open] .support-summary {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue);
+    }
+
+    .support-chevron {
+      width: 13px;
+      height: 13px;
+      transition: transform 0.2s var(--spring);
+      flex-shrink: 0;
+    }
+
+    .support-details[open] .support-chevron {
+      transform: rotate(180deg);
+    }
+
+    .support-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 288px;
+      max-width: calc(100vw - 32px);
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-modal);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--shadow-popover);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: glassDrop 0.16s var(--spring);
+    }
+
+    @keyframes glassDrop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .support-popover-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .support-popover-text {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       5. Main Portal Entry Layout (Desktop 1440 / Tablet 768 / Mobile 390)
+       ========================================================================= */
+    .portal-main {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .portal-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    /* Left Column: Brand Value Proposition, Capabilities & 3 Material Categories */
+    .portal-intro {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .portal-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      align-self: flex-start;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.16);
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .portal-kicker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+    }
+
+    .portal-h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.22;
+      color: var(--text-primary);
+    }
+
+    .portal-tagline {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .capability-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .capability-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-body);
+    }
+
+    .capability-pill svg {
+      color: var(--brand-blue);
+      flex-shrink: 0;
+    }
+
+    /* Three Material Category Cards */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .category-card {
+      padding: 14px 15px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), background 0.18s ease;
+    }
+
+    .category-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-bg-strong);
+      box-shadow: var(--shadow-glass-hover);
+    }
+
+    .category-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.14);
+      color: var(--brand-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .category-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .category-items {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Right Column: Static Welcome & Disabled Login Entry Glass Card */
+    .login-card {
+      padding: 28px 26px;
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .login-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .login-h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .static-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Disabled Entry Buttons (Matches apple_glass (2).html control tokens & disabled state) */
+    .entry-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.16s var(--spring);
+    }
+
+    .entry-btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .entry-btn-secondary {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--glass-rim);
+    }
+
+    .entry-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .workbench-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--brand-blue-soft);
+      border: 1px solid rgba(0, 102, 255, 0.16);
+      color: var(--text-body);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .workbench-note svg {
+      color: var(--brand-blue);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .entry-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-faint);
+      font-size: 11.5px;
+    }
+
+    .entry-divider::before,
+    .entry-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-hairline);
+    }
+
+    /* Footer Compliance Notice */
+    .portal-footer {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 24px 24px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       6. Responsive Breakpoints via @container viewport (1440 / 768 / 390)
+       ========================================================================= */
+    /* Tablet 768px */
+    @container viewport (max-width: 900px) {
+      .portal-main {
+        padding: 28px 20px 28px;
+        gap: 22px;
+      }
+
+      .portal-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        max-width: 600px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      .portal-h1 {
+        font-size: 30px;
+      }
+
+      .category-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* Mobile 390px */
+    @container viewport (max-width: 560px) {
+      .top-nav {
+        height: 54px;
+        padding: 0 14px;
+      }
+
+      .brand-wordmark {
+        font-size: 16px;
+      }
+
+      .brand-sub {
+        font-size: 13px;
+      }
+
+      .support-summary {
+        min-height: 32px;
+        padding: 0 9px;
+        font-size: 11.5px;
+        gap: 4px;
+      }
+
+      .support-popover {
+        width: 310px;
+        right: 0;
+      }
+
+      .portal-main {
+        padding: 20px 14px 24px;
+        gap: 18px;
+      }
+
+      .portal-h1 {
+        font-size: 24px;
+      }
+
+      .portal-tagline {
+        font-size: 13.5px;
+      }
+
+      .category-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .category-card {
+        flex-direction: row;
+        align-items: center;
+        padding: 12px 14px;
+        gap: 12px;
+      }
+
+      .category-icon {
+        flex-shrink: 0;
+      }
+
+      .login-card {
+        padding: 20px 16px;
+        border-radius: var(--radius-lg);
+        gap: 15px;
+      }
+
+      .login-h2 {
+        font-size: 19px;
+      }
+
+      .portal-footer {
+        padding: 14px 14px 20px;
+        justify-content: center;
+        text-align: center;
+      }
+    }
+    /* Align both help cards to the visible header, not each trigger's edge. */
+    .header-support-group{flex:none}
+    .support-details{position:static}
+    .support-summary{min-height:44px}
+    .support-popover{
+      max-width:calc(100cqw - 32px);width:min(324px,calc(100vw - 32px));
+      max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;
+    }
+    .support-popover-text:last-child{font-weight:550}
+    .support-summary:focus-visible,.entry-btn:focus-visible,.support-popover:focus-visible{
+      outline:2px solid var(--brand-blue);outline-offset:3px
+    }
+    .entry-btn:not(:disabled):hover{filter:brightness(.97)}
+    .entry-btn:not(:disabled):active{transform:translateY(1px)}
+    .entry-btn{scroll-margin-block:88px 20px}
+    .portal-footer span:last-child{font-size:11px}
+    @container viewport (max-width: 560px){
+      .top-nav-inner{gap:6px}
+      .header-support-group{gap:5px}
+      .support-summary{gap:4px;padding-inline:8px;font-size:12px}
+      .support-popover{max-width:calc(100cqw - 28px)}
+      .portal-hero-grid{gap:14px}
+      .portal-intro{display:contents}
+      .portal-kicker{justify-self:start}
+      .login-card{grid-row:3}
+      .capability-pills{grid-row:4}
+      .category-grid{grid-row:5}
+      .portal-footer{gap:6px}
+    }
+    @container viewport (max-width: 464px){
+      .brand-wordmark,.brand-divider,.support-chevron{display:none}
+    }
+    @container viewport (max-width: 352px){
+      .support-summary svg{display:none}
+      .brand-sub{font-size:12px}
+      .support-summary{padding-inline:6px}
+    }
+    @container viewport (max-width: 266px){
+      .top-nav{height:auto;padding-block:6px}
+      .top-nav-inner{flex-wrap:wrap;gap:0}
+      .header-support-group{width:100%;justify-content:space-between}
+      .support-popover{max-height:calc(100dvh - 122px)}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .support-popover{animation:none}
+      .support-chevron,.entry-btn{transition:none}
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- 2. Responsive Stage -->
+  <div class="stage-wrap">
+    <div class="app-frame" id="app-frame" data-viewport="desktop">
+
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+      </div>
+
+      <div class="app-content">
+
+        <!-- Sticky Glass Header: System Name + Collapsible Help & Contact Admin -->
+        <header class="top-nav">
+          <div class="top-nav-inner">
+            <div class="brand-group">
+              <span class="brand-wordmark">LUMEN</span>
+              <span class="brand-divider" aria-hidden="true"></span>
+              <span class="brand-sub">内部资料检索系统</span>
+            </div>
+
+            <div class="header-support-group">
+              <details class="support-details" id="details-help" name="login-help-panels">
+                <summary class="support-summary" aria-controls="help-panel">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                  <span>帮助中心</span>
+                  <svg class="support-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </summary>
+                <div class="support-popover" role="region" aria-label="帮助中心说明" id="help-panel">
+                  <div class="support-popover-title">登录帮助</div>
+                  <p class="support-popover-text">在电脑浏览器中点击“企业微信扫码登录”，使用企业微信扫描二维码并确认身份。在企业微信工作台内打开平台可自动授权。</p><p class="support-popover-text">如登录后提示未开通权限或账号停用，请联系管理员确认账号和角色。</p>
+                </div>
+              </details>
+
+              <details class="support-details" id="details-contact" name="login-help-panels">
+                <summary class="support-summary" aria-controls="contact-panel">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                  </svg>
+                  <span>联系管理员</span>
+                  <svg class="support-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </summary>
+                <div class="support-popover" role="region" aria-label="联系管理员说明" id="contact-panel">
+                  <div class="support-popover-title">异常反馈指引</div>
+                  <p class="support-popover-text">请通过企业微信联系负责本平台的管理员，提供遇到问题的页面地址、提示信息及发生时间，以便核查。</p><p class="support-popover-text">请勿发送密码或登录验证码。</p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Static Portal Entry Content -->
+        <main class="portal-main">
+          <div class="portal-hero-grid">
+
+            <!-- Left: Portal Title, Capabilities & Material Categories -->
+            <section class="portal-intro" aria-labelledby="portal-heading">
+              <span class="portal-kicker">
+                <span class="portal-kicker-dot" aria-hidden="true"></span>
+                <span>资料门户入口</span>
+              </span>
+
+              <div>
+                <h1 class="portal-h1" id="portal-heading">让资料真正被找到、被使用</h1>
+                <p class="portal-tagline">产品、案例、方案、视频与营销工具包在同一平台保持清晰的关联、权限与发布状态。</p>
+              </div>
+
+              <div class="capability-pills" aria-label="门户核心能力">
+                <span class="capability-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <span>资料高效检索</span>
+                </span>
+                <span class="capability-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <span>资料上传流转</span>
+                </span>
+                <span class="capability-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                  </svg>
+                  <span>按范围展示资料</span>
+                </span>
+              </div>
+
+              <div class="category-grid" role="list" aria-label="资料分类">
+                <article class="category-card" role="listitem">
+                  <div class="category-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="category-name">产品资料</h2>
+                    <p class="category-items">规格书、认证、图片</p>
+                  </div>
+                </article>
+
+                <article class="category-card" role="listitem">
+                  <div class="category-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="category-name">项目案例资料</h2>
+                    <p class="category-items">案例、项目图片、视频</p>
+                  </div>
+                </article>
+
+                <article class="category-card" role="listitem">
+                  <div class="category-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="category-name">营销工具包资料</h2>
+                    <p class="category-items">PPT、视频、品牌素材</p>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- Right: Static Login Entry Glass Card (Disabled Buttons, No QR, No Password Input) -->
+            <section class="login-card" aria-labelledby="welcome-heading">
+              <div class="login-card-head">
+                <h2 class="login-h2" id="welcome-heading">欢迎回来</h2>
+                <span class="static-badge">登录预览</span>
+              </div>
+
+              <p class="workbench-note" id="login-preview-status" role="status">仅预览登录入口，不发起真实登录。</p>
+              <div class="entry-stack">
+                <button type="button" class="entry-btn entry-btn-primary" id="login-wecom-intent" data-native-intent="/auth/wecom/start?next=%2F" aria-describedby="login-preview-status">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                  <span>企业微信扫码登录</span>
+                </button>
+
+                <div class="workbench-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                  </svg>
+                  <p>在企业微信工作台内自动授权，无需再次扫码</p>
+                </div>
+
+                <div class="entry-divider" aria-hidden="true">管理入口</div>
+
+                <button type="button" class="entry-btn entry-btn-secondary" id="login-admin-intent" data-native-intent="/admin/login?next=%2F" aria-describedby="login-preview-status">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                  <span>管理员密码登录</span>
+                </button>
+              </div>
+            </section>
+
+          </div>
+        </main>
+
+        <!-- Footer Compliance Notice -->
+        <footer class="portal-footer">
+          <span>仅限企业内部员工访问<br>访问即表示同意遵守公司信息安全管理规定</span>
+          <span>LUMEN · 内部资料检索系统</span>
+        </footer>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const disclosures=Array.from(document.querySelectorAll('.support-details'));
+    function closeOtherPanels(target){
+      for(const item of disclosures)if(item.open&&!item.contains(target))item.open=false;
+    }
+    document.addEventListener('focusin',event=>closeOtherPanels(event.target));
+    document.addEventListener('click',event=>closeOtherPanels(event.target));
+    for(const item of disclosures){
+      const panel=item.querySelector('.support-popover');
+      const fit=()=>{
+        if(item.open)panel.tabIndex=panel.scrollHeight>panel.clientHeight+1?0:-1;
+      };
+      item.addEventListener('toggle',()=>{
+        if(item.open){closeOtherPanels(item);fit();}
+      });
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(fit).observe(panel);
+    }
+    const note = document.getElementById('login-preview-status');
+    for (const [id,label] of [['login-wecom-intent','企业微信'],['login-admin-intent','管理员']]) {
+      document.getElementById(id).addEventListener('click', () => {
+        note.textContent = label + '入口未连接。未发起登录，也未收到认证结果。';
+      });
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const opened = document.querySelector('.support-details[open]');
+        if (!opened||e.isComposing) return;
+      e.preventDefault(); e.stopPropagation();
+        opened.open = false;
+        opened.querySelector('summary').focus({preventScroll:true});
+      }
+    });
+  </script>
+</body>
+</html>

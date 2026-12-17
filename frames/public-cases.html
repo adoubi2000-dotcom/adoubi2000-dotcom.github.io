@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'self' blob:"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script src="/visual-editor/preview-nav.js"></script><script src="/visual-editor/local-link-guard.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>案例资料 · AOTO 资料检索</title>
+  <link rel="stylesheet" href="/assets/runtime/public-portal-shell.css?v=3790f357b3c06ce7" />
+  <link rel="preload" as="script" href="/assets/runtime/public-portal-shell.js?v=9823ed22e91888c0" />
+</head>
+<body class="public-material-body public-workbench-body public-active-cases">
+  <main class="public-workbench-shell">
+    <aside class="public-workbench-sidebar" aria-label="AOTO 前台导航">
+      <div class="public-workbench-sidebar-head">
+        <a class="public-workbench-brand" href="/" title="AOTO 资料检索首页" aria-label="AOTO 资料检索首页"><img src="/assets/brand/aoto-logo-blue.png" alt="AOTO"></a>
+        <div class="public-workbench-profile" aria-label="门户身份">
+          <span class="public-workbench-profile-mark">Q</span>
+          <strong>QA Local Viewer</strong>
+          <small>编辑成员 · 账号密码</small>
+        </div>
+      </div>
+      <nav class="public-workbench-nav">
+        <a class="" href="/" title="首页" aria-label="首页" data-tooltip="首页"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M10 19v-5h4v5"/></svg></span><span>首页</span></a><a class="" href="/products?lang=zh" title="产品资料" aria-label="产品资料" data-tooltip="产品资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span><span>产品资料</span></a><a class="active" href="/cases?lang=zh" title="案例资料" aria-label="案例资料" data-tooltip="案例资料" aria-current="page"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/></svg></span><span>案例资料</span></a><a class="" href="/toolkit?tab=catalog" title="资料中心" aria-label="资料中心" data-tooltip="资料中心"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h6l4 4V20H7Z"/><path d="M13 3.8V8h4"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></span><span>资料中心</span></a><a class="" href="/admin/documents/my-records" title="我的资料" aria-label="我的资料" data-tooltip="我的资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg></span><span>我的资料</span></a><a class="" href="/admin/upload" title="提交资料" aria-label="提交资料" data-tooltip="提交资料"><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="m8.5 13.5 3.5-3.5 3.5 3.5"/><path d="M5 5h14"/><path d="M5 20h14"/></svg></span><span>提交资料</span></a>
+      </nav>
+      
+      <a class="public-workbench-feedback" href="/search?source=all" title="资料检索" aria-label="资料检索：快速查产品、案例和工具包">
+        <span><span class="public-workbench-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span></span>
+        <strong>资料检索</strong>
+        <small>快速查产品、案例和工具包</small>
+      </a>
+    </aside>
+    <section class="public-workbench-canvas">
+      <div class="public-workbench-breadcrumb"><a href="/">首页</a><span>›</span><strong>案例资料</strong></div>
+      
+      <section class="public-rail-card public-reminder-card public-reminder-flow-card" id="public-work-reminders-flow" data-public-reminders data-reminder-lifecycle data-reminder-static-storage-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922" data-reminder-legacy-keys="[&quot;aoto337:public-reminder-state:v2:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-state:v2:user:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:user:0155e62e178e464a5922&quot;]" data-reminder-default-state="collapsed" aria-label="提醒中心，4 条待办">
+        <div class="public-rail-card-head public-reminder-card-head">
+          <div><span class="section-kicker">工作提醒</span><h2>提醒中心</h2></div>
+          <div class="public-reminder-head-actions">
+            <button class="public-reminder-toggle" type="button" aria-label="展开提醒中心" aria-controls="public-work-reminders-flow-list" aria-expanded="false" data-reminder-toggle>展开</button>
+          </div>
+        </div>
+        <div class="public-reminder-summary" data-reminder-summary>
+          <span class="public-reminder-count"><strong data-reminder-count>4</strong><small>条待办</small></span>
+          <article class="public-reminder-item public-reminder-top" data-reminder-item data-reminder-id="weekly-content-update-20260829" data-reminder-source="static" data-reminder-content-version="本周" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：本周资料与图片更新中"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：本周资料与图片更新中">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>本周资料与图片更新中</strong>
+        <small>正在整理资料分类、产品彩页和全站图片；未通过交付门禁的内容会暂留审核区。</small>
+        <em>本周</em>
+      </a>
+    </article>
+          <div class="public-reminder-empty" data-reminder-empty hidden><strong>暂无工作提醒</strong><small>新提醒会自动显示在这里。</small></div>
+          <div class="public-reminder-error" data-reminder-error role="status" hidden></div>
+        </div>
+        <div class="public-rail-list public-reminder-expanded-list" id="public-work-reminders-flow-list" data-reminder-expanded hidden>
+          <article class="public-reminder-item " data-reminder-item data-reminder-id="static-9cc621469b859388" data-reminder-source="static" data-reminder-content-version="c1f19f96a7227f1e6b5b" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：RM 系列资料导入"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：RM 系列资料导入">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>RM 系列资料导入</strong>
+        <small>查看 RM 系列产品图、官网展示图和中文资料。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-00aee83be5ac554d" data-reminder-source="static" data-reminder-content-version="53a22e6ecf8d6ae2019f" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：图片下载功能"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：图片下载功能">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>图片下载功能</strong>
+        <small>产品图、官网展示图和卖点图支持单张或按已选分组下载，保留原始文件格式。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-c71cc94880a915b2" data-reminder-source="static" data-reminder-content-version="48d1d86be4334deb7614" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：搜索结果收窄"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/search?q=RM%E7%B3%BB%E5%88%97&amp;source=all" aria-label="查看提醒：搜索结果收窄">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>搜索结果收窄</strong>
+        <small>产品资料入口只做路径指引，已减少泛词搜索时出现不相关目录链接的问题。</small>
+        <em>资料</em>
+      </a>
+    </article>
+        </div>
+      </section>
+      <div class="public-material-main public-workbench-content">
+        <span id="stage2-page-content"></span>
+        
+        
+      <section class="public-case-shell">
+        <div class="public-product-shell-head">
+          <div>
+            <span class="section-kicker">AOTO 全球案例</span>
+            <h1>案例展示</h1>
+          </div>
+        </div>
+        <style data-case-directory-platform-styles>
+    .public-case-shell .case-portal-layout .case-compact-filter { padding: 20px; }
+    .public-case-shell .case-portal-layout .case-filter-entry-layout { display: flex; align-items: flex-start; gap: 10px; }
+    .public-case-shell .case-portal-layout .case-filter-entry-layout > [data-case-more-filter-toggle] { flex: 0 0 auto; }
+    .public-case-shell .case-portal-layout .case-filter-entry-row { flex: 1; min-width: 0; }
+    .public-case-shell .case-portal-layout .case-active-filter-row { padding-inline: 0; }
+    .public-case-shell .case-portal-layout .case-filter-actions-primary { grid-column: 2; }
+    @media (min-width: 521px) {
+      .public-case-shell .case-portal-layout .case-filter-popover { left: 20px; right: 20px; }
+    }
+    @media (max-width: 900px) {
+      .public-case-shell .case-portal-layout .case-filter-actions-primary { grid-column: 1; }
+    }
+    @media (max-width: 520px) {
+      .public-case-shell .case-portal-layout .case-compact-filter { padding: 14px; }
+      .public-case-shell .case-portal-layout .case-filter-entry-layout { flex-direction: column; }
+      .public-case-shell .case-portal-layout .case-filter-entry-row { width: 100%; }
+    }
+    .public-case-shell .case-portal-layout .case-group-subtypes .filter-chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--aoto-action-h-sm); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--aoto-radius-action); color: var(--muted); background: var(--panel); font-family: var(--font-main); font-size: var(--aoto-fs-action); font-weight: var(--aoto-fw-action); line-height: var(--aoto-lh-action); }
+    .public-case-shell .case-portal-layout .case-group-subtypes .filter-chip[aria-pressed="true"] { border-color: var(--blue); color: var(--panel); background: var(--blue); }
+    .public-case-shell .case-portal-layout .case-group-subtypes small { color: inherit; font-size: 12px; font-weight: 400; opacity: .75; }
+    .public-case-shell .case-portal-layout .case-category-group-count { color: var(--muted); background: var(--soft); border-radius: var(--aoto-radius-control); padding: 4px 8px; font-size: 12px; font-weight: 600; }
+    .public-case-shell .case-portal-layout .case-portal-card { border-color: var(--line); border-radius: var(--aoto-radius-control); background: var(--panel); box-shadow: none; }
+    .public-case-shell .case-portal-layout .case-category-group-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; min-height: var(--aoto-action-h-md); }
+    .public-case-shell .case-portal-layout [data-case-group-more],
+    .public-case-shell .case-portal-layout [data-case-group-collapse] { min-height: var(--aoto-action-h-md); padding: 0 16px; border: 1px solid var(--line); border-radius: var(--aoto-radius-action); color: var(--ink); background: var(--panel); font-family: var(--font-main); font-size: var(--aoto-fs-action); font-weight: var(--aoto-fw-action); line-height: var(--aoto-lh-action); cursor: pointer; }
+    .public-case-shell .case-portal-layout [data-case-group-more] { border-color: var(--blue); color: var(--blue); }
+    .public-case-shell .case-portal-layout [data-case-group-status] { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .public-case-shell .case-portal-layout .case-group-subtypes button:focus-visible,
+    .public-case-shell .case-portal-layout .case-category-group-more button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; box-shadow: var(--aoto-focus-ring); }
+    .public-case-shell .case-portal-layout .case-category-group-more button:disabled { cursor: default; opacity: .65; }
+    @media (max-width: 639px) {
+      .public-case-shell .case-portal-layout .case-group-subtypes { gap: 8px; }
+      .public-case-shell .case-portal-layout .case-group-subtypes .filter-chip { min-height: var(--aoto-action-h-md); }
+      .public-case-shell .case-portal-layout [data-case-group-status] { flex-basis: 100%; text-align: center; }
+    }
+
+    /* shadcn/ui visual language using the portal's existing CSS tokens and native components. */
+    .public-case-shell{gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+    .public-case-shell .public-product-shell-head{margin:0;padding:2px 0 4px;align-items:center}
+    .public-case-shell .public-product-shell-head .section-kicker{font-size:11px;color:var(--blue)}
+    .public-case-shell .public-product-shell-head h1{margin:2px 0 0;font-size:26px;font-weight:700}
+    .public-case-shell .public-product-shell-head p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
+    .public-case-shell .case-portal-layout .case-clean-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px;min-width:0}
+    .public-case-shell .case-portal-layout .case-clean-head>div:first-child{flex:none}
+    .public-case-shell .case-portal-layout .case-clean-head h2{font-size:14px;font-weight:650;white-space:nowrap}
+    .public-case-shell .case-portal-layout .case-clean-head h2 small{margin-left:5px;color:var(--muted);font-size:12px;font-weight:450}
+    .public-case-shell .case-portal-layout .case-clean-tools{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+    .public-case-shell .case-portal-layout .case-search-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;flex:1 1 380px;max-width:650px;min-width:0;position:relative}
+    .public-case-shell .case-portal-layout .case-search-field svg{position:absolute;left:14px;top:13px;z-index:1;color:var(--muted);pointer-events:none}
+    .public-case-shell .case-portal-layout .case-search-field .admin-search{box-sizing:border-box;width:100%;max-width:none;min-width:0;height:44px;min-height:44px;margin:0;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:var(--aoto-radius-control);background:var(--panel);font-size:13px}
+    .public-case-shell .case-portal-layout .case-search-field .admin-search:focus-visible{border-color:var(--blue);outline:2px solid rgba(37,99,235,.16);outline-offset:0}
+    .public-case-shell .case-portal-layout .case-search-submit{box-sizing:border-box;min-height:44px;padding:0 20px;border:1px solid var(--blue);border-radius:var(--aoto-radius-action);background:var(--blue);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+    .public-case-shell .case-portal-layout .case-search-submit:hover{background:#1d4ed8}
+    .public-case-shell .case-portal-layout .case-search-submit:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .public-case-shell .case-portal-layout .case-clean-tools .result-count{min-height:0;padding:0;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+    .public-case-shell .case-portal-layout .case-option-a-filter{margin:0 0 18px;gap:0}
+    .public-case-shell .case-portal-layout .case-category-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+    .public-case-shell .case-portal-layout .case-category-groups>.case-category-group{flex:1 1 100%!important;width:100%!important;min-width:0!important;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .public-case-shell .case-portal-layout .case-category-group-head{min-height:30px;margin:0 0 12px;align-items:center;gap:8px}
+    .public-case-shell .case-portal-layout .case-category-group-head h3{margin:0;font-size:15px;font-weight:650;line-height:1.4;color:var(--ink)}
+    .public-case-shell .case-portal-layout .case-category-group-count{font-size:12px;font-weight:500;color:var(--muted)}
+    .public-case-shell .case-portal-layout .case-grid.case-portal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch;grid-auto-flow:row}
+    .public-case-shell .case-portal-layout .case-portal-card{box-sizing:border-box;min-width:0;min-height:0;height:100%;grid-template-rows:auto minmax(0,1fr);border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 5px 17px rgba(15,23,42,.052);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+    .public-case-shell .case-portal-layout .case-portal-card:hover{border-color:#bfd2f5;box-shadow:0 12px 28px rgba(37,99,235,.09);transform:translateY(-2px)}
+    .public-case-shell .case-portal-layout .case-portal-card .case-cover-link{width:100%;height:auto;aspect-ratio:16/9;border-radius:13px 13px 0 0;overflow:hidden;box-shadow:none}
+    .public-case-shell .case-portal-layout .case-portal-card .case-cover-link .case-img{width:100%;height:100%;object-fit:cover;object-position:center}
+    .public-case-shell .case-portal-layout .case-portal-card .case-cover-link .case-card-badge{display:none}
+    .public-case-shell .case-portal-layout .case-portal-card .case-cover-link .case-card-placeholder{width:100%;height:100%;min-height:0}
+    .public-case-shell .case-portal-layout .case-portal-card.no-media{min-height:0;grid-template-rows:auto minmax(0,1fr)}
+    .public-case-shell .case-portal-layout .case-portal-card .case-card-body,.public-case-shell .case-portal-layout .case-portal-card.no-media .case-card-body{min-height:0;height:auto;padding:14px 15px 13px;gap:10px;display:flex;flex-direction:column}
+    .public-case-shell .case-portal-layout .case-portal-card .case-title-row{min-height:42px;gap:0}
+    .public-case-shell .case-portal-layout .case-portal-card .case-title-row h3{font-size:15px;line-height:1.4;font-weight:650;-webkit-line-clamp:2}
+    .public-case-shell .case-portal-layout .case-portal-card .case-card-summary{display:none}
+    .public-case-shell .case-portal-layout .case-portal-card .tag-row{min-height:25px;gap:7px;display:flex;flex-wrap:nowrap;align-items:center;overflow:visible}
+    .public-case-shell .case-portal-layout .case-portal-card .tag-row span{display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;min-height:25px;padding:4px 9px;border-radius:8px;background:#eff6ff;color:#2555a4;font-size:11px;font-weight:500;line-height:1.4;white-space:nowrap}
+    .public-case-shell .case-portal-layout .case-portal-card .tag-row:empty{display:none}
+    .public-case-shell .case-portal-layout .case-portal-card .case-card-foot{min-height:26px;align-items:end;margin:auto 0 0;padding:0;border:0;align-self:stretch}
+    .public-case-shell .case-portal-layout .case-portal-card .case-card-foot em{font-size:12px;font-weight:600;color:var(--blue)}
+    .public-case-shell .case-portal-layout .case-portal-card .case-card-detail-link:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+    .public-case-shell .case-portal-layout .case-category-group-more{margin:10px 0 0!important;min-height:44px;gap:12px;justify-content:flex-start}
+    .public-case-shell .case-portal-layout .case-category-group-more [data-case-group-more],.public-case-shell .case-portal-layout .case-category-group-more [data-case-group-collapse]{min-height:40px;padding:0 12px;border-color:#bfd2f5;border-radius:10px;background:#fff;color:var(--blue);font-size:12px}
+    @media(max-width:1100px){.public-case-shell .case-portal-layout .case-grid.case-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:760px){.public-case-shell .case-portal-layout .case-clean-head{align-items:stretch;flex-direction:column}.public-case-shell .case-portal-layout .case-clean-tools{width:100%;justify-content:flex-start}.public-case-shell .case-portal-layout .case-search-field{flex-basis:100%;max-width:none}.public-case-shell .case-portal-layout .case-grid.case-portal-grid{grid-template-columns:minmax(0,1fr)}.public-case-shell .case-portal-layout .case-category-groups{gap:18px}.public-case-shell .case-portal-layout .case-directory-browser.has-directory{display:block}.public-case-shell .case-portal-layout .case-directory-browser>.aoto-small-directory{position:sticky;top:8px;max-height:none;overflow:visible;display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:10px;margin:0 0 16px;padding:8px 10px}.public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__items{display:flex;flex:1 1 auto;flex-direction:row;align-items:center;min-width:0;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain}.public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__item{width:auto;flex:0 0 auto;justify-content:center}.public-case-shell .case-portal-layout .case-directory-browser>.case-category-groups,.public-case-shell .case-portal-layout .case-directory-browser>.filter-empty{grid-column:auto;grid-row:auto}}
+    @media(max-width:520px){.public-case-shell .case-portal-layout .case-compact-filter{padding:12px}.public-case-shell .case-portal-layout .case-search-field{grid-template-columns:minmax(0,1fr) auto}.public-case-shell .case-portal-layout .case-search-submit{padding:0 14px}.public-case-shell .case-portal-layout .case-search-field .admin-search{width:100%;max-width:none;padding-left:40px}}
+    .public-case-shell .case-portal-layout .case-directory-browser.has-directory{display:grid;grid-template-columns:minmax(148px,176px) minmax(0,1fr);align-items:start;column-gap:20px}
+    .public-case-shell .case-portal-layout .case-directory-browser>.aoto-small-directory{--small-directory-scroll-offset:96px;position:sticky;top:16px;z-index:8;display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:0;padding:12px 10px;min-width:0;max-height:calc(100vh - 32px);overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:var(--aoto-radius-control);background:var(--panel)}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__label{flex:none;margin:0}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__items{display:flex;flex:0 1 auto;flex-direction:column;align-items:stretch;min-width:0;flex-wrap:nowrap;gap:5px;overflow:visible;max-width:100%}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__item{flex:0 0 auto;width:100%;justify-content:space-between;white-space:nowrap;text-align:left}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__item[aria-current="true"]{color:var(--panel);border-color:var(--blue);background:var(--blue)}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__item[aria-current="true"] .aoto-small-directory__count{color:inherit}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__branch{width:100%;min-width:0}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__branch>.aoto-small-directory__item{width:100%}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__children{margin-left:9px;padding-left:10px;border-left:1px solid var(--line)}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__children .aoto-small-directory__item{min-height:32px;padding:4px 8px;border-color:transparent;background:transparent;color:var(--muted);font-size:11px;font-weight:500}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__children .aoto-small-directory__item:hover,
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__children .aoto-small-directory__item[aria-current="true"]{border-color:#bfd2f5;background:var(--soft);color:var(--blue)}
+    .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__children .aoto-small-directory__count{font-size:10px}
+    @media(max-width:760px){
+      .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__branch{width:auto;flex:0 0 auto;flex-direction:row;align-items:center;gap:3px}
+      .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__branch>.aoto-small-directory__item{width:auto}
+      .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__children-disclosure>summary{display:flex;align-items:center;justify-content:center;width:28px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted)}
+      .public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__children-disclosure>.aoto-small-directory__children{position:fixed;max-width:calc(100vw - 32px)}
+    }
+
+    .public-case-shell .case-portal-layout .case-directory-browser>.case-category-groups{min-width:0;grid-column:2;grid-row:1}.public-case-shell .case-portal-layout .case-directory-browser>.filter-empty{grid-column:2;grid-row:2}
+    .public-case-shell .case-portal-layout .case-category-group{scroll-margin-top:96px}
+    @media(max-width:760px){.public-case-shell .case-portal-layout .case-directory-browser.has-directory{display:block}.public-case-shell .case-portal-layout .case-directory-browser>.aoto-small-directory{position:sticky;top:8px;max-height:none;overflow:visible;display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:10px;margin:0 0 16px;padding:8px 10px}.public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__items{display:flex;flex:1 1 auto;flex-direction:row;align-items:center;min-width:0;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain}.public-case-shell .case-portal-layout .case-directory-browser .aoto-small-directory__item{width:auto;flex:0 0 auto;justify-content:center}.public-case-shell .case-portal-layout .case-directory-browser>.case-category-groups{grid-column:auto;grid-row:auto}}
+    /* Case has no right-hand reminder rail: reclaim that shared shell track without changing other portal pages. */
+    @media(min-width:1281px){body.public-active-cases .public-workbench-shell{grid-template-columns:180px minmax(0,1fr)}}
+    body.public-active-cases .public-workbench-rail{display:none}
+    /* Keep the four-column card grid readable after reclaiming the unused rail. */
+    @media(max-width:760px){
+      .public-case-shell .case-portal-layout .case-clean-tools .result-count{display:none}
+      .public-case-shell .case-portal-layout .case-clean-tools .product-list-language{display:none}
+    }
+    body.public-workbench-body.public-active-cases .public-workbench-content.public-material-main{overflow-x:clip;overflow-y:visible}
+  </style>
+    <section class="case-portal-layout" data-case-all-results>
+      <section class="case-library-panel case-library-clean">
+        <div class="case-clean-head">
+          <div>
+            <h2>项目案例 <small data-case-heading-count><span data-case-heading-visible-count>2 条</span> · 全库 1 条待补图</small></h2>
+          </div>
+          <div class="case-clean-tools">
+            <div class="case-search-field">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+              <input class="admin-search" data-live-search name="q" form="case-directory-filter-form" value="" placeholder="搜索案例名称或关键词" aria-label="搜索案例名称或关键词" />
+              <button class="case-search-submit" type="submit" form="case-directory-filter-form">搜索</button>
+            </div>
+            <span class="result-count" data-result-count>共 2 条</span>
+            <div class="language-switch product-list-language" aria-label="案例语言切换">
+    <a class="active" href="/cases?lang=zh">中文</a>
+  </div>
+          </div>
+        </div>
+        <style>
+    .case-filter-complete{display:block!important;min-width:0;color:var(--ink);font-family:var(--font-main)}
+    .case-filter-complete .case-filter-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;margin:12px 0}
+    .case-filter-complete details{min-width:0}.case-filter-complete summary{cursor:pointer;padding:8px 4px;min-height:40px;font-size:13px;line-height:1.5}
+    .case-filter-complete .case-filter-tree>summary{display:list-item;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--aoto-radius-control);color:var(--blue);background:var(--soft);font-weight:var(--aoto-fw-action)}
+    .case-filter-complete .case-filter-tree[open]>summary,.case-filter-complete .case-filter-tree>summary:hover{border-color:var(--blue)}
+    .case-filter-complete summary::marker{color:var(--blue)}
+    .case-filter-complete .case-filter-tree-options{max-height:24rem;overflow:auto;overflow-wrap:anywhere;margin-top:8px;padding:2px 4px}
+    .case-filter-complete [data-case-option-branch]{margin:4px 0}.case-filter-complete [data-case-option-branch]>h4{margin:8px 4px;font-size:13px;line-height:1.5}
+    .case-filter-complete .case-location-tree .case-location-country-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;min-width:0;border-bottom:1px solid var(--line)}
+    .case-filter-complete .case-location-tree .case-location-country-row>.case-facet-option{flex:1 1 auto;min-width:0;margin:3px 0}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure{flex:0 0 38px;min-width:38px;align-self:flex-start}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure>summary{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:38px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:8px;list-style:none;background:var(--soft)}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure>summary::-webkit-details-marker{display:none}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure>summary::after{content:'';width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure[open]>summary::after{transform:rotate(225deg) translateY(-1px)}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure[open]{flex:1 0 100%;min-width:0}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure[open]>summary{justify-self:end;margin-left:auto}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure>.case-facet-option{display:flex;width:auto;max-width:100%;margin:4px 0;padding-left:10px}
+    .case-filter-complete .case-location-tree .case-location-city-disclosure[hidden]{display:none}
+    @media(max-width:640px){.case-filter-complete .case-location-tree .case-filter-tree-panel{padding:10px}.case-filter-complete .case-location-tree .case-filter-tree-options{max-height:min(55vh,24rem)}}
+    .case-filter-complete .case-facet-option{display:flex;align-items:center;gap:8px;min-height:40px;max-width:100%;margin:4px 0;padding:8px 10px;border-color:var(--line);border-radius:var(--aoto-radius-control);color:var(--ink);background:var(--panel);font-size:13px;font-weight:500;line-height:1.5}
+    .case-filter-complete .case-facet-option span{min-width:0;max-width:none;white-space:normal;overflow:visible;overflow-wrap:anywhere;flex:1}
+    .case-filter-complete .case-facet-option .case-facet-option-flag{display:inline-flex;flex:0 0 24px;align-items:center;justify-content:center;width:24px;min-width:24px;height:18px;line-height:0}.case-filter-complete .case-facet-option-flag img{display:block;width:24px;height:18px;flex:none;object-fit:cover}.case-filter-complete input[type=checkbox]{flex:none;accent-color:var(--blue)}
+    .case-filter-complete .case-facet-option:has(input:checked){color:var(--panel);border-color:var(--blue);background:var(--blue)}
+    .case-filter-complete .case-facet-option:has(input:checked) small{color:var(--blue);background:var(--panel)}
+    .case-filter-complete .case-facet-option:has(input:disabled){color:var(--muted);border-color:var(--line);background:var(--soft);cursor:not-allowed;opacity:.65}
+    .case-filter-complete label:has(>input[type=search]),.case-filter-complete label:has(>input[data-case-year-bound]){display:grid;gap:6px;margin-top:8px;color:var(--ink);font-size:13px;line-height:1.5}
+    .case-filter-complete input[type=search],.case-filter-complete input[data-case-year-bound]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--aoto-radius-control);color:var(--ink);background:var(--panel);font:inherit}
+    .case-filter-complete fieldset{box-sizing:border-box;min-width:0;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:var(--aoto-radius-control);background:var(--soft)}
+    .case-filter-complete legend{padding:0 6px;color:var(--ink);font-size:13px;font-weight:var(--aoto-fw-action)}
+    .case-filter-complete .case-filter-columns>fieldset{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
+    .case-filter-complete .case-filter-columns>fieldset>p,.case-filter-complete .case-filter-columns>fieldset>small,.case-filter-complete .case-filter-columns>fieldset>label:has(input[type=checkbox]){grid-column:1/-1}
+    .case-filter-complete .case-filter-columns>fieldset>label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;line-height:1.5}
+    .case-filter-complete p,.case-filter-complete fieldset>small{margin:6px 0;color:var(--muted);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+    .case-filter-complete [data-case-filter-state-label]{display:block;margin:10px 0 6px;color:var(--blue);font-size:13px}
+    .case-filter-complete [data-case-filter-status]{padding:8px 10px;border-left:3px solid var(--blue);background:var(--soft)}
+    .case-filter-complete [data-case-filter-validation]{color:var(--ink);font-weight:600}
+    .case-filter-complete .case-active-filter-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;color:var(--muted);font-size:12px}.case-filter-complete .case-active-filter-tag{max-width:100%;overflow-wrap:anywhere}
+    .case-filter-complete .case-filter-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);white-space:normal}
+    .case-filter-complete .case-filter-actions .filter-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:10px 16px;border:1px solid var(--line);border-radius:var(--aoto-radius-action);color:var(--blue);background:var(--panel);font-family:var(--font-main);font-size:var(--aoto-fs-action);font-weight:var(--aoto-fw-action);line-height:1.5;white-space:normal;cursor:pointer}
+    .case-filter-complete .case-filter-actions .case-filter-submit{color:var(--panel);border-color:var(--blue);background:var(--blue)}
+    .case-filter-complete .case-filter-actions .filter-chip:hover:not(:disabled){border-color:var(--blue)}.case-filter-complete button:disabled{cursor:not-allowed;opacity:.65}
+    .case-filter-complete button{min-height:40px}.case-filter-complete [hidden]{display:none!important}.case-filter-complete :focus-visible{outline:2px solid var(--blue);outline-offset:2px;box-shadow:var(--aoto-focus-ring)}
+    @media(max-width:640px){.case-filter-complete .case-filter-columns,.case-filter-complete .case-filter-columns>fieldset{grid-template-columns:minmax(0,1fr)}.case-filter-complete .case-filter-actions>button{flex:1 1 12rem}}
+    /* Case showcase: compact, accessible shadcn/ui-style controls on native GET forms. */
+    .public-case-shell .case-portal-layout .case-filter-complete.case-compact-filter{padding:14px 16px;gap:10px;border-radius:15px;box-shadow:0 3px 16px rgba(15,23,42,.045)}
+    .case-filter-complete .case-filter-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px;margin:0}
+    .case-filter-complete .case-filter-tree{position:relative;min-width:0}
+    .case-filter-complete .case-filter-tree>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:44px;padding:6px 12px;list-style:none;border:1px solid var(--line);border-radius:var(--aoto-radius-control);color:var(--ink);background:var(--panel);font-size:13px;font-weight:600;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+    .case-filter-complete .case-filter-tree-label{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+    .case-filter-complete .case-filter-tree>summary::-webkit-details-marker{display:none}
+    .case-filter-complete .case-filter-tree>summary::after{content:'';flex:none;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
+    .case-filter-complete .case-filter-tree[open]>summary::after{transform:rotate(225deg) translateY(-1px)}
+    .case-filter-complete .case-filter-tree[open]>summary,.case-filter-complete .case-filter-tree>summary:hover{border-color:#93b4f4;background:#f8fbff;color:var(--blue)}
+    .case-filter-complete .case-filter-tree[open]{grid-column:1/-1}
+    .case-filter-complete .case-filter-tree-panel{position:relative;width:100%;min-width:0;max-height:none;overflow:visible;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 12px 28px rgba(15,23,42,.08)}
+    .case-filter-complete .case-filter-tree-panel>p{margin:0 0 8px;font-size:12px;line-height:1.5}
+    .case-filter-complete .case-filter-tree-panel>label{display:grid;gap:5px;margin:8px 0;font-size:12px}
+    .case-filter-complete .case-filter-tree-options{max-height:min(18rem,45vh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+    .case-filter-complete .case-facet-option{border:1px solid var(--line);background:var(--panel);min-height:40px}
+    .case-filter-complete .case-facet-option:has(input:checked){color:#1d4ed8;border-color:#bfd2f5;background:#eff6ff}
+    .case-filter-complete .case-facet-option:has(input:checked) small{color:#1d4ed8;background:#fff}
+    .case-filter-complete .case-filter-year-tree fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:10px;border-color:var(--line);background:var(--soft)}
+    .case-filter-complete .case-filter-year-tree fieldset>legend,.case-filter-complete .case-filter-year-tree fieldset>p,.case-filter-complete .case-filter-year-tree fieldset>small,.case-filter-complete .case-filter-year-tree fieldset>label:has(input[type=checkbox]){grid-column:1/-1}
+    .case-filter-complete .case-filter-applied{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+    .case-filter-complete:not([data-case-filter-dirty='1']) .case-filter-applied:not(:has(.case-active-filter-tag)){display:none}
+    .case-filter-complete .case-filter-applied>strong{font-size:12px;font-weight:550;color:var(--muted);margin:0}
+    .case-filter-complete .case-active-filter-tags{margin:0;gap:7px}
+    .case-filter-complete .case-active-filter-tag{min-height:28px;padding:4px 9px;border:0;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:12px}
+    .case-filter-complete [data-case-filter-status]{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .case-filter-complete[data-case-filter-dirty='1'] [data-case-filter-status]{position:static;width:auto;height:auto;padding:6px 10px;overflow:visible;clip-path:none;white-space:normal;border:0;border-left:3px solid var(--blue);background:#f8fbff;font-size:12px}
+    .case-filter-complete .case-filter-actions{position:static;z-index:auto;gap:8px;align-items:center;flex-wrap:wrap;margin:0;padding:0;border:0}
+    .case-filter-complete .case-filter-actions .filter-chip{min-height:40px;padding:8px 13px;font-size:13px;font-weight:550}
+    .case-filter-complete .case-filter-actions .case-filter-submit{color:#fff;background:var(--blue);border-color:var(--blue)}
+    .case-filter-complete .case-filter-help,.case-filter-complete .case-filter-legacy{margin:0;min-width:0}
+    .case-filter-complete .case-filter-help>summary,.case-filter-complete .case-filter-legacy>summary{display:inline-flex;min-height:30px;align-items:center;padding:4px 0;color:var(--muted);font-size:12px;line-height:1.5;cursor:pointer}
+    .case-filter-complete .case-filter-help>p{font-size:12px;line-height:1.6;margin:4px 0}
+    .case-filter-complete .case-filter-legacy fieldset{margin:4px 0}
+    @media(max-width:1050px){.case-filter-complete .case-filter-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:640px){.case-filter-complete .case-filter-columns{grid-template-columns:repeat(2,minmax(0,1fr))}.case-filter-complete .case-filter-year-tree fieldset{grid-template-columns:1fr}}
+    /* Mobile first fold: keep the three primary filter entry points and all actions, but avoid one-control-per-row and three-line action stacks. */
+    @media(max-width:390px){
+      .public-case-shell .case-portal-layout .case-filter-complete.case-compact-filter{padding:9px 10px;gap:7px}
+      .case-filter-complete .case-filter-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .case-filter-complete .case-filter-tree>summary{min-height:38px;padding:0 9px;font-size:12px}
+      
+      .case-filter-complete .case-filter-applied{gap:6px}
+      .case-filter-complete .case-filter-actions{display:flex;flex-wrap:nowrap;gap:6px;margin:2px 0 0;padding:0}
+      .case-filter-complete .case-filter-actions>.filter-chip{flex:1 1 0;min-width:0;min-height:36px;padding:6px 5px;font-size:11px;line-height:1.2;white-space:nowrap}
+      .case-filter-complete .case-filter-help>summary{min-height:26px}
+    }
+  </style>
+  <section class="case-option-a-filter" aria-label="案例筛选">
+  <form id="case-directory-filter-form" class="case-compact-filter case-filter-complete" method="get" action="/cases" data-case-filter-form>
+    <input type="hidden" name="lang" value="zh">
+    <div class="case-filter-columns">
+      <details class="case-filter-tree case-location-tree" data-case-tree>
+    <summary><span class="case-filter-tree-label">国家 / 地区</span></summary>
+    <div class="case-filter-tree-panel">
+      <label>查找选项<input type="search" data-case-option-search aria-label="查找国家 / 地区选项" autocomplete="off"></label>
+      <div class="case-filter-tree-options"><div class="case-location-country-row"><label class="case-facet-option" title="日本" data-case-option-label>
+      <input type="checkbox" name="locationPath" value="[&quot;country&quot;,&quot;日本&quot;]" data-case-filter-input data-case-zero-option="0" data-facet-label="日本" aria-label="日本（1）">
+      <span class="case-facet-option-flag"><img class="case-facet-country-flag" src="/assets/flags/flag-icons-v7.3.2/jp.svg" width="24" height="18" data-country-flag="JP" alt="" aria-hidden="true" loading="eager" decoding="async"></span><span>日本</span><small>1</small></label><details class="case-location-city-disclosure" data-case-option-branch data-case-search-details><summary aria-label="展开日本城市" title="展开日本城市"></summary><label class="case-facet-option" title="日本 / 东京" data-case-option-label>
+      <input type="checkbox" name="locationPath" value="[&quot;city&quot;,&quot;日本&quot;,&quot;东京&quot;]" data-case-filter-input data-case-zero-option="0" data-facet-label="日本 / 东京" aria-label="日本 / 东京（1）">
+      <span>日本 / 东京</span><small>1</small></label></details></div><div class="case-location-country-row"><label class="case-facet-option" title="中国" data-case-option-label>
+      <input type="checkbox" name="locationPath" value="[&quot;country&quot;,&quot;中国&quot;]" data-case-filter-input data-case-zero-option="0" data-facet-label="中国" aria-label="中国（1）">
+      <span class="case-facet-option-flag"><img class="case-facet-country-flag" src="/assets/flags/flag-icons-v7.3.2/cn.svg" width="24" height="18" data-country-flag="CN" alt="" aria-hidden="true" loading="eager" decoding="async"></span><span>中国</span><small>1</small></label><details class="case-location-city-disclosure" data-case-option-branch data-case-search-details><summary aria-label="展开中国城市" title="展开中国城市"></summary><label class="case-facet-option" title="中国 / 深圳" data-case-option-label>
+      <input type="checkbox" name="locationPath" value="[&quot;city&quot;,&quot;中国&quot;,&quot;深圳&quot;]" data-case-filter-input data-case-zero-option="0" data-facet-label="中国 / 深圳" aria-label="中国 / 深圳（1）">
+      <span>中国 / 深圳</span><small>1</small></label></details></div></div>
+    </div></details>
+      <details class="case-filter-tree" data-case-tree>
+    <summary><span class="case-filter-tree-label">产品应用</span></summary>
+    <div class="case-filter-tree-panel">
+      <label>查找选项<input type="search" data-case-option-search aria-label="查找产品应用选项" autocomplete="off"></label>
+      <div class="case-filter-tree-options"><details data-case-option-branch data-case-search-details><summary>新零售</summary>
+      <label class="case-facet-option" title="新零售" data-case-option-label>
+      <input type="checkbox" name="typePath" value="[&quot;新零售&quot;]" data-case-filter-input data-case-zero-option="0" data-facet-label="新零售" aria-label="新零售（1）">
+      <span>新零售</span><small>1</small></label></details><details data-case-option-branch data-case-search-details><summary>影视</summary>
+      <label class="case-facet-option" title="影视" data-case-option-label>
+      <input type="checkbox" name="typePath" value="[&quot;影视&quot;]" data-case-filter-input data-case-zero-option="0" data-facet-label="影视" aria-label="影视（1）">
+      <span>影视</span><small>1</small></label></details><details data-case-option-branch data-case-search-details><summary>关联产品系列</summary>
+      <label class="case-facet-option" title="QA 产品 A" data-case-option-label>
+      <input type="checkbox" name="product" value="QA 产品 A" data-case-filter-input data-case-zero-option="0" data-facet-label="QA 产品 A" aria-label="QA 产品 A（1）">
+      <span>QA 产品 A</span><small>1</small></label><label class="case-facet-option" title="QA 合成产品 C" data-case-option-label>
+      <input type="checkbox" name="product" value="QA 合成产品 C" data-case-filter-input data-case-zero-option="0" data-facet-label="QA 合成产品 C" aria-label="QA 合成产品 C（1）">
+      <span>QA 合成产品 C</span><small>1</small></label></details></div>
+    </div></details>
+      <details class="case-filter-tree case-filter-year-tree" data-case-tree><summary>案例时间</summary><div class="case-filter-tree-panel"><fieldset><legend>项目年份</legend>
+        <label>起始年<input type="text" name="yearFrom" value="" inputmode="numeric" pattern="(19|20)[0-9]{2}" data-case-year-bound autocomplete="off"></label>
+        <label>结束年<input type="text" name="yearTo" value="" inputmode="numeric" pattern="(19|20)[0-9]{2}" data-case-year-bound autocomplete="off"></label>
+        <label><input type="checkbox" name="yearMissing" value="1" data-case-filter-input data-facet-label="仅未登记年份">仅未登记年份（先清空起止年）</label>
+        
+      </fieldset></div></details>
+    </div>
+    <div class="case-filter-applied">
+      <strong data-case-filter-state-label>已应用条件</strong>
+      <div class="case-active-filter-tags" data-active-filter-tags aria-live="polite"></div>
+    </div>
+    <p data-case-filter-status role="status">当前结果和选项计数对应已应用条件。</p>
+    
+    <p role="alert" data-case-filter-validation hidden></p>
+    <div class="case-filter-actions"><button type="submit" class="filter-chip case-filter-submit">应用筛选</button><button type="button" class="filter-chip" data-filter-reset>全部清除</button><button type="button" class="filter-chip" data-case-filter-revert>撤销未应用修改</button></div>
+  </form></section>
+        <div class="case-directory-browser has-directory">
+        <style data-small-directory-styles>
+    .aoto-small-directory{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;margin:0 0 18px;color:var(--ink);font:inherit;font-size:12px}
+    .aoto-small-directory__label{flex:none;margin-right:4px;color:var(--muted);line-height:1.5}
+    .aoto-small-directory__items{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;max-width:100%}
+    .aoto-small-directory .aoto-small-directory__item{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:var(--aoto-action-h-sm,36px);max-width:100%;padding:6px 11px;border:1px solid var(--line);border-radius:var(--aoto-radius-control,12px);color:var(--ink);background:var(--panel);font:inherit;font-size:12px;font-weight:var(--aoto-fw-action,600);line-height:1.4;text-decoration:none;cursor:pointer}
+    .aoto-small-directory__item>span{min-width:0;overflow-wrap:anywhere;text-align:start}
+    .aoto-small-directory .aoto-small-directory__item:hover:not([aria-disabled="true"]),.aoto-small-directory .aoto-small-directory__item[aria-current="true"]{color:var(--blue);border-color:var(--blue);background:var(--soft)}
+    .aoto-small-directory__count{flex:none;color:var(--muted);font-size:11px;font-weight:400}
+    .aoto-small-directory .aoto-small-directory__item:focus-visible{outline:2px solid var(--blue);outline-offset:2px;box-shadow:var(--aoto-focus-ring)}
+    .aoto-small-directory .aoto-small-directory__item[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+    .aoto-small-directory [hidden]{display:none!important}
+    .aoto-small-directory__branch{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .aoto-small-directory__children-disclosure{position:relative;min-width:0}
+    .aoto-small-directory__children-disclosure>summary{display:none}
+    .aoto-small-directory__children{display:flex;flex-direction:column;gap:4px;margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
+    .aoto-small-directory__children .aoto-small-directory__item{min-height:32px;padding:4px 8px;font-size:11px;justify-content:space-between}
+    @media(max-width:760px){
+      .aoto-small-directory__branch{position:relative;flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:3px;width:auto}
+      .aoto-small-directory__branch>.aoto-small-directory__item{width:auto;flex:0 0 auto}
+      .aoto-small-directory__children-disclosure{flex:0 0 auto}
+      .aoto-small-directory__children-disclosure>summary{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:28px;min-height:32px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--panel);cursor:pointer;list-style:none}
+      .aoto-small-directory__children-disclosure>summary::-webkit-details-marker{display:none}
+      .aoto-small-directory__branch>.aoto-small-directory__children{display:none;position:fixed;top:var(--small-directory-menu-top,72px);left:var(--small-directory-menu-left,16px);z-index:30;box-sizing:border-box;width:min(240px,calc(100vw - 32px));max-height:52vh;overflow:auto;margin:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 10px 24px rgba(15,23,42,.14)}
+      .aoto-small-directory__branch:has(>.aoto-small-directory__children-disclosure[open])>.aoto-small-directory__children{display:flex}
+    }
+    @media(max-width:540px){.aoto-small-directory{gap:6px;margin-bottom:16px}.aoto-small-directory__items{gap:6px}.aoto-small-directory .aoto-small-directory__item{padding:6px 9px}}
+    @media(pointer:coarse){.aoto-small-directory .aoto-small-directory__item{min-height:var(--aoto-action-h-md,44px)}}
+  </style><nav id="case-small-directory" class="aoto-small-directory" aria-label="案例分类目录" data-small-directory><span class="aoto-small-directory__label">目录</span><div class="aoto-small-directory__items"><a class="aoto-small-directory__item" data-small-directory-key="影视" data-small-directory-track href="/cases?lang=zh&amp;typePath=%5B%22%E5%BD%B1%E8%A7%86%22%5D#case-group-%E5%BD%B1%E8%A7%86"><span>影视</span><small class="aoto-small-directory__count">1</small></a><a class="aoto-small-directory__item" data-small-directory-key="新零售" data-small-directory-track href="/cases?lang=zh&amp;typePath=%5B%22%E6%96%B0%E9%9B%B6%E5%94%AE%22%5D#case-group-%E6%96%B0%E9%9B%B6%E5%94%AE"><span>新零售</span><small class="aoto-small-directory__count">1</small></a></div></nav>
+        <div class="case-category-groups" style="overflow-anchor:none">
+          <section class="case-category-group" id="case-group-影视" data-case-restore-count="0" data-case-category-group="影视" data-case-group-key="影视" data-case-group-identities="[&quot;qa-figma-case-1&quot;]" data-case-group-total="1" data-case-group-snapshot="0000000000000000000000000000000000000000000000000000000000000000" data-case-group-cursor="qa-figma-case-1" data-case-group-url="/cases?lang=zh" data-case-group-error="" data-case-group-subtype="" style="flex-basis:100%;width:100%">
+            <div class="case-category-group-head"><div><h3 tabindex="-1">影视</h3></div><span class="case-category-group-count">1 项</span></div>
+            
+            <div class="case-grid case-portal-grid"><article data-case-directory-id="qa-figma-case-1" class="case-card case-portal-card case-layout-unknown" style="position:relative" data-filter-card data-filter-tags="QA 案例 A 影视 影视 中国 中国 深圳 中国 深圳 2025 2025 public 影视 中国 2025 public QA 产品 A QA 合成产品 C QA 产品 A QA 合成产品 C QA 产品 A QA 合成产品 C" data-case-industry="影视" data-filter-industry="影视" data-filter-region="中国" data-filter-region-facet="中国" data-location-matches="{&quot;country&quot;:[&quot;中国&quot;],&quot;region&quot;:[&quot;中国&quot;],&quot;place&quot;:[&quot;深圳&quot;]}" data-filter-place="深圳" data-filter-products="QA 产品 A||QA 合成产品 C" data-filter-year="2025" data-filter-year-facet="2025" data-filter-public-scope="public">
+    <a class="case-card-detail-link" href="/cases/qa-figma-case-1?lang=zh" aria-label="查看详情：QA 案例 A" style="position:absolute;inset:0;z-index:1;border-radius:inherit"></a>
+    <div class="case-cover-link" style="pointer-events:none" data-case-image-cover data-case-image-state="loading" data-case-image-case-id="qa-figma-case-1"><span class="case-card-badge">影视</span><img class="library-card-img case-img" src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png" data-case-card-image data-case-image-retry-src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png" data-case-image-original-src="/storage-files/aoto337-synthetic-media/synthetic-media/qa-hifi-case-hero.png" alt="QA 案例 A 项目主图" loading="eager" fetchpriority="high" decoding="async"><span class="case-image-fallback" data-case-image-error role="status" hidden style="display:none;position:absolute;inset:0;align-content:center;justify-items:center;gap:8px"><span data-case-image-message>图片加载失败</span><button class="filter-chip" type="button" data-case-image-retry aria-label="重试图片：QA 案例 A" style="position:relative;z-index:2;pointer-events:auto;min-height:44px">重试</button></span></div>
+    <div class="case-card-body" style="pointer-events:none">
+      <div class="case-title-row"><h3>QA 案例 A</h3></div>
+      <div class="tag-row"><span title="影视">影视</span><span title="中国">中国</span><span title="QA 产品 A">QA 产品 A</span></div>
+      <div class="case-card-foot"><em>查看详情</em></div>
+    </div>
+  </article></div>
+          </section><section class="case-category-group" id="case-group-新零售" data-case-restore-count="0" data-case-category-group="新零售" data-case-group-key="新零售" data-case-group-identities="[&quot;qa-figma-case-3&quot;]" data-case-group-total="1" data-case-group-snapshot="0000000000000000000000000000000000000000000000000000000000000000" data-case-group-cursor="qa-figma-case-3" data-case-group-url="/cases?lang=zh" data-case-group-error="" data-case-group-subtype="" style="flex-basis:100%;width:100%">
+            <div class="case-category-group-head"><div><h3 tabindex="-1">新零售</h3></div><span class="case-category-group-count">1 项</span></div>
+            
+            <div class="case-grid case-portal-grid"><article data-case-directory-id="qa-figma-case-3" class="case-card case-portal-card case-layout-unknown no-media" style="position:relative" data-filter-card data-filter-tags="南岸零售展示 新零售 新零售 日本 日本 东京 日本 东京 2024 2024 public 新零售 日本 2024 public" data-case-industry="新零售" data-filter-industry="新零售" data-filter-region="日本" data-filter-region-facet="日本" data-location-matches="{&quot;country&quot;:[&quot;日本&quot;],&quot;region&quot;:[&quot;日本&quot;],&quot;place&quot;:[&quot;东京&quot;]}" data-filter-place="东京" data-filter-products="" data-filter-year="2024" data-filter-year-facet="2024" data-filter-public-scope="public">
+    <a class="case-card-detail-link" href="/cases/qa-figma-case-3?lang=zh" aria-label="查看详情：南岸零售展示" style="position:absolute;inset:0;z-index:1;border-radius:inherit"></a>
+    <div class="case-cover-link no-media image-missing" style="pointer-events:none" aria-label="南岸零售展示 暂无公开案例图片"><span class="case-card-badge">新零售</span><span class="case-card-placeholder" aria-hidden="true"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h6l4 4V20H7Z"/><path d="M13 3.8V8h4"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></span><span>案例封面待补</span></span></div>
+    <div class="case-card-body" style="pointer-events:none">
+      <div class="case-title-row"><h3>南岸零售展示</h3></div>
+      <div class="tag-row"><span title="新零售">新零售</span><span title="日本">日本</span></div>
+      <div class="case-card-foot"><em>查看详情</em></div>
+    </div>
+  </article></div>
+          </section>
+        </div>
+        <div class="filter-empty" data-filter-empty hidden>没有匹配的案例，换一个行业、地点、时间或关键词试试。<a href="#case-directory-filter-form">调整或清除筛选</a></div>
+        </div>
+      </section>
+    </section>
+<script>(() => {
+    const root = document.currentScript?.previousElementSibling?.classList?.contains('case-portal-layout')
+      ? document.currentScript.previousElementSibling : document.querySelector('.case-portal-layout');
+    if (!root) return;
+    function initializeCaseCardImages(root, browserWindow = window) {
+  const images = [...root.querySelectorAll('[data-case-card-image]')];
+  if (!images.length) return;
+  const states = [];
+  for (const image of images) {
+    if (image.dataset.caseImageBound === '1') continue;
+    const cover = image.closest('[data-case-image-cover]');
+    const panel = cover?.querySelector('[data-case-image-error]');
+    const retry = cover?.querySelector('[data-case-image-retry]');
+    const message = cover?.querySelector('[data-case-image-message]');
+    const originalSource = image.getAttribute('data-case-image-original-src');
+    const retrySource = image.getAttribute('data-case-image-retry-src') || originalSource;
+    if (!cover || !panel || !retry || !message || !originalSource || !retrySource) continue;
+    image.dataset.caseImageBound = '1';
+    const originalDisplay = image.style.display;
+    let inFlight = false;
+    const sameSource = () => image.getAttribute('src') === retrySource;
+    const setState = (state) => {
+      cover.dataset.caseImageState = state;
+      const failed = state === 'error';
+      const retrying = state === 'retrying';
+      inFlight = retrying;
+      panel.hidden = !(failed || retrying);
+      panel.style.display = failed || retrying ? 'grid' : 'none';
+      image.style.display = failed ? 'none' : originalDisplay;
+      retry.disabled = retrying || !sameSource();
+      retry.textContent = retrying ? '正在重试…' : '重试';
+      message.textContent = retrying ? '正在重新加载图片…' : '图片加载失败';
+      cover.setAttribute('aria-busy', retrying ? 'true' : 'false');
+    };
+    image.addEventListener('load', () => {
+      if (image.naturalWidth > 0) setState('ready');
+    });
+    image.addEventListener('error', () => setState('error'));
+    retry.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (inFlight || retry.disabled || !sameSource() || image.isConnected === false) return;
+      setState('retrying');
+      // Retry the same bounded display URL. Never turn a failed thumbnail
+      // into an automatic full-resolution original download.
+      image.setAttribute('src', retrySource);
+    });
+    const reconcile = (restored = false) => {
+      if (image.isConnected === false) return;
+      if (image.complete && image.naturalWidth > 0) setState('ready');
+      else if (image.complete || (restored && inFlight)) setState('error');
+    };
+    reconcile();
+    states.push(reconcile);
+  }
+  // A normal language/filter navigation gets fresh DOM. A back/forward-cache
+  // restore must not leave an interrupted retry disabled, or start requests by
+  // itself; the next attempt still requires an explicit click.
+  if (states.length) browserWindow.addEventListener('pageshow', (event) => {
+    states.forEach((reconcile) => reconcile(Boolean(event.persisted)));
+  });
+}
+    initializeCaseCardImages(root);
+    const CASE_DIRECTORY_VIEW_STATE_BUDGET = {"groups":32,"serializedChars":4096,"groupKeyChars":128,"subtypeChars":80,"visibleCount":1000};
+    function caseDirectoryViewStateRowFitsBudget(row) {
+  if (!Array.isArray(row) || row.length !== 3) return false;
+  const [key, subtype, count] = row;
+  return typeof key === 'string' && !!key && key.length <= CASE_DIRECTORY_VIEW_STATE_BUDGET.groupKeyChars
+    && typeof subtype === 'string' && subtype.length <= CASE_DIRECTORY_VIEW_STATE_BUDGET.subtypeChars
+    && Number.isSafeInteger(count) && count >= 0 && count <= CASE_DIRECTORY_VIEW_STATE_BUDGET.visibleCount;
+}
+    function initializeCaseDetailReturn(root, browserWindow = window) {
+  if (!root.dataset.caseReturnBound) {
+    root.dataset.caseReturnBound = '1';
+    root.addEventListener('click', event => {
+      const link = event.target.closest?.('a.case-card-detail-link');
+      if (!link || !root.contains(link)) return;
+      const state = Array.from(root.querySelectorAll('[data-case-group-key]')).map(group => [
+        group.dataset.caseGroupKey, group.dataset.caseGroupSubtype || '',
+        Math.min(CASE_DIRECTORY_VIEW_STATE_BUDGET.visibleCount, group.querySelectorAll('[data-case-directory-id]:not([hidden])').length)
+      ]);
+      const detail = new browserWindow.URL(link.href, browserWindow.location.href);
+      const back = new browserWindow.URL(browserWindow.location.href);
+      if (back.pathname !== '/cases' || detail.origin !== back.origin || !detail.pathname.startsWith('/cases/')) return;
+      ['caseFragment','caseAfter','caseLimit','caseSnapshot','caseGroup','caseSubtypeGroup','caseSubtype'].forEach(key=>back.searchParams.delete(key));
+      const clickedGroupKey = link.closest('[data-case-group-key]')?.dataset.caseGroupKey || '';
+      // Match the server view-state budget. Below it, keep the exact existing state.
+      let viewState = state.length <= CASE_DIRECTORY_VIEW_STATE_BUDGET.groups && state.every(caseDirectoryViewStateRowFitsBudget)
+        ? JSON.stringify(state) : '';
+      if (!viewState || viewState.length > CASE_DIRECTORY_VIEW_STATE_BUDGET.serializedChars) {
+        // The over-budget state previously restored no groups. Keep only the
+        // clicked group when it fits; do not pick priorities for other groups.
+        const clickedState = state.find(([key]) => key === clickedGroupKey);
+        const canRestoreClicked = caseDirectoryViewStateRowFitsBudget(clickedState);
+        viewState = JSON.stringify(canRestoreClicked ? [clickedState] : []);
+      }
+      back.searchParams.set('caseView', viewState);
+      back.hash = 'case-group-' + clickedGroupKey;
+      const primaryClick = event.button === 0
+        && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+      if (primaryClick) {
+        try {
+          browserWindow.history?.replaceState?.(
+            browserWindow.history.state,
+            '',
+            back.pathname + back.search + back.hash
+          );
+        } catch {
+          // The detail link still carries the validated return URL as fallback.
+        }
+      }
+      detail.searchParams.set('returnTo', back.pathname + back.search + back.hash);
+      link.href = detail.pathname + detail.search;
+    }, true);
+  }
+}
+    initializeCaseDetailReturn(root, window);
+    function initializeCaseFilters(root, browserWindow) {
+  const form = root.querySelector('[data-case-filter-form]');
+  if (!form || form.dataset.caseFiltersBound) return;
+  form.dataset.caseFiltersBound = '1';
+  const inputs = Array.from(form.querySelectorAll('[data-case-filter-input]'));
+  const bounds = Array.from(form.querySelectorAll('[data-case-year-bound]'));
+  // Only the top-level flyouts are mutually exclusive. Nested option
+  // branches retain their existing selected/search state.
+  const trees = Array.from(form.querySelectorAll('[data-case-tree]'));
+  const closeTrees = except => {
+    trees.forEach(tree => { if (tree !== except && tree.open) tree.open = false; });
+  };
+  const initiallyOpen = trees.find(tree => tree.open);
+  closeTrees(initiallyOpen);
+  trees.forEach(tree => tree.addEventListener('toggle', () => {
+    if (tree.open) closeTrees(tree);
+  }));
+  form.ownerDocument?.addEventListener?.('click', event => {
+    const inside = event.target?.closest?.('[data-case-tree]');
+    if (!inside || !trees.includes(inside)) closeTrees();
+  });
+  form.ownerDocument?.addEventListener?.('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const expanded = trees.find(tree => tree.open);
+    if (!expanded) return;
+    closeTrees();
+    expanded.querySelector('summary')?.focus();
+    event.preventDefault();
+  });
+  const search = root.querySelector('[data-live-search]');
+  const tags = form.querySelector('[data-active-filter-tags]');
+  const status = form.querySelector('[data-case-filter-status]');
+  const stateLabel = form.querySelector('[data-case-filter-state-label]');
+  const validation = form.querySelector('[data-case-filter-validation]');
+  const allowed = new Set(['industry', 'country', 'region', 'place', 'year', 'product', 'locationPath', 'typePath', 'yearMissing']);
+  const initial = { checked: inputs.map(input => input.checked), bounds: bounds.map(input => input.value), q: search?.value || '' };
+  const value = name => String(bounds.find(input => input.name === name)?.value || '').trim();
+  const selected = () => inputs.filter(input => input.checked);
+  // The original checkbox value remains untouched for legacy URLs and Apply.
+  const publicFacetLabel = input => {
+    // Same delimiter as officialCaseCategories. Only visible text changes;
+    // the original input value remains intact for submission and reset.
+    const cleaned = value => String(value ?? '').split(/[、,，/|]+/)
+      .map(part => part.trim())
+      .filter(part => part && !/^(?:待归类|未归类|未标注行业|未分类|待分类|分类待确认)$/.test(part)).join(' / ');
+    let category = input.name === 'industry' ? input.value : '';
+    if (input.name === 'typePath') {
+      try {
+        const path = JSON.parse(input.value);
+        if (Array.isArray(path)) category = String(path[0] || '');
+      } catch {}
+    }
+    const label = input.dataset.facetLabel || input.value;
+    if (!category) return label;
+    const publicLabel = cleaned(category);
+    return publicLabel ? label.replace(category, publicLabel) : '已保存的分类条件';
+  };
+  const signature = () => JSON.stringify([inputs.map(input => input.checked), bounds.map(input => input.value), search?.value || '']);
+  const initialSignature = signature();
+  const showError = message => { validation.textContent = message; validation.hidden = !message; };
+  const refresh = () => {
+    const dirty = signature() !== initialSignature;
+    form.dataset.caseFilterDirty = dirty ? '1' : '0';
+    stateLabel.textContent = dirty ? '待应用条件' : '已应用条件';
+    status.textContent = dirty
+      ? '条件已修改，当前结果和计数仍是上次应用的全库结果；点击“应用筛选”更新。'
+      : '当前结果和选项计数对应已应用条件。';
+    // A zero from the previous applied query must not trap a new draft after
+    // another dimension is cleared. It is still a stale count, not a new one.
+    inputs.forEach(input => { input.disabled = !dirty && !input.checked && input.dataset.caseZeroOption === '1'; });
+    const chips = [];
+    if (search?.value.trim()) chips.push(['q', search.value, '关键词：' + search.value.trim()]);
+    selected().forEach(input => chips.push([input.name, input.value, publicFacetLabel(input)]));
+    bounds.filter(input => input.value).forEach(input => chips.push([input.name, input.value, (input.name === 'yearFrom' ? '起始年：' : '结束年：') + input.value]));
+    tags.replaceChildren();
+    if (!chips.length) tags.textContent = '无筛选条件';
+    for (const [key, raw, label] of chips) {
+      const button = form.ownerDocument.createElement('button');
+      button.type = 'button'; button.className = 'case-active-filter-tag';
+      button.dataset.clearFilter = key; button.dataset.clearValue = raw;
+      button.setAttribute('aria-label', '清除' + label); button.textContent = label + ' ×';
+      tags.appendChild(button);
+    }
+  };
+  const rangeError = () => {
+    const from = value('yearFrom'), to = value('yearTo');
+    if (selected().some(input => input.name === 'yearMissing' && input.value !== '1')) return '未登记年份条件无效，请清除后重新选择。';
+    if ([from, to].some(raw => raw && !/^(?:19|20)\d{2}$/.test(raw))) return '起止年须为 1900–2099 的四位年份。';
+    if (from && to && Number(from) > Number(to)) return '起始年不能晚于结束年，请修正或清除范围。';
+    if ((from || to) && selected().some(input => input.name === 'yearMissing')) return '“仅未登记年份”不能与年份范围同时使用。';
+    return '';
+  };
+  const draftStorageKey = 'aoto:case-filter-drafts:v1';
+  const currentPageKey = () => (browserWindow.location.pathname || '/cases') + (browserWindow.location.search || '');
+  const readDrafts = () => {
+    try { return JSON.parse(browserWindow.sessionStorage?.getItem(draftStorageKey) || '{}') || {}; }
+    catch { return {}; }
+  };
+  const writeDrafts = drafts => {
+    try { browserWindow.sessionStorage?.setItem(draftStorageKey, JSON.stringify(drafts)); } catch {}
+  };
+  const captureUnappliedDraft = () => ({
+    inputs: inputs.filter(input => input.name !== 'locationPath').map(input => ({
+      name: input.name, value: input.value, checked: input.checked
+    })),
+    bounds: bounds.map(input => ({ name: input.name, value: input.value })),
+    q: search?.value || ''
+  });
+  const rememberUnappliedDraft = target => {
+    const drafts = readDrafts();
+    const snapshot = captureUnappliedDraft();
+    drafts[currentPageKey()] = snapshot;
+    drafts[target] = snapshot;
+    writeDrafts(drafts);
+  };
+  let preserveDraftOnPagehide = true;
+  browserWindow.addEventListener('pagehide', () => {
+    if (!preserveDraftOnPagehide) return;
+    const drafts = readDrafts();
+    drafts[currentPageKey()] = captureUnappliedDraft();
+    writeDrafts(drafts);
+  });
+  const restoreUnappliedDraft = () => {
+    const draft = readDrafts()[currentPageKey()];
+    if (!draft) return;
+    for (const saved of draft.inputs || []) {
+      const input = inputs.find(item => item.name === saved.name && item.value === saved.value);
+      if (input) input.checked = Boolean(saved.checked);
+    }
+    for (const saved of draft.bounds || []) {
+      const input = bounds.find(item => item.name === saved.name);
+      if (input) input.value = saved.value || '';
+    }
+    if (search && typeof draft.q === 'string') search.value = draft.q;
+  };
+  const applyLocationImmediately = () => {
+    const params = new browserWindow.URLSearchParams(browserWindow.location.search);
+    params.delete('locationPath');
+    inputs.filter(input => input.name === 'locationPath' && input.checked)
+      .forEach(input => params.append('locationPath', input.value));
+    ['page', 'caseFragment', 'caseGroup', 'caseAfter', 'caseLimit', 'caseSnapshot',
+      'caseSubtypeGroup', 'caseSubtype', 'caseView'].forEach(key => params.delete(key));
+    params.set('lang', 'zh');
+    const target = '/cases?' + params.toString();
+    rememberUnappliedDraft(target);
+    browserWindow.location.href = browserWindow.__aotoCandidateUrl ? browserWindow.__aotoCandidateUrl(target) : target;
+  };
+  const apply = event => {
+    event.preventDefault();
+    const error = rangeError();
+    if (error) { showError(error); bounds[0]?.focus(); return; }
+    if (!form.reportValidity()) return;
+    const params = new browserWindow.URLSearchParams(browserWindow.location.search);
+    ['q', 'category', 'industry', 'country', 'region', 'place', 'city', 'year', 'product', 'locationPath', 'typePath', 'yearFrom', 'yearTo', 'yearMissing', 'facet', 'page', 'caseFragment', 'caseGroup', 'caseAfter', 'caseLimit', 'caseSnapshot', 'caseSubtypeGroup', 'caseSubtype', 'caseView'].forEach(key => params.delete(key));
+    params.set('lang', 'zh');
+    if (search?.value.trim()) params.set('q', search.value.trim());
+    selected().forEach(input => { if (allowed.has(input.name)) params.append(input.name, input.value); });
+    bounds.forEach(input => { if (input.value.trim()) params.set(input.name, input.value.trim()); });
+    const target = '/cases?' + params.toString();
+    preserveDraftOnPagehide = false;
+    const drafts = readDrafts();
+    delete drafts[target];
+    writeDrafts(drafts);
+    browserWindow.location.href = browserWindow.__aotoCandidateUrl ? browserWindow.__aotoCandidateUrl(target) : target;
+  };
+  form.addEventListener('submit', apply);
+  inputs.forEach(input => input.addEventListener('change', () => {
+    showError('');
+    if (input.name === 'locationPath') {
+      let path;
+      try { path = JSON.parse(input.value); } catch {}
+      if (input.checked && Array.isArray(path)) {
+        const sameCountry = candidate => {
+          try {
+            const candidatePath = JSON.parse(candidate.value);
+            return Array.isArray(candidatePath) && candidatePath[1] === path[1];
+          } catch { return false; }
+        };
+        if (path[0] === 'city') {
+          inputs.filter(candidate => candidate.name === 'locationPath' && sameCountry(candidate)
+            && candidate.checked && (() => { try { return JSON.parse(candidate.value)[0] === 'country'; } catch { return false; } })())
+            .forEach(candidate => { candidate.checked = false; });
+        } else if (path[0] === 'country') {
+          inputs.filter(candidate => candidate.name === 'locationPath' && candidate !== input
+            && sameCountry(candidate) && candidate.checked
+            && (() => { try { return JSON.parse(candidate.value)[0] === 'city'; } catch { return false; } })())
+            .forEach(candidate => { candidate.checked = false; });
+        }
+      }
+      applyLocationImmediately();
+    } else refresh();
+  }));
+  bounds.forEach(input => input.addEventListener('input', () => { showError(''); refresh(); }));
+  search?.addEventListener('input', refresh);
+  search?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
+  });
+  tags.addEventListener('click', event => {
+    const button = event.target.closest?.('[data-clear-filter]');
+    if (!button || !tags.contains(button)) return;
+    const key = button.dataset.clearFilter;
+    if (key === 'q' && search) search.value = '';
+    else if (['yearFrom', 'yearTo'].includes(key)) bounds.filter(input => input.name === key).forEach(input => { input.value = ''; });
+    else inputs.filter(input => input.name === key && input.value === button.dataset.clearValue).forEach(input => { input.checked = false; });
+    showError('');
+    if (key === 'locationPath') { applyLocationImmediately(); return; }
+    refresh();
+  });
+  form.querySelector('[data-filter-reset]')?.addEventListener('click', () => {
+    inputs.forEach(input => { input.checked = false; }); bounds.forEach(input => { input.value = ''; });
+    if (search) search.value = ''; showError(''); refresh();
+  });
+  form.querySelector('[data-case-filter-revert]')?.addEventListener('click', () => {
+    inputs.forEach((input, index) => { input.checked = initial.checked[index]; });
+    bounds.forEach((input, index) => { input.value = initial.bounds[index]; });
+    if (search) search.value = initial.q; showError(''); refresh();
+  });
+  form.querySelectorAll('[data-case-option-search]').forEach(input => {
+    const tree = input.closest('[data-case-tree]');
+    // Option trees are static within a Case page. Defer their DOM scans until
+    // someone actually searches options, then reuse the index on each keystroke.
+    let optionIndex;
+    const filterOptions = () => {
+      if (!optionIndex) {
+        const labels = Array.from(tree.querySelectorAll('[data-case-option-label]')).map(label => {
+          const control = label.querySelector('input');
+          return { label, control, searchable: (control.dataset.facetLabel || '').normalize('NFKC').toLowerCase() };
+        });
+        const details = Array.from(tree.querySelectorAll('[data-case-search-details]'));
+        const branches = Array.from(tree.querySelectorAll('[data-case-option-branch]')).map(branch => ({
+          branch, labels: Array.from(branch.querySelectorAll('[data-case-option-label]'))
+        }));
+        optionIndex = { labels, details, branches };
+      }
+      const { labels, details, branches } = optionIndex;
+      const query = input.value.normalize('NFKC').trim().toLowerCase();
+      labels.forEach(({ label, control, searchable }) => {
+        label.hidden = !control.checked && query && !searchable.includes(query);
+      });
+      branches.forEach(({ branch, labels: options }) => {
+        branch.hidden = Boolean(query) && !options.some(label => !label.hidden);
+      });
+      details.forEach(detail => {
+        if (query && detail.dataset.caseSearchWasOpen === undefined) detail.dataset.caseSearchWasOpen = String(detail.open);
+        if (query) detail.open = true;
+        else if (detail.dataset.caseSearchWasOpen !== undefined) { detail.open = detail.dataset.caseSearchWasOpen === 'true'; delete detail.dataset.caseSearchWasOpen; }
+      });
+    };
+    input.addEventListener('input', filterOptions);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { input.value = ''; filterOptions(); }
+      if (event.key === 'Enter') event.preventDefault(); // Search options is not Apply.
+    });
+  });
+  restoreUnappliedDraft();
+  browserWindow.addEventListener('pageshow', refresh);
+  refresh();
+}
+    initializeCaseFilters(root, window);
+  })();</script>
+<script>(function initializeSmallDirectory(root, { onSelect = null } = {}) {
+  if (!root) return null;
+  const existing = root.__aotoSmallDirectory;
+  if (existing) return existing;
+  const controls = () => Array.from(root.querySelectorAll('[data-small-directory-key]'))
+    .filter(control => control.closest('[data-small-directory]') === root);
+  const setActive = key => {
+    controls().forEach(control => {
+      const selected = key !== null && control.dataset.smallDirectoryKey === String(key);
+      if (selected) control.setAttribute('aria-current', 'true');
+      else control.removeAttribute('aria-current');
+      if (control.hasAttribute('data-small-directory-select')) control.setAttribute('aria-pressed', String(selected));
+    });
+  };
+  const click = event => {
+    const expand = event.target.closest?.('[data-small-directory-expand]');
+    if (expand && expand.closest('[data-small-directory]') === root) {
+      const browser = root.ownerDocument?.defaultView;
+      const rect = expand.getBoundingClientRect();
+      if (browser && rect) {
+        const width = Math.min(240, Math.max(0, browser.innerWidth - 32));
+        const left = Math.max(16, Math.min(rect.left, browser.innerWidth - width - 16));
+        const top = Math.max(16, Math.min(rect.bottom + 5, browser.innerHeight - Math.min(browser.innerHeight * .52, 360) - 16));
+        expand.closest('.aoto-small-directory__branch')?.style?.setProperty('--small-directory-menu-left', left + 'px');
+        expand.closest('.aoto-small-directory__branch')?.style?.setProperty('--small-directory-menu-top', top + 'px');
+      }
+      return;
+    }
+    const control = event.target.closest?.('[data-small-directory-key]');
+    if (!control || control.closest('[data-small-directory]') !== root || event.defaultPrevented) return;
+    if (control.disabled || control.getAttribute('aria-disabled') === 'true') { event.preventDefault(); return; }
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const key = control.dataset.smallDirectoryKey;
+    if (control.hasAttribute('data-small-directory-select')) {
+      event.preventDefault();
+      if (typeof onSelect !== 'function') return;
+      if (onSelect({ key, control, event }) !== false) setActive(key);
+      return;
+    }
+    const href = control.getAttribute('href') || '';
+    if (href.startsWith('#')) {
+      let targetId;
+      try { targetId = decodeURIComponent(href.slice(1)); } catch { return; }
+      const target = root.ownerDocument.getElementById(targetId);
+      if (!target) return;
+      for (let details = target.closest('details'); details; details = details.parentElement?.closest('details')) details.open = true;
+      const focusTarget = target.querySelector('h1,h2,h3,h4,h5,h6') || target;
+      if (!focusTarget.hasAttribute('tabindex')) focusTarget.setAttribute('tabindex', '-1');
+      focusTarget.focus({ preventScroll: true });
+      setActive(key);
+    }
+    // Keep native href navigation, modified clicks and the full current query.
+  };
+  const api = { setActive, destroy() { root.removeEventListener('click', click); delete root.__aotoSmallDirectory; } };
+  root.addEventListener('click', click);
+  root.__aotoSmallDirectory = api;
+  return api;
+})(document.getElementById("case-small-directory"));(function initializeSmallDirectoryScroll(root) {
+  const api = root?.__aotoSmallDirectory;
+  const browser = root?.ownerDocument?.defaultView;
+  if (!api || !browser) return null;
+  if (root.__aotoSmallDirectoryScroll) return root.__aotoSmallDirectoryScroll;
+  const document = root.ownerDocument;
+  let frame = null;
+  const entries = () => Array.from(root.querySelectorAll('a[data-small-directory-key]')).flatMap(control => {
+    if (control.closest('[data-small-directory]') !== root || control.getAttribute('aria-disabled') === 'true') return [];
+    const href = control.getAttribute('href') || '';
+    let id = '';
+    if (href.startsWith('#')) {
+      try { id = decodeURIComponent(href.slice(1)); } catch { return []; }
+    } else if (control.hasAttribute('data-small-directory-track')) {
+      try {
+        const url = new browser.URL(href, browser.location.href);
+        if (url.origin !== browser.location.origin || url.pathname !== browser.location.pathname || !url.hash) return [];
+        const current = new browser.URL(browser.location.href);
+        const targetPaths = url.searchParams.getAll('typePath');
+        const selectedPath = current.searchParams.get('typePath') || '';
+        const isSubtype = String(control.dataset.smallDirectoryKey || '').startsWith('type:');
+        if (selectedPath ? !targetPaths.includes(selectedPath) : isSubtype) return [];
+        id = decodeURIComponent(url.hash.slice(1));
+      } catch { return []; }
+    } else return [];
+    const target = document.getElementById(id);
+    return target ? [{ control, target, key: control.dataset.smallDirectoryKey, id }] : [];
+  });
+  const activate = entry => {
+    if (!entry) return;
+    api.setActive(entry.key);
+    const viewport = root.querySelector('.aoto-small-directory__items');
+    if (!viewport || viewport.scrollWidth <= viewport.clientWidth) return;
+    const itemRect = entry.control.getBoundingClientRect();
+    const viewRect = viewport.getBoundingClientRect();
+    if (itemRect.left < viewRect.left) viewport.scrollLeft += itemRect.left - viewRect.left;
+    else if (itemRect.right > viewRect.right) viewport.scrollLeft += itemRect.right - viewRect.right;
+  };
+  const syncScroll = () => {
+    frame = null;
+    const visible = entries().filter(entry => entry.target.getClientRects().length);
+    if (!visible.length) return;
+    const offset = Number.parseFloat(browser.getComputedStyle(root).getPropertyValue('--small-directory-scroll-offset')) || 24;
+    let current = visible[0];
+    for (const entry of visible) if (entry.target.getBoundingClientRect().top <= offset + 1) current = entry;
+    const scrollingElement = document.scrollingElement || document.documentElement;
+    if (scrollingElement.scrollHeight > browser.innerHeight + 4
+      && scrollingElement.scrollTop + browser.innerHeight >= scrollingElement.scrollHeight - 2) current = visible[visible.length - 1];
+    activate(current);
+  };
+  const schedule = () => { if (frame === null) frame = browser.requestAnimationFrame(syncScroll); };
+  const syncHash = () => {
+    let id;
+    try { id = decodeURIComponent(browser.location.hash.slice(1)); } catch { schedule(); return; }
+    const entry = entries().find(entry => entry.id === id);
+    if (entry) activate(entry);
+    else schedule();
+  };
+  const originalDestroy = api.destroy;
+  const tracker = { destroy() {
+    browser.removeEventListener('scroll', schedule);
+    browser.removeEventListener('resize', schedule);
+    browser.removeEventListener('pageshow', syncHash);
+    browser.removeEventListener('hashchange', syncHash);
+    browser.removeEventListener('popstate', syncHash);
+    if (frame !== null) browser.cancelAnimationFrame(frame);
+    if (api.destroy === destroyAll) api.destroy = originalDestroy;
+    delete root.__aotoSmallDirectoryScroll;
+  } };
+  const destroyAll = () => { tracker.destroy(); originalDestroy(); };
+  api.destroy = destroyAll;
+  browser.addEventListener('scroll', schedule, { passive: true });
+  browser.addEventListener('resize', schedule, { passive: true });
+  browser.addEventListener('pageshow', syncHash);
+  browser.addEventListener('hashchange', syncHash);
+  browser.addEventListener('popstate', syncHash);
+  root.__aotoSmallDirectoryScroll = tracker;
+  syncHash();
+  return tracker;
+})(document.getElementById("case-small-directory"));</script>
+      </section>
+    
+      </div>
+    </section>
+    <aside class="public-workbench-rail" aria-label="提醒">
+      <section class="public-rail-card public-reminder-card public-reminder-rail-card" id="public-work-reminders-rail" data-public-reminders data-reminder-lifecycle data-reminder-static-storage-key="aoto337:reminder-dismissals:v3:user:0155e62e178e464a5922" data-reminder-legacy-keys="[&quot;aoto337:public-reminder-state:v2:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-state:v2:user:0155e62e178e464a5922&quot;,&quot;aoto337:public-reminder-dismissed:v1:user:0155e62e178e464a5922&quot;]" data-reminder-default-state="collapsed" aria-label="提醒中心，4 条待办">
+        <div class="public-rail-card-head public-reminder-card-head">
+          <div><span class="section-kicker">工作提醒</span><h2>提醒中心</h2></div>
+          <div class="public-reminder-head-actions">
+            <button class="public-reminder-toggle" type="button" aria-label="展开提醒中心" aria-controls="public-work-reminders-rail-list" aria-expanded="false" data-reminder-toggle>展开</button>
+          </div>
+        </div>
+        <div class="public-reminder-summary" data-reminder-summary>
+          <span class="public-reminder-count"><strong data-reminder-count>4</strong><small>条待办</small></span>
+          <article class="public-reminder-item public-reminder-top" data-reminder-item data-reminder-id="weekly-content-update-20260829" data-reminder-source="static" data-reminder-content-version="本周" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：本周资料与图片更新中"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：本周资料与图片更新中">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>本周资料与图片更新中</strong>
+        <small>正在整理资料分类、产品彩页和全站图片；未通过交付门禁的内容会暂留审核区。</small>
+        <em>本周</em>
+      </a>
+    </article>
+          <div class="public-reminder-empty" data-reminder-empty hidden><strong>暂无工作提醒</strong><small>新提醒会自动显示在这里。</small></div>
+          <div class="public-reminder-error" data-reminder-error role="status" hidden></div>
+        </div>
+        <div class="public-rail-list public-reminder-expanded-list" id="public-work-reminders-rail-list" data-reminder-expanded hidden>
+          <article class="public-reminder-item " data-reminder-item data-reminder-id="static-9cc621469b859388" data-reminder-source="static" data-reminder-content-version="c1f19f96a7227f1e6b5b" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：RM 系列资料导入"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：RM 系列资料导入">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>RM 系列资料导入</strong>
+        <small>查看 RM 系列产品图、官网展示图和中文资料。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-00aee83be5ac554d" data-reminder-source="static" data-reminder-content-version="53a22e6ecf8d6ae2019f" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：图片下载功能"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/toolkit?tab=catalog" aria-label="查看提醒：图片下载功能">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>图片下载功能</strong>
+        <small>产品图、官网展示图和卖点图支持单张或按已选分组下载，保留原始文件格式。</small>
+        <em>资料</em>
+      </a>
+    </article><article class="public-reminder-item " data-reminder-item data-reminder-id="static-c71cc94880a915b2" data-reminder-source="static" data-reminder-content-version="48d1d86be4334deb7614" data-reminder-notification-id="">
+      <button class="public-reminder-item-dismiss" type="button" data-reminder-item-dismiss aria-label="关闭提醒：搜索结果收窄"><span aria-hidden="true">×</span></button>
+      <a class="public-reminder-item-link" href="/search?q=RM%E7%B3%BB%E5%88%97&amp;source=all" aria-label="查看提醒：搜索结果收窄">
+        <span><span class="public-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 12 4l7.2 4.2v7.6L12 20l-7.2-4.2Z"/><path d="m4.8 8.2 7.2 4.2 7.2-4.2"/><path d="M12 12.4V20"/></svg></span></span>
+        <strong>搜索结果收窄</strong>
+        <small>产品资料入口只做路径指引，已减少泛词搜索时出现不相关目录链接的问题。</small>
+        <em>资料</em>
+      </a>
+    </article>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <div class="public-case-page-actions" role="group" aria-label="页面操作">
+  <button type="button" class="public-floating-back" data-history-back data-fallback="/cases?lang=zh"><span aria-hidden="true">←</span><strong>返回上一步</strong></button>
+  <div class="public-share-control with-companion" data-public-share>
+    <div class="public-share-status" data-public-share-status role="status" aria-live="polite"></div>
+    <button class="public-share-button" type="button" data-public-share-trigger aria-label="分享当前网页" title="分享当前网页">
+      <span class="public-share-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+      <strong>分享</strong>
+    </button>
+  </div>
+  <div class="public-share-dialog-backdrop" data-public-share-dialog hidden>
+    <section class="public-share-dialog" role="dialog" aria-modal="true" aria-labelledby="public-share-title">
+      <header class="public-share-dialog-head">
+        <div><span>AOTO Resource Share</span><h2 id="public-share-title">分享当前网页</h2></div>
+        <button class="public-share-dialog-close" type="button" data-public-share-close aria-label="关闭分享面板">×</button>
+      </header>
+      <div class="public-share-dialog-body">
+        <div class="public-share-preview">
+          <span class="public-share-preview-icon"><span class="line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.2 10.9 7.6-4.6"/><path d="m8.2 13.1 7.6 4.6"/></svg></span></span>
+          <div><strong data-public-share-page-title>AOTO 营销资料</strong><small data-public-share-page-url></small></div>
+        </div>
+        <div class="public-share-url-row">
+          <input class="public-share-url" data-public-share-url aria-label="分享链接" readonly>
+          <button class="public-share-action" type="button" data-public-share-copy>复制链接</button>
+        </div>
+        <div class="public-share-actions">
+          <button class="public-share-action primary" type="button" data-public-share-native>打开系统分享</button>
+          <button class="public-share-action" type="button" data-public-share-cancel>取消</button>
+        </div>
+        <p class="public-share-note" data-public-share-note>分享链接不会包含预览版本、登录或跟踪参数。</p>
+      </div>
+    </section>
+  </div>
+  </div>
+  <script>(() => { const initialize = function initializePublicCaseCardLayout(root) {
+  const selector = '.case-grid.case-portal-grid .case-portal-card .case-img, .public-product-shell .related-case-grid .product-related-case-card .case-card-cover img';
+  root.querySelectorAll(selector).forEach(image => {
+    if (image.dataset.publicCaseLayoutBound) return;
+    image.dataset.publicCaseLayoutBound = '1';
+    const card = image.closest('.case-portal-card, .product-related-case-card');
+    if (!card) return;
+    const update = () => {
+      const width = image.naturalWidth, height = image.naturalHeight;
+      const layout = width > 0 && height > 0
+        ? (width > height * 1.08 ? 'landscape' : height > width * 1.08 ? 'portrait' : 'square')
+        : 'unknown';
+      ['landscape', 'portrait', 'square', 'unknown'].forEach(value => card.classList.toggle('case-layout-' + value, layout === value));
+    };
+    image.addEventListener('load', update);
+    image.addEventListener('error', update);
+    update();
+  });
+}; initialize(document); document.addEventListener('aoto:case-cards-added', event => initialize(event.target)); })();</script>
+  <script src="/assets/runtime/public-portal-shell.js?v=9823ed22e91888c0" defer></script>
+  
+<style id="aoto-material-basket-style">
+.material-basket-bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:92;width:min(760px,calc(100vw - 28px));display:none;align-items:center;gap:12px;padding:10px 13px;border:1px solid #dce5ed;border-radius:12px;background:rgba(255,255,255,.97);box-shadow:0 12px 34px rgba(20,40,60,.16);backdrop-filter:blur(12px)}
+.material-basket-bar.is-visible{display:flex}.material-basket-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#edf5fb;color:#1769aa;font-size:19px;flex:none}.material-basket-summary{flex:1;min-width:0}.material-basket-summary strong{display:block;font-size:13px;color:#1d2b38}.material-basket-summary small{display:block;color:#718091;font-size:11px}.material-basket-actions{display:flex;gap:7px;align-items:center}.material-basket-button{border:1px solid #d7e1e9;border-radius:7px;padding:8px 11px;background:#fff;color:#415568;font:inherit;font-size:12px;cursor:pointer}.material-basket-button.primary{background:#1769aa;border-color:#1769aa;color:#fff;font-weight:650}.material-basket-add{border:1px solid #cbddea;border-radius:6px;padding:5px 9px;background:#f5faff;color:#1769aa;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}.material-basket-add.is-added{background:#1769aa;border-color:#1769aa;color:#fff}.material-basket-backdrop{position:fixed;inset:0;z-index:130;background:rgba(14,29,43,.48);display:none}.material-basket-backdrop.is-open{display:block}.material-basket-drawer{position:absolute;right:0;top:0;width:min(500px,100vw);height:100%;display:flex;flex-direction:column;background:#fff;box-shadow:-12px 0 36px rgba(10,25,40,.2)}.material-basket-head{display:flex;align-items:center;padding:19px 21px;border-bottom:1px solid #e8edf1}.material-basket-head h2{margin:0;font-size:19px;color:#1d2b38}.material-basket-head p{margin:3px 0 0;color:#7b8793;font-size:11px}.material-basket-close{margin-left:auto;width:32px;height:32px;border:0;border-radius:50%;background:#f0f3f5;color:#536273;font-size:19px;cursor:pointer}.material-basket-list{padding:8px 21px;overflow:auto;flex:1}.material-basket-row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f3}.material-basket-filetype{width:38px;height:43px;display:grid;place-items:center;border-radius:5px;background:#edf3f7;color:#47647a;font-size:9px;font-weight:750}.material-basket-row strong{display:block;font-size:12px;color:#263645}.material-basket-row small{display:block;color:#7b8793;font-size:10px;margin-top:3px}.material-basket-remove{border:0;background:none;color:#9aa5af;font-size:11px;cursor:pointer}.material-basket-footer{padding:14px 21px;border-top:1px solid #e8edf1;background:#fafbfd}.material-basket-footer-line{display:flex;justify-content:space-between;color:#697887;font-size:12px;margin:5px 0}.material-basket-status{min-height:17px;margin-top:8px;text-align:center;color:#718091;font-size:11px}.material-basket-empty{padding:34px 10px;text-align:center;color:#8793a0;font-size:12px}
+.material-basket-button:focus-visible,.material-basket-add:focus-visible,.material-basket-drawer button:focus-visible{outline:2px solid var(--blue,#2563eb);outline-offset:3px;box-shadow:var(--aoto-focus-ring,0 0 0 3px rgba(37,99,235,.18))}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-chooser:has(> .toolkit-download-choice){grid-template-columns:minmax(0,1fr)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add{box-sizing:border-box;display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;min-width:min(148px,100%);width:auto;height:44px;min-height:44px;padding:0 16px;border:1px solid #2563eb;border-radius:12px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add{background:var(--panel,#fff);color:var(--blue,#2563eb)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add.is-added{background:#eff6ff;border-color:#2563eb;color:#1d4ed8}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:hover:not([aria-disabled="true"]){background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.16)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:hover:not(:disabled):not([aria-disabled="true"]){background:#eff6ff;border-color:#1d4ed8;color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.10)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:focus-visible,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>a.primary-action:active:not([aria-disabled="true"]){background:#1e40af;border-color:#1e40af;transform:translateY(1px)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:active:not(:disabled):not([aria-disabled="true"]){background:#dbeafe;border-color:#1e40af;color:#1e40af;transform:translateY(1px)}
+:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>button.material-basket-add:disabled,:is(.toolkit-material-actions,.toolkit-material-mobile-actions,.toolkit-material-file-fallback) .toolkit-download-choice>:is(a.primary-action,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Catalog business actions share one scoped control treatment; other basket surfaces stay unchanged. */
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:auto;padding:8px 10px;border:1px solid #2563eb;border-radius:12px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.4;text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):hover:not(:disabled):not([aria-disabled="true"]){background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 6px 14px rgba(37,99,235,.16)}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add):active:not(:disabled):not([aria-disabled="true"]){background:#1e40af;border-color:#1e40af}
+body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>button.material-basket-add:disabled,body.public-active-toolkit .toolkit-catalog-page .toolkit-catalog-actions>:is(a[data-material-download-file],button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Missing Product wrappers and public original-file rows share the existing 44px action geometry. */
+.rm-detail-page .rm-document-card-actions>.material-basket-inline{display:inline-flex;align-items:center;min-width:0;max-width:100%}
+.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add),.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:auto;padding:8px 14px;border-width:1px;border-style:solid;border-radius:var(--aoto-radius-action,12px);font-family:inherit;font-size:var(--aoto-fs-action,13px);font-weight:500;line-height:1.4;text-align:center;text-decoration:none;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.rm-detail-page .rm-document-card-actions button.material-basket-add,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){border-color:var(--blue,#2563eb);color:var(--blue,#2563eb);background:var(--panel,#fff)}
+.rm-detail-page .rm-document-card-actions button.material-basket-add.is-added,.toolkit-material-detail .material-primary-file-inventory>ol>li>button.material-basket-add.is-added{background:var(--blue,#2563eb);color:var(--panel,#fff)}
+.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add):focus-visible,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add):focus-visible{outline:2px solid var(--blue,#2563eb);outline-offset:2px;box-shadow:var(--aoto-focus-ring)}
+.rm-detail-page .rm-document-card-actions button.material-basket-add:disabled,.rm-detail-page .rm-document-card-actions :is(a.rm-document-download,button.material-basket-add)[aria-disabled="true"],.toolkit-material-detail .material-primary-file-inventory>ol>li>button.material-basket-add:disabled,.toolkit-material-detail .material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+/* Public Material detail original-file rows use the same paired action geometry without touching generic lists. */
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;min-height:44px;height:44px;padding:0 14px;border:1px solid #2563eb;border-radius:12px;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>a.text-link{background:#2563eb;color:#fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add{background:#f5faff;color:#2563eb}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add.is-added{background:#2563eb;border-color:#2563eb;color:#fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add):focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>button.material-basket-add:disabled,.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add)[aria-disabled="true"]{cursor:not-allowed;opacity:.56}
+@media(max-width:640px){.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.public-material-detail .material-detail-copy>section.wide-field.material-primary-file-inventory>ol>li>:is(a.text-link,button.material-basket-add){flex:1 1 calc(50% - 4px);min-width:min(140px,100%)}}
+.material-basket-row{grid-template-columns:38px minmax(0,1fr) auto}.material-basket-row>span:nth-child(2){min-width:0}.material-basket-row strong,.material-basket-row small,.material-basket-status{overflow-wrap:anywhere}
+@media(max-width:560px){.material-basket-bar{bottom:calc(8px + env(safe-area-inset-bottom));padding:9px}.material-basket-actions{gap:5px}.material-basket-button{padding:8px}.material-basket-summary small{max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<div class="material-basket-bar" id="aoto-material-basket-bar" aria-live="polite">
+  <span class="material-basket-symbol" aria-hidden="true">▤</span>
+  <span class="material-basket-summary"><strong><span data-basket-count>0</span> 个文件已收集</strong><small data-basket-subtitle>可继续浏览产品、案例和资料</small></span>
+  <span class="material-basket-actions"><button class="material-basket-button" type="button" data-basket-open>查看清单</button><button class="material-basket-button primary" type="button" data-basket-download>统一下载</button></span>
+</div>
+<div class="material-basket-backdrop" id="aoto-material-basket-backdrop" data-basket-backdrop>
+  <aside class="material-basket-drawer" role="dialog" aria-modal="true" aria-labelledby="aoto-material-basket-title">
+    <header class="material-basket-head"><div><h2 id="aoto-material-basket-title">资料收集篮</h2><p>跨产品、案例和资料页面收集的正式文件</p></div><button class="material-basket-close" type="button" data-basket-close aria-label="关闭">×</button></header>
+    <div class="material-basket-list" data-basket-list></div>
+    <footer class="material-basket-footer"><div class="material-basket-footer-line"><span>文件数量</span><strong data-basket-total>0</strong></div><div class="material-basket-footer-line"><span>来源页面</span><strong data-basket-sources>0</strong></div><button class="material-basket-button primary" type="button" data-basket-submit style="width:100%;margin-top:10px">生成 ZIP 并下载</button><button class="material-basket-button" type="button" data-basket-clear style="width:100%;margin-top:8px">清空收集篮</button><div class="material-basket-status" data-basket-status role="status"></div></footer>
+  </aside>
+</div>
+<script>(function initializeMaterialBasket() {
+  const KEY = 'aoto.material-basket.v1';
+  const MAX_ITEMS = 50;
+  const root = document;
+  const bar = root.getElementById('aoto-material-basket-bar');
+  const backdrop = root.getElementById('aoto-material-basket-backdrop');
+  if (!bar || !backdrop || bar.dataset.initialized === '1') return;
+  bar.dataset.initialized = '1';
+  const list = backdrop.querySelector('[data-basket-list]');
+  const status = backdrop.querySelector('[data-basket-status]');
+  const submitButton = backdrop.querySelector('[data-basket-submit]');
+  const identity = item => JSON.stringify([item.materialId, item.fileAssetId, item.fileAssetUpdatedAt]);
+  const valid = item => item && ['materialId', 'fileAssetId', 'fileAssetUpdatedAt']
+    .every(key => typeof item[key] === 'string' && item[key].trim());
+  const read = () => {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+      return Array.isArray(value) ? [...new Map(value.filter(valid).map(item => [identity(item), item])).values()].slice(0, MAX_ITEMS) : [];
+    } catch { return []; }
+  };
+  let items = read();
+  let busy = false;
+  let opener = null;
+  const showStatus = message => { status.textContent = message || ''; };
+  const escape = value => String(value ?? '').replace(/[&<>"']/g,
+    char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
+  const render = () => {
+    const focusedRow = backdrop.classList.contains('is-open')
+      ? [...list.querySelectorAll('[data-basket-remove]')].indexOf(root.activeElement) : -1;
+    bar.classList.toggle('is-visible', items.length > 0);
+    bar.querySelector('[data-basket-count]').textContent = String(items.length);
+    bar.querySelector('[data-basket-subtitle]').textContent = '已保存选择，可继续切换业务页面';
+    list.innerHTML = items.length ? items.map((item, index) =>
+      '<div class="material-basket-row"><span class="material-basket-filetype">' + escape(item.format || 'FILE') +
+      '</span><span><strong>' + escape(item.title || '资料文件') + '</strong><small>' +
+      escape(item.sourceTitle || item.sourceType || '资料') + ' · ' + escape(item.language || '未标注语言') +
+      ' · ' + escape(item.format || '文件') + '</small></span><button class="material-basket-remove" type="button" data-basket-remove="' + index + '">移除</button></div>'
+    ).join('') : '<div class="material-basket-empty">收集篮为空，请从产品、案例或资料页面的下载入口添加文件。</div>';
+    backdrop.querySelector('[data-basket-total]').textContent = String(items.length);
+    backdrop.querySelector('[data-basket-sources]').textContent = String(new Set(items.map(item => item.sourceType || 'material')).size);
+    submitButton.disabled = busy || items.length === 0;
+    root.querySelectorAll('[data-material-basket-add]').forEach(button => {
+      let candidate;
+      try { candidate = JSON.parse(button.dataset.basketItem || '{}'); } catch {}
+      const added = Boolean(valid(candidate) && items.some(item => identity(item) === identity(candidate)));
+      button.classList.toggle('is-added', added);
+      button.setAttribute('aria-pressed', String(added));
+      button.textContent = added ? '已加入 ✓' : '加入收集篮';
+    });
+    if (focusedRow >= 0) {
+      const controls = list.querySelectorAll('[data-basket-remove]');
+      (controls[Math.min(focusedRow, controls.length - 1)] || backdrop.querySelector('[data-basket-close]'))?.focus({ preventScroll: true });
+    }
+  };
+  const save = () => {
+    try { sessionStorage.setItem(KEY, JSON.stringify(items)); }
+    catch { showStatus('浏览器无法保存选择；当前页面仍可操作，切换页面可能丢失选择。'); }
+    render();
+  };
+  const open = (downloadRequested = false) => {
+    opener = root.activeElement;
+    render(); backdrop.classList.add('is-open');
+    const focusTarget = downloadRequested && !submitButton.disabled
+      ? submitButton : backdrop.querySelector('[data-basket-close]');
+    focusTarget?.focus();
+  };
+  const close = () => {
+    backdrop.classList.remove('is-open');
+    if (opener?.isConnected) opener.focus();
+  };
+  root.addEventListener('click', event => {
+    const add = event.target.closest('[data-material-basket-add]');
+    if (add) {
+      let item;
+      try { item = JSON.parse(add.dataset.basketItem || '{}'); } catch { return; }
+      if (!valid(item)) { open(); showStatus('文件身份信息不完整，请刷新资料页面。'); return; }
+      if (items.some(existing => identity(existing) === identity(item))) { render(); return; }
+      if (items.length >= MAX_ITEMS) { open(); showStatus('一次最多收集 ' + MAX_ITEMS + ' 个文件，请移除部分文件后再添加。'); return; }
+      items.push(item); showStatus('已加入资料收集篮'); save(); return;
+    }
+    if (event.target.closest('[data-basket-download]')) { open(true); return; }
+    if (event.target.closest('[data-basket-open]')) { open(); return; }
+    if (event.target.closest('[data-basket-close]') || event.target === backdrop) { close(); return; }
+    if (event.target.closest('[data-basket-clear]')) { items = []; showStatus('已清空收集篮。'); save(); return; }
+    const remove = event.target.closest('[data-basket-remove]');
+    if (remove) { items.splice(Number(remove.dataset.basketRemove), 1); showStatus('已移除所选文件'); save(); return; }
+    if (event.target.closest('[data-basket-submit]')) void submit();
+  });
+  root.addEventListener('keydown', event => {
+    if (!backdrop.classList.contains('is-open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key !== 'Tab') return;
+    const controls = [...backdrop.querySelectorAll('button:not(:disabled)')];
+    const target = event.shiftKey ? controls.at(-1) : controls[0];
+    if (root.activeElement === (event.shiftKey ? controls[0] : controls.at(-1))) {
+      event.preventDefault(); target?.focus();
+    }
+  });
+  root.addEventListener('aoto:catalog-expanded', render);
+  root.addEventListener('aoto:case-cards-added', render);
+  window.addEventListener('pageshow', () => { if (!busy) { items = read(); render(); } });
+  async function submit() {
+    if (busy || !items.length) return;
+    // Freeze only this request. The user may continue collecting other files.
+    const selections = items.map(({materialId, fileAssetId, fileAssetUpdatedAt}) => ({materialId, fileAssetId, fileAssetUpdatedAt}));
+    busy = true; render(); submitButton.textContent = '正在核验并打包…';
+    showStatus('正在重新核对文件身份、版本和下载权限。');
+    try {
+      const tokenResponse = await fetch('/api/material-basket/token', {
+        credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: {Accept: 'application/json'}
+      });
+      if (!tokenResponse.ok || tokenResponse.redirected || !(tokenResponse.headers.get('content-type') || '').includes('application/json'))
+        throw new Error('无法验证当前会话，请重新登录后重试。');
+      const data = await tokenResponse.json();
+      if (typeof data.csrfToken !== 'string' || !data.csrfToken) throw new Error('会话验证信息缺失，请刷新页面。');
+      const response = await fetch('/api/material-basket/download', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+        headers: {'Content-Type': 'application/json', Accept: 'application/zip, application/json', 'X-CSRF-Token': data.csrfToken},
+        body: JSON.stringify({items: selections})
+      });
+      if (!response.ok) {
+        let message = '打包失败，已保留收集篮。';
+        if ((response.headers.get('content-type') || '').includes('application/json')) {
+          const error = await response.json();
+          if (typeof error.message === 'string') message = error.message;
+        }
+        throw new Error(message);
+      }
+      if (response.status !== 200 || response.redirected ||
+        (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase() !== 'application/zip')
+        throw new Error('服务器未返回 ZIP 文件，收集篮已保留，请重新登录后重试。');
+      const blob = await response.blob();
+      const signature = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+      if (!blob.size || signature.join(',') !== '80,75,3,4') throw new Error('返回文件不是有效的资料包，收集篮已保留。');
+      const url = URL.createObjectURL(blob);
+      const anchor = root.createElement('a');
+      anchor.href = url; anchor.download = 'AOTO-materials.zip'; anchor.hidden = true;
+      root.body.appendChild(anchor); anchor.click(); anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      // A browser download gesture is not proof of a file saved to disk.
+      showStatus('ZIP 已交给浏览器下载。清单已保留，确认保存后可手动清空。');
+    } catch (error) { showStatus(error?.message || '打包失败，已保留收集篮。'); }
+    finally { busy = false; submitButton.textContent = '生成 ZIP 并下载'; render(); }
+  }
+  render();
+})();
+</script>
+<link id="canvas-gemini" href="/visual-editor/gemini.css" rel="stylesheet" media="not all"><link id="canvas-polish" href="/visual-editor/portal.css" rel="stylesheet" media="not all"><script src="/visual-editor/portal.js" data-synth-member-run="7156f2717f20dc20d5783ddc58c8e46b"></script><script src="/visual-editor/vendor/moveable.min.js"></script><script src="/visual-editor/vendor/selecto.min.js"></script><script src="/visual-editor/bridge.js"></script><script defer src="/visual-editor/draft-view.js"></script></body>
+</html>
