@@ -4533,7 +4533,6 @@ function retryCatalogCover(button,event){
 
       const countPill = document.getElementById('visible-count-pill');
       const missingNotice = document.getElementById('missing-img-notice');
-      const missingText = document.getElementById('missing-img-text');
       const stage = document.getElementById('catalog-stage');
 
       if (state.simStatus === 'error') {
@@ -4573,13 +4572,8 @@ function retryCatalogCover(button,event){
       const visible = filterCases(state.applied);
       countPill.innerHTML = `可见 <strong>${visible.length}</strong> / ${CASES.length} 条`;
 
-      const missingCount = visible.filter(c => !c.cover).length;
-      if (visible.length > 0 && missingCount > 0) {
-        missingNotice.classList.remove('hidden');
-        missingText.textContent = `当前含 ${missingCount} 条待补图案例`;
-      } else {
-        missingNotice.classList.add('hidden');
-      }
+      // Coverage diagnostics belong to case management, not the public catalogue.
+      missingNotice.classList.add('hidden');
 
       renderDirectory(visible);
 

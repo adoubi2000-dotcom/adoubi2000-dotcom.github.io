@@ -1700,6 +1700,32 @@ if(new URLSearchParams(location.search).has('boardToolkit')){
 }
 
 
+      const exampleId='SYN-UI49-PREVIEW-M1';
+      const exampleKey='?boardRevisionExample='+exampleId;
+      const exampleMount=(()=>{
+        try{
+          const frame=window.frameElement, modal=frame?.parentElement, opener=frame?.ownerDocument;
+          const proof=frame?.toolkitRevisionExample;
+          if(location.pathname!=='/gemini/public-toolkit-detail.html'||location.search!==exampleKey||
+             frame?.id!=='revision-example-frame'||modal?.id!=='revision-example-reader'||!modal.open||
+             new URL(opener.URL).pathname!=='/gemini/public-toolkit.html'||
+             opener.getElementById(modal.id)!==modal||modal.querySelector('iframe')!==frame||
+             frame.contentDocument!==document||proof?.materialId!==exampleId||typeof proof.close!=='function')return null;
+          return proof;
+        }catch{return null}
+      })();
+      if(new URLSearchParams(location.search).has('boardRevisionExample')&&!exampleMount){
+        document.getElementById('appFrame').hidden=true;
+        document.querySelectorAll('.proto-bar,.fixed-dock-shell').forEach(n=>n.hidden=true);
+        const notice=document.createElement('p');
+        notice.setAttribute('role','status');notice.textContent='此示例须从工具包中打开。';
+        document.body.append(notice);return;
+      }
+      if(exampleMount){
+        document.querySelector('.proto-bar').hidden=true;
+        const style=document.createElement('style');style.textContent='.proto-bar[hidden]{display:none!important}';
+        document.head.append(style);
+      }
       /* 虚构工具包资料数据（严格不扩权限、无原件下载链接） */
       const sampleNote=document.querySelector('.top-nav .nav-badge');
       sampleNote.dataset.localSample='';
@@ -1707,6 +1733,11 @@ if(new URLSearchParams(location.search).has('boardToolkit')){
       document.querySelector('.policy-card span').textContent='仅供在线阅读，不提供原文件。';
 
       const TOOLKIT_ITEMS = [
+      ...(exampleMount?[
+        {id:'SYN-UI49-PREVIEW-M1',code:'SYN-UI49-PREVIEW-M1', title:'澄湾展陈数字导览安装指南', language:'中文',
+         source:'澄湾展陈 · 示例资料',category:'使用指南',format:'只读合成页',version:'修订 03', updatedAt:'2026-12-17',description:'安装前确认支架、线缆走向与现场供电。此指南及修订均为虚构，只供在线阅览。',
+         defaultState:'normal',supportsPagination:true,supportsZoom:true,pages:[]},
+      ]:[]),
         {
           id: "tk-001",
           code: "TK-2026-001",
@@ -1846,8 +1877,57 @@ if(new URLSearchParams(location.search).has('boardToolkit')){
         const matches=TOOLKIT_ITEMS.filter(item=>item.id===id);
         return matches.length===1?matches[0]:null;
       }
+      const syntheticId='SYN-UI49-PREVIEW-M1';
+      const revisions=Object.freeze([
+        Object.freeze({id:'SYN-UI49-PREVIEW-R3',asset:'SYN-UI49-PREVIEW-F3',label:'中文 · 修订 03',pages:Object.freeze(['安装前检查','现场试运行'])}),
+        Object.freeze({id:'SYN-UI49-PREVIEW-R2',asset:'SYN-UI49-PREVIEW-F2',label:'中文 · 修订 02',pages:null}),
+        Object.freeze({id:'SYN-UI49-PREVIEW-R1',asset:'SYN-UI49-PREVIEW-F1',label:'中文 · 修订 01',pages:Object.freeze(['初版安装检查'])})
+      ]);
+      let activeRevision=null;
+      function syntheticRevision(id){
+        const rows=revisions.filter(x=>x.id===id);
+        if(rows.length!==1||revisions.filter(x=>x.asset===rows[0].asset).length!==1)return null;
+        return rows[0];
+      }
+      function syncRevisionPicker(){
+        const title=el('docTitle');
+        let picker=el('local-revision');
+        if(!picker){
+          const label=document.createElement('label');
+          label.id='local-revision-field';label.textContent='资料版本 ';
+          picker=document.createElement('select');picker.id='local-revision';
+          picker.style.cssText='min-height:44px;max-width:100%;font:inherit;';
+          for(const r of revisions)picker.add(new Option(r.label,r.id));
+          label.append(picker);title.after(label);
+          picker.addEventListener('change',()=>{
+            if(appState.view!=='detail'||appState.currentItemId!==syntheticId)return;
+            const row=syntheticRevision(picker.value);
+            activeRevision=row?.id??null;
+            appState.previewStatus=row?.pages?'normal':'error';
+            appState.currentPage=1;appState.zoomPercent=100;
+            samplePane.scrollTo({left:0,top:0,behavior:'instant'});
+            renderDetailView();
+          });
+        }
+        el('local-revision-field').hidden=appState.currentItemId!==syntheticId;
+        picker.value=activeRevision??'';
+      }
       function getCurrentItem() {
-        return sampleRecord(appState.currentItemId);
+        const source=sampleRecord(appState.currentItemId);
+        if(source?.id!==syntheticId)return source;
+        const revision=syntheticRevision(activeRevision);
+        if(!revision)return null;
+        const presentation=el('detailView');
+        presentation.dataset.exampleMaterial=syntheticId;
+        presentation.dataset.exampleRevision=revision.id;
+        presentation.dataset.exampleFileAsset=revision.asset;
+        return {...source,code:'CW-GUIDE',version:revision.label,
+          defaultState:revision.pages?'normal':'error',
+          pages:revision.pages?.map(heading=>({heading,paragraphs:(heading==='现场试运行'
+          ?['按现场导览路线逐站检查界面，确认入口楼层、展项名称和指示方向一致。','记录离线提示、屏幕切换和亮度可读性；有异常先记录现象，不交付试运行结果。']
+          :heading==='初版安装检查'
+          ?['安装前复核点位与支架空间，在平面图标明终端朝向和维护通道。']
+          :['确认终端点位与导览路线，逐点记录支架固定、线缆走向及维护空间。','通电前将终端标签与位置表对应；不能确认时留待现场负责人复核。']),diagram:''}))??[]};
       }
       function sampleState(item, requested) {
         if(!item)return 'error';
@@ -2080,6 +2160,7 @@ const openChoiceViewport=(()=>{
          ========================================================================= */
       function renderDetailView() {
         endSampleRetry();
+        if(exampleMount)syncRevisionPicker();
         const item = getCurrentItem();
         appState.previewStatus=sampleState(item,appState.previewStatus);
         const readable=appState.previewStatus==='normal';
@@ -2509,7 +2590,7 @@ const openChoiceViewport=(()=>{
       function sampleRetry(){
         const id=appState.currentItemId;
         if(retryTicket||!sampleErrorVisible(id)||retryButton.disabled)return;
-        const task={id,timer:0};
+        const task={id,rev:activeRevision,timer:0};
         retryTicket=task;
         retryPane.tabIndex=-1;
         retryPane.setAttribute('aria-busy','true');
@@ -2518,7 +2599,7 @@ const openChoiceViewport=(()=>{
         retryButton.textContent='正在检查预览…';
         retryNotice.textContent='正在检查当前资料的预览副本。';
         task.timer=window.setTimeout(()=>{
-          if(retryTicket!==task||!sampleErrorVisible(task.id))return;
+          if(retryTicket!==task||task.rev!==activeRevision||!sampleErrorVisible(task.id))return;
           retryTicket=null;
           retryButton.disabled=false;
           retryButton.textContent=retryLabel;
@@ -2531,11 +2612,13 @@ const openChoiceViewport=(()=>{
       window.addEventListener('pagehide',endSampleRetry);
 
       el("btnBackToCatalog").addEventListener("click", () => {
+        if(exampleMount)return exampleMount.close();
         appState.lastReturnedItemId = appState.currentItemId;
         switchView("catalog", appState.currentItemId);
       });
 
       el("dockActionBtn").addEventListener("click", () => {
+        if(exampleMount)return exampleMount.close();
         if (appState.view === "detail") {
           appState.lastReturnedItemId = appState.currentItemId;
           switchView("catalog", appState.currentItemId);
@@ -2559,12 +2642,19 @@ const openChoiceViewport=(()=>{
       });
 
       window.addEventListener("keydown", (e) => {
+        if(e.key==='Escape'&&exampleMount&&!e.defaultPrevented){e.preventDefault();exampleMount.close();return}
         if (e.key === "Escape") closeAllGlassSelects(true);
       });
 
       /* Init */
-      setViewport("desktop");
-      renderDetailView();
+      setViewport(exampleMount&&innerWidth<640?'mobile':'desktop');
+      if(exampleMount){
+        appState.currentItemId=exampleId;
+        activeRevision=revisions[0].id;
+        document.querySelector('.top-nav .nav-badge').textContent='只读虚构示例';
+        window.addEventListener('resize',()=>setViewport(innerWidth<640?'mobile':'desktop'));
+        switchView('detail');
+      }else renderDetailView();
     })();
   </script>
 <script type="module" data-shared="public-share.mjs">// A share control for the visual board only. A board URL is not a public business URL.

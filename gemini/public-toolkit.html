@@ -3043,6 +3043,11 @@ body:has(#modal-backdrop.open){overflow:hidden}
     };
 
     const MATERIALS_DATA = [
+      Object.freeze({id:'SYN-UI49-PREVIEW-M1',title:'澄湾展陈数字导览安装指南',
+        productOrSolution:'澄湾展陈数字导览',l1:'平台与软件',business:'云屿软件业务',contentCat:'上手指南',
+        category:'操作指南',industry:'政企会议',language:'中文',fileType:'只读示例',
+        size:'',version:'v3.0',updated:'2026-12-17',canPreview:true,canDownload:false,canRequestAccess:false,
+        art:'art-check',description:'数字导览终端的支架安装与现场上电检查。此记录及版本为虚构示例。'}),
       {
         id: 'DOC-001',
         title: '云屿控制台上手指南',
@@ -3714,7 +3719,7 @@ function toolkitControls(raw){
         const docs=getFilteredMaterials(),ids=new Set(),rows=[];
         if(!docs.length||visible&&docs.length!==pane.querySelectorAll('#results-mount .entry-title-btn').length)return null;
         for(const doc of docs){
-          if(!MATERIALS_DATA.includes(doc)||!/^DOC-00[1-8]$/.test(doc.id)||ids.has(doc.id))return null;
+          if(!MATERIALS_DATA.includes(doc)||(!/^DOC-00[1-8]$/.test(doc.id)&&doc.id!==revisionExample)||ids.has(doc.id))return null;
           const face=directoryEdition(doc);
           if(!face?.lang||!doc.version)return null;
           if(visible){
@@ -4719,7 +4724,35 @@ function removeCondition(kind) {
     /* =========================================================================
        6. Open Detail & Return Preserving Branch, Directory, Filters, Scroll & Focus
        ========================================================================= */
+    const revisionExample='SYN-UI49-PREVIEW-M1';
+    function openRevisionExample(id,source) {
+      if(id!==revisionExample||state.view!=='directory'||state.mode!=='materials'||activeToolkitModal||
+         !source?.isConnected||source.closest('[hidden],[inert]')||holdInvalidExit()||
+         !getFilteredMaterials().some(x=>x.id===id))return;
+      const dock=document.getElementById('dock-search-input');
+      const fromDock=source===dock;
+      if(!fromDock&&(!source.closest('#results-mount')||
+        !['entry-','cover-','detail-entry-','preview-entry-'].some(p=>source.id===p+id)))return;
+      if(document.querySelector('dialog[open]'))return;
+      const dialog=document.createElement('dialog');
+      dialog.id='revision-example-reader';dialog.setAttribute('aria-label','澄湾展陈数字导览安装指南');
+      dialog.style.cssText='padding:0;border:1px solid #dbe2ef;border-radius:14px;width:min(calc(100% - 16px),1050px);max-width:calc(100% - 16px);height:calc(100% - 16px);max-height:calc(100% - 16px);background:#f5f7fb;';
+      const reader=document.createElement('iframe');
+      reader.id='revision-example-frame';reader.title='同资料修订只读预览';reader.style.cssText='display:block;width:100%;height:100%;border:0;';
+      const entryText=state.query,entryY=window.scrollY;
+      const close=()=>{if(dialog.open)dialog.close()};
+      Object.defineProperty(reader,'toolkitRevisionExample',{value:Object.freeze({materialId:id,close}),configurable:false,writable:false});
+      dialog.append(reader);document.body.append(dialog);
+      dialog.addEventListener('close',()=>{
+        dialog.remove();
+        if(source.isConnected&&entryText===state.query)source.focus({preventScroll:true});
+        if(window.scrollY!==entryY)window.scrollTo({top:entryY,behavior:'instant'});
+      },{once:true});
+      reader.src='/gemini/public-toolkit-detail.html?boardRevisionExample='+id;
+      dialog.showModal();
+    }
     function openMaterialDetail(docId, triggerId) {
+      if(docId===revisionExample)return openRevisionExample(docId,document.getElementById(triggerId));
       const doc = MATERIALS_DATA.find(d => d.id === docId);
       const face=doc&&directoryEdition(doc);
       if(!face||holdInvalidExit())return;
@@ -4957,6 +4990,7 @@ function pageToolkitReader(e,session){
 }
 
     function openPreviewModal(docId, isRetry = false, trigger=null) {
+      if(docId===revisionExample)return openRevisionExample(docId,trigger);
       let reader=null;
       const doc = MATERIALS_DATA.find(d => d.id === docId);
       if (!doc || doc.canPreview!==true || (activeToolkitModal && (activeToolkitModal.doc!==doc || activeToolkitModal.kind!=='preview'))) return;

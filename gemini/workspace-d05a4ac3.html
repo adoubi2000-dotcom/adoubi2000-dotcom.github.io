@@ -1665,7 +1665,9 @@
       .bottom-glass-dock:focus-within .dock-nav-pill,
       .bottom-glass-dock:focus-within .dock-back-btn { display: none; }
     }
-  </style>
+  html[data-aoto-browse-mode]:has(#view-categories:not(.hidden)) #gs-scenario,
+html[data-aoto-browse-mode] #view-categories .route-code-pill {display:none!important}
+</style>
 </head>
 <body>
 
@@ -3351,7 +3353,7 @@
             <div class="ver-layout">
               <aside class="glass-panel panel-card" aria-label="版本记录列表">
                 <div class="card-head">
-                  <h2 class="card-title">修订记录</h2>
+                  <h2 class="card-title">示例版本记录</h2>
                   <span class="short-tag tabular">${filtered.length} 条</span>
                 </div>
                 <div class="ver-list">
