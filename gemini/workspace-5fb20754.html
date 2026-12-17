@@ -1903,7 +1903,7 @@
   html[data-aoto-browse-mode] #view-repairs #repairs-route-pill,
 html[data-aoto-browse-mode] #view-repairs button[onclick="openFromCaseManagerDemo()"] {display:none!important}
 </style>
-</head>
+<script src="/gemini/case-relation-example.js"></script></head>
 <body>
 
   <div class="ambient-bg" aria-hidden="true">
@@ -4007,8 +4007,40 @@ html[data-aoto-browse-mode] #view-repairs button[onclick="openFromCaseManagerDem
       }
     });
 
+    function renderCaseRelationExample(){
+      const frame=window.frameElement;
+      if(frame?.id!=='case-relation-preview-frame')return false;
+      const projection=document.getElementById('repairs-detail-mount');
+      const origin='/gemini/cases-list.html',target='/gemini/workspace-5fb20754.html#/admin/relations/repairs';
+      const ticket=frame.caseRelationRead,fixture=window.AotoCaseRelationExample;
+      let row=null;
+      try {
+        if(Object.isFrozen(ticket)&&typeof ticket?.current==='function'&&
+           location.href===location.origin+target&&parent.location.href===location.origin+origin&&
+           frame.parentElement?.matches('dialog#case-relation-preview[open]')&&ticket.current(document))
+          row=fixture?.read(ticket.request);
+      }catch{}
+      const pane=document.createElement('main');
+      pane.className='main-shell';pane.append(projection);document.body.replaceChildren(pane);
+      const box=document.createElement('section');box.className='glass-panel panel-card';projection.replaceChildren(box);
+      const title=document.createElement('h1');title.className='card-title';
+      title.textContent=row?'案例关联资料':'未找到同一案例的关联资料';box.append(title);
+      if(row){
+        projection.dataset.caseId=row.caseId;projection.dataset.objectId=row.objectId;projection.dataset.revision=row.revision;
+        for(const value of [fixture.row.name,row.title,'示例 · 只读',row.status]){
+          const p=document.createElement('p');p.textContent=value;box.append(p);
+        }
+      }
+      window.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!e.repeat&&e.isTrusted&&ticket?.current?.(document)){
+          e.stopImmediatePropagation();parent.document.getElementById('case-relation-preview')?.dispatchEvent(new Event('cancel',{cancelable:true}));
+        }
+      },true);
+      return true;
+    }
     window.addEventListener('load', () => {
       try {
+        if(renderCaseRelationExample())return;
         renderApp();
       } catch (err) {
         console.error('Data audit & repairs init error:', err);

@@ -1200,7 +1200,7 @@ body:has(.case-editor[open]){overflow:hidden}
 #case-directory-back:focus-visible{outline:3px solid #06f;outline-offset:1px}
 #case-directory iframe {height:auto;flex:1 1 auto;min-height:0}
 #case-directory iframe[inert] {visibility:hidden;pointer-events:none}
-</style></head>
+</style><script src="/gemini/case-relation-example.js"></script></head>
 <body>
 
   <div class="ambient-bg" aria-hidden="true">
@@ -1408,7 +1408,33 @@ body:has(.case-editor[open]){overflow:hidden}
       // 1. 虚构案例数据集（严格对应：南岸零售展示、QA 案例 A、QA 案例 B 三行）
       //    初始汇总：案例总数 3、前台展示 2、视频案例 0、待补素材 2（2行待补图，B隐藏）
       // =======================================================================
+      const example=window.AotoCaseRelationExample;
+      const direct=location.href===location.origin+'/gemini/cases-list.html';
       const CASES = window.aotoCaseRecords;
+      const isExample=c=>c===example?.row;
+      function exampleButton(c){
+        return '<button type="button" class="btn btn-secondary btn-sm" data-case-example aria-haspopup="dialog">查看关联资料</button>';
+      }
+      function openCaseRelationExample(e,item){
+        const origin=e.currentTarget;
+        if(!e.isTrusted||!direct||!isExample(item)||!origin.isConnected||
+          !document.documentElement.hasAttribute('data-aoto-browse-mode')||
+          document.querySelector('dialog[open]'))return;
+        const data=example.evidence,dialog=document.createElement('dialog'),back=document.createElement('button'),frame=document.createElement('iframe');
+        dialog.id='case-relation-preview';dialog.setAttribute('aria-label','查看关联资料');
+        dialog.style.cssText='width:min(980px,calc(100% - 20px));max-width:none;padding:10px;border:0;border-radius:14px';
+        back.type='button';back.className='btn btn-secondary';back.textContent='返回案例列表';
+        frame.id='case-relation-preview-frame';frame.title='案例关联资料';frame.style.cssText='display:block;width:100%;height:66dvh;border:0';
+        frame.src='/gemini/workspace-5fb20754.html#/admin/relations/repairs';
+        const y=scrollY,x=scrollX;
+        Object.defineProperty(frame,'caseRelationRead',{value:Object.freeze({request:data,current(doc){
+          return dialog.open&&dialog.isConnected&&frame.parentNode===dialog&&frame.contentDocument===doc&&
+            origin.isConnected&&origin.matches('[data-case-example]')&&example.row===item&&!CASES.some(c=>c.id===item.id);
+        }})});
+        const close=()=>{dialog.close();dialog.remove();scrollTo({top:y,left:x,behavior:'instant'});if(origin.isConnected)origin.focus({preventScroll:true})};
+        back.onclick=close;dialog.addEventListener('cancel',event=>{event.preventDefault();close()});
+        dialog.append(back,frame);document.body.append(dialog);dialog.showModal();back.focus({preventScroll:true});
+      }
 
       // =======================================================================
       // 2. 状态管理（包含筛选、分页、高亮行、滚动位置与原操作按钮焦点记忆）
@@ -1920,7 +1946,7 @@ function summaryLine(c) {
       function getFilteredCases() {
         const a = state.applied;
         const kw = a.kw.trim().toLowerCase();
-        return CASES.filter((c) => {
+        return (direct&&example&&!CASES.some(c=>c.id===example.row.id)?[...CASES,example.row]:CASES).filter((c) => {
           if (kw) {
             const hay = caseSearchTerms(c);
             if (!includesCaseTerm(hay,kw)) return false;
@@ -1994,7 +2020,7 @@ function summaryLine(c) {
                 <div class="case-name-cell">
                   <span class="case-name-title">${escapeHtml(c.name)}</span>
                   ${summaryLine(c)}
-                  <span class="mono" style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.id)}</span>
+                  <span class="mono" style="font-size:11.5px;color:var(--text-muted);">${isExample(c)?"示例":escapeHtml(c.id)}</span>
                 </div>
               </td>
               <td>
@@ -2022,12 +2048,12 @@ function summaryLine(c) {
               <td class="tabular" style="font-size:12px;white-space:nowrap;">${escapeHtml(c.updatedAt)}</td>
               <td>
                 <div class="op-group">
-                 ${missing && exactCase(c,"cover") ? `<button type="button" class="btn ${missing ? 'btn-warn' : 'btn-secondary'} btn-sm" data-op="cover" data-case-id="${escapeHtml(c.id)}" data-focus-key="t-${escapeHtml(c.id)}-cover">补封面</button>` : ""}
+${isExample(c)?exampleButton(c):`                 ${missing && exactCase(c,"cover") ? `<button type="button" class="btn ${missing ? 'btn-warn' : 'btn-secondary'} btn-sm" data-op="cover" data-case-id="${escapeHtml(c.id)}" data-focus-key="t-${escapeHtml(c.id)}-cover">补封面</button>` : ""}
                   <button type="button" class="btn btn-secondary btn-sm" data-op="frontend" data-case-id="${escapeHtml(c.id)}" data-focus-key="t-${escapeHtml(c.id)}-frontend">查看前台</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-op="edit" data-case-id="${escapeHtml(c.id)}" data-focus-key="t-${escapeHtml(c.id)}-edit">${caseEditLabel(c)}</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-op="docs" data-case-id="${escapeHtml(c.id)}" data-focus-key="t-${escapeHtml(c.id)}-docs">关联资料</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-op="products" data-case-id="${escapeHtml(c.id)}" data-focus-key="t-${escapeHtml(c.id)}-products">关联产品</button>
-                </div>
+                `}</div>
               </td>
             </tr>
           `;
@@ -2075,17 +2101,18 @@ function summaryLine(c) {
               </div>
 
               <div class="m-card-ops">
-                 ${missing && exactCase(c,"cover") ? `<button type="button" class="btn ${missing ? 'btn-warn' : 'btn-secondary'} btn-sm" data-op="cover" data-case-id="${escapeHtml(c.id)}" data-focus-key="m-${escapeHtml(c.id)}-cover">补封面</button>` : ""}
+${isExample(c)?exampleButton(c):`                 ${missing && exactCase(c,"cover") ? `<button type="button" class="btn ${missing ? 'btn-warn' : 'btn-secondary'} btn-sm" data-op="cover" data-case-id="${escapeHtml(c.id)}" data-focus-key="m-${escapeHtml(c.id)}-cover">补封面</button>` : ""}
                 <button type="button" class="btn btn-secondary btn-sm" data-op="frontend" data-case-id="${escapeHtml(c.id)}" data-focus-key="m-${escapeHtml(c.id)}-frontend">查看前台</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-op="edit" data-case-id="${escapeHtml(c.id)}" data-focus-key="m-${escapeHtml(c.id)}-edit">${caseEditLabel(c)}</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-op="docs" data-case-id="${escapeHtml(c.id)}" data-focus-key="m-${escapeHtml(c.id)}-docs">关联资料</button>
                 <button type="button" class="btn btn-secondary btn-sm" style="grid-column:1 / -1;" data-op="products" data-case-id="${escapeHtml(c.id)}" data-focus-key="m-${escapeHtml(c.id)}-products">关联产品</button>
-              </div>
+              `}</div>
             </article>
           `;
         }).join('');
 
         // 绑定单条操作（每项独立触发，绝不串行联动跳转）
+        document.querySelectorAll('[data-case-example]').forEach(btn=>{btn.onclick=e=>openCaseRelationExample(e,example?.row)});
         document.querySelectorAll('[data-op]').forEach((btn) => {
           if (!exactCase(CASES.find(c => c.id === btn.dataset.caseId), btn.dataset.op)) {
             btn.disabled = true; btn.title = '未核实同一条记录的原入口'; return;
